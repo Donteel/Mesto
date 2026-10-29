@@ -1,0 +1,518 @@
+"use client";
+
+import { useActionState, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
+import { saveDraft } from "./actions";
+import { profileMessages } from "./messages";
+import type { Draft, DraftState, ReferenceOption } from "./schema";
+import { PublicationPanel } from "./publication-panel";
+import { WorksEditor } from "@/features/works/editor";
+import type { WorkItem } from "@/features/works/schema";
+import { ServiceAreaEditor } from "@/features/locations/editor";
+import { LocationSelect } from "@/features/locations/select";
+import type { ServiceArea } from "@/features/locations/schema";
+import { HoursEditor } from "@/features/hours/editor";
+import type { WorkingHours } from "@/features/hours/schema";
+
+type Fields = Pick<
+  Draft,
+  | "slug"
+  | "displayName"
+  | "description"
+  | "categoryCode"
+  | "cityCode"
+  | "phone"
+  | "whatsapp"
+  | "themeColor"
+>;
+const uploadCodes = [
+  "invalidFile",
+  "tooLarge",
+  "busy",
+  "conflict",
+  "saveFirst",
+  "unavailable",
+  "unauthorized",
+  "forbidden",
+] as const;
+type ImageMessage = (typeof uploadCodes)[number] | "imageSaved";
+const subscribeReady = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
+export function ProfileEditor({
+  locale,
+  draft,
+  cities,
+  categories,
+  works,
+}: {
+  locale: Locale;
+  draft: Draft | null;
+  cities: ReferenceOption[];
+  categories: ReferenceOption[];
+  works: WorkItem[];
+}) {
+  const t = profileMessages[locale];
+  const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
+  const [fields, setFields] = useState<Fields>({
+    slug: draft?.slug ?? "",
+    displayName: draft?.displayName ?? "",
+    description: draft?.description ?? "",
+    categoryCode: draft?.categoryCode ?? "",
+    cityCode: draft?.cityCode ?? "",
+    phone: draft?.phone ?? "",
+    whatsapp: draft?.whatsapp ?? "",
+    themeColor: draft?.themeColor ?? "#245C46",
+  });
+  const [revision, setRevision] = useState(draft?.revision ?? 0);
+  const [hours, setHours] = useState<WorkingHours>(draft?.workingHours ?? null);
+  const [area, setArea] = useState<ServiceArea>({
+    serviceCountry: draft?.serviceCountry ?? false,
+    serviceCities: draft?.serviceCities ?? [],
+    serviceRegions: draft?.serviceRegions ?? [],
+  });
+  const [slugLocked, setSlugLocked] = useState(draft?.slugLocked ?? false);
+  const [publishedSlug, setPublishedSlug] = useState(
+    draft?.publishedSlug ?? null,
+  );
+  const [publishedRevision, setPublishedRevision] = useState(
+    draft?.publishedRevision ?? null,
+  );
+  const [dirty, setDirty] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [workBusy, setWorkBusy] = useState(false);
+  const [worksDirty, setWorksDirty] = useState(false);
+  const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
+  const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
+  const [state, action, pending] = useActionState(
+    async (previous: DraftState, data: FormData) => {
+      const result = await saveDraft(locale, previous, data);
+      if (result.revision) setRevision(result.revision);
+      if (result.status === "saved") setDirty(false);
+      return result;
+    },
+    { status: "idle" } satisfies DraftState,
+  );
+  const inputClass =
+    "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
+  const update = (name: keyof Fields, value: string) => {
+    setFields((current) => ({ ...current, [name]: value }));
+    setDirty(true);
+  };
+  const errorFor = (name: keyof Fields) =>
+    state.fields?.[name] ? (
+      <p id={`${name}-error`} className="mt-2 text-sm text-danger">
+        {name === "slug"
+          ? slugLocked
+            ? t.slugLocked
+            : t.slugInvalid
+          : t.fieldError}
+      </p>
+    ) : null;
+
+  async function upload(kind: "avatar" | "cover", file?: File) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setImageMessage("tooLarge");
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setImageMessage("invalidFile");
+      return;
+    }
+    setUploading(true);
+    setImageMessage(null);
+    try {
+      const body = new FormData();
+      body.set("file", file);
+      body.set("kind", kind);
+      body.set("revision", String(revision));
+      const response = await fetch("/api/images", { method: "POST", body });
+      const data: { error?: string; revision?: number; url?: string | null } =
+        await response.json();
+      if (!response.ok || !data.revision) {
+        setImageMessage(
+          uploadCodes.find((code) => code === data.error) ?? "unavailable",
+        );
+        return;
+      }
+      setRevision(data.revision);
+      if (kind === "avatar") setAvatarUrl(data.url ?? null);
+      else setCoverUrl(data.url ?? null);
+      setImageMessage("imageSaved");
+    } catch {
+      setImageMessage("unavailable");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <section className="pb-8">
+      <Link
+        href={`/${locale}/dashboard`}
+        className="text-sm underline underline-offset-4"
+      >
+        {t.back}
+      </Link>
+      <h1 className="mt-5 text-3xl font-semibold">
+        {draft ? t.edit : t.create}
+      </h1>
+      <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
+        {t.intro}
+      </p>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+        <form
+          action={action}
+          className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
+        >
+          <fieldset
+            disabled={!ready || pending || uploading || workBusy}
+            className="min-w-0 space-y-5"
+          >
+            <input type="hidden" name="revision" value={revision} />
+            {(
+              [
+                { name: "displayName", max: 100 },
+                { name: "slug", max: 60 },
+              ] as const
+            ).map(({ name, max }) => (
+              <div key={name}>
+                <label htmlFor={name} className="font-medium">
+                  {t[name]}
+                </label>
+                <input
+                  id={name}
+                  name={name}
+                  value={fields[name]}
+                  onChange={(event) => update(name, event.target.value)}
+                  maxLength={max}
+                  required={name === "slug"}
+                  minLength={name === "slug" ? 3 : undefined}
+                  readOnly={name === "slug" && slugLocked}
+                  dir={name === "slug" ? "ltr" : "auto"}
+                  autoComplete={name === "displayName" ? "name" : "off"}
+                  placeholder={name === "slug" ? "donteel" : undefined}
+                  autoCapitalize={name === "slug" ? "none" : undefined}
+                  spellCheck={name === "slug" ? false : undefined}
+                  className={inputClass}
+                  aria-invalid={Boolean(state.fields?.[name])}
+                  aria-describedby={
+                    state.fields?.[name]
+                      ? `${name}-error`
+                      : name === "slug"
+                        ? "slug-hint"
+                        : undefined
+                  }
+                />
+                {name === "slug" && (
+                  <p
+                    id="slug-hint"
+                    className="mt-2 text-xs leading-relaxed text-foreground/70"
+                  >
+                    {slugLocked ? t.slugLocked : t.slugHint}
+                  </p>
+                )}
+                {errorFor(name)}
+              </div>
+            ))}
+            <div>
+              <label htmlFor="description" className="font-medium">
+                {t.description}
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                value={fields.description}
+                onChange={(event) => update("description", event.target.value)}
+                rows={6}
+                maxLength={3000}
+                dir="auto"
+                className={inputClass}
+                aria-invalid={Boolean(state.fields?.description)}
+                aria-describedby={
+                  state.fields?.description ? "description-error" : undefined
+                }
+              />
+              {errorFor("description")}
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {(
+                [
+                  { name: "cityCode", options: cities },
+                  { name: "categoryCode", options: categories },
+                ] as const
+              ).map(({ name, options }) => (
+                <div key={name}>
+                  <label htmlFor={name} className="font-medium">
+                    {t[name]}
+                  </label>
+                  {name === "cityCode" ? (
+                    <LocationSelect
+                      locale={locale}
+                      options={cities}
+                      id={name}
+                      name={name}
+                      value={fields[name]}
+                      onChange={(value) => update(name, value)}
+                      emptyLabel={t.choose}
+                      invalid={Boolean(state.fields?.[name])}
+                    />
+                  ) : (
+                    <select
+                      id={name}
+                      name={name}
+                      value={fields[name]}
+                      onChange={(event) => update(name, event.target.value)}
+                      className={inputClass}
+                      aria-invalid={Boolean(state.fields?.[name])}
+                      aria-describedby={
+                        state.fields?.[name] ? `${name}-error` : undefined
+                      }
+                    >
+                      <option value="">{t.choose}</option>
+                      {options.map((option) => (
+                        <option key={option.code} value={option.code}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {errorFor(name)}
+                </div>
+              ))}
+            </div>
+            <HoursEditor
+              locale={locale}
+              value={hours}
+              onChange={(next) => {
+                setHours(next);
+                setDirty(true);
+              }}
+              invalid={Boolean(state.fields?.workingHours)}
+            />
+            <ServiceAreaEditor
+              locale={locale}
+              cities={cities}
+              area={area}
+              onChange={(next) => {
+                setArea(next);
+                setDirty(true);
+              }}
+              invalid={Boolean(
+                state.fields?.serviceCities ||
+                state.fields?.serviceRegions ||
+                state.fields?.serviceCountry,
+              )}
+            />
+            <div className="grid gap-5 sm:grid-cols-2">
+              {(["phone", "whatsapp"] as const).map((name) => (
+                <div key={name}>
+                  <label htmlFor={name} className="font-medium">
+                    {t[name]}
+                  </label>
+                  <input
+                    id={name}
+                    name={name}
+                    type="tel"
+                    autoComplete={name === "phone" ? "tel" : "off"}
+                    value={fields[name]}
+                    onChange={(event) => update(name, event.target.value)}
+                    maxLength={40}
+                    dir="ltr"
+                    className={inputClass}
+                    aria-invalid={Boolean(state.fields?.[name])}
+                    aria-describedby={
+                      state.fields?.[name] ? `${name}-error` : "contact-hint"
+                    }
+                  />
+                  {errorFor(name)}
+                </div>
+              ))}
+            </div>
+            <p
+              id="contact-hint"
+              className="text-xs leading-relaxed text-foreground/70"
+            >
+              {t.contactHint}
+            </p>
+            <div>
+              <label htmlFor="themeColor" className="font-medium">
+                {t.themeColor}
+              </label>
+              <div className="mt-2 flex items-center gap-3">
+                <input
+                  id="themeColor"
+                  name="themeColor"
+                  type="color"
+                  value={fields.themeColor}
+                  onChange={(event) => update("themeColor", event.target.value)}
+                  className="h-11 w-16 cursor-pointer rounded border border-border bg-surface p-1"
+                />
+                <span dir="ltr" className="text-sm text-foreground/70">
+                  {fields.themeColor.toUpperCase()}
+                </span>
+              </div>
+              {errorFor("themeColor")}
+            </div>
+            <div role="status" aria-live="polite">
+              {state.status === "saved" && !dirty && (
+                <p className="text-sm text-primary">
+                  {publishedSlug ? t.savedPublished : t.saved}
+                </p>
+              )}
+              {state.status === "error" && state.error && (
+                <p className="text-sm text-danger">{t[state.error]}</p>
+              )}
+            </div>
+            <Button
+              type="submit"
+              disabled={pending || uploading || workBusy}
+              className="w-full sm:w-auto"
+            >
+              {pending ? t.saving : t.save}
+            </Button>
+          </fieldset>
+        </form>
+        <aside className="space-y-6">
+          <PublicationPanel
+            locale={locale}
+            revision={revision}
+            publishedRevision={publishedRevision}
+            publishedSlug={publishedSlug}
+            blocked={draft?.moderationBlocked ?? false}
+            dirty={dirty || worksDirty}
+            busy={!ready || pending || uploading || workBusy}
+            onResult={(result) => {
+              setPublishedSlug(result.publishedSlug ?? null);
+              setPublishedRevision(result.publishedRevision ?? null);
+              setSlugLocked(Boolean(result.slugLocked));
+            }}
+          />
+          <div
+            className="overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface"
+            aria-label={t.preview}
+          >
+            <div
+              className="relative h-36"
+              style={{ backgroundColor: fields.themeColor }}
+            >
+              {coverUrl && (
+                <Image
+                  src={coverUrl}
+                  alt={t.cover}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              )}
+            </div>
+            <div className="relative px-6 pb-7">
+              <div className="relative -mt-10 mb-5 size-20 overflow-hidden rounded-full border-4 border-surface bg-background">
+                {avatarUrl && (
+                  <Image
+                    src={avatarUrl}
+                    alt={t.avatar}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <p className="text-xs font-medium text-foreground/70">
+                {t.preview}
+              </p>
+              <h2
+                dir="auto"
+                className="mt-2 text-2xl font-semibold break-words"
+              >
+                {fields.displayName || t.placeholderName}
+              </h2>
+              <p className="mt-2 text-sm text-foreground/70">
+                {[
+                  cities.find((city) => city.code === fields.cityCode)?.label,
+                  categories.find(
+                    (category) => category.code === fields.categoryCode,
+                  )?.label,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <p
+                dir="auto"
+                className="mt-5 whitespace-pre-wrap break-words text-foreground/80"
+              >
+                {fields.description || t.placeholderDescription}
+              </p>
+              {(fields.phone || fields.whatsapp) && (
+                <div className="mt-5 space-y-2 text-sm">
+                  <p dir="ltr">{fields.phone}</p>
+                  <p dir="ltr">
+                    {fields.whatsapp && `WhatsApp: ${fields.whatsapp}`}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-6">
+            {!revision && (
+              <p className="text-sm text-foreground/70">{t.saveFirst}</p>
+            )}
+            {(["avatar", "cover"] as const).map((kind) => (
+              <div key={kind}>
+                <label htmlFor={`${kind}-file`} className="font-medium">
+                  {t[kind]}
+                </label>
+                <input
+                  id={`${kind}-file`}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={
+                    !ready || !revision || pending || uploading || workBusy
+                  }
+                  onChange={(event) => {
+                    void upload(kind, event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                  className="mt-2 block w-full text-sm file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 disabled:opacity-50"
+                  aria-describedby="image-hint"
+                />
+              </div>
+            ))}
+            <p
+              id="image-hint"
+              className="text-xs leading-relaxed text-foreground/70"
+            >
+              {t.imageHint}
+            </p>
+            <div role="status" aria-live="polite">
+              {uploading && <p className="text-sm">{t.uploading}</p>}
+              {imageMessage && (
+                <p
+                  className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
+                >
+                  {t[imageMessage]}
+                </p>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+      <WorksEditor
+        locale={locale}
+        initial={works}
+        revision={revision}
+        disabled={!ready || pending || uploading}
+        dirty={dirty}
+        onChange={setRevision}
+        onBusy={setWorkBusy}
+        onDirty={setWorksDirty}
+      />
+    </section>
+  );
+}

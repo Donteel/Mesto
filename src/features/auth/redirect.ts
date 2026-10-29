@@ -1,0 +1,22 @@
+import type { Locale } from "@/i18n/config";
+
+// Deliberately small allowlist: no arbitrary return URLs, encodings or hosts.
+export function authDestination(value: string | null, locale: Locale) {
+  const allowed = [
+    `/${locale}`,
+    `/${locale}/dashboard`,
+    `/${locale}/dashboard/profile`,
+    `/${locale}/reset-password`,
+    `/${locale}/messages`,
+  ];
+  const chat =
+    value &&
+    value.length <= 160 &&
+    (new RegExp(
+      `^/${locale}/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`,
+    ).test(value) ||
+      new RegExp(
+        `^/${locale}/messages/new\\?profile=[a-z0-9]+(-[a-z0-9]+)*$`,
+      ).test(value));
+  return value && (allowed.includes(value) || chat) ? value : `/${locale}`;
+}

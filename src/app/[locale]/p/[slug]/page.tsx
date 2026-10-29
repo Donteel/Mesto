@@ -1,0 +1,198 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/i18n/config";
+import { siteOrigin } from "@/lib/site";
+import {
+  publicImagePath,
+  readPublishedProfile,
+} from "@/features/profiles/public-data";
+import { accentText, summary } from "@/features/profiles/presentation";
+import { WorkGallery } from "@/features/works/media";
+import { chatMessages } from "@/features/messages/messages";
+import { ServiceAreaSummary } from "@/features/locations/summary";
+import { WorkingHoursBlock } from "@/features/hours/view";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const profile = await readPublishedProfile(slug);
+  if (!profile) notFound();
+  const origin = siteOrigin();
+  const url = `${origin}/${locale}/p/${profile.slug}`;
+  const title = `${profile.display_name} | Mesto`;
+  const description = summary(profile.description);
+  const image = profile.cover_asset_id
+    ? `${origin}${publicImagePath(profile.cover_asset_id)}`
+    : `${origin}/og-default.png`;
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: {
+        ru: `${origin}/ru/p/${profile.slug}`,
+        he: `${origin}/he/p/${profile.slug}`,
+        "x-default": `${origin}/ru/p/${profile.slug}`,
+      },
+    },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: "profile",
+      title,
+      description,
+      url,
+      siteName: "Mesto",
+      locale: locale === "he" ? "he_IL" : "ru_RU",
+      alternateLocale: [locale === "he" ? "ru_RU" : "he_IL"],
+      images: [
+        {
+          url: image,
+          width: profile.cover_asset_id ? 1600 : 1200,
+          height: profile.cover_asset_id ? 900 : 630,
+          alt: profile.display_name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
+
+export default async function PublicProfile({ params }: Props) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const profile = await readPublishedProfile(slug);
+  if (!profile) notFound();
+  const labels =
+    locale === "he"
+      ? {
+          catalog: "לקטלוג",
+          call: "התקשרו",
+          whatsapp: "כתבו ב־WhatsApp",
+          avatar: "תמונת פרופיל",
+          cover: "תמונת נושא",
+        }
+      : {
+          catalog: "В каталог",
+          call: "Позвонить",
+          whatsapp: "Написать в WhatsApp",
+          avatar: "Аватар",
+          cover: "Обложка",
+        };
+  const city =
+    locale === "he" ? profile.cities?.name_he : profile.cities?.name_ru;
+  const category =
+    locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
+  const buttonStyle = {
+    backgroundColor: profile.theme_color,
+    color: accentText(profile.theme_color),
+  };
+  return (
+    <article className="mx-auto max-w-3xl py-8 sm:py-14">
+      <Link
+        href={`/${locale}`}
+        className="text-sm underline underline-offset-4"
+      >
+        {labels.catalog}
+      </Link>
+      <div className="mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
+        <div
+          className="relative h-44 sm:h-64"
+          style={{ backgroundColor: profile.theme_color }}
+        >
+          {profile.cover_asset_id && (
+            <Image
+              src={publicImagePath(profile.cover_asset_id)}
+              alt={labels.cover}
+              fill
+              priority
+              unoptimized
+              className="object-cover"
+            />
+          )}
+        </div>
+        <div className="relative px-6 pb-9 sm:px-10">
+          <div className="relative -mt-12 mb-6 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-background text-3xl font-semibold sm:size-28">
+            {profile.avatar_asset_id ? (
+              <Image
+                src={publicImagePath(profile.avatar_asset_id)}
+                alt={labels.avatar}
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              <span aria-hidden="true">{[...profile.display_name][0]}</span>
+            )}
+          </div>
+          <h1 dir="auto" className="text-3xl font-bold break-words sm:text-4xl">
+            {profile.display_name}
+          </h1>
+          {(city || category) && (
+            <p className="mt-3 text-foreground/70">
+              {[city, category].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          <p
+            dir="auto"
+            className="mt-7 whitespace-pre-wrap break-words text-lg leading-relaxed"
+          >
+            {profile.description}
+          </p>
+          <WorkingHoursBlock locale={locale} value={profile.working_hours} />
+          <ServiceAreaSummary
+            locale={locale}
+            country={profile.service_country}
+            cities={profile.service_city_codes}
+            regions={profile.service_region_codes}
+            mainCity={profile.city_code}
+          />
+          {
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <Link
+                href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
+                style={buttonStyle}
+                className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {chatMessages[locale].write}
+              </Link>
+              {profile.phone && (
+                <a
+                  href={`tel:${profile.phone}`}
+                  style={buttonStyle}
+                  className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {labels.call}
+                  <span dir="ltr" className="mt-1 block text-sm font-normal">
+                    {profile.phone}
+                  </span>
+                </a>
+              )}
+              {profile.whatsapp && (
+                <a
+                  href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={buttonStyle}
+                  className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {labels.whatsapp}
+                </a>
+              )}
+            </div>
+          }
+          <WorkGallery items={profile.works} locale={locale} />
+        </div>
+      </div>
+    </article>
+  );
+}

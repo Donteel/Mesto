@@ -1,0 +1,99 @@
+import { z } from "zod";
+import { chatActionSchema } from "@/features/messages/schema";
+import {
+  chatUser,
+  chatJson,
+  chatBody,
+  validChatOrigin,
+  chatFailure,
+  readThread,
+} from "@/features/messages/server";
+export const dynamic = "force-dynamic";
+type Context = { params: Promise<{ id: string }> };
+export async function GET(request: Request, { params }: Context) {
+  try {
+    const { id } = await params;
+    if (!z.uuid().safeParse(id).success)
+      return chatJson({ error: "missing" }, 404);
+    const { client, user } = await chatUser();
+    if (!user) return chatJson({ error: "unauthorized" }, 401);
+    const thread = await readThread(client, id, user.id);
+    if (!thread) return chatJson({ error: "missing" }, 404);
+    const query = new URL(request.url).searchParams;
+    const before = query.get("before"),
+      after = query.get("after");
+    const cursor = z.coerce
+      .number()
+      .int()
+      .positive()
+      .max(Number.MAX_SAFE_INTEGER)
+      .safeParse(before ?? after ?? 1);
+    if (!cursor.success || (before && after))
+      return chatJson({ error: "invalid" }, 400);
+    let select = client
+      .from("chat_messages")
+      .select("id,body,sender_id,created_at")
+      .eq("thread_id", id)
+      .order("id", { ascending: !!after })
+      .limit(41);
+    if (before) select = select.lt("id", cursor.data);
+    if (after) select = select.gt("id", cursor.data);
+    const rows = await select;
+    if (rows.error) return chatJson({ error: "unavailable" }, 503);
+    const messages = rows.data
+      .slice(0, 40)
+      .map((m) => ({
+        id: m.id,
+        text: m.body,
+        mine: m.sender_id === user.id,
+        createdAt: m.created_at,
+      }))
+      .sort((a, b) => a.id - b.id);
+    return chatJson({
+      thread,
+      messages,
+      hasOlder: !after && rows.data.length > 40,
+    });
+  } catch {
+    return chatJson({ error: "unavailable" }, 503);
+  }
+}
+export async function POST(request: Request, { params }: Context) {
+  try {
+    if (!validChatOrigin(request)) return chatJson({ error: "forbidden" }, 403);
+    const { id } = await params;
+    if (!z.uuid().safeParse(id).success)
+      return chatJson({ error: "missing" }, 404);
+    const { client, user } = await chatUser();
+    if (!user) return chatJson({ error: "unauthorized" }, 401);
+    const data = chatActionSchema.safeParse(
+      await chatBody(request).catch(() => null),
+    );
+    if (!data.success) return chatJson({ error: "invalid" }, 400);
+    const action = data.data;
+    const result =
+      action.intent === "send"
+        ? await client.rpc("send_chat_message", {
+            target_thread: id,
+            message_body: action.text,
+            request_nonce: action.nonce,
+          })
+        : action.intent === "read"
+          ? await client.rpc("mark_chat_read", {
+              target_thread: id,
+              message_id: action.messageId,
+            })
+          : await client.rpc("set_chat_blocked", {
+              target_thread: id,
+              blocked: action.blocked,
+            });
+    return result.error
+      ? chatFailure(result.error.code)
+      : chatJson({
+          ok: true,
+          ...(action.intent === "send" ? { id: result.data } : {}),
+        });
+  } catch {
+    return chatJson({ error: "unavailable" }, 503);
+  }
+}

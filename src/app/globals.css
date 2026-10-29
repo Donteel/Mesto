@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --muted: #e5eee5;
+  --danger: #b91c1c;
+  --page-glow: #edf3e8;
+  --hero-start: #eaf1e7;
+  --hero-end: #e0ece4;
+  --background: #f8faf7;
+  --foreground: #203d33;
+  --primary: #235c48;
+  --primary-foreground: #ffffff;
+  --border: #e0e8e0;
+  --ring: #245c46;
+  --radius: 0.9rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111c18;
+  --surface: #1a2923;
+  --muted: #293d32;
+  --foreground: #e3ede6;
+  --primary: #94d2b5;
+  --primary-foreground: #102a20;
+  --border: #35483d;
+  --ring: #94d2b5;
+  --danger: #ffaaaa;
+  --page-glow: #213329;
+  --hero-start: #20392d;
+  --hero-end: #1a3027;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--page-glow) 0%, transparent 38%),
+    var(--background);
+  color: var(--foreground);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.hero-panel {
+  background: linear-gradient(115deg, var(--hero-start), var(--hero-end));
+  border: 1px solid var(--border);
+}
+.hero-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(#65816b 0.6px, transparent 0.6px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(to right, transparent, black);
+}
+.surface-card,
+.auth-shell {
+  box-shadow:
+    0 4px 6px -5px #244a3512,
+    0 20px 60px -30px #244a3520;
+}
+.catalog-filter {
+  box-shadow: 0 8px 40px -18px #244a352a;
+  border: 1px solid var(--border);
+}
+.catalog-card {
+  box-shadow: 0 5px 18px -12px #244a3520;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+.catalog-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 16px 36px -20px #244a3540;
+}
+input:not([type="hidden"]):not([type="checkbox"]):not([type="color"]),
+select,
+textarea {
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #235c480a;
+}
+[data-slot="button"] {
+  border-radius: 0.85rem;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+[data-slot="button"]:not(:disabled):hover {
+  box-shadow: 0 5px 14px -8px #173e3599;
+}
+@media (max-width: 639px) {
+  .hero-art {
+    max-width: 270px;
+    margin-top: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .catalog-card:hover {
+    transform: none;
+  }
+}

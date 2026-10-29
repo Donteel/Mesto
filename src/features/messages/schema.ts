@@ -1,0 +1,64 @@
+import { z } from "zod";
+export const contactSlug = z
+  .string()
+  .min(3)
+  .max(60)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+export const startMessageSchema = z
+  .object({
+    profile: contactSlug,
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(80)
+      .refine((value) =>
+        Array.from(value).every(
+          (character) =>
+            character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127,
+        ),
+      ),
+    text: z.string().trim().min(1).max(2000),
+    nonce: z.uuid(),
+  })
+  .strict();
+export const chatActionSchema = z.discriminatedUnion("intent", [
+  z
+    .object({
+      intent: z.literal("send"),
+      text: z.string().trim().min(1).max(2000),
+      nonce: z.uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      intent: z.literal("read"),
+      messageId: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    })
+    .strict(),
+  z.object({ intent: z.literal("block"), blocked: z.boolean() }).strict(),
+]);
+export type ChatThread = {
+  id: string;
+  label: string;
+  profileSlug: string;
+  isProfessional: boolean;
+  blockedByMe: boolean;
+  blockedByOther: boolean;
+};
+export type ChatMessage = {
+  id: number;
+  text: string;
+  mine: boolean;
+  createdAt: string;
+};
+export type ThreadSummary = {
+  id: string;
+  label: string;
+  is_professional: boolean;
+  blocked_by_me: boolean;
+  blocked_by_other: boolean;
+  last_body: string | null;
+  updated_at: string;
+  unread_count: number;
+};

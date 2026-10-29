@@ -1,0 +1,853 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      account_roles: {
+        Row: {
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          role: string;
+          user_id: string;
+        };
+        Update: {
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      categories: {
+        Row: {
+          active: boolean;
+          code: string;
+          name_he: string;
+          name_ru: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          name_he: string;
+          name_ru: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          name_he?: string;
+          name_ru?: string;
+        };
+        Relationships: [];
+      };
+      chat_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: number;
+          nonce: string;
+          sender_id: string;
+          thread_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: never;
+          nonce: string;
+          sender_id: string;
+          thread_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: never;
+          nonce?: string;
+          sender_id?: string;
+          thread_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_threads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_threads: {
+        Row: {
+          created_at: string;
+          customer_blocked: boolean;
+          customer_id: string;
+          customer_name: string;
+          customer_read_id: number;
+          id: string;
+          last_message_id: number;
+          professional_blocked: boolean;
+          professional_id: string;
+          professional_name: string;
+          professional_read_id: number;
+          profile_id: string;
+          profile_slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          customer_blocked?: boolean;
+          customer_id: string;
+          customer_name: string;
+          customer_read_id?: number;
+          id?: string;
+          last_message_id?: number;
+          professional_blocked?: boolean;
+          professional_id: string;
+          professional_name: string;
+          professional_read_id?: number;
+          profile_id: string;
+          profile_slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          customer_blocked?: boolean;
+          customer_id?: string;
+          customer_name?: string;
+          customer_read_id?: number;
+          id?: string;
+          last_message_id?: number;
+          professional_blocked?: boolean;
+          professional_id?: string;
+          professional_name?: string;
+          professional_read_id?: number;
+          profile_id?: string;
+          profile_slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_threads_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      cities: {
+        Row: {
+          active: boolean;
+          code: string;
+          locality_id: number | null;
+          name_en: string;
+          name_he: string;
+          name_ru: string;
+          region_code: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          locality_id?: number | null;
+          name_en?: string;
+          name_he: string;
+          name_ru: string;
+          region_code?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          locality_id?: number | null;
+          name_en?: string;
+          name_he?: string;
+          name_ru?: string;
+          region_code?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cities_region_code_fkey";
+            columns: ["region_code"];
+            isOneToOne: false;
+            referencedRelation: "service_regions";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      profile_assets: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          height: number;
+          id: string;
+          kind: string;
+          mime_type: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          height: number;
+          id?: string;
+          kind: string;
+          mime_type?: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          kind?: string;
+          mime_type?: string;
+          object_path?: string;
+          profile_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_publications: {
+        Row: {
+          moderated_at: string | null;
+          moderation_blocked: boolean;
+          profile_id: string;
+          published_revision: number | null;
+          published_slug: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          moderated_at?: string | null;
+          moderation_blocked?: boolean;
+          profile_id: string;
+          published_revision?: number | null;
+          published_slug?: string | null;
+        };
+        Update: {
+          moderated_at?: string | null;
+          moderation_blocked?: boolean;
+          profile_id?: string;
+          published_revision?: number | null;
+          published_slug?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_publications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profile_publications_published_slug_fkey";
+            columns: ["published_slug"];
+            isOneToOne: true;
+            referencedRelation: "published_profiles";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
+      profile_works: {
+        Row: {
+          asset_id: string;
+          caption: string;
+          position: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          caption?: string;
+          position: number;
+          profile_id: string;
+        };
+        Update: {
+          asset_id?: string;
+          caption?: string;
+          position?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_works_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: true;
+            referencedRelation: "work_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profile_works_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_asset_id: string | null;
+          category_code: string | null;
+          city_code: string | null;
+          cover_asset_id: string | null;
+          created_at: string;
+          description: string;
+          display_name: string;
+          first_published_at: string | null;
+          id: string;
+          owner_id: string;
+          phone: string | null;
+          revision: number;
+          service_city_codes: string[];
+          service_country: boolean;
+          service_region_codes: string[];
+          slug: string;
+          theme_color: string;
+          updated_at: string;
+          whatsapp: string | null;
+          working_hours: Json | null;
+          works_revision: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_asset_id?: string | null;
+          category_code?: string | null;
+          city_code?: string | null;
+          cover_asset_id?: string | null;
+          created_at?: string;
+          description?: string;
+          display_name?: string;
+          first_published_at?: string | null;
+          id?: string;
+          owner_id?: string;
+          phone?: string | null;
+          revision?: number;
+          service_city_codes?: string[];
+          service_country?: boolean;
+          service_region_codes?: string[];
+          slug: string;
+          theme_color?: string;
+          updated_at?: string;
+          whatsapp?: string | null;
+          working_hours?: Json | null;
+          works_revision?: number;
+        };
+        Update: {
+          avatar_asset_id?: string | null;
+          category_code?: string | null;
+          city_code?: string | null;
+          cover_asset_id?: string | null;
+          created_at?: string;
+          description?: string;
+          display_name?: string;
+          first_published_at?: string | null;
+          id?: string;
+          owner_id?: string;
+          phone?: string | null;
+          revision?: number;
+          service_city_codes?: string[];
+          service_country?: boolean;
+          service_region_codes?: string[];
+          slug?: string;
+          theme_color?: string;
+          updated_at?: string;
+          whatsapp?: string | null;
+          working_hours?: Json | null;
+          works_revision?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profiles_avatar_asset_id_fkey";
+            columns: ["avatar_asset_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_category_code_fkey";
+            columns: ["category_code"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "profiles_city_code_fkey";
+            columns: ["city_code"];
+            isOneToOne: false;
+            referencedRelation: "cities";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "profiles_cover_asset_id_fkey";
+            columns: ["cover_asset_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_assets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      published_profiles: {
+        Row: {
+          avatar_asset_id: string | null;
+          category_code: string;
+          city_code: string;
+          cover_asset_id: string | null;
+          description: string;
+          display_name: string;
+          phone: string | null;
+          published_at: string;
+          service_city_codes: string[];
+          service_country: boolean;
+          service_region_codes: string[];
+          slug: string;
+          theme_color: string;
+          whatsapp: string | null;
+          working_hours: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_asset_id?: string | null;
+          category_code: string;
+          city_code: string;
+          cover_asset_id?: string | null;
+          description: string;
+          display_name: string;
+          phone?: string | null;
+          published_at?: string;
+          service_city_codes?: string[];
+          service_country?: boolean;
+          service_region_codes?: string[];
+          slug: string;
+          theme_color: string;
+          whatsapp?: string | null;
+          working_hours?: Json | null;
+        };
+        Update: {
+          avatar_asset_id?: string | null;
+          category_code?: string;
+          city_code?: string;
+          cover_asset_id?: string | null;
+          description?: string;
+          display_name?: string;
+          phone?: string | null;
+          published_at?: string;
+          service_city_codes?: string[];
+          service_country?: boolean;
+          service_region_codes?: string[];
+          slug?: string;
+          theme_color?: string;
+          whatsapp?: string | null;
+          working_hours?: Json | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_profiles_avatar_asset_id_fkey";
+            columns: ["avatar_asset_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_profiles_category_code_fkey";
+            columns: ["category_code"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "published_profiles_city_code_fkey";
+            columns: ["city_code"];
+            isOneToOne: false;
+            referencedRelation: "cities";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "published_profiles_cover_asset_id_fkey";
+            columns: ["cover_asset_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_profiles_slug_fkey";
+            columns: ["slug"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
+      published_works: {
+        Row: {
+          asset_id: string;
+          caption: string;
+          duration_seconds: number | null;
+          height: number;
+          kind: string;
+          position: number;
+          profile_slug: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          caption: string;
+          duration_seconds?: number | null;
+          height: number;
+          kind: string;
+          position: number;
+          profile_slug: string;
+          width: number;
+        };
+        Update: {
+          asset_id?: string;
+          caption?: string;
+          duration_seconds?: number | null;
+          height?: number;
+          kind?: string;
+          position?: number;
+          profile_slug?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_works_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: true;
+            referencedRelation: "work_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_works_profile_slug_fkey";
+            columns: ["profile_slug"];
+            isOneToOne: false;
+            referencedRelation: "published_profiles";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
+      service_regions: {
+        Row: {
+          code: string;
+          name_he: string;
+          name_ru: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          name_he: string;
+          name_ru: string;
+        };
+        Update: {
+          code?: string;
+          name_he?: string;
+          name_ru?: string;
+        };
+        Relationships: [];
+      };
+      work_assets: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          duration_seconds: number | null;
+          height: number;
+          id: string;
+          kind: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          duration_seconds?: number | null;
+          height: number;
+          id: string;
+          kind: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          duration_seconds?: number | null;
+          height?: number;
+          id?: string;
+          kind?: string;
+          object_path?: string;
+          profile_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "work_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      admin_allow_publication: {
+        Args: { target_profile_id: string };
+        Returns: undefined;
+      };
+      admin_search_profiles: {
+        Args: { list_status?: string; search_text?: string };
+        Returns: {
+          blocked: boolean;
+          display_name: string;
+          profile_id: string;
+          published: boolean;
+          slug: string;
+        }[];
+      };
+      admin_unpublish_profile: {
+        Args: { target_profile_id: string };
+        Returns: undefined;
+      };
+      attach_profile_work: {
+        Args: { expected_revision: number; target_asset_id: string };
+        Returns: number;
+      };
+      change_profile_work: {
+        Args: {
+          expected_revision: number;
+          new_caption?: string;
+          remove_work?: boolean;
+          target_asset_id: string;
+        };
+        Returns: number;
+      };
+      chat_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
+      list_chat_threads: {
+        Args: { page_number?: number };
+        Returns: {
+          blocked_by_me: boolean;
+          blocked_by_other: boolean;
+          id: string;
+          is_professional: boolean;
+          label: string;
+          last_body: string;
+          unread_count: number;
+          updated_at: string;
+        }[];
+      };
+      mark_chat_read: {
+        Args: { message_id: number; target_thread: string };
+        Returns: undefined;
+      };
+      publish_profile: {
+        Args: { expected_revision: number };
+        Returns: undefined;
+      };
+      search_catalog: {
+        Args: { category?: string; city?: string; search_text?: string };
+        Returns: {
+          avatar_asset_id: string | null;
+          category_code: string;
+          city_code: string;
+          cover_asset_id: string | null;
+          description: string;
+          display_name: string;
+          phone: string | null;
+          published_at: string;
+          service_city_codes: string[];
+          service_country: boolean;
+          service_region_codes: string[];
+          slug: string;
+          theme_color: string;
+          whatsapp: string | null;
+          working_hours: Json | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "published_profiles";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      send_chat_message: {
+        Args: {
+          message_body: string;
+          request_nonce: string;
+          target_thread: string;
+        };
+        Returns: number;
+      };
+      set_chat_blocked: {
+        Args: { blocked: boolean; target_thread: string };
+        Returns: undefined;
+      };
+      start_chat: {
+        Args: {
+          customer_name: string;
+          message_body: string;
+          profile_slug: string;
+          request_nonce: string;
+        };
+        Returns: string;
+      };
+      unpublish_profile: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

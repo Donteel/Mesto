@@ -1,0 +1,191 @@
+import { randomUUID } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { test, expect } from "@playwright/test";
+import type { Database } from "../../src/types/database";
+
+test.describe.configure({ mode: "serial" });
+const token = `catalog-${randomUUID().slice(0, 8)}`;
+const ids: string[] = [];
+let admin: SupabaseClient<Database>;
+let anon: SupabaseClient<Database>;
+test.beforeAll(async () => {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
+    !process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_")
+  )
+    throw new Error("Catalog tests require local Supabase");
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  admin = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_SECRET_KEY,
+    options,
+  );
+  anon = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  for (let i = 0; i < 15; i++) {
+    const user = await admin.auth.admin.createUser({
+      email: `${token}-${i}@mesto.test`,
+      password: "Local-Catalog-123!",
+      email_confirm: true,
+    });
+    if (!user.data.user) throw new Error("Unable to create catalog fixture");
+    ids.push(user.data.user.id);
+    const row = {
+      slug: `${token}-${String(i).padStart(2, "0")}`,
+      display_name: `${token} Мастер ${i}`,
+      description:
+        i === 0 ? "שירות בעברית 100% _literal" : "Ремонт и обслуживание",
+      city_code: i === 0 ? "haifa" : "tel-aviv",
+      category_code: "beauty",
+      theme_color: "#245C46",
+    };
+    if (
+      (
+        await admin
+          .from("profiles")
+          .insert({ ...row, owner_id: user.data.user.id })
+      ).error
+    )
+      throw new Error("Unable to insert draft fixture");
+    if (
+      i < 14 &&
+      (
+        await admin
+          .from("published_profiles")
+          .insert({ ...row, published_at: "2026-01-01T00:00:00Z" })
+      ).error
+    )
+      throw new Error("Unable to publish catalog fixture");
+  }
+});
+test.afterAll(async () => {
+  for (const id of ids)
+    if ((await admin.auth.admin.deleteUser(id)).error)
+      throw new Error("Unable to remove catalog fixture");
+});
+
+test("city typing selects exact names and offers clickable and keyboard suggestions", async ({
+  page,
+}) => {
+  await page.goto(`/ru?q=${token}`);
+  const search = page.getByRole("combobox", {
+    name: "Поиск города",
+    exact: true,
+  });
+  await search.fill("Хайфа");
+  await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+  await page
+    .getByRole("button", { name: "Найти специалиста", exact: true })
+    .click();
+  await expect(page).toHaveURL(/city=haifa/);
+  await expect(page.locator("article")).toHaveCount(1);
+  await search.fill("Нага");
+  await page
+    .locator("#catalog-city-results")
+    .screenshot({ path: test.info().outputPath("city-suggestions.png") });
+  await page
+    .locator("#catalog-city-results")
+    .getByRole("option", { name: "Нагария", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Найти специалиста", exact: true })
+    .click();
+  await expect(page).toHaveURL(/city=il-9100/);
+  await search.fill("חיפה");
+  await search.press("Enter");
+  await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+  await search.fill("");
+  await expect(page.locator("#catalog-city")).toHaveValue("");
+  await expect(search).not.toHaveAttribute("aria-activedescendant", /.+/);
+});
+
+test("catalog searches snapshots, combines filters and paginates without duplicate cards", async ({
+  page,
+}) => {
+  await page.goto(`/ru?q=${token}`);
+  const categoryCount = await anon
+    .from("categories")
+    .select("code", { count: "exact", head: true })
+    .eq("active", true);
+  expect(categoryCount.error).toBeNull();
+  expect(categoryCount.count).toBeGreaterThanOrEqual(230);
+  await expect(page.locator("#catalog-category option")).toHaveCount(
+    categoryCount.count! + 1,
+  );
+  await expect(
+    page.locator('#catalog-category option[value="legal-services"]'),
+  ).toHaveText("Юридические услуги");
+  await expect(page.getByRole("status")).toContainText("14");
+  await expect(page.locator("article")).toHaveCount(12);
+  const first = await page
+    .locator("article h3 a")
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute("href")));
+  await page.getByRole("link", { name: "Далее", exact: true }).click();
+  await expect(page.locator("article")).toHaveCount(2);
+  const second = await page
+    .locator("article h3 a")
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute("href")));
+  expect(second.some((href) => first.includes(href))).toBe(false);
+  await page.locator("#catalog-city").selectOption("haifa");
+  await page.locator("#catalog-category").selectOption("beauty");
+  await page.getByRole("button", { name: "Найти специалиста" }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+  await page.locator("#catalog-q").fill("שירות בעברית");
+  await page.getByRole("button", { name: "Найти специалиста" }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await page.locator("#catalog-q").fill("100% _literal");
+  await page.getByRole("button", { name: "Найти специалиста" }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  const wildcard = await anon.rpc("search_catalog", { search_text: "%" });
+  expect(wildcard.error).toBeNull();
+  expect(wildcard.data?.filter((r) => r.slug.startsWith(token))).toHaveLength(
+    1,
+  );
+  const hidden = await anon.rpc("search_catalog", {
+    search_text: `${token} Мастер 14`,
+  });
+  expect(hidden.data).toHaveLength(0);
+  await admin.from("published_profiles").delete().eq("slug", `${token}-00`);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Специалисты не найдены" }),
+  ).toBeVisible();
+});
+
+test("empty and invalid queries, reset and mobile Hebrew preserve URL state", async ({
+  page,
+}) => {
+  await page.goto("/ru?page=0&q=a&q=b");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Проверьте параметры" }),
+  ).toBeVisible();
+  await expect(page.locator("article")).toHaveCount(0);
+  await page.getByRole("link", { name: "Сбросить фильтры" }).click();
+  await expect(page).toHaveURL(/\/ru$/);
+  await page.goto(`/ru?q=${token}&city=tel-aviv&category=beauty&page=2`);
+  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(
+    page.locator('#catalog-category option[value="legal-services"]'),
+  ).toHaveText("שירותים משפטיים");
+  expect(new URL(page.url()).searchParams.get("q")).toBe(token);
+  expect(new URL(page.url()).searchParams.get("page")).toBe("2");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("article")).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.goto(`/ru?q=${token}&page=10000`);
+  await expect(
+    page.getByRole("heading", { name: "Специалисты не найдены" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Назад", exact: true }),
+  ).toBeVisible();
+});

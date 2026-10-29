@@ -1,0 +1,48 @@
+name: Database
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:start
+      - run: pnpm db:reset
+      - run: pnpm test:db:supabase
+        env:
+          # Disposable local Supabase credentials, never a remote project.
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      - run: pnpm exec supabase db lint --local --schema public,private --level warning --fail-on warning
+      - name: Generate database types from the real schema
+        run: pnpm db:types
+      - run: git diff --exit-code -- src/types/database.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supabase-database-types
+          path: src/types/database.ts
+      - run: pnpm db:env --uploads
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:auth
+      - run: pnpm test:profiles
+      - run: pnpm test:publication
+      - run: pnpm test:catalog
+      - run: pnpm test:admin
+      - name: Install video processing tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pnpm test:works
+      - run: pnpm test:messages
+      - run: pnpm test:account
+      - run: pnpm test:locations
+      - run: pnpm test:hours
+      - run: pnpm test:theme
+      - if: always()
+        run: pnpm db:stop

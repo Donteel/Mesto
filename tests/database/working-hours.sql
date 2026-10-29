@@ -1,0 +1,44 @@
+begin;
+create temporary table hours_results(label text);
+grant all on hours_results to authenticated,anon;
+create function pg_temp.hours_assert(ok boolean,label text) returns void language plpgsql as $$begin
+ if ok is distinct from true then raise exception 'FAIL: %',label;end if;
+ insert into hours_results values(label);end$$;
+create function pg_temp.hours_expect(statement text,expected text,label text) returns void language plpgsql as $$begin
+ begin execute statement;exception when others then
+ if sqlstate=expected then insert into hours_results values(label);return;end if;
+ raise exception 'FAIL: % (got %)',label,sqlstate;end;raise exception 'FAIL: %',label;end$$;
+select pg_temp.hours_assert(private.valid_working_hours(null),'unspecified allowed');
+select pg_temp.hours_assert(private.valid_working_hours('[null,null,null,null,null,null,null]'),'all closed allowed');
+select pg_temp.hours_assert(not private.valid_working_hours('[]'),'seven days required');
+select pg_temp.hours_assert(not private.valid_working_hours('null'),'JSON null root rejected');
+select pg_temp.hours_assert(not private.valid_working_hours('[{"open":"25:00","close":"26:00"},null,null,null,null,null,null]'),'invalid clock rejected');
+select pg_temp.hours_assert(not private.valid_working_hours('[{"open":"18:00","close":"09:00"},null,null,null,null,null,null]'),'inverted range rejected');
+select pg_temp.hours_assert(not private.valid_working_hours('[{"open":"09:00","close":"09:00"},null,null,null,null,null,null]'),'empty range rejected');
+select pg_temp.hours_assert(not private.valid_working_hours('[{"open":"09:00","close":"18:00","extra":true},null,null,null,null,null,null]'),'extra keys rejected');
+insert into auth.users(id,email) values('c0000000-0000-4000-8000-000000000001','hours@mesto.test'),('c0000000-0000-4000-8000-000000000002','other-hours@mesto.test');
+insert into public.profiles(owner_id,slug,display_name,description,city_code,category_code) values('c0000000-0000-4000-8000-000000000001','hours-test','Hours test','Services','haifa','beauty');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000001',true);
+select public.publish_profile(1);
+update public.profiles set working_hours='[{"open":"09:00","close":"18:00"},null,null,null,null,null,null]';
+select pg_temp.hours_assert((select revision=2 from public.profiles),'hours increment revision');
+select pg_temp.hours_assert((select working_hours is null from public.published_profiles where slug='hours-test'),'draft stays private');
+select pg_temp.hours_expect($q$select public.publish_profile(1)$q$,'40001','stale update denied');
+select public.publish_profile(2);
+set local role anon;
+select pg_temp.hours_assert((select working_hours->0->>'open'='09:00' from public.published_profiles where slug='hours-test'),'public snapshot readable');
+select pg_temp.hours_expect($q$update public.published_profiles set working_hours=null$q$,'42501','public edit denied');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000002',true);
+update public.profiles set working_hours=null where slug='hours-test';
+select pg_temp.hours_assert((select count(*)=0 from public.profiles where slug='hours-test'),'other owner cannot read schedule');
+select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000001',true);
+select pg_temp.hours_assert((select working_hours is not null from public.profiles),'other owner cannot change hours');
+select pg_temp.hours_expect($q$update public.profiles set working_hours='[]'$q$,'23514','direct invalid write denied');
+update public.profiles set working_hours=null;
+select public.publish_profile(3);
+select pg_temp.hours_assert((select working_hours is null from public.published_profiles where slug='hours-test'),'can remove schedule');
+reset role;
+select count(*)::int as hours_passed from hours_results;
+rollback;

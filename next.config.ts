@@ -1,0 +1,37 @@
+import type { NextConfig } from "next";
+
+// Fail before Next.js can inline a mistakenly configured secret into a browser bundle.
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if (publishableKey && !publishableKey.trim().startsWith("sb_publishable_")) {
+  throw new Error(
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a publishable key",
+  );
+}
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
+  // Resolve profile metadata before streaming, including notFound(), so missing
+  // and unpublished profiles return a real 404 for browsers as well as crawlers.
+  htmlLimitedBots: /.*/,
+  experimental: { globalNotFound: true },
+  outputFileTracingIncludes: {
+    "/api/works": [
+      "./scripts/process-heic.mjs",
+      "./node_modules/libheif-js/**/*",
+    ],
+  },
+};
+
+export default nextConfig;

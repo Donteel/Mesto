@@ -1,0 +1,340 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { test, expect, type APIRequestContext } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../../src/types/database";
+
+test("clients keep the catalog while profile owners enter their dashboard", async ({
+  page,
+  context,
+}) => {
+  if (!process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_"))
+    throw new Error("Local test credentials required");
+  const admin = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY,
+    { auth: { persistSession: false } },
+  );
+  const email = `entry-${randomUUID()}@mesto.test`;
+  const password = "Local-Entry-Password-123!";
+  const fixture = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (!fixture.data.user) throw new Error("Unable to create entry fixture");
+  const ownerId = fixture.data.user.id;
+  const slug = `entry-${randomUUID().slice(0, 8)}`;
+  try {
+    await page.goto("/ru");
+    await page
+      .getByRole("link", { name: "Создать профиль", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/ru\/register\?intent=specialist$/);
+    await page.getByRole("link", { name: "עברית", exact: true }).click();
+    await expect(page).toHaveURL(/\/he\/register\?intent=specialist$/);
+    await page.goto("/ru/login");
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill(password);
+    await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru$/);
+    await expect(page.locator("#catalog-q")).toBeVisible();
+    await page.goto("/he");
+    await expect(page).toHaveURL(/\/he$/);
+    await page.getByRole("link", { name: "יצירת פרופיל", exact: true }).click();
+    await expect(page).toHaveURL(/\/he\/dashboard\/profile$/);
+    const draft = await admin
+      .from("profiles")
+      .insert({ owner_id: ownerId, slug });
+    expect(draft.error).toBeNull();
+    const response = await page.request.get("/ru?q=ignored", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(307);
+    expect(new URL(response.headers().location, response.url()).href).toBe(
+      "http://127.0.0.1:3000/ru/dashboard",
+    );
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    await page.goto("/he");
+    await expect(page).toHaveURL(/\/he\/dashboard$/);
+    await context.clearCookies();
+    await page.goto("/ru/login");
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill(password);
+    await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/dashboard$/);
+    const snapshot = await admin.from("published_profiles").insert({
+      slug,
+      display_name: "Entry Specialist",
+      description: "Public page",
+      city_code: "tel-aviv",
+      category_code: "beauty",
+      theme_color: "#245C46",
+    });
+    expect(snapshot.error).toBeNull();
+    const publicPage = await page.goto(`/ru/p/${slug}`);
+    expect(publicPage?.status()).toBe(200);
+    await expect(page).toHaveURL(new RegExp(`/ru/p/${slug}$`));
+    await expect(
+      page.getByRole("heading", { name: "Entry Specialist", exact: true }),
+    ).toBeVisible();
+    await context.clearCookies();
+    await page.goto("/ru");
+    await expect(page.locator("#catalog-q")).toBeVisible();
+  } finally {
+    if ((await admin.auth.admin.deleteUser(ownerId)).error)
+      throw new Error("Unable to remove entry fixture");
+  }
+});
+
+test.beforeAll(() => {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
+    process.env.NEXT_PUBLIC_SITE_URL !== "http://127.0.0.1:3000"
+  ) {
+    throw new Error(
+      "Auth E2E only runs against disposable local Supabase and Mailpit. Run pnpm db:env first.",
+    );
+  }
+});
+
+async function confirmationLink(
+  request: APIRequestContext,
+  email: string,
+  seen: Set<string>,
+) {
+  let messageId: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const response = await request.get(
+          "http://127.0.0.1:54324/api/v1/search",
+          { params: { query: `to:${email}` } },
+        );
+        const data: { messages: { ID: string }[] } = await response.json();
+        messageId = data.messages.find((message) => !seen.has(message.ID))?.ID;
+        return Boolean(messageId);
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+  seen.add(messageId!);
+  const response = await request.get(
+    `http://127.0.0.1:54324/api/v1/message/${messageId}`,
+  );
+  const message: { HTML: string } = await response.json();
+  const links = [...message.HTML.matchAll(/href="([^"]+)"/g)].map((match) =>
+    match[1].replaceAll("&amp;", "&"),
+  );
+  const link = links.find((value) => value.includes("/auth/v1/verify?"));
+  if (!link) throw new Error("Missing local verification link");
+  const url = new URL(link);
+  if (
+    url.origin === "http://127.0.0.1:54321" &&
+    url.pathname === "/auth/v1/verify"
+  )
+    return url.href;
+  // A running preview rewrites Mailpit links. Verify only the exact active
+  // preview origin, then keep this local suite on its loopback Auth endpoint.
+  const state = await readFile(
+    join(homedir(), ".cache", "mesto-preview", "preview-state.json"),
+    "utf8",
+  )
+    .then((value) => JSON.parse(value))
+    .catch(() => null);
+  if (
+    state?.active &&
+    url.origin === state.origin &&
+    url.protocol === "https:" &&
+    url.hostname.endsWith(".trycloudflare.com") &&
+    url.pathname === "/supabase/auth/v1/verify"
+  )
+    return "http://127.0.0.1:54321/auth/v1/verify" + url.search;
+  throw new Error("Unexpected verification origin");
+}
+
+test("protected pages and invalid callbacks do not expose an account", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/ru/dashboard");
+  await expect(page).toHaveURL(/\/ru\/login$/);
+  await page.goto("/he/reset-password");
+  await expect(page).toHaveURL(/\/he\/login$/);
+  const response = await request.get(
+    "/auth/callback?locale=ru&next=https://evil.test",
+    { maxRedirects: 0 },
+  );
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe(
+    "http://127.0.0.1:3000/ru/login?notice=invalid-link",
+  );
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
+
+test("a forged session cookie cannot open the dashboard", async ({
+  page,
+  context,
+}) => {
+  const id = randomUUID();
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const token = `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify({ sub: id, exp: expires })).toString("base64url")}.`;
+  const session = {
+    access_token: token,
+    refresh_token: "forged",
+    expires_at: expires,
+    user: { id, email: "forged@mesto.test" },
+  };
+  await context.addCookies([
+    {
+      name: "sb-127-auth-token",
+      value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
+      domain: "127.0.0.1",
+      path: "/",
+    },
+  ]);
+  await page.goto("/ru/dashboard");
+  await expect(page).toHaveURL(/\/ru\/login$/);
+  await expect(page.getByText("forged@mesto.test")).toHaveCount(0);
+});
+
+test("Hebrew forms validate confirmation and preserve the route when switching languages", async ({
+  page,
+}) => {
+  await page.goto("/he/register");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page
+    .getByLabel("אימייל", { exact: true })
+    .fill("validation@mesto.test");
+  await page.getByLabel("סיסמה", { exact: true }).fill("Long-password-123");
+  await page
+    .getByLabel("אימות סיסמה", { exact: true })
+    .fill("Different-password-123");
+  await page.getByRole("button", { name: "המשך" }).click();
+  await expect(page.getByText("הסיסמאות אינן תואמות.")).toBeVisible();
+  await page.getByRole("link", { name: "Русский", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/register$/);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("registration, confirmation, login, refresh, logout and password recovery", async ({
+  page,
+  request,
+  context,
+}) => {
+  const email = `e2e-${randomUUID()}@mesto.test`;
+  const password = "Mesto-Password-123!";
+  const newPassword = "Mesto-New-Password-456!";
+  const seen = new Set<string>();
+  await page.goto("/ru/register?intent=specialist");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByLabel("Повторите пароль", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page.locator('form [role="status"]')).toContainText(
+    "Проверьте почту",
+  );
+  const verifyLink = await confirmationLink(request, email, seen);
+  await page.goto(verifyLink);
+  await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
+  await page.goto("/ru/dashboard");
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+
+  // Keep a valid refresh token, but mark the stored access session expired.
+  const sessionCookies = (await context.cookies()).filter((cookie) =>
+    /^sb-.*-auth-token(?:\.\d+)?$/.test(cookie.name),
+  );
+  expect(sessionCookies.length).toBeGreaterThan(0);
+  const value = sessionCookies
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((cookie) => cookie.value)
+    .join("");
+  expect(value.startsWith("base64-")).toBe(true);
+  const session = JSON.parse(
+    Buffer.from(value.slice(7), "base64url").toString("utf8"),
+  );
+  session.expires_at = 1;
+  const expired = `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
+  const baseName = sessionCookies[0].name.replace(/\.\d+$/, "");
+  for (const cookie of sessionCookies)
+    await context.clearCookies({ name: cookie.name });
+  const chunks = expired.match(/.{1,3000}/g)!;
+  await context.addCookies(
+    chunks.map((chunk, index) => ({
+      ...sessionCookies[0],
+      name: chunks.length === 1 ? baseName : `${baseName}.${index}`,
+      value: chunk,
+    })),
+  );
+  await page.goto("/ru/dashboard");
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  const refreshedValue = (await context.cookies())
+    .filter((cookie) => /^sb-.*-auth-token(?:\.\d+)?$/.test(cookie.name))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((cookie) => cookie.value)
+    .join("");
+  expect(
+    JSON.parse(
+      Buffer.from(refreshedValue.slice(7), "base64url").toString("utf8"),
+    ).expires_at,
+  ).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/login$/);
+  await page.goto("/ru/dashboard");
+  await expect(page).toHaveURL(/\/ru\/login$/);
+
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill("wrong-password");
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page.locator('form [role="status"]')).toContainText(
+    "Не удалось войти",
+  );
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page).toHaveURL(/\/ru$/);
+  await page.goto("/ru/dashboard");
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+
+  await page.goto("/ru/forgot-password");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page.locator('form [role="status"]')).toContainText(
+    "Проверьте почту",
+  );
+  const recoveryLink = await confirmationLink(request, email, seen);
+  await page.goto(recoveryLink);
+  await expect(page).toHaveURL(/\/ru\/reset-password$/);
+  await page.getByLabel("Пароль", { exact: true }).fill(newPassword);
+  await page.getByLabel("Повторите пароль", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page).toHaveURL(/\/ru\/login\?notice=password-updated$/);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page.locator('form [role="status"]')).toContainText(
+    "Не удалось войти",
+  );
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page).toHaveURL(/\/ru$/);
+  await page.goto("/ru/dashboard");
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+
+  // Already-used links cannot be exchanged for another session.
+  await page.goto(recoveryLink);
+  await expect(
+    page.getByRole("heading", { name: "Личный кабинет", exact: true }),
+  ).toHaveCount(0);
+});

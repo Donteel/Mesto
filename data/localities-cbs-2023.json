@@ -1,0 +1,7501 @@
+{
+  "source": "https://data.gov.il/he/datasets/lamas/localities-in-israel/d47a54ff-87f0-44b3-b33a-f284c0c38e5a",
+  "retrieved": "2026-10-28",
+  "year": 2023,
+  "localities": [
+    {
+      "id": 7,
+      "he": "שחר",
+      "en": "Shahar",
+      "district": 6
+    },
+    {
+      "id": 10,
+      "he": "תירוש",
+      "en": "Tirosh",
+      "district": 1
+    },
+    {
+      "id": 11,
+      "he": "ניר ח\"ן",
+      "en": "Nir Hen",
+      "district": 6
+    },
+    {
+      "id": 13,
+      "he": "חצבה",
+      "en": "Hazeva",
+      "district": 6
+    },
+    {
+      "id": 15,
+      "he": "נועם",
+      "en": "No'am",
+      "district": 6
+    },
+    {
+      "id": 16,
+      "he": "בית ניר",
+      "en": "Bet Nir",
+      "district": 6
+    },
+    {
+      "id": 18,
+      "he": "שדה משה",
+      "en": "Sede Moshe",
+      "district": 6
+    },
+    {
+      "id": 21,
+      "he": "באר אורה",
+      "en": "Be'er Ora",
+      "district": 6
+    },
+    {
+      "id": 22,
+      "he": "מקווה ישראל",
+      "en": "Miqwe Yisra'el",
+      "district": 5
+    },
+    {
+      "id": 23,
+      "he": "אמציה",
+      "en": "Amazya",
+      "district": 6
+    },
+    {
+      "id": 24,
+      "he": "לכיש",
+      "en": "Lakhish",
+      "district": 6
+    },
+    {
+      "id": 26,
+      "he": "ראש פינה",
+      "en": "Rosh Pinna",
+      "district": 2
+    },
+    {
+      "id": 27,
+      "he": "שדות מיכה",
+      "en": "Sedot Mikha",
+      "district": 1
+    },
+    {
+      "id": 28,
+      "he": "מזכרת בתיה",
+      "en": "Mazkeret Batya",
+      "district": 4
+    },
+    {
+      "id": 29,
+      "he": "יסוד המעלה",
+      "en": "Yesud HaMa'ala",
+      "district": 2
+    },
+    {
+      "id": 31,
+      "he": "אופקים",
+      "en": "Ofaqim",
+      "district": 6
+    },
+    {
+      "id": 32,
+      "he": "עוצם",
+      "en": "Ozem",
+      "district": 6
+    },
+    {
+      "id": 33,
+      "he": "בת שלמה",
+      "en": "Bat Shelomo",
+      "district": 3
+    },
+    {
+      "id": 35,
+      "he": "גדות",
+      "en": "Gadot",
+      "district": 2
+    },
+    {
+      "id": 36,
+      "he": "שדה דוד",
+      "en": "Sede Dawid",
+      "district": 6
+    },
+    {
+      "id": 37,
+      "he": "איתן",
+      "en": "Etan",
+      "district": 6
+    },
+    {
+      "id": 39,
+      "he": "גפן",
+      "en": "Gefen",
+      "district": 1
+    },
+    {
+      "id": 41,
+      "he": "אליכין",
+      "en": "Elyakhin",
+      "district": 4
+    },
+    {
+      "id": 43,
+      "he": "מטולה",
+      "en": "Metula",
+      "district": 2
+    },
+    {
+      "id": 44,
+      "he": "זוהר",
+      "en": "Zohar",
+      "district": 6
+    },
+    {
+      "id": 46,
+      "he": "יבנאל",
+      "en": "Yavne'el",
+      "district": 2
+    },
+    {
+      "id": 47,
+      "he": "כפר תבור",
+      "en": "Kefar Tavor",
+      "district": 2
+    },
+    {
+      "id": 48,
+      "he": "מנחמיה",
+      "en": "Menahemya",
+      "district": 2
+    },
+    {
+      "id": 49,
+      "he": "אילנייה",
+      "en": "Ilaniyya",
+      "district": 2
+    },
+    {
+      "id": 52,
+      "he": "לוזית",
+      "en": "Luzit",
+      "district": 1
+    },
+    {
+      "id": 53,
+      "he": "עתלית",
+      "en": "Atlit",
+      "district": 3
+    },
+    {
+      "id": 55,
+      "he": "נוגה",
+      "en": "Nogah",
+      "district": 6
+    },
+    {
+      "id": 57,
+      "he": "כנרת (קבוצה)",
+      "en": "Kinneret(Qevuza)",
+      "district": 2
+    },
+    {
+      "id": 58,
+      "he": "מצפה",
+      "en": "Mizpa",
+      "district": 2
+    },
+    {
+      "id": 59,
+      "he": "נחושה",
+      "en": "Nehusha",
+      "district": 1
+    },
+    {
+      "id": 62,
+      "he": "דגניה א'",
+      "en": "Deganya Alef",
+      "district": 2
+    },
+    {
+      "id": 63,
+      "he": "כנרת (מושבה)",
+      "en": "Kinneret(Moshava)",
+      "district": 2
+    },
+    {
+      "id": 64,
+      "he": "יד רמב\"ם",
+      "en": "Yad Rambam",
+      "district": 4
+    },
+    {
+      "id": 65,
+      "he": "מגדל",
+      "en": "Migdal",
+      "district": 2
+    },
+    {
+      "id": 66,
+      "he": "מרחביה (קיבוץ)",
+      "en": "Merhavya(Qibbuz)",
+      "district": 2
+    },
+    {
+      "id": 67,
+      "he": "אור הנר",
+      "en": "Or HaNer",
+      "district": 6
+    },
+    {
+      "id": 69,
+      "he": "ניר עוז",
+      "en": "Nir Oz",
+      "district": 6
+    },
+    {
+      "id": 70,
+      "he": "אשדוד",
+      "en": "Ashdod",
+      "district": 6
+    },
+    {
+      "id": 71,
+      "he": "אשבול",
+      "en": "Eshbol",
+      "district": 6
+    },
+    {
+      "id": 72,
+      "he": "גן שמואל",
+      "en": "Gan Shemu'el",
+      "district": 3
+    },
+    {
+      "id": 74,
+      "he": "עין הוד",
+      "en": "En Hod",
+      "district": 3
+    },
+    {
+      "id": 76,
+      "he": "כפר גלעדי",
+      "en": "Kefar Gil'adi",
+      "district": 2
+    },
+    {
+      "id": 77,
+      "he": "איילת השחר",
+      "en": "Ayyelet HaShahar",
+      "district": 2
+    },
+    {
+      "id": 78,
+      "he": "קריית ענבים",
+      "en": "Qiryat Anavim",
+      "district": 1
+    },
+    {
+      "id": 79,
+      "he": "דגניה ב'",
+      "en": "Deganya Bet",
+      "district": 2
+    },
+    {
+      "id": 80,
+      "he": "נהלל",
+      "en": "Nahalal",
+      "district": 2
+    },
+    {
+      "id": 82,
+      "he": "עין חרוד (מאוחד)",
+      "en": "En Harod(Me'uhad)",
+      "district": 2
+    },
+    {
+      "id": 84,
+      "he": "תל יוסף",
+      "en": "Tel Yosef",
+      "district": 2
+    },
+    {
+      "id": 85,
+      "he": "כפר יחזקאל",
+      "en": "Kefar Yehezqel",
+      "district": 2
+    },
+    {
+      "id": 86,
+      "he": "גבע",
+      "en": "Geva",
+      "district": 2
+    },
+    {
+      "id": 88,
+      "he": "כרם בן שמן",
+      "en": "Kerem Ben Shemen",
+      "district": 4
+    },
+    {
+      "id": 89,
+      "he": "עין חרוד (איחוד)",
+      "en": "En Harod (Ihud)",
+      "district": 2
+    },
+    {
+      "id": 90,
+      "he": "חפצי-בה",
+      "en": "Hefzi-Bah",
+      "district": 2
+    },
+    {
+      "id": 92,
+      "he": "גיניגר",
+      "en": "Ginnegar",
+      "district": 2
+    },
+    {
+      "id": 94,
+      "he": "בלפוריה",
+      "en": "Balfurya",
+      "district": 2
+    },
+    {
+      "id": 95,
+      "he": "בית אלפא",
+      "en": "Bet Alfa",
+      "district": 2
+    },
+    {
+      "id": 96,
+      "he": "יגור",
+      "en": "Yagur",
+      "district": 3
+    },
+    {
+      "id": 97,
+      "he": "מרחביה (מושב)",
+      "en": "Merhavya(Moshav)",
+      "district": 2
+    },
+    {
+      "id": 98,
+      "he": "כפר מל\"ל",
+      "en": "Kefar Malal",
+      "district": 4
+    },
+    {
+      "id": 99,
+      "he": "מצפה רמון",
+      "en": "Mizpe Ramon",
+      "district": 6
+    },
+    {
+      "id": 102,
+      "he": "מאיר שפיה",
+      "en": "Me'ir Shefeya",
+      "district": 3
+    },
+    {
+      "id": 103,
+      "he": "תל עדשים",
+      "en": "Tel Adashim",
+      "district": 2
+    },
+    {
+      "id": 104,
+      "he": "מזרע",
+      "en": "Mizra",
+      "district": 2
+    },
+    {
+      "id": 106,
+      "he": "כפר גדעון",
+      "en": "Kefar Gid'on",
+      "district": 2
+    },
+    {
+      "id": 107,
+      "he": "כפר סילבר",
+      "en": "Kefar Silver",
+      "district": 6
+    },
+    {
+      "id": 112,
+      "he": "כפר חסידים א'",
+      "en": "Kefar Hasidim Alef",
+      "district": 3
+    },
+    {
+      "id": 113,
+      "he": "אדירים",
+      "en": "Addirim",
+      "district": 2
+    },
+    {
+      "id": 115,
+      "he": "חופית",
+      "en": "Hofit",
+      "district": 4
+    },
+    {
+      "id": 122,
+      "he": "רמת ישי",
+      "en": "Ramat Yishay",
+      "district": 2
+    },
+    {
+      "id": 126,
+      "he": "שריד",
+      "en": "Sarid",
+      "district": 2
+    },
+    {
+      "id": 127,
+      "he": "רמת רחל",
+      "en": "Ramat Rahel",
+      "district": 1
+    },
+    {
+      "id": 128,
+      "he": "גת רימון",
+      "en": "Gat Rimmon",
+      "district": 4
+    },
+    {
+      "id": 130,
+      "he": "משמר העמק",
+      "en": "Mishmar HaEmeq",
+      "district": 2
+    },
+    {
+      "id": 132,
+      "he": "כפר ברוך",
+      "en": "Kefar Barukh",
+      "district": 2
+    },
+    {
+      "id": 133,
+      "he": "גבת",
+      "en": "Gevat",
+      "district": 2
+    },
+    {
+      "id": 134,
+      "he": "יפעת",
+      "en": "Yif'at",
+      "district": 2
+    },
+    {
+      "id": 135,
+      "he": "רמת דוד",
+      "en": "Ramat Dawid",
+      "district": 2
+    },
+    {
+      "id": 139,
+      "he": "עין שמר",
+      "en": "En Shemer",
+      "district": 3
+    },
+    {
+      "id": 140,
+      "he": "כפר יהושע",
+      "en": "Kefar Yehoshua",
+      "district": 2
+    },
+    {
+      "id": 141,
+      "he": "ברק",
+      "en": "Baraq",
+      "district": 2
+    },
+    {
+      "id": 142,
+      "he": "שדה יעקב",
+      "en": "Sede Ya'aqov",
+      "district": 2
+    },
+    {
+      "id": 143,
+      "he": "בית זרע",
+      "en": "Bet Zera",
+      "district": 2
+    },
+    {
+      "id": 144,
+      "he": "גן שלמה",
+      "en": "Gan Shelomo",
+      "district": 4
+    },
+    {
+      "id": 145,
+      "he": "גדיש",
+      "en": "Gadish",
+      "district": 2
+    },
+    {
+      "id": 146,
+      "he": "דבורה",
+      "en": "Devora",
+      "district": 2
+    },
+    {
+      "id": 147,
+      "he": "גבעת ברנר",
+      "en": "Giv'at Brenner",
+      "district": 4
+    },
+    {
+      "id": 154,
+      "he": "תל מונד",
+      "en": "Tel Mond",
+      "district": 4
+    },
+    {
+      "id": 155,
+      "he": "באר טוביה",
+      "en": "Be'er Toviyya",
+      "district": 6
+    },
+    {
+      "id": 156,
+      "he": "עיינות",
+      "en": "Ayanot",
+      "district": 4
+    },
+    {
+      "id": 157,
+      "he": "עין ורד",
+      "en": "En Wered",
+      "district": 4
+    },
+    {
+      "id": 158,
+      "he": "נען",
+      "en": "Na'an",
+      "district": 4
+    },
+    {
+      "id": 159,
+      "he": "בית חנן",
+      "en": "Bet Hanan",
+      "district": 4
+    },
+    {
+      "id": 160,
+      "he": "חולדה",
+      "en": "Hulda",
+      "district": 4
+    },
+    {
+      "id": 162,
+      "he": "חירות",
+      "en": "Herut",
+      "district": 4
+    },
+    {
+      "id": 163,
+      "he": "תימורים",
+      "en": "Timmorim",
+      "district": 6
+    },
+    {
+      "id": 164,
+      "he": "מלאה",
+      "en": "Mele'a",
+      "district": 2
+    },
+    {
+      "id": 165,
+      "he": "ניר יפה",
+      "en": "Nir Yafe",
+      "district": 2
+    },
+    {
+      "id": 166,
+      "he": "גן יבנה",
+      "en": "Gan Yavne",
+      "district": 4
+    },
+    {
+      "id": 167,
+      "he": "עין החורש",
+      "en": "En HaHoresh",
+      "district": 4
+    },
+    {
+      "id": 168,
+      "he": "כפר יונה",
+      "en": "Kefar Yona",
+      "district": 4
+    },
+    {
+      "id": 170,
+      "he": "כפר יעבץ",
+      "en": "Kefar Ya'bez",
+      "district": 4
+    },
+    {
+      "id": 171,
+      "he": "פרדסייה",
+      "en": "Pardesiyya",
+      "district": 4
+    },
+    {
+      "id": 173,
+      "he": "גבעת חיים (מאוחד)",
+      "en": "Giv'at Hayyim(Me'uhad)",
+      "district": 4
+    },
+    {
+      "id": 174,
+      "he": "נטעים",
+      "en": "Neta'im",
+      "district": 4
+    },
+    {
+      "id": 175,
+      "he": "אביחיל",
+      "en": "Avihayil",
+      "district": 4
+    },
+    {
+      "id": 176,
+      "he": "אפיקים",
+      "en": "Afiqim",
+      "district": 2
+    },
+    {
+      "id": 177,
+      "he": "כפר ביל\"ו",
+      "en": "Kefar Bilu",
+      "district": 4
+    },
+    {
+      "id": 178,
+      "he": "רמת יוחנן",
+      "en": "Ramat Yohanan",
+      "district": 3
+    },
+    {
+      "id": 182,
+      "he": "אבן יהודה",
+      "en": "Even Yehuda",
+      "district": 4
+    },
+    {
+      "id": 183,
+      "he": "ירקונה",
+      "en": "Yarqona",
+      "district": 4
+    },
+    {
+      "id": 184,
+      "he": "רמת הכובש",
+      "en": "Ramat HaKovesh",
+      "district": 4
+    },
+    {
+      "id": 186,
+      "he": "נעורים",
+      "en": "Ne'urim",
+      "district": 4
+    },
+    {
+      "id": 187,
+      "he": "כפר הס",
+      "en": "Kefar Hess",
+      "district": 4
+    },
+    {
+      "id": 188,
+      "he": "אשדות יעקב (מאוחד)",
+      "en": "Ashdot Ya'aqov(Me'uhad)",
+      "district": 2
+    },
+    {
+      "id": 189,
+      "he": "כפר פינס",
+      "en": "Kefar Pines",
+      "district": 3
+    },
+    {
+      "id": 190,
+      "he": "כפר ויתקין",
+      "en": "Kefar Vitkin",
+      "district": 4
+    },
+    {
+      "id": 191,
+      "he": "הדר עם",
+      "en": "Hadar Am",
+      "district": 4
+    },
+    {
+      "id": 192,
+      "he": "כפר החורש",
+      "en": "Kefar HaHoresh",
+      "district": 2
+    },
+    {
+      "id": 193,
+      "he": "כפר חיים",
+      "en": "Kefar Hayyim",
+      "district": 4
+    },
+    {
+      "id": 194,
+      "he": "משמר השרון",
+      "en": "Mishmar HaSharon",
+      "district": 4
+    },
+    {
+      "id": 195,
+      "he": "קדימה-צורן",
+      "en": "Qadima- Zoran",
+      "district": 4
+    },
+    {
+      "id": 196,
+      "he": "גיבתון",
+      "en": "Gibbeton",
+      "district": 4
+    },
+    {
+      "id": 197,
+      "he": "מעברות",
+      "en": "Ma'barot",
+      "district": 4
+    },
+    {
+      "id": 198,
+      "he": "צופית",
+      "en": "Zofit",
+      "district": 4
+    },
+    {
+      "id": 199,
+      "he": "אשדות יעקב (איחוד)",
+      "en": "Ashdot Ya'aqov(Ihud)",
+      "district": 2
+    },
+    {
+      "id": 200,
+      "he": "בית ינאי",
+      "en": "Bet Yannay",
+      "district": 4
+    },
+    {
+      "id": 202,
+      "he": "בית עובד",
+      "en": "Bet Oved",
+      "district": 4
+    },
+    {
+      "id": 204,
+      "he": "אלישיב",
+      "en": "Elyashiv",
+      "district": 4
+    },
+    {
+      "id": 205,
+      "he": "חגלה",
+      "en": "Hogla",
+      "district": 4
+    },
+    {
+      "id": 206,
+      "he": "רמות השבים",
+      "en": "Ramot HaShavim",
+      "district": 4
+    },
+    {
+      "id": 207,
+      "he": "גבעת ח\"ן",
+      "en": "Giv'at Hen",
+      "district": 4
+    },
+    {
+      "id": 208,
+      "he": "מוצא עילית",
+      "en": "Moza Illit",
+      "district": 1
+    },
+    {
+      "id": 212,
+      "he": "בית צבי",
+      "en": "Bet Zevi",
+      "district": 3
+    },
+    {
+      "id": 213,
+      "he": "משמרות",
+      "en": "Mishmarot",
+      "district": 3
+    },
+    {
+      "id": 217,
+      "he": "כפר הרא\"ה",
+      "en": "Kefar HaRo'e",
+      "district": 4
+    },
+    {
+      "id": 218,
+      "he": "גני עם",
+      "en": "Ganne Am",
+      "district": 4
+    },
+    {
+      "id": 219,
+      "he": "חיבת ציון",
+      "en": "Hibbat Ziyyon",
+      "district": 4
+    },
+    {
+      "id": 220,
+      "he": "כפר ביאליק",
+      "en": "Kefar Bialik",
+      "district": 3
+    },
+    {
+      "id": 223,
+      "he": "עין עירון",
+      "en": "En Iron",
+      "district": 3
+    },
+    {
+      "id": 224,
+      "he": "שושנת העמקים",
+      "en": "Shoshannat HaAmaqim",
+      "district": 4
+    },
+    {
+      "id": 225,
+      "he": "גן השומרון",
+      "en": "Gan HaShomeron",
+      "district": 3
+    },
+    {
+      "id": 229,
+      "he": "גני תקווה",
+      "en": "Ganne Tiqwa",
+      "district": 4
+    },
+    {
+      "id": 230,
+      "he": "מעש",
+      "en": "Ma'as",
+      "district": 4
+    },
+    {
+      "id": 232,
+      "he": "שפיים",
+      "en": "Shefayim",
+      "district": 4
+    },
+    {
+      "id": 233,
+      "he": "כפר ידידיה",
+      "en": "Kefar Yedidya",
+      "district": 4
+    },
+    {
+      "id": 234,
+      "he": "ביצרון",
+      "en": "Bizzaron",
+      "district": 6
+    },
+    {
+      "id": 235,
+      "he": "חבצלת השרון",
+      "en": "Havazzelet HaSharon",
+      "district": 4
+    },
+    {
+      "id": 237,
+      "he": "שער העמקים",
+      "en": "Sha'ar HaAmaqim",
+      "district": 3
+    },
+    {
+      "id": 239,
+      "he": "גן חיים",
+      "en": "Gan Hayyim",
+      "district": 4
+    },
+    {
+      "id": 240,
+      "he": "יקנעם עילית",
+      "en": "Yoqne'am Illit",
+      "district": 2
+    },
+    {
+      "id": 241,
+      "he": "יקנעם (מושבה)",
+      "en": "Yoqne'am(Moshava)",
+      "district": 2
+    },
+    {
+      "id": 242,
+      "he": "בית השיטה",
+      "en": "Bet HaShitta",
+      "district": 2
+    },
+    {
+      "id": 246,
+      "he": "נתיבות",
+      "en": "Netivot",
+      "district": 6
+    },
+    {
+      "id": 247,
+      "he": "רשפון",
+      "en": "Rishpon",
+      "district": 4
+    },
+    {
+      "id": 248,
+      "he": "בית שערים",
+      "en": "Bet She'arim",
+      "district": 2
+    },
+    {
+      "id": 249,
+      "he": "כפר סירקין",
+      "en": "Kefar Sirkin",
+      "district": 4
+    },
+    {
+      "id": 250,
+      "he": "הזורע",
+      "en": "HaZorea",
+      "district": 2
+    },
+    {
+      "id": 252,
+      "he": "ביתן אהרן",
+      "en": "Bitan Aharon",
+      "district": 4
+    },
+    {
+      "id": 253,
+      "he": "חולתה",
+      "en": "Hulata",
+      "district": 2
+    },
+    {
+      "id": 254,
+      "he": "כפר המכבי",
+      "en": "Kefar HaMakkabbi",
+      "district": 3
+    },
+    {
+      "id": 255,
+      "he": "כפר חיטים",
+      "en": "Kefar Hittim",
+      "district": 2
+    },
+    {
+      "id": 256,
+      "he": "ניר דוד (תל עמל)",
+      "en": "Nir Dawid (Tel Amal)",
+      "district": 2
+    },
+    {
+      "id": 257,
+      "he": "נופך",
+      "en": "Nofekh",
+      "district": 4
+    },
+    {
+      "id": 259,
+      "he": "שדה נחום",
+      "en": "Sede Nahum",
+      "district": 2
+    },
+    {
+      "id": 262,
+      "he": "גינוסר",
+      "en": "Ginnosar",
+      "district": 2
+    },
+    {
+      "id": 263,
+      "he": "מסדה",
+      "en": "Massada",
+      "district": 2
+    },
+    {
+      "id": 264,
+      "he": "שער הגולן",
+      "en": "Sha'ar HaGolan",
+      "district": 2
+    },
+    {
+      "id": 265,
+      "he": "בית יוסף",
+      "en": "Bet Yosef",
+      "district": 2
+    },
+    {
+      "id": 267,
+      "he": "כפר שמריהו",
+      "en": "Kefar Shemaryahu",
+      "district": 5
+    },
+    {
+      "id": 268,
+      "he": "טירת צבי",
+      "en": "Tirat Zevi",
+      "district": 2
+    },
+    {
+      "id": 269,
+      "he": "מולדת",
+      "en": "Moledet",
+      "district": 2
+    },
+    {
+      "id": 270,
+      "he": "עין השופט",
+      "en": "En HaShofet",
+      "district": 2
+    },
+    {
+      "id": 272,
+      "he": "מעוז חיים",
+      "en": "Ma'oz Hayyim",
+      "district": 2
+    },
+    {
+      "id": 273,
+      "he": "עין גב",
+      "en": "En Gev",
+      "district": 2
+    },
+    {
+      "id": 274,
+      "he": "כפר מנחם",
+      "en": "Kefar Menahem",
+      "district": 6
+    },
+    {
+      "id": 276,
+      "he": "צור משה",
+      "en": "Zur Moshe",
+      "district": 4
+    },
+    {
+      "id": 278,
+      "he": "אושה",
+      "en": "Usha",
+      "district": 3
+    },
+    {
+      "id": 280,
+      "he": "חניתה",
+      "en": "Hanita",
+      "district": 2
+    },
+    {
+      "id": 281,
+      "he": "פקיעין חדשה",
+      "en": "Peqi'in Hadasha",
+      "district": 2
+    },
+    {
+      "id": 282,
+      "he": "שבי ציון",
+      "en": "Shave Ziyyon",
+      "district": 2
+    },
+    {
+      "id": 284,
+      "he": "שדה ורבורג",
+      "en": "Sede Warburg",
+      "district": 4
+    },
+    {
+      "id": 285,
+      "he": "אלונים",
+      "en": "Allonim",
+      "district": 2
+    },
+    {
+      "id": 286,
+      "he": "מעלה החמישה",
+      "en": "Ma'ale HaHamisha",
+      "district": 1
+    },
+    {
+      "id": 287,
+      "he": "תל יצחק",
+      "en": "Tel Yizhaq",
+      "district": 4
+    },
+    {
+      "id": 288,
+      "he": "בית יהושע",
+      "en": "Bet Yehoshua",
+      "district": 4
+    },
+    {
+      "id": 289,
+      "he": "עין המפרץ",
+      "en": "En HaMifraz",
+      "district": 2
+    },
+    {
+      "id": 290,
+      "he": "מעיין צבי",
+      "en": "Ma'yan Zevi",
+      "district": 3
+    },
+    {
+      "id": 292,
+      "he": "שרונה",
+      "en": "Sharona",
+      "district": 2
+    },
+    {
+      "id": 293,
+      "he": "שדה יואב",
+      "en": "Sede Yo'av",
+      "district": 6
+    },
+    {
+      "id": 294,
+      "he": "אילון",
+      "en": "Elon",
+      "district": 2
+    },
+    {
+      "id": 295,
+      "he": "כפר רופין",
+      "en": "Kefar Ruppin",
+      "district": 2
+    },
+    {
+      "id": 296,
+      "he": "נווה איתן",
+      "en": "Newe Etan",
+      "district": 2
+    },
+    {
+      "id": 297,
+      "he": "כפר מסריק",
+      "en": "Kefar Masaryk",
+      "district": 2
+    },
+    {
+      "id": 298,
+      "he": "מסילות",
+      "en": "Mesillot",
+      "district": 2
+    },
+    {
+      "id": 300,
+      "he": "דלייה",
+      "en": "Daliyya",
+      "district": 2
+    },
+    {
+      "id": 301,
+      "he": "בית עוזיאל",
+      "en": "Bet Uzzi'el",
+      "district": 4
+    },
+    {
+      "id": 302,
+      "he": "דפנה",
+      "en": "Dafna",
+      "district": 2
+    },
+    {
+      "id": 303,
+      "he": "דן",
+      "en": "Dan",
+      "district": 2
+    },
+    {
+      "id": 304,
+      "he": "שדה אליהו",
+      "en": "Sede Eliyyahu",
+      "district": 2
+    },
+    {
+      "id": 305,
+      "he": "גשר",
+      "en": "Gesher",
+      "district": 2
+    },
+    {
+      "id": 306,
+      "he": "שדמות דבורה",
+      "en": "Shadmot Devora",
+      "district": 2
+    },
+    {
+      "id": 307,
+      "he": "הזורעים",
+      "en": "HaZore'im",
+      "district": 2
+    },
+    {
+      "id": 308,
+      "he": "מחניים",
+      "en": "Mahanayim",
+      "district": 2
+    },
+    {
+      "id": 309,
+      "he": "נהורה",
+      "en": "Nehora",
+      "district": 6
+    },
+    {
+      "id": 310,
+      "he": "כפר גליקסון",
+      "en": "Kefar Glikson",
+      "district": 3
+    },
+    {
+      "id": 311,
+      "he": "גן שורק",
+      "en": "Gan Soreq",
+      "district": 4
+    },
+    {
+      "id": 312,
+      "he": "נווה ים",
+      "en": "Newe Yam",
+      "district": 3
+    },
+    {
+      "id": 313,
+      "he": "אפק",
+      "en": "Afeq",
+      "district": 2
+    },
+    {
+      "id": 315,
+      "he": "נגבה",
+      "en": "Negba",
+      "district": 6
+    },
+    {
+      "id": 316,
+      "he": "כפר נטר",
+      "en": "Kefar Netter",
+      "district": 4
+    },
+    {
+      "id": 317,
+      "he": "בית אורן",
+      "en": "Bet Oren",
+      "district": 3
+    },
+    {
+      "id": 318,
+      "he": "עמיעוז",
+      "en": "Ammi'oz",
+      "district": 6
+    },
+    {
+      "id": 319,
+      "he": "עמיר",
+      "en": "Amir",
+      "district": 2
+    },
+    {
+      "id": 320,
+      "he": "כפר ורבורג",
+      "en": "Kefar Warburg",
+      "district": 6
+    },
+    {
+      "id": 322,
+      "he": "בית הלל",
+      "en": "Bet Hillel",
+      "district": 2
+    },
+    {
+      "id": 324,
+      "he": "שאר ישוב",
+      "en": "She'ar Yashuv",
+      "district": 2
+    },
+    {
+      "id": 325,
+      "he": "מצובה",
+      "en": "Mazzuva",
+      "district": 2
+    },
+    {
+      "id": 326,
+      "he": "בית יצחק-שער חפר",
+      "en": "Bet Yizhaq-Sh. Hefer",
+      "district": 4
+    },
+    {
+      "id": 327,
+      "he": "שדות ים",
+      "en": "Sedot Yam",
+      "district": 3
+    },
+    {
+      "id": 328,
+      "he": "עזוז",
+      "en": "Ezuz",
+      "district": 6
+    },
+    {
+      "id": 329,
+      "he": "שדה נחמיה",
+      "en": "Sede Nehemya",
+      "district": 2
+    },
+    {
+      "id": 330,
+      "he": "אלומות",
+      "en": "Alummot",
+      "district": 2
+    },
+    {
+      "id": 331,
+      "he": "ניר צבי",
+      "en": "Nir Zevi",
+      "district": 4
+    },
+    {
+      "id": 334,
+      "he": "קבוצת יבנה",
+      "en": "Qevuzat Yavne",
+      "district": 4
+    },
+    {
+      "id": 335,
+      "he": "רמת השופט",
+      "en": "Ramat HaShofet",
+      "district": 2
+    },
+    {
+      "id": 336,
+      "he": "דורות",
+      "en": "Dorot",
+      "district": 6
+    },
+    {
+      "id": 338,
+      "he": "איבים",
+      "en": "Ibbim",
+      "district": 6
+    },
+    {
+      "id": 339,
+      "he": "רמת צבי",
+      "en": "Ramat Zevi",
+      "district": 2
+    },
+    {
+      "id": 340,
+      "he": "גת (קיבוץ)",
+      "en": "Gat(Qibbuz)",
+      "district": 6
+    },
+    {
+      "id": 342,
+      "he": "גברעם",
+      "en": "Gevar'am",
+      "district": 6
+    },
+    {
+      "id": 343,
+      "he": "חמדיה",
+      "en": "Hamadya",
+      "district": 2
+    },
+    {
+      "id": 344,
+      "he": "מענית",
+      "en": "Ma'anit",
+      "district": 3
+    },
+    {
+      "id": 345,
+      "he": "כפר סאלד",
+      "en": "Kefar Szold",
+      "district": 2
+    },
+    {
+      "id": 346,
+      "he": "גליל ים",
+      "en": "Gelil Yam",
+      "district": 5
+    },
+    {
+      "id": 347,
+      "he": "מנרה",
+      "en": "Menara",
+      "district": 2
+    },
+    {
+      "id": 348,
+      "he": "ניר עם",
+      "en": "Nir Am",
+      "district": 6
+    },
+    {
+      "id": 351,
+      "he": "ניצן",
+      "en": "Nizzan",
+      "district": 6
+    },
+    {
+      "id": 352,
+      "he": "גבולות",
+      "en": "Gevulot",
+      "district": 6
+    },
+    {
+      "id": 353,
+      "he": "בית זיד",
+      "en": "Bet Zeid",
+      "district": 2
+    },
+    {
+      "id": 354,
+      "he": "רביבים",
+      "en": "Revivim",
+      "district": 6
+    },
+    {
+      "id": 355,
+      "he": "חורשים",
+      "en": "Horeshim",
+      "district": 4
+    },
+    {
+      "id": 356,
+      "he": "הגושרים",
+      "en": "HaGosherim",
+      "district": 2
+    },
+    {
+      "id": 357,
+      "he": "כפר בלום",
+      "en": "Kefar Blum",
+      "district": 2
+    },
+    {
+      "id": 358,
+      "he": "יד מרדכי",
+      "en": "Yad Mordekhay",
+      "district": 6
+    },
+    {
+      "id": 359,
+      "he": "ניצנים",
+      "en": "Nizzanim",
+      "district": 6
+    },
+    {
+      "id": 360,
+      "he": "גבעת ניל\"י",
+      "en": "Giv'at Nili",
+      "district": 3
+    },
+    {
+      "id": 362,
+      "he": "רוחמה",
+      "en": "Ruhama",
+      "district": 6
+    },
+    {
+      "id": 363,
+      "he": "חפץ חיים",
+      "en": "Hafez Hayyim",
+      "district": 4
+    },
+    {
+      "id": 364,
+      "he": "כפר אוריה",
+      "en": "Kefar Uriyya",
+      "district": 1
+    },
+    {
+      "id": 365,
+      "he": "בית קשת",
+      "en": "Bet Qeshet",
+      "district": 2
+    },
+    {
+      "id": 366,
+      "he": "שמיר",
+      "en": "Shamir",
+      "district": 2
+    },
+    {
+      "id": 367,
+      "he": "עין העמק",
+      "en": "En HaEmeq",
+      "district": 2
+    },
+    {
+      "id": 368,
+      "he": "בירייה",
+      "en": "Biriyya",
+      "district": 2
+    },
+    {
+      "id": 369,
+      "he": "גלעד (אבן יצחק)",
+      "en": "Gal'ed (Even Yizhaq)",
+      "district": 2
+    },
+    {
+      "id": 370,
+      "he": "גזר",
+      "en": "Gezer",
+      "district": 4
+    },
+    {
+      "id": 371,
+      "he": "כדורי",
+      "en": "Kadoorie",
+      "district": 2
+    },
+    {
+      "id": 372,
+      "he": "רמות נפתלי",
+      "en": "Ramot Naftali",
+      "district": 2
+    },
+    {
+      "id": 373,
+      "he": "בית הלוי",
+      "en": "Bet HaLewi",
+      "district": 4
+    },
+    {
+      "id": 374,
+      "he": "חוקוק",
+      "en": "Huqoq",
+      "district": 2
+    },
+    {
+      "id": 375,
+      "he": "מגל",
+      "en": "Maggal",
+      "district": 3
+    },
+    {
+      "id": 376,
+      "he": "עברון",
+      "en": "Evron",
+      "district": 2
+    },
+    {
+      "id": 377,
+      "he": "המעפיל",
+      "en": "HaMa'pil",
+      "district": 4
+    },
+    {
+      "id": 378,
+      "he": "משגב עם",
+      "en": "Misgav Am",
+      "district": 2
+    },
+    {
+      "id": 379,
+      "he": "גאולים",
+      "en": "Ge'ulim",
+      "district": 4
+    },
+    {
+      "id": 380,
+      "he": "להבות הבשן",
+      "en": "Lahavot HaBashan",
+      "district": 2
+    },
+    {
+      "id": 382,
+      "he": "מכמורת",
+      "en": "Mikhmoret",
+      "district": 4
+    },
+    {
+      "id": 383,
+      "he": "עין הנצי\"ב",
+      "en": "En HaNaziv",
+      "district": 2
+    },
+    {
+      "id": 385,
+      "he": "עמיעד",
+      "en": "Ammi'ad",
+      "district": 2
+    },
+    {
+      "id": 386,
+      "he": "בני דרור",
+      "en": "Bene Deror",
+      "district": 4
+    },
+    {
+      "id": 387,
+      "he": "כפר מונש",
+      "en": "Kefar Monash",
+      "district": 4
+    },
+    {
+      "id": 388,
+      "he": "כפר קיש",
+      "en": "Kefar Kisch",
+      "district": 2
+    },
+    {
+      "id": 389,
+      "he": "בצרה",
+      "en": "Bazra",
+      "district": 4
+    },
+    {
+      "id": 390,
+      "he": "רגבה",
+      "en": "Regba",
+      "district": 2
+    },
+    {
+      "id": 393,
+      "he": "גלאון",
+      "en": "Gal'on",
+      "district": 6
+    },
+    {
+      "id": 394,
+      "he": "שובל",
+      "en": "Shoval",
+      "district": 6
+    },
+    {
+      "id": 395,
+      "he": "משמר הנגב",
+      "en": "Mishmar HaNegev",
+      "district": 6
+    },
+    {
+      "id": 396,
+      "he": "נבטים",
+      "en": "Nevatim",
+      "district": 6
+    },
+    {
+      "id": 397,
+      "he": "חצרים",
+      "en": "Hazerim",
+      "district": 6
+    },
+    {
+      "id": 398,
+      "he": "שרשרת",
+      "en": "Sharsheret",
+      "district": 6
+    },
+    {
+      "id": 399,
+      "he": "בארי",
+      "en": "Be'eri",
+      "district": 6
+    },
+    {
+      "id": 400,
+      "he": "אבן שמואל",
+      "en": "Even Shemu'el",
+      "district": 6
+    },
+    {
+      "id": 402,
+      "he": "ניר יצחק",
+      "en": "Nir Yizhaq",
+      "district": 6
+    },
+    {
+      "id": 403,
+      "he": "אורים",
+      "en": "Urim",
+      "district": 6
+    },
+    {
+      "id": 405,
+      "he": "נווה אילן",
+      "en": "Newe Ilan",
+      "district": 1
+    },
+    {
+      "id": 406,
+      "he": "חצור-אשדוד",
+      "en": "Hazor-Ashdod",
+      "district": 6
+    },
+    {
+      "id": 407,
+      "he": "דברת",
+      "en": "Daverat",
+      "district": 2
+    },
+    {
+      "id": 408,
+      "he": "נאות מרדכי",
+      "en": "Ne'ot Mordekhay",
+      "district": 2
+    },
+    {
+      "id": 409,
+      "he": "יחיעם",
+      "en": "Yehi'am",
+      "district": 2
+    },
+    {
+      "id": 412,
+      "he": "קריית שלמה",
+      "en": "Qiryat Shelomo",
+      "district": 4
+    },
+    {
+      "id": 413,
+      "he": "צאלים",
+      "en": "Ze'elim",
+      "district": 6
+    },
+    {
+      "id": 414,
+      "he": "קלחים",
+      "en": "Qelahim",
+      "district": 6
+    },
+    {
+      "id": 415,
+      "he": "שוקדה",
+      "en": "Shoqeda",
+      "district": 6
+    },
+    {
+      "id": 416,
+      "he": "מעיין ברוך",
+      "en": "Ma'yan Barukh",
+      "district": 2
+    },
+    {
+      "id": 417,
+      "he": "יקום",
+      "en": "Yaqum",
+      "district": 4
+    },
+    {
+      "id": 418,
+      "he": "בני ציון",
+      "en": "Bene Ziyyon",
+      "district": 4
+    },
+    {
+      "id": 419,
+      "he": "סעד",
+      "en": "Sa'ad",
+      "district": 6
+    },
+    {
+      "id": 421,
+      "he": "משאבי שדה",
+      "en": "Mash'abbe Sade",
+      "district": 6
+    },
+    {
+      "id": 422,
+      "he": "חרב לאת",
+      "en": "Herev Le'Et",
+      "district": 4
+    },
+    {
+      "id": 423,
+      "he": "העוגן",
+      "en": "HaOgen",
+      "district": 4
+    },
+    {
+      "id": 424,
+      "he": "גבים",
+      "en": "Gevim",
+      "district": 6
+    },
+    {
+      "id": 425,
+      "he": "משמרת",
+      "en": "Mishmeret",
+      "district": 4
+    },
+    {
+      "id": 426,
+      "he": "עין כרמל",
+      "en": "En Karmel",
+      "district": 3
+    },
+    {
+      "id": 427,
+      "he": "כפר גלים",
+      "en": "Kefar Gallim",
+      "district": 3
+    },
+    {
+      "id": 428,
+      "he": "ברור חיל",
+      "en": "Beror Hayil",
+      "district": 6
+    },
+    {
+      "id": 429,
+      "he": "אלוני אבא",
+      "en": "Allone Abba",
+      "district": 2
+    },
+    {
+      "id": 430,
+      "he": "בית לחם הגלילית",
+      "en": "Bet Lehem HaGelilit",
+      "district": 2
+    },
+    {
+      "id": 431,
+      "he": "דלתון",
+      "en": "Dalton",
+      "district": 2
+    },
+    {
+      "id": 432,
+      "he": "שמרת",
+      "en": "Shamerat",
+      "district": 2
+    },
+    {
+      "id": 433,
+      "he": "נחשולים",
+      "en": "Nahsholim",
+      "district": 3
+    },
+    {
+      "id": 434,
+      "he": "החותרים",
+      "en": "HaHoterim",
+      "district": 3
+    },
+    {
+      "id": 435,
+      "he": "נצר סרני",
+      "en": "Nezer Sereni",
+      "district": 4
+    },
+    {
+      "id": 436,
+      "he": "עין דור",
+      "en": "En Dor",
+      "district": 2
+    },
+    {
+      "id": 437,
+      "he": "רשפים",
+      "en": "Reshafim",
+      "district": 2
+    },
+    {
+      "id": 439,
+      "he": "שלוחות",
+      "en": "Sheluhot",
+      "district": 2
+    },
+    {
+      "id": 440,
+      "he": "יסודות",
+      "en": "Yesodot",
+      "district": 4
+    },
+    {
+      "id": 442,
+      "he": "גדעונה",
+      "en": "Gid'ona",
+      "district": 2
+    },
+    {
+      "id": 443,
+      "he": "כפר הנשיא",
+      "en": "Kefar HaNasi",
+      "district": 2
+    },
+    {
+      "id": 444,
+      "he": "רגבים",
+      "en": "Regavim",
+      "district": 3
+    },
+    {
+      "id": 445,
+      "he": "רמות מנשה",
+      "en": "Ramot Menashe",
+      "district": 2
+    },
+    {
+      "id": 446,
+      "he": "אודים",
+      "en": "Udim",
+      "district": 4
+    },
+    {
+      "id": 447,
+      "he": "נורדייה",
+      "en": "Nordiyya",
+      "district": 4
+    },
+    {
+      "id": 448,
+      "he": "בני עטרות",
+      "en": "Bene Atarot",
+      "district": 4
+    },
+    {
+      "id": 449,
+      "he": "נחלים",
+      "en": "Nehalim",
+      "district": 4
+    },
+    {
+      "id": 450,
+      "he": "בארות יצחק",
+      "en": "Be'erot Yizhaq",
+      "district": 4
+    },
+    {
+      "id": 452,
+      "he": "יזרעאל",
+      "en": "Yizre'el",
+      "district": 2
+    },
+    {
+      "id": 453,
+      "he": "יפתח",
+      "en": "Yiftah",
+      "district": 2
+    },
+    {
+      "id": 454,
+      "he": "סער",
+      "en": "Sa'ar",
+      "district": 2
+    },
+    {
+      "id": 456,
+      "he": "שורש",
+      "en": "Shoresh",
+      "district": 1
+    },
+    {
+      "id": 457,
+      "he": "גזית",
+      "en": "Gazit",
+      "district": 2
+    },
+    {
+      "id": 460,
+      "he": "רמת רזיאל",
+      "en": "Ramat Razi'el",
+      "district": 1
+    },
+    {
+      "id": 462,
+      "he": "טל שחר",
+      "en": "Tal Shahar",
+      "district": 1
+    },
+    {
+      "id": 463,
+      "he": "געתון",
+      "en": "Ga'ton",
+      "district": 2
+    },
+    {
+      "id": 464,
+      "he": "הראל",
+      "en": "Har'el",
+      "district": 1
+    },
+    {
+      "id": 465,
+      "he": "צובה",
+      "en": "Zova",
+      "district": 1
+    },
+    {
+      "id": 466,
+      "he": "בית דגן",
+      "en": "Bet Dagan",
+      "district": 4
+    },
+    {
+      "id": 469,
+      "he": "קריית עקרון",
+      "en": "Qiryat Eqron",
+      "district": 4
+    },
+    {
+      "id": 472,
+      "he": "אבו גוש",
+      "en": "Abu Ghosh",
+      "district": 1
+    },
+    {
+      "id": 473,
+      "he": "אבו סנאן",
+      "en": "Abu Sinan",
+      "district": 2
+    },
+    {
+      "id": 475,
+      "he": "דחי",
+      "en": "Dahi",
+      "district": 2
+    },
+    {
+      "id": 478,
+      "he": "אכסאל",
+      "en": "Iksal",
+      "district": 2
+    },
+    {
+      "id": 480,
+      "he": "בית ג'ן",
+      "en": "Beit Jann",
+      "district": 2
+    },
+    {
+      "id": 481,
+      "he": "מגאר",
+      "en": "Mughar",
+      "district": 2
+    },
+    {
+      "id": 482,
+      "he": "בועיינה-נוג'ידאת",
+      "en": "Bu'eine-Nujeidat",
+      "district": 2
+    },
+    {
+      "id": 483,
+      "he": "בענה",
+      "en": "Bi'ne",
+      "district": 2
+    },
+    {
+      "id": 485,
+      "he": "ג'ולס",
+      "en": "Julis",
+      "district": 2
+    },
+    {
+      "id": 487,
+      "he": "ג'ש (גוש חלב)",
+      "en": "Jish(Gush Halav)",
+      "district": 2
+    },
+    {
+      "id": 489,
+      "he": "דבורייה",
+      "en": "Daburiyya",
+      "district": 2
+    },
+    {
+      "id": 490,
+      "he": "דייר אל-אסד",
+      "en": "Deir Al-Asad",
+      "district": 2
+    },
+    {
+      "id": 492,
+      "he": "דייר חנא",
+      "en": "Deir Hanna",
+      "district": 2
+    },
+    {
+      "id": 493,
+      "he": "דייר ראפאת",
+      "en": "Deir Rafat",
+      "district": 1
+    },
+    {
+      "id": 494,
+      "he": "דאלית אל-כרמל",
+      "en": "Daliyat Al-Karmel",
+      "district": 3
+    },
+    {
+      "id": 496,
+      "he": "חורפיש",
+      "en": "Hurfeish",
+      "district": 2
+    },
+    {
+      "id": 497,
+      "he": "טייבה (בעמק)",
+      "en": "Tayibe(Baemeq)",
+      "district": 2
+    },
+    {
+      "id": 498,
+      "he": "טורעאן",
+      "en": "Tur'an",
+      "district": 2
+    },
+    {
+      "id": 499,
+      "he": "יפיע",
+      "en": "Yafi",
+      "district": 2
+    },
+    {
+      "id": 502,
+      "he": "ירכא",
+      "en": "Yirka",
+      "district": 2
+    },
+    {
+      "id": 504,
+      "he": "כאבול",
+      "en": "Kabul",
+      "district": 2
+    },
+    {
+      "id": 505,
+      "he": "כאוכב אבו אל-היג'א",
+      "en": "Kaokab Abu Al-Hija",
+      "district": 2
+    },
+    {
+      "id": 507,
+      "he": "כפר יאסיף",
+      "en": "Kafar Yasif",
+      "district": 2
+    },
+    {
+      "id": 508,
+      "he": "כפר כמא",
+      "en": "Kafar Kama",
+      "district": 2
+    },
+    {
+      "id": 509,
+      "he": "כפר כנא",
+      "en": "Kafar Kanna",
+      "district": 2
+    },
+    {
+      "id": 510,
+      "he": "כפר מנדא",
+      "en": "Kafar Manda",
+      "district": 2
+    },
+    {
+      "id": 511,
+      "he": "עילוט",
+      "en": "Ilut",
+      "district": 2
+    },
+    {
+      "id": 512,
+      "he": "כפר מצר",
+      "en": "Kafar Misr",
+      "district": 2
+    },
+    {
+      "id": 514,
+      "he": "עין ראפה",
+      "en": "Ein Rafa",
+      "district": 1
+    },
+    {
+      "id": 516,
+      "he": "מג'ד אל-כרום",
+      "en": "Majd al-Kurum",
+      "district": 2
+    },
+    {
+      "id": 517,
+      "he": "מזרעה",
+      "en": "Mazra'a",
+      "district": 2
+    },
+    {
+      "id": 518,
+      "he": "מעיליא",
+      "en": "Mi'elya",
+      "district": 2
+    },
+    {
+      "id": 520,
+      "he": "משהד",
+      "en": "Meshhed",
+      "district": 2
+    },
+    {
+      "id": 521,
+      "he": "עין נקובא",
+      "en": "Ein Naqquba",
+      "district": 1
+    },
+    {
+      "id": 522,
+      "he": "נחף",
+      "en": "Nahef",
+      "district": 2
+    },
+    {
+      "id": 523,
+      "he": "ניין",
+      "en": "Nein",
+      "district": 2
+    },
+    {
+      "id": 524,
+      "he": "נאעורה",
+      "en": "Na'ura",
+      "district": 2
+    },
+    {
+      "id": 525,
+      "he": "סאג'ור",
+      "en": "Sajur",
+      "district": 2
+    },
+    {
+      "id": 526,
+      "he": "סולם",
+      "en": "Sulam",
+      "district": 2
+    },
+    {
+      "id": 527,
+      "he": "שזור",
+      "en": "Shezor",
+      "district": 2
+    },
+    {
+      "id": 528,
+      "he": "עוזייר",
+      "en": "Uzeir",
+      "district": 2
+    },
+    {
+      "id": 529,
+      "he": "אעבלין",
+      "en": "I'billin",
+      "district": 2
+    },
+    {
+      "id": 530,
+      "he": "עיילבון",
+      "en": "Eilabun",
+      "district": 2
+    },
+    {
+      "id": 531,
+      "he": "עראבה",
+      "en": "Arrabe",
+      "district": 2
+    },
+    {
+      "id": 532,
+      "he": "עין מאהל",
+      "en": "Ein Mahel",
+      "district": 2
+    },
+    {
+      "id": 534,
+      "he": "עספיא",
+      "en": "Isifya",
+      "district": 3
+    },
+    {
+      "id": 535,
+      "he": "פסוטה",
+      "en": "Fassuta",
+      "district": 2
+    },
+    {
+      "id": 536,
+      "he": "פקיעין (בוקייעה)",
+      "en": "Peqi'in (Buqei'a)",
+      "district": 2
+    },
+    {
+      "id": 537,
+      "he": "פוריידיס",
+      "en": "Fureidis",
+      "district": 3
+    },
+    {
+      "id": 538,
+      "he": "שעב",
+      "en": "Sha'ab",
+      "district": 2
+    },
+    {
+      "id": 539,
+      "he": "רומאנה",
+      "en": "Rummane",
+      "district": 2
+    },
+    {
+      "id": 540,
+      "he": "ריחאנייה",
+      "en": "Reihaniyye",
+      "district": 2
+    },
+    {
+      "id": 541,
+      "he": "ג'סר א-זרקא",
+      "en": "Jisr Az-Zarqa",
+      "district": 3
+    },
+    {
+      "id": 542,
+      "he": "ריינה",
+      "en": "Reine",
+      "district": 2
+    },
+    {
+      "id": 543,
+      "he": "ראמה",
+      "en": "Rame",
+      "district": 2
+    },
+    {
+      "id": 546,
+      "he": "עין אל-אסד",
+      "en": "Ein Al-Asad",
+      "district": 2
+    },
+    {
+      "id": 547,
+      "he": "טמרה (יזרעאל)",
+      "en": "Tamra (Yizre'el)",
+      "district": 2
+    },
+    {
+      "id": 549,
+      "he": "גנות הדר",
+      "en": "Gannot Hadar",
+      "district": 4
+    },
+    {
+      "id": 553,
+      "he": "ניר בנים",
+      "en": "Nir Banim",
+      "district": 6
+    },
+    {
+      "id": 555,
+      "he": "שדמה",
+      "en": "Shedema",
+      "district": 4
+    },
+    {
+      "id": 559,
+      "he": "בוסתן הגליל",
+      "en": "Bustan HaGalil",
+      "district": 2
+    },
+    {
+      "id": 562,
+      "he": "בית אלעזרי",
+      "en": "Bet El'azari",
+      "district": 4
+    },
+    {
+      "id": 563,
+      "he": "משמר דוד",
+      "en": "Mishmar Dawid",
+      "district": 4
+    },
+    {
+      "id": 564,
+      "he": "רבדים",
+      "en": "Revadim",
+      "district": 6
+    },
+    {
+      "id": 565,
+      "he": "אזור",
+      "en": "Azor",
+      "district": 5
+    },
+    {
+      "id": 567,
+      "he": "צרעה",
+      "en": "Zor'a",
+      "district": 1
+    },
+    {
+      "id": 570,
+      "he": "מעונה",
+      "en": "Me'ona",
+      "district": 2
+    },
+    {
+      "id": 571,
+      "he": "בית גמליאל",
+      "en": "Bet Gamli'el",
+      "district": 4
+    },
+    {
+      "id": 572,
+      "he": "בית העמק",
+      "en": "Bet HaEmeq",
+      "district": 2
+    },
+    {
+      "id": 573,
+      "he": "מבקיעים",
+      "en": "Mavqi'im",
+      "district": 6
+    },
+    {
+      "id": 574,
+      "he": "גשר הזיו",
+      "en": "Gesher HaZiw",
+      "district": 2
+    },
+    {
+      "id": 575,
+      "he": "יסעור",
+      "en": "Yas'ur",
+      "district": 2
+    },
+    {
+      "id": 576,
+      "he": "כברי",
+      "en": "Kabri",
+      "district": 2
+    },
+    {
+      "id": 577,
+      "he": "יד בנימין",
+      "en": "Yad Binyamin",
+      "district": 4
+    },
+    {
+      "id": 578,
+      "he": "סאסא",
+      "en": "Sasa",
+      "district": 2
+    },
+    {
+      "id": 579,
+      "he": "כפר ראש הנקרה",
+      "en": "Kefar Rosh HaNiqra",
+      "district": 2
+    },
+    {
+      "id": 580,
+      "he": "כרם מהר\"ל",
+      "en": "Kerem Maharal",
+      "district": 3
+    },
+    {
+      "id": 582,
+      "he": "כפר הנגיד",
+      "en": "Kefar HaNagid",
+      "district": 4
+    },
+    {
+      "id": 584,
+      "he": "זיקים",
+      "en": "Ziqim",
+      "district": 6
+    },
+    {
+      "id": 585,
+      "he": "לביא",
+      "en": "Lavi",
+      "district": 2
+    },
+    {
+      "id": 586,
+      "he": "מגידו",
+      "en": "Megiddo",
+      "district": 2
+    },
+    {
+      "id": 587,
+      "he": "סביון",
+      "en": "Savyon",
+      "district": 4
+    },
+    {
+      "id": 588,
+      "he": "בני ראם",
+      "en": "Bene Re'em",
+      "district": 4
+    },
+    {
+      "id": 589,
+      "he": "בצת",
+      "en": "Bezet",
+      "district": 2
+    },
+    {
+      "id": 590,
+      "he": "נווה אור",
+      "en": "Newe Ur",
+      "district": 2
+    },
+    {
+      "id": 591,
+      "he": "עשרת",
+      "en": "Aseret",
+      "district": 4
+    },
+    {
+      "id": 592,
+      "he": "בני דרום",
+      "en": "Bene Darom",
+      "district": 4
+    },
+    {
+      "id": 593,
+      "he": "ערוגות",
+      "en": "Arugot",
+      "district": 6
+    },
+    {
+      "id": 594,
+      "he": "צפרייה",
+      "en": "Zafriyya",
+      "district": 4
+    },
+    {
+      "id": 595,
+      "he": "לוחמי הגיטאות",
+      "en": "Lohame HaGeta'ot",
+      "district": 2
+    },
+    {
+      "id": 596,
+      "he": "מלכייה",
+      "en": "Malkiyya",
+      "district": 2
+    },
+    {
+      "id": 597,
+      "he": "פלמחים",
+      "en": "Palmahim",
+      "district": 4
+    },
+    {
+      "id": 598,
+      "he": "בית קמה",
+      "en": "Bet Qama",
+      "district": 6
+    },
+    {
+      "id": 599,
+      "he": "פרוד",
+      "en": "Parod",
+      "district": 2
+    },
+    {
+      "id": 602,
+      "he": "נירים",
+      "en": "Nirim",
+      "district": 6
+    },
+    {
+      "id": 603,
+      "he": "אלקוש",
+      "en": "Elqosh",
+      "district": 2
+    },
+    {
+      "id": 604,
+      "he": "בית עריף",
+      "en": "Bet Arif",
+      "district": 4
+    },
+    {
+      "id": 605,
+      "he": "כפר שמאי",
+      "en": "Kefar Shammay",
+      "district": 2
+    },
+    {
+      "id": 606,
+      "he": "מזור",
+      "en": "Mazor",
+      "district": 4
+    },
+    {
+      "id": 607,
+      "he": "מירון",
+      "en": "Meron",
+      "district": 2
+    },
+    {
+      "id": 609,
+      "he": "כפר חושן",
+      "en": "Kefar Hoshen",
+      "district": 2
+    },
+    {
+      "id": 610,
+      "he": "סתרייה",
+      "en": "Sitriyya",
+      "district": 4
+    },
+    {
+      "id": 612,
+      "he": "צרופה",
+      "en": "Zerufa",
+      "district": 3
+    },
+    {
+      "id": 613,
+      "he": "ציפורי",
+      "en": "Zippori",
+      "district": 2
+    },
+    {
+      "id": 614,
+      "he": "שומרה",
+      "en": "Shomera",
+      "district": 2
+    },
+    {
+      "id": 615,
+      "he": "קדרון",
+      "en": "Qidron",
+      "district": 4
+    },
+    {
+      "id": 616,
+      "he": "רינתיה",
+      "en": "Rinnatya",
+      "district": 4
+    },
+    {
+      "id": 617,
+      "he": "ברקאי",
+      "en": "Barqay",
+      "district": 3
+    },
+    {
+      "id": 618,
+      "he": "חדיד",
+      "en": "Hadid",
+      "district": 4
+    },
+    {
+      "id": 619,
+      "he": "בית גוברין",
+      "en": "Bet Guvrin",
+      "district": 6
+    },
+    {
+      "id": 620,
+      "he": "משואות יצחק",
+      "en": "Massu'ot Yizhaq",
+      "district": 6
+    },
+    {
+      "id": 622,
+      "he": "עין צורים",
+      "en": "En Zurim",
+      "district": 6
+    },
+    {
+      "id": 623,
+      "he": "יראון",
+      "en": "Yir'on",
+      "district": 2
+    },
+    {
+      "id": 627,
+      "he": "ג'לג'וליה",
+      "en": "Jaljulye",
+      "district": 4
+    },
+    {
+      "id": 628,
+      "he": "ג'ת",
+      "en": "Jatt",
+      "district": 3
+    },
+    {
+      "id": 633,
+      "he": "כפר ברא",
+      "en": "Kafar Bara",
+      "district": 4
+    },
+    {
+      "id": 634,
+      "he": "כפר קאסם",
+      "en": "Kafar Qasem",
+      "district": 4
+    },
+    {
+      "id": 635,
+      "he": "מוקייבלה",
+      "en": "Muqeible",
+      "district": 2
+    },
+    {
+      "id": 636,
+      "he": "צנדלה",
+      "en": "Sandala",
+      "district": 2
+    },
+    {
+      "id": 637,
+      "he": "ערערה",
+      "en": "Ar'ara",
+      "district": 3
+    },
+    {
+      "id": 638,
+      "he": "קלנסווה",
+      "en": "Qalansawe",
+      "district": 4
+    },
+    {
+      "id": 648,
+      "he": "מצר",
+      "en": "Mezer",
+      "district": 3
+    },
+    {
+      "id": 649,
+      "he": "מייסר",
+      "en": "Meiser",
+      "district": 3
+    },
+    {
+      "id": 652,
+      "he": "אבטין",
+      "en": "Ibtin",
+      "district": 3
+    },
+    {
+      "id": 654,
+      "he": "כפר קרע",
+      "en": "Kafar Qara",
+      "district": 3
+    },
+    {
+      "id": 658,
+      "he": "שייח' דנון",
+      "en": "Sheikh Dannun",
+      "district": 2
+    },
+    {
+      "id": 661,
+      "he": "שער אפרים",
+      "en": "Sha'ar Efrayim",
+      "district": 4
+    },
+    {
+      "id": 662,
+      "he": "חוסן",
+      "en": "Hosen",
+      "district": 2
+    },
+    {
+      "id": 663,
+      "he": "טירת יהודה",
+      "en": "Tirat Yehuda",
+      "district": 4
+    },
+    {
+      "id": 664,
+      "he": "כרם בן זמרה",
+      "en": "Kerem Ben Zimra",
+      "district": 2
+    },
+    {
+      "id": 665,
+      "he": "תקומה",
+      "en": "Tequma",
+      "district": 6
+    },
+    {
+      "id": 666,
+      "he": "עומר",
+      "en": "Omer",
+      "district": 6
+    },
+    {
+      "id": 667,
+      "he": "ברעם",
+      "en": "Bar'am",
+      "district": 2
+    },
+    {
+      "id": 668,
+      "he": "מפלסים",
+      "en": "Mefallesim",
+      "district": 6
+    },
+    {
+      "id": 670,
+      "he": "משמר איילון",
+      "en": "Mishmar Ayyalon",
+      "district": 4
+    },
+    {
+      "id": 672,
+      "he": "בית נקופה",
+      "en": "Bet Neqofa",
+      "district": 1
+    },
+    {
+      "id": 673,
+      "he": "כפר טרומן",
+      "en": "Kefar Truman",
+      "district": 4
+    },
+    {
+      "id": 674,
+      "he": "לימן",
+      "en": "Liman",
+      "district": 2
+    },
+    {
+      "id": 675,
+      "he": "הבונים",
+      "en": "HaBonim",
+      "district": 3
+    },
+    {
+      "id": 676,
+      "he": "עין השלושה",
+      "en": "En HaShelosha",
+      "district": 6
+    },
+    {
+      "id": 677,
+      "he": "הסוללים",
+      "en": "HaSolelim",
+      "district": 2
+    },
+    {
+      "id": 678,
+      "he": "מעגן",
+      "en": "Ma'agan",
+      "district": 2
+    },
+    {
+      "id": 679,
+      "he": "אביאל",
+      "en": "Avi'el",
+      "district": 3
+    },
+    {
+      "id": 680,
+      "he": "אומץ",
+      "en": "Omez",
+      "district": 4
+    },
+    {
+      "id": 681,
+      "he": "גבעת שמואל",
+      "en": "Giv'at Shemu'el",
+      "district": 4
+    },
+    {
+      "id": 682,
+      "he": "אליקים",
+      "en": "Elyaqim",
+      "district": 2
+    },
+    {
+      "id": 683,
+      "he": "גבע כרמל",
+      "en": "Geva Karmel",
+      "district": 3
+    },
+    {
+      "id": 684,
+      "he": "היוגב",
+      "en": "HaYogev",
+      "district": 2
+    },
+    {
+      "id": 685,
+      "he": "בניה",
+      "en": "Benaya",
+      "district": 4
+    },
+    {
+      "id": 686,
+      "he": "נווה ימין",
+      "en": "Newe Yamin",
+      "district": 4
+    },
+    {
+      "id": 687,
+      "he": "עין איילה",
+      "en": "En Ayyala",
+      "district": 3
+    },
+    {
+      "id": 688,
+      "he": "עלמה",
+      "en": "Alma",
+      "district": 2
+    },
+    {
+      "id": 689,
+      "he": "מגדים",
+      "en": "Megadim",
+      "district": 3
+    },
+    {
+      "id": 690,
+      "he": "כפר אחים",
+      "en": "Kefar Ahim",
+      "district": 6
+    },
+    {
+      "id": 692,
+      "he": "שפיר",
+      "en": "Shafir",
+      "district": 6
+    },
+    {
+      "id": 693,
+      "he": "נתיב הל\"ה",
+      "en": "Netiv HaLamed-He",
+      "district": 1
+    },
+    {
+      "id": 694,
+      "he": "מעגן מיכאל",
+      "en": "Ma'agan Mikha'el",
+      "district": 3
+    },
+    {
+      "id": 695,
+      "he": "מגן",
+      "en": "Magen",
+      "district": 6
+    },
+    {
+      "id": 696,
+      "he": "כפר חב\"ד",
+      "en": "Kefar Habad",
+      "district": 4
+    },
+    {
+      "id": 697,
+      "he": "בארותיים",
+      "en": "Be'erotayim",
+      "district": 4
+    },
+    {
+      "id": 698,
+      "he": "בורגתה",
+      "en": "Burgeta",
+      "district": 4
+    },
+    {
+      "id": 699,
+      "he": "ניר ישראל",
+      "en": "Nir Yisra'el",
+      "district": 6
+    },
+    {
+      "id": 700,
+      "he": "חצב",
+      "en": "Hazav",
+      "district": 6
+    },
+    {
+      "id": 701,
+      "he": "ארבל",
+      "en": "Arbel",
+      "district": 2
+    },
+    {
+      "id": 702,
+      "he": "האון",
+      "en": "HaOn",
+      "district": 2
+    },
+    {
+      "id": 703,
+      "he": "גבעת עוז",
+      "en": "Giv'at Oz",
+      "district": 2
+    },
+    {
+      "id": 705,
+      "he": "נחשונים",
+      "en": "Nahshonim",
+      "district": 4
+    },
+    {
+      "id": 706,
+      "he": "גיאה",
+      "en": "Ge'a",
+      "district": 6
+    },
+    {
+      "id": 707,
+      "he": "כפר דניאל",
+      "en": "Kefar Daniyyel",
+      "district": 4
+    },
+    {
+      "id": 708,
+      "he": "עמקה",
+      "en": "Amqa",
+      "district": 2
+    },
+    {
+      "id": 709,
+      "he": "תפרח",
+      "en": "Tifrah",
+      "district": 6
+    },
+    {
+      "id": 710,
+      "he": "בית זית",
+      "en": "Bet Zayit",
+      "district": 1
+    },
+    {
+      "id": 711,
+      "he": "עזריה",
+      "en": "Azarya",
+      "district": 4
+    },
+    {
+      "id": 712,
+      "he": "בן עמי",
+      "en": "Ben Ammi",
+      "district": 2
+    },
+    {
+      "id": 713,
+      "he": "רעים",
+      "en": "Re'im",
+      "district": 6
+    },
+    {
+      "id": 714,
+      "he": "ארז",
+      "en": "Erez",
+      "district": 6
+    },
+    {
+      "id": 715,
+      "he": "להבות חביבה",
+      "en": "Lahavot Haviva",
+      "district": 3
+    },
+    {
+      "id": 716,
+      "he": "אייל",
+      "en": "Eyal",
+      "district": 4
+    },
+    {
+      "id": 717,
+      "he": "חגור",
+      "en": "Hagor",
+      "district": 4
+    },
+    {
+      "id": 718,
+      "he": "ירחיב",
+      "en": "Yarhiv",
+      "district": 4
+    },
+    {
+      "id": 719,
+      "he": "תל קציר",
+      "en": "Tel Qazir",
+      "district": 2
+    },
+    {
+      "id": 720,
+      "he": "ניר גלים",
+      "en": "Nir Gallim",
+      "district": 4
+    },
+    {
+      "id": 721,
+      "he": "שדה אילן",
+      "en": "Sede Ilan",
+      "district": 2
+    },
+    {
+      "id": 722,
+      "he": "מגשימים",
+      "en": "Magshimim",
+      "district": 4
+    },
+    {
+      "id": 723,
+      "he": "בית הגדי",
+      "en": "Bet HaGaddi",
+      "district": 6
+    },
+    {
+      "id": 726,
+      "he": "הודייה",
+      "en": "Hodiyya",
+      "district": 6
+    },
+    {
+      "id": 727,
+      "he": "תלמי יחיאל",
+      "en": "Talme Yehi'el",
+      "district": 6
+    },
+    {
+      "id": 729,
+      "he": "משמר השבעה",
+      "en": "Mishmar HaShiv'a",
+      "district": 4
+    },
+    {
+      "id": 730,
+      "he": "אליפלט",
+      "en": "Elifelet",
+      "district": 2
+    },
+    {
+      "id": 731,
+      "he": "מישר",
+      "en": "Meshar",
+      "district": 4
+    },
+    {
+      "id": 732,
+      "he": "משמר הירדן",
+      "en": "Mishmar HaYarden",
+      "district": 2
+    },
+    {
+      "id": 734,
+      "he": "גן יאשיה",
+      "en": "Gan Yoshiyya",
+      "district": 4
+    },
+    {
+      "id": 735,
+      "he": "רמות מאיר",
+      "en": "Ramot Me'ir",
+      "district": 4
+    },
+    {
+      "id": 736,
+      "he": "גילת",
+      "en": "Gilat",
+      "district": 6
+    },
+    {
+      "id": 737,
+      "he": "עולש",
+      "en": "Olesh",
+      "district": 4
+    },
+    {
+      "id": 738,
+      "he": "דור",
+      "en": "Dor",
+      "district": 3
+    },
+    {
+      "id": 739,
+      "he": "שדה עוזיהו",
+      "en": "Sede Uzziyyahu",
+      "district": 6
+    },
+    {
+      "id": 740,
+      "he": "אשתאול",
+      "en": "Eshta'ol",
+      "district": 1
+    },
+    {
+      "id": 741,
+      "he": "שואבה",
+      "en": "Sho'eva",
+      "district": 1
+    },
+    {
+      "id": 742,
+      "he": "מסילת ציון",
+      "en": "Mesillat Ziyyon",
+      "district": 1
+    },
+    {
+      "id": 743,
+      "he": "כפר שמואל",
+      "en": "Kefar Shemu'el",
+      "district": 4
+    },
+    {
+      "id": 744,
+      "he": "תלמי יפה",
+      "en": "Talme Yafe",
+      "district": 6
+    },
+    {
+      "id": 745,
+      "he": "גמזו",
+      "en": "Gimzo",
+      "district": 4
+    },
+    {
+      "id": 746,
+      "he": "ברכיה",
+      "en": "Berekhya",
+      "district": 6
+    },
+    {
+      "id": 747,
+      "he": "בית שקמה",
+      "en": "Bet Shiqma",
+      "district": 6
+    },
+    {
+      "id": 748,
+      "he": "מסלול",
+      "en": "Maslul",
+      "district": 6
+    },
+    {
+      "id": 749,
+      "he": "פטיש",
+      "en": "Pattish",
+      "district": 6
+    },
+    {
+      "id": 750,
+      "he": "פדויים",
+      "en": "Peduyim",
+      "district": 6
+    },
+    {
+      "id": 751,
+      "he": "בית מאיר",
+      "en": "Bet Me'ir",
+      "district": 1
+    },
+    {
+      "id": 752,
+      "he": "תעוז",
+      "en": "Ta'oz",
+      "district": 1
+    },
+    {
+      "id": 753,
+      "he": "ינוב",
+      "en": "Yanuv",
+      "district": 4
+    },
+    {
+      "id": 755,
+      "he": "גורן",
+      "en": "Goren",
+      "district": 2
+    },
+    {
+      "id": 756,
+      "he": "בית עזרא",
+      "en": "Bet Ezra",
+      "district": 6
+    },
+    {
+      "id": 757,
+      "he": "מצליח",
+      "en": "Mazliah",
+      "district": 4
+    },
+    {
+      "id": 758,
+      "he": "יד חנה",
+      "en": "Yad Hanna",
+      "district": 4
+    },
+    {
+      "id": 759,
+      "he": "יציץ",
+      "en": "Yaziz",
+      "district": 4
+    },
+    {
+      "id": 760,
+      "he": "בן זכאי",
+      "en": "Ben Zakkay",
+      "district": 4
+    },
+    {
+      "id": 761,
+      "he": "שובה",
+      "en": "Shuva",
+      "district": 6
+    },
+    {
+      "id": 762,
+      "he": "בטחה",
+      "en": "Bitha",
+      "district": 6
+    },
+    {
+      "id": 763,
+      "he": "שתולים",
+      "en": "Shetulim",
+      "district": 6
+    },
+    {
+      "id": 764,
+      "he": "כפר מרדכי",
+      "en": "Kefar Mordekhay",
+      "district": 4
+    },
+    {
+      "id": 765,
+      "he": "משגב דב",
+      "en": "Misgav Dov",
+      "district": 4
+    },
+    {
+      "id": 766,
+      "he": "קוממיות",
+      "en": "Qomemiyyut",
+      "district": 6
+    },
+    {
+      "id": 767,
+      "he": "פורת",
+      "en": "Porat",
+      "district": 4
+    },
+    {
+      "id": 768,
+      "he": "כרמייה",
+      "en": "Karmiyya",
+      "district": 6
+    },
+    {
+      "id": 769,
+      "he": "ניר עציון",
+      "en": "Nir Ezyon",
+      "district": 3
+    },
+    {
+      "id": 771,
+      "he": "מבוא ביתר",
+      "en": "Mevo Betar",
+      "district": 1
+    },
+    {
+      "id": 772,
+      "he": "אמונים",
+      "en": "Emunim",
+      "district": 6
+    },
+    {
+      "id": 773,
+      "he": "עמיקם",
+      "en": "Ammiqam",
+      "district": 3
+    },
+    {
+      "id": 774,
+      "he": "צוריאל",
+      "en": "Zuri'el",
+      "district": 2
+    },
+    {
+      "id": 775,
+      "he": "יד נתן",
+      "en": "Yad Natan",
+      "district": 6
+    },
+    {
+      "id": 776,
+      "he": "מחסיה",
+      "en": "Mahseya",
+      "district": 1
+    },
+    {
+      "id": 777,
+      "he": "נחשון",
+      "en": "Nahshon",
+      "district": 1
+    },
+    {
+      "id": 778,
+      "he": "תרום",
+      "en": "Tarum",
+      "district": 1
+    },
+    {
+      "id": 779,
+      "he": "עמינדב",
+      "en": "Amminadav",
+      "district": 1
+    },
+    {
+      "id": 780,
+      "he": "אורה",
+      "en": "Ora",
+      "district": 1
+    },
+    {
+      "id": 783,
+      "he": "אבן ספיר",
+      "en": "Even Sappir",
+      "district": 1
+    },
+    {
+      "id": 784,
+      "he": "בית נחמיה",
+      "en": "Bet Nehemya",
+      "district": 4
+    },
+    {
+      "id": 785,
+      "he": "אחיהוד",
+      "en": "Ahihud",
+      "district": 2
+    },
+    {
+      "id": 786,
+      "he": "כפר זיתים",
+      "en": "Kefar Zetim",
+      "district": 2
+    },
+    {
+      "id": 787,
+      "he": "גבעת יערים",
+      "en": "Giv'at Ye'arim",
+      "district": 1
+    },
+    {
+      "id": 788,
+      "he": "זיתן",
+      "en": "Zetan",
+      "district": 4
+    },
+    {
+      "id": 789,
+      "he": "רנן",
+      "en": "Rannen",
+      "district": 6
+    },
+    {
+      "id": 791,
+      "he": "משען",
+      "en": "Mash'en",
+      "district": 6
+    },
+    {
+      "id": 792,
+      "he": "נתיב השיירה",
+      "en": "Netiv HaShayyara",
+      "district": 2
+    },
+    {
+      "id": 793,
+      "he": "גבעתי",
+      "en": "Giv'ati",
+      "district": 6
+    },
+    {
+      "id": 794,
+      "he": "עגור",
+      "en": "Agur",
+      "district": 1
+    },
+    {
+      "id": 795,
+      "he": "יערה",
+      "en": "Ya'ara",
+      "district": 2
+    },
+    {
+      "id": 796,
+      "he": "צלפון",
+      "en": "Zelafon",
+      "district": 1
+    },
+    {
+      "id": 797,
+      "he": "אחיעזר",
+      "en": "Ahi'ezer",
+      "district": 4
+    },
+    {
+      "id": 798,
+      "he": "יגל",
+      "en": "Yagel",
+      "district": 4
+    },
+    {
+      "id": 799,
+      "he": "זכריה",
+      "en": "Zekharya",
+      "district": 1
+    },
+    {
+      "id": 800,
+      "he": "בית חנניה",
+      "en": "Bet Hananya",
+      "district": 3
+    },
+    {
+      "id": 801,
+      "he": "חמ\"ד",
+      "en": "Hemed",
+      "district": 4
+    },
+    {
+      "id": 802,
+      "he": "גבעת כ\"ח",
+      "en": "Giv'at Koah",
+      "district": 4
+    },
+    {
+      "id": 803,
+      "he": "יושיביה",
+      "en": "Yoshivya",
+      "district": 6
+    },
+    {
+      "id": 804,
+      "he": "אחיסמך",
+      "en": "Ahisamakh",
+      "district": 4
+    },
+    {
+      "id": 805,
+      "he": "ישעי",
+      "en": "Yish'i",
+      "district": 1
+    },
+    {
+      "id": 806,
+      "he": "עין יהב",
+      "en": "En Yahav",
+      "district": 6
+    },
+    {
+      "id": 807,
+      "he": "חניאל",
+      "en": "Hanni'el",
+      "district": 4
+    },
+    {
+      "id": 808,
+      "he": "ניר אליהו",
+      "en": "Nir Eliyyahu",
+      "district": 4
+    },
+    {
+      "id": 809,
+      "he": "נחם",
+      "en": "Naham",
+      "district": 1
+    },
+    {
+      "id": 810,
+      "he": "עופר",
+      "en": "Ofer",
+      "district": 3
+    },
+    {
+      "id": 811,
+      "he": "יכיני",
+      "en": "Yakhini",
+      "district": 6
+    },
+    {
+      "id": 812,
+      "he": "שלומי",
+      "en": "Shelomi",
+      "district": 2
+    },
+    {
+      "id": 813,
+      "he": "עין יעקב",
+      "en": "En Ya'aqov",
+      "district": 2
+    },
+    {
+      "id": 814,
+      "he": "תלמים",
+      "en": "Telamim",
+      "district": 6
+    },
+    {
+      "id": 815,
+      "he": "זבדיאל",
+      "en": "Zavdi'el",
+      "district": 6
+    },
+    {
+      "id": 816,
+      "he": "זנוח",
+      "en": "Zanoah",
+      "district": 1
+    },
+    {
+      "id": 817,
+      "he": "עזריקם",
+      "en": "Azriqam",
+      "district": 6
+    },
+    {
+      "id": 818,
+      "he": "זרחיה",
+      "en": "Zerahya",
+      "district": 6
+    },
+    {
+      "id": 819,
+      "he": "אביגדור",
+      "en": "Avigedor",
+      "district": 6
+    },
+    {
+      "id": 820,
+      "he": "חלץ",
+      "en": "Helez",
+      "district": 6
+    },
+    {
+      "id": 821,
+      "he": "אחוזם",
+      "en": "Ahuzzam",
+      "district": 6
+    },
+    {
+      "id": 822,
+      "he": "מטע",
+      "en": "Matta",
+      "district": 1
+    },
+    {
+      "id": 823,
+      "he": "בר גיורא",
+      "en": "Bar Giyyora",
+      "district": 1
+    },
+    {
+      "id": 824,
+      "he": "כוכב מיכאל",
+      "en": "Kokhav Mikha'el",
+      "district": 6
+    },
+    {
+      "id": 825,
+      "he": "נס הרים",
+      "en": "Nes Harim",
+      "district": 1
+    },
+    {
+      "id": 826,
+      "he": "עוזה",
+      "en": "Uza",
+      "district": 6
+    },
+    {
+      "id": 827,
+      "he": "נווה מבטח",
+      "en": "Newe Mivtah",
+      "district": 6
+    },
+    {
+      "id": 828,
+      "he": "ישרש",
+      "en": "Yashresh",
+      "district": 4
+    },
+    {
+      "id": 829,
+      "he": "מבטחים",
+      "en": "Mivtahim",
+      "district": 6
+    },
+    {
+      "id": 831,
+      "he": "ירוחם",
+      "en": "Yeroham",
+      "district": 6
+    },
+    {
+      "id": 833,
+      "he": "נורית",
+      "en": "Nurit",
+      "district": 2
+    },
+    {
+      "id": 836,
+      "he": "גנות",
+      "en": "Gannot",
+      "district": 4
+    },
+    {
+      "id": 837,
+      "he": "עזריאל",
+      "en": "Azri'el",
+      "district": 4
+    },
+    {
+      "id": 838,
+      "he": "פדיה",
+      "en": "Pedaya",
+      "district": 4
+    },
+    {
+      "id": 839,
+      "he": "פתחיה",
+      "en": "Petahya",
+      "district": 4
+    },
+    {
+      "id": 840,
+      "he": "כיסופים",
+      "en": "Kissufim",
+      "district": 6
+    },
+    {
+      "id": 841,
+      "he": "אלישמע",
+      "en": "Elishama",
+      "district": 4
+    },
+    {
+      "id": 842,
+      "he": "געש",
+      "en": "Ga'ash",
+      "district": 4
+    },
+    {
+      "id": 843,
+      "he": "מרגליות",
+      "en": "Margaliyyot",
+      "district": 2
+    },
+    {
+      "id": 844,
+      "he": "נחל עוז",
+      "en": "Nahal Oz",
+      "district": 6
+    },
+    {
+      "id": 845,
+      "he": "כפר עזה",
+      "en": "Kefar Azza",
+      "district": 6
+    },
+    {
+      "id": 846,
+      "he": "שפר",
+      "en": "Shefer",
+      "district": 2
+    },
+    {
+      "id": 848,
+      "he": "בית רבן",
+      "en": "Bet Rabban",
+      "district": 4
+    },
+    {
+      "id": 849,
+      "he": "דביר",
+      "en": "Dvir",
+      "district": 6
+    },
+    {
+      "id": 850,
+      "he": "אחיטוב",
+      "en": "Ahituv",
+      "district": 4
+    },
+    {
+      "id": 851,
+      "he": "ניצני עוז",
+      "en": "Nizzane Oz",
+      "district": 4
+    },
+    {
+      "id": 852,
+      "he": "גונן",
+      "en": "Gonen",
+      "district": 2
+    },
+    {
+      "id": 853,
+      "he": "גאליה",
+      "en": "Ge'alya",
+      "district": 4
+    },
+    {
+      "id": 854,
+      "he": "רחוב",
+      "en": "Rehov",
+      "district": 2
+    },
+    {
+      "id": 856,
+      "he": "שעלבים",
+      "en": "Sha'alvim",
+      "district": 4
+    },
+    {
+      "id": 857,
+      "he": "כפר אביב",
+      "en": "Kefar Aviv",
+      "district": 4
+    },
+    {
+      "id": 858,
+      "he": "נווה ירק",
+      "en": "Newe Yaraq",
+      "district": 4
+    },
+    {
+      "id": 859,
+      "he": "כסלון",
+      "en": "Kesalon",
+      "district": 1
+    },
+    {
+      "id": 861,
+      "he": "שדה אליעזר",
+      "en": "Sede Eli'ezer",
+      "district": 2
+    },
+    {
+      "id": 862,
+      "he": "גני יוחנן",
+      "en": "Ganne Yohanan",
+      "district": 4
+    },
+    {
+      "id": 863,
+      "he": "גינתון",
+      "en": "Ginnaton",
+      "district": 4
+    },
+    {
+      "id": 864,
+      "he": "בקוע",
+      "en": "Beqoa",
+      "district": 1
+    },
+    {
+      "id": 865,
+      "he": "שיבולים",
+      "en": "Shibbolim",
+      "district": 6
+    },
+    {
+      "id": 866,
+      "he": "יטבתה",
+      "en": "Yotvata",
+      "district": 6
+    },
+    {
+      "id": 868,
+      "he": "אלוני יצחק",
+      "en": "Allone Yizhaq",
+      "district": 3
+    },
+    {
+      "id": 870,
+      "he": "גבעת השלושה",
+      "en": "Giv'at HaShelosha",
+      "district": 4
+    },
+    {
+      "id": 871,
+      "he": "עינת",
+      "en": "Enat",
+      "district": 4
+    },
+    {
+      "id": 872,
+      "he": "גאולי תימן",
+      "en": "Ge'ule Teman",
+      "district": 4
+    },
+    {
+      "id": 873,
+      "he": "שלווה",
+      "en": "Shalwa",
+      "district": 6
+    },
+    {
+      "id": 874,
+      "he": "מגדל העמק",
+      "en": "Migdal HaEmeq",
+      "district": 2
+    },
+    {
+      "id": 875,
+      "he": "כפר עבודה",
+      "en": "Kefar Avoda",
+      "district": 4
+    },
+    {
+      "id": 877,
+      "he": "בית חירות",
+      "en": "Bet Herut",
+      "district": 4
+    },
+    {
+      "id": 880,
+      "he": "עין שריד",
+      "en": "En Sarid",
+      "district": 4
+    },
+    {
+      "id": 882,
+      "he": "אורנים",
+      "en": "Oranim",
+      "district": 3
+    },
+    {
+      "id": 885,
+      "he": "שדה בוקר",
+      "en": "Sede Boqer",
+      "district": 6
+    },
+    {
+      "id": 886,
+      "he": "איתנים",
+      "en": "Etanim",
+      "district": 1
+    },
+    {
+      "id": 888,
+      "he": "כפר הרי\"ף",
+      "en": "Kefar Harif",
+      "district": 6
+    },
+    {
+      "id": 889,
+      "he": "כפר חסידים ב'",
+      "en": "Kefar Hasidim Bet",
+      "district": 3
+    },
+    {
+      "id": 890,
+      "he": "כפר הנוער הדתי",
+      "en": "Kefar HaNo'ar Hadati",
+      "district": 3
+    },
+    {
+      "id": 892,
+      "he": "עבדון",
+      "en": "Avdon",
+      "district": 2
+    },
+    {
+      "id": 897,
+      "he": "מדרשת רופין",
+      "en": "Midreshet Ruppin",
+      "district": 4
+    },
+    {
+      "id": 913,
+      "he": "שבלי - אום אל-גנם",
+      "en": "Shibli-Umm Al-Ghanam",
+      "district": 2
+    },
+    {
+      "id": 916,
+      "he": "ישע",
+      "en": "Yesha",
+      "district": 6
+    },
+    {
+      "id": 917,
+      "he": "עצמון שגב",
+      "en": "Atsmon Segev",
+      "district": 2
+    },
+    {
+      "id": 919,
+      "he": "גבעת ישעיהו",
+      "en": "Giv'at Yesha'yahu",
+      "district": 1
+    },
+    {
+      "id": 921,
+      "he": "שער מנשה",
+      "en": "Sha'ar Menashe",
+      "district": 3
+    },
+    {
+      "id": 922,
+      "he": "רכסים",
+      "en": "Rekhasim",
+      "district": 3
+    },
+    {
+      "id": 926,
+      "he": "נווה אבות",
+      "en": "Newe Avot",
+      "district": 3
+    },
+    {
+      "id": 932,
+      "he": "אבו עמרה (שבט)",
+      "en": "Abu 'Amra",
+      "district": 6
+    },
+    {
+      "id": 935,
+      "he": "אבו סריחאן (שבט)",
+      "en": "Abu Surayhan",
+      "district": 6
+    },
+    {
+      "id": 939,
+      "he": "מסעודין אל-עזאזמה (שבט)",
+      "en": "Mas'udin al 'Azazma",
+      "district": 6
+    },
+    {
+      "id": 942,
+      "he": "סואעד (חמרייה)*",
+      "en": "Sawa'id(Hamriyye)",
+      "district": 2
+    },
+    {
+      "id": 944,
+      "he": "בסמת טבעון",
+      "en": "Basmat Tab'un",
+      "district": 2
+    },
+    {
+      "id": 948,
+      "he": "חוג'ייראת (ד'הרה) (שבט)",
+      "en": "Al-Hujayrat (Zahra)",
+      "district": 2
+    },
+    {
+      "id": 956,
+      "he": "הוזייל (שבט)",
+      "en": "Al-Huzayyil",
+      "district": 6
+    },
+    {
+      "id": 957,
+      "he": "עוקבי (בנו עוקבה) (שבט)",
+      "en": "Al-'Ukbi",
+      "district": 6
+    },
+    {
+      "id": 958,
+      "he": "אבו עבדון (שבט)",
+      "en": "Abu 'Abdun",
+      "district": 6
+    },
+    {
+      "id": 959,
+      "he": "אפיניש (שבט)",
+      "en": "Afaynish",
+      "district": 6
+    },
+    {
+      "id": 960,
+      "he": "אסד (שבט)",
+      "en": "Asad",
+      "district": 6
+    },
+    {
+      "id": 961,
+      "he": "אבו רוקייק (שבט)",
+      "en": "Abu Rukayyek",
+      "district": 6
+    },
+    {
+      "id": 962,
+      "he": "טובא-זנגרייה",
+      "en": "Tuba-Zangariyye",
+      "district": 2
+    },
+    {
+      "id": 963,
+      "he": "אעצם (שבט)",
+      "en": "A'sam",
+      "district": 6
+    },
+    {
+      "id": 964,
+      "he": "קודייראת א-צאנע (שבט)",
+      "en": "Kudayrat as-Sani'",
+      "district": 6
+    },
+    {
+      "id": 965,
+      "he": "אטרש (שבט)",
+      "en": "Atrash",
+      "district": 6
+    },
+    {
+      "id": 966,
+      "he": "אבו רובייעה (שבט)",
+      "en": "Abu Rubay'a",
+      "district": 6
+    },
+    {
+      "id": 967,
+      "he": "אבו ג'ווייעד (שבט)",
+      "en": "Abu Juway'ad",
+      "district": 6
+    },
+    {
+      "id": 968,
+      "he": "אבו קורינאת (שבט)",
+      "en": "Abu Kuraynat",
+      "district": 6
+    },
+    {
+      "id": 969,
+      "he": "עטאוונה (שבט)",
+      "en": "Al-'Atawina",
+      "district": 6
+    },
+    {
+      "id": 970,
+      "he": "תראבין א-צאנע (שבט)",
+      "en": "Tarabin as-Sani'",
+      "district": 6
+    },
+    {
+      "id": 972,
+      "he": "קוואעין (שבט)",
+      "en": "Kawa'in",
+      "district": 6
+    },
+    {
+      "id": 975,
+      "he": "זרזיר",
+      "en": "Zarzir",
+      "district": 2
+    },
+    {
+      "id": 976,
+      "he": "ג'נאביב (שבט)",
+      "en": "Janabib",
+      "district": 6
+    },
+    {
+      "id": 978,
+      "he": "כעביה-טבאש-חג'אג'רה",
+      "en": "Ka'abiyye-Tabbash-Hajajre",
+      "district": 2
+    },
+    {
+      "id": 986,
+      "he": "ח'ואלד (שבט)",
+      "en": "Khawalid / Al-Khawalid",
+      "district": 2
+    },
+    {
+      "id": 989,
+      "he": "סואעד (כמאנה) (שבט)",
+      "en": "Sawa'id (Al-Kammana)",
+      "district": 2
+    },
+    {
+      "id": 990,
+      "he": "ראס עלי",
+      "en": "Ras Ali",
+      "district": 3
+    },
+    {
+      "id": 993,
+      "he": "חמאם",
+      "en": "Hamam",
+      "district": 2
+    },
+    {
+      "id": 994,
+      "he": "מנשית זבדה",
+      "en": "Manshiyyet Zabda",
+      "district": 2
+    },
+    {
+      "id": 997,
+      "he": "רומת הייב",
+      "en": "Rumat Heib",
+      "district": 2
+    },
+    {
+      "id": 998,
+      "he": "ביר אל-מכסור",
+      "en": "Bir El-Maksur",
+      "district": 2
+    },
+    {
+      "id": 1015,
+      "he": "מבשרת ציון",
+      "en": "Mevasseret Ziyyon",
+      "district": 1
+    },
+    {
+      "id": 1020,
+      "he": "אור עקיבא",
+      "en": "Or Aqiva",
+      "district": 3
+    },
+    {
+      "id": 1024,
+      "he": "חרוצים",
+      "en": "Haruzim",
+      "district": 4
+    },
+    {
+      "id": 1031,
+      "he": "שדרות",
+      "en": "Sederot",
+      "district": 6
+    },
+    {
+      "id": 1034,
+      "he": "קריית מלאכי",
+      "en": "Qiryat Mal'akhi",
+      "district": 6
+    },
+    {
+      "id": 1041,
+      "he": "נצאצרה (שבט)",
+      "en": "An-Nasasira",
+      "district": 6
+    },
+    {
+      "id": 1042,
+      "he": "אבו עמאר (שבט)",
+      "en": "Abu 'Ammar",
+      "district": 6
+    },
+    {
+      "id": 1043,
+      "he": "גיזו",
+      "en": "Gizo",
+      "district": 1
+    },
+    {
+      "id": 1044,
+      "he": "יעף",
+      "en": "Ye'af",
+      "district": 4
+    },
+    {
+      "id": 1045,
+      "he": "שתולה",
+      "en": "Shetula",
+      "district": 2
+    },
+    {
+      "id": 1046,
+      "he": "אוהד",
+      "en": "Ohad",
+      "district": 6
+    },
+    {
+      "id": 1047,
+      "he": "חזון",
+      "en": "Hazon",
+      "district": 2
+    },
+    {
+      "id": 1050,
+      "he": "בית חשמונאי",
+      "en": "Bet Hashmonay",
+      "district": 4
+    },
+    {
+      "id": 1051,
+      "he": "תלמי אליהו",
+      "en": "Talme Eliyyahu",
+      "district": 6
+    },
+    {
+      "id": 1052,
+      "he": "קטורה",
+      "en": "Qetura",
+      "district": 6
+    },
+    {
+      "id": 1053,
+      "he": "עין חצבה",
+      "en": "En Hazeva",
+      "district": 6
+    },
+    {
+      "id": 1054,
+      "he": "תל שבע",
+      "en": "Tel Sheva",
+      "district": 6
+    },
+    {
+      "id": 1056,
+      "he": "עין כרם-בי\"ס חקלאי",
+      "en": "En Karem-B.S.Haqla'i",
+      "district": 1
+    },
+    {
+      "id": 1057,
+      "he": "נווה זוהר",
+      "en": "Newe Zohar",
+      "district": 6
+    },
+    {
+      "id": 1058,
+      "he": "שדה ניצן",
+      "en": "Sede Nizzan",
+      "district": 6
+    },
+    {
+      "id": 1059,
+      "he": "כסיפה",
+      "en": "Kuseife",
+      "district": 6
+    },
+    {
+      "id": 1060,
+      "he": "לקיה",
+      "en": "Laqye",
+      "district": 6
+    },
+    {
+      "id": 1061,
+      "he": "נוף הגליל",
+      "en": "Nof HaGalil",
+      "district": 2
+    },
+    {
+      "id": 1063,
+      "he": "מעלות-תרשיחא",
+      "en": "Ma'alot-Tarshiha",
+      "district": 2
+    },
+    {
+      "id": 1064,
+      "he": "אמירים",
+      "en": "Amirim",
+      "district": 2
+    },
+    {
+      "id": 1065,
+      "he": "זמרת",
+      "en": "Zimrat",
+      "district": 6
+    },
+    {
+      "id": 1066,
+      "he": "בני עי\"ש",
+      "en": "Bene Ayish",
+      "district": 4
+    },
+    {
+      "id": 1067,
+      "he": "דוב\"ב",
+      "en": "Dovev",
+      "district": 2
+    },
+    {
+      "id": 1068,
+      "he": "אדמית",
+      "en": "Adamit",
+      "district": 2
+    },
+    {
+      "id": 1069,
+      "he": "רם-און",
+      "en": "Ram-On",
+      "district": 2
+    },
+    {
+      "id": 1070,
+      "he": "אביעזר",
+      "en": "Avi'ezer",
+      "district": 1
+    },
+    {
+      "id": 1071,
+      "he": "נווה מיכאל",
+      "en": "Newe Mikha'el",
+      "district": 1
+    },
+    {
+      "id": 1072,
+      "he": "גן הדרום",
+      "en": "Gan HaDarom",
+      "district": 4
+    },
+    {
+      "id": 1076,
+      "he": "בית ברל",
+      "en": "Bet Berl",
+      "district": 4
+    },
+    {
+      "id": 1077,
+      "he": "גבעת שפירא",
+      "en": "Giv'at Shappira",
+      "district": 4
+    },
+    {
+      "id": 1079,
+      "he": "צפרירים",
+      "en": "Zafririm",
+      "district": 1
+    },
+    {
+      "id": 1080,
+      "he": "מבועים",
+      "en": "Mabbu'im",
+      "district": 6
+    },
+    {
+      "id": 1081,
+      "he": "אבן מנחם",
+      "en": "Even Menahem",
+      "district": 2
+    },
+    {
+      "id": 1082,
+      "he": "מעגלים",
+      "en": "Ma'galim",
+      "district": 6
+    },
+    {
+      "id": 1083,
+      "he": "תושייה",
+      "en": "Tushiyya",
+      "district": 6
+    },
+    {
+      "id": 1084,
+      "he": "בן שמן (כפר נוער)",
+      "en": "Ben Shemen(K.No'ar)",
+      "district": 4
+    },
+    {
+      "id": 1085,
+      "he": "כרם שלום",
+      "en": "Kerem Shalom",
+      "district": 6
+    },
+    {
+      "id": 1094,
+      "he": "כרם ביבנה (ישיבה)",
+      "en": "Kerem Beyavne",
+      "district": 4
+    },
+    {
+      "id": 1095,
+      "he": "כפר מימון",
+      "en": "Kefar Maymon",
+      "district": 6
+    },
+    {
+      "id": 1098,
+      "he": "מרכז שפירא",
+      "en": "Merkaz Shappira",
+      "district": 6
+    },
+    {
+      "id": 1102,
+      "he": "צוקי ים",
+      "en": "Zuqi Yam",
+      "district": 4
+    },
+    {
+      "id": 1103,
+      "he": "גני הדר",
+      "en": "Ganne Hadar",
+      "district": 4
+    },
+    {
+      "id": 1104,
+      "he": "פורייה - כפר עבודה",
+      "en": "Poriyya-Kefar Avoda",
+      "district": 2
+    },
+    {
+      "id": 1105,
+      "he": "פורייה - נווה עובד",
+      "en": "Poriyya-Newe Oved",
+      "district": 2
+    },
+    {
+      "id": 1108,
+      "he": "אומן",
+      "en": "Omen",
+      "district": 2
+    },
+    {
+      "id": 1110,
+      "he": "חבר",
+      "en": "Hever",
+      "district": 2
+    },
+    {
+      "id": 1112,
+      "he": "יודפת",
+      "en": "Yodefat",
+      "district": 2
+    },
+    {
+      "id": 1113,
+      "he": "צור הדסה",
+      "en": "Zur Hadassa",
+      "district": 1
+    },
+    {
+      "id": 1114,
+      "he": "שריגים (לי-און)",
+      "en": "Sarigim (Li-On)",
+      "district": 1
+    },
+    {
+      "id": 1115,
+      "he": "אביבים",
+      "en": "Avivim",
+      "district": 2
+    },
+    {
+      "id": 1123,
+      "he": "אדרת",
+      "en": "Adderet",
+      "district": 1
+    },
+    {
+      "id": 1124,
+      "he": "נאות הכיכר",
+      "en": "Ne'ot HaKikkar",
+      "district": 6
+    },
+    {
+      "id": 1125,
+      "he": "אלמגור",
+      "en": "Almagor",
+      "district": 2
+    },
+    {
+      "id": 1126,
+      "he": "אילות",
+      "en": "Elot",
+      "district": 6
+    },
+    {
+      "id": 1127,
+      "he": "מעלה גלבוע",
+      "en": "Ma'ale Gilboa",
+      "district": 2
+    },
+    {
+      "id": 1128,
+      "he": "מי עמי",
+      "en": "Me Ammi",
+      "district": 3
+    },
+    {
+      "id": 1129,
+      "he": "גרופית",
+      "en": "Gerofit",
+      "district": 6
+    },
+    {
+      "id": 1130,
+      "he": "כפר רוזנואלד (זרעית)",
+      "en": "Kefar Rozenwald(Zarit)",
+      "district": 2
+    },
+    {
+      "id": 1132,
+      "he": "שניר",
+      "en": "Senir",
+      "district": 2
+    },
+    {
+      "id": 1133,
+      "he": "ורדון",
+      "en": "Wardon",
+      "district": 6
+    },
+    {
+      "id": 1134,
+      "he": "יד השמונה",
+      "en": "Yad HaShemona",
+      "district": 1
+    },
+    {
+      "id": 1136,
+      "he": "צוחר",
+      "en": "Zohar",
+      "district": 6
+    },
+    {
+      "id": 1137,
+      "he": "קריית יערים",
+      "en": "Qiryat Ye'arim",
+      "district": 1
+    },
+    {
+      "id": 1138,
+      "he": "יעד",
+      "en": "Ya'ad",
+      "district": 2
+    },
+    {
+      "id": 1139,
+      "he": "כרמיאל",
+      "en": "Karmi'el",
+      "district": 2
+    },
+    {
+      "id": 1140,
+      "he": "מדרשת בן גוריון",
+      "en": "Midreshet Ben Gurion",
+      "district": 6
+    },
+    {
+      "id": 1141,
+      "he": "מבוא מודיעים",
+      "en": "Mevo Modi'im",
+      "district": 4
+    },
+    {
+      "id": 1143,
+      "he": "נס עמים",
+      "en": "Nes Ammim",
+      "district": 2
+    },
+    {
+      "id": 1144,
+      "he": "ידידה",
+      "en": "Yedida",
+      "district": 1
+    },
+    {
+      "id": 1145,
+      "he": "אלומה",
+      "en": "Alumma",
+      "district": 6
+    },
+    {
+      "id": 1146,
+      "he": "עלומים",
+      "en": "Alumim",
+      "district": 6
+    },
+    {
+      "id": 1147,
+      "he": "נטועה",
+      "en": "Netu'a",
+      "district": 2
+    },
+    {
+      "id": 1148,
+      "he": "צור נתן",
+      "en": "Zur Natan",
+      "district": 4
+    },
+    {
+      "id": 1149,
+      "he": "עזר",
+      "en": "Ezer",
+      "district": 6
+    },
+    {
+      "id": 1150,
+      "he": "צופר",
+      "en": "Zofar",
+      "district": 6
+    },
+    {
+      "id": 1151,
+      "he": "פארן",
+      "en": "Paran",
+      "district": 6
+    },
+    {
+      "id": 1152,
+      "he": "אשלים",
+      "en": "Ashalim",
+      "district": 6
+    },
+    {
+      "id": 1153,
+      "he": "כישור",
+      "en": "Kishor",
+      "district": 2
+    },
+    {
+      "id": 1154,
+      "he": "מיטל",
+      "en": "Metal",
+      "district": 2
+    },
+    {
+      "id": 1155,
+      "he": "מגן שאול",
+      "en": "Magen Sha'ul",
+      "district": 2
+    },
+    {
+      "id": 1156,
+      "he": "סמר",
+      "en": "Samar",
+      "district": 6
+    },
+    {
+      "id": 1157,
+      "he": "אחווה",
+      "en": "Ahawa",
+      "district": 6
+    },
+    {
+      "id": 1158,
+      "he": "יהל",
+      "en": "Yahel",
+      "district": 6
+    },
+    {
+      "id": 1160,
+      "he": "שכניה",
+      "en": "Shekhanya",
+      "district": 2
+    },
+    {
+      "id": 1161,
+      "he": "רהט",
+      "en": "Rahat",
+      "district": 6
+    },
+    {
+      "id": 1162,
+      "he": "בית רימון",
+      "en": "Bet Rimmon",
+      "district": 2
+    },
+    {
+      "id": 1163,
+      "he": "מורן",
+      "en": "Moran",
+      "district": 2
+    },
+    {
+      "id": 1165,
+      "he": "שילת",
+      "en": "Shilat",
+      "district": 4
+    },
+    {
+      "id": 1166,
+      "he": "כפר רות",
+      "en": "Kefar Rut",
+      "district": 4
+    },
+    {
+      "id": 1167,
+      "he": "קיסריה",
+      "en": "Qesaryya",
+      "district": 3
+    },
+    {
+      "id": 1169,
+      "he": "הוואשלה (שבט)",
+      "en": "Al-Hawashila",
+      "district": 6
+    },
+    {
+      "id": 1170,
+      "he": "סייד (שבט)",
+      "en": "Sayyid",
+      "district": 6
+    },
+    {
+      "id": 1171,
+      "he": "לוטם",
+      "en": "Lotem",
+      "district": 2
+    },
+    {
+      "id": 1172,
+      "he": "תובל",
+      "en": "Tuval",
+      "district": 2
+    },
+    {
+      "id": 1173,
+      "he": "לפידות",
+      "en": "Lappidot",
+      "district": 2
+    },
+    {
+      "id": 1174,
+      "he": "מנוף",
+      "en": "Manof",
+      "district": 2
+    },
+    {
+      "id": 1175,
+      "he": "עידן",
+      "en": "Iddan",
+      "district": 6
+    },
+    {
+      "id": 1176,
+      "he": "ספיר",
+      "en": "Sappir",
+      "district": 6
+    },
+    {
+      "id": 1177,
+      "he": "טללים",
+      "en": "Telalim",
+      "district": 6
+    },
+    {
+      "id": 1178,
+      "he": "מורשת",
+      "en": "Moreshet",
+      "district": 2
+    },
+    {
+      "id": 1179,
+      "he": "קורנית",
+      "en": "Qoranit",
+      "district": 2
+    },
+    {
+      "id": 1180,
+      "he": "צביה",
+      "en": "Zviyya",
+      "district": 2
+    },
+    {
+      "id": 1181,
+      "he": "טל-אל",
+      "en": "Tal-El",
+      "district": 2
+    },
+    {
+      "id": 1182,
+      "he": "אלון הגליל",
+      "en": "Allon HaGalil",
+      "district": 2
+    },
+    {
+      "id": 1183,
+      "he": "כליל",
+      "en": "Kelil",
+      "district": 2
+    },
+    {
+      "id": 1184,
+      "he": "מתת",
+      "en": "Mattat",
+      "district": 2
+    },
+    {
+      "id": 1185,
+      "he": "פלך",
+      "en": "Pelekh",
+      "district": 2
+    },
+    {
+      "id": 1186,
+      "he": "הושעיה",
+      "en": "Hosha'aya",
+      "district": 2
+    },
+    {
+      "id": 1188,
+      "he": "אשחר",
+      "en": "Eshhar",
+      "district": 2
+    },
+    {
+      "id": 1190,
+      "he": "מצפה נטופה",
+      "en": "Mizpe Netofa",
+      "district": 2
+    },
+    {
+      "id": 1191,
+      "he": "בר יוחאי",
+      "en": "Bar Yohay",
+      "district": 2
+    },
+    {
+      "id": 1192,
+      "he": "ערערה-בנגב",
+      "en": "Ar'ara-BaNegev",
+      "district": 6
+    },
+    {
+      "id": 1195,
+      "he": "ניצנה (קהילת חינוך)",
+      "en": "Nizzana (Qehilat Hinuh)",
+      "district": 6
+    },
+    {
+      "id": 1196,
+      "he": "מחנה יתיר",
+      "en": "Mahane Yattir",
+      "district": 6
+    },
+    {
+      "id": 1197,
+      "he": "נאות סמדר",
+      "en": "Ne'ot Smadar",
+      "district": 6
+    },
+    {
+      "id": 1198,
+      "he": "כרמים",
+      "en": "Keramim",
+      "district": 6
+    },
+    {
+      "id": 1199,
+      "he": "עדי",
+      "en": "Adi",
+      "district": 2
+    },
+    {
+      "id": 1200,
+      "he": "מודיעין-מכבים-רעות",
+      "en": "Modi'in-Makkabbim-Re'ut",
+      "district": 4
+    },
+    {
+      "id": 1201,
+      "he": "כמון",
+      "en": "Kammon",
+      "district": 2
+    },
+    {
+      "id": 1202,
+      "he": "מכמנים",
+      "en": "Mikhmannim",
+      "district": 2
+    },
+    {
+      "id": 1203,
+      "he": "הררית",
+      "en": "Hararit",
+      "district": 2
+    },
+    {
+      "id": 1204,
+      "he": "גילון",
+      "en": "Gilon",
+      "district": 2
+    },
+    {
+      "id": 1205,
+      "he": "מנות",
+      "en": "Manot",
+      "district": 2
+    },
+    {
+      "id": 1206,
+      "he": "גיתה",
+      "en": "Gitta",
+      "district": 2
+    },
+    {
+      "id": 1207,
+      "he": "לבון",
+      "en": "Lavon",
+      "district": 2
+    },
+    {
+      "id": 1208,
+      "he": "הילה",
+      "en": "Hilla",
+      "district": 2
+    },
+    {
+      "id": 1209,
+      "he": "חרשים",
+      "en": "Harashim",
+      "district": 2
+    },
+    {
+      "id": 1210,
+      "he": "כחל",
+      "en": "Kahal",
+      "district": 2
+    },
+    {
+      "id": 1211,
+      "he": "קדרים",
+      "en": "Qaddarim",
+      "district": 2
+    },
+    {
+      "id": 1212,
+      "he": "עמוקה",
+      "en": "Amuqqa",
+      "district": 2
+    },
+    {
+      "id": 1213,
+      "he": "צבעון",
+      "en": "Ziv'on",
+      "district": 2
+    },
+    {
+      "id": 1214,
+      "he": "טפחות",
+      "en": "Tefahot",
+      "district": 2
+    },
+    {
+      "id": 1219,
+      "he": "גורנות הגליל",
+      "en": "Gornot HaGalil",
+      "district": 2
+    },
+    {
+      "id": 1220,
+      "he": "אבירים",
+      "en": "Abbirim",
+      "district": 2
+    },
+    {
+      "id": 1221,
+      "he": "צורית",
+      "en": "Zurit",
+      "district": 2
+    },
+    {
+      "id": 1222,
+      "he": "מצפה אבי\"ב",
+      "en": "Mizpe Aviv",
+      "district": 2
+    },
+    {
+      "id": 1223,
+      "he": "שדי אברהם",
+      "en": "Sede Avraham",
+      "district": 6
+    },
+    {
+      "id": 1224,
+      "he": "כוכב יאיר",
+      "en": "Kokhav Ya'ir",
+      "district": 4
+    },
+    {
+      "id": 1225,
+      "he": "רביד",
+      "en": "Ravid",
+      "district": 2
+    },
+    {
+      "id": 1226,
+      "he": "יובלים",
+      "en": "Yuvallim",
+      "district": 2
+    },
+    {
+      "id": 1227,
+      "he": "יתד",
+      "en": "Yated",
+      "district": 6
+    },
+    {
+      "id": 1228,
+      "he": "רקפת",
+      "en": "Raqqefet",
+      "district": 2
+    },
+    {
+      "id": 1229,
+      "he": "כלנית",
+      "en": "Kallanit",
+      "district": 2
+    },
+    {
+      "id": 1230,
+      "he": "לבנים",
+      "en": "Livnim",
+      "district": 2
+    },
+    {
+      "id": 1231,
+      "he": "פרי גן",
+      "en": "Peri Gan",
+      "district": 6
+    },
+    {
+      "id": 1232,
+      "he": "יבול",
+      "en": "Yevul",
+      "district": 6
+    },
+    {
+      "id": 1233,
+      "he": "שקף",
+      "en": "Sheqef",
+      "district": 6
+    },
+    {
+      "id": 1234,
+      "he": "קבועה (שבט)",
+      "en": "Kabbu'a",
+      "district": 6
+    },
+    {
+      "id": 1235,
+      "he": "שורשים",
+      "en": "Shorashim",
+      "district": 2
+    },
+    {
+      "id": 1236,
+      "he": "נירית",
+      "en": "Nirit",
+      "district": 4
+    },
+    {
+      "id": 1237,
+      "he": "תלמי יוסף",
+      "en": "Talme Yosef",
+      "district": 6
+    },
+    {
+      "id": 1238,
+      "he": "סופה",
+      "en": "Sufa",
+      "district": 6
+    },
+    {
+      "id": 1239,
+      "he": "חולית",
+      "en": "Holit",
+      "district": 6
+    },
+    {
+      "id": 1240,
+      "he": "עין הבשור",
+      "en": "En HaBesor",
+      "district": 6
+    },
+    {
+      "id": 1241,
+      "he": "דקל",
+      "en": "Deqel",
+      "district": 6
+    },
+    {
+      "id": 1242,
+      "he": "נתיב העשרה",
+      "en": "Netiv HaAsara",
+      "district": 6
+    },
+    {
+      "id": 1243,
+      "he": "קציר",
+      "en": "Qazir",
+      "district": 3
+    },
+    {
+      "id": 1244,
+      "he": "תמרת",
+      "en": "Timrat",
+      "district": 2
+    },
+    {
+      "id": 1245,
+      "he": "סלמה",
+      "en": "Sallama",
+      "district": 2
+    },
+    {
+      "id": 1246,
+      "he": "עראמשה",
+      "en": "Aramsha",
+      "district": 2
+    },
+    {
+      "id": 1247,
+      "he": "חריש",
+      "en": "Harish",
+      "district": 3
+    },
+    {
+      "id": 1248,
+      "he": "אליפז",
+      "en": "Elifaz",
+      "district": 6
+    },
+    {
+      "id": 1249,
+      "he": "הרדוף",
+      "en": "Harduf",
+      "district": 2
+    },
+    {
+      "id": 1251,
+      "he": "עין תמר",
+      "en": "En Tamar",
+      "district": 6
+    },
+    {
+      "id": 1252,
+      "he": "כורזים",
+      "en": "Korazim",
+      "district": 2
+    },
+    {
+      "id": 1253,
+      "he": "אמנון",
+      "en": "Amnun",
+      "district": 2
+    },
+    {
+      "id": 1254,
+      "he": "נטף",
+      "en": "Nataf",
+      "district": 1
+    },
+    {
+      "id": 1255,
+      "he": "לוטן",
+      "en": "Lotan",
+      "district": 6
+    },
+    {
+      "id": 1256,
+      "he": "אשרת",
+      "en": "Asherat",
+      "district": 2
+    },
+    {
+      "id": 1257,
+      "he": "חנתון",
+      "en": "Hannaton",
+      "district": 2
+    },
+    {
+      "id": 1258,
+      "he": "מסד",
+      "en": "Massad",
+      "district": 2
+    },
+    {
+      "id": 1259,
+      "he": "נווה שלום",
+      "en": "Newe Shalom",
+      "district": 1
+    },
+    {
+      "id": 1260,
+      "he": "רתמים",
+      "en": "Retamim",
+      "district": 6
+    },
+    {
+      "id": 1261,
+      "he": "הר עמשא",
+      "en": "Har Amasa",
+      "district": 6
+    },
+    {
+      "id": 1262,
+      "he": "צוקים",
+      "en": "Zuqim",
+      "district": 6
+    },
+    {
+      "id": 1263,
+      "he": "כפר ורדים",
+      "en": "Kefar Weradim",
+      "district": 2
+    },
+    {
+      "id": 1264,
+      "he": "כרמי יוסף",
+      "en": "Karme Yosef",
+      "district": 4
+    },
+    {
+      "id": 1265,
+      "he": "שומרייה",
+      "en": "Shomeriyya",
+      "district": 6
+    },
+    {
+      "id": 1266,
+      "he": "שחרות",
+      "en": "Shaharut",
+      "district": 6
+    },
+    {
+      "id": 1268,
+      "he": "מיתר",
+      "en": "Metar",
+      "district": 6
+    },
+    {
+      "id": 1271,
+      "he": "להבים",
+      "en": "Lehavim",
+      "district": 6
+    },
+    {
+      "id": 1272,
+      "he": "חלוץ",
+      "en": "Haluz",
+      "district": 2
+    },
+    {
+      "id": 1274,
+      "he": "גן נר",
+      "en": "Gan Ner",
+      "district": 2
+    },
+    {
+      "id": 1275,
+      "he": "אבטליון",
+      "en": "Avtalyon",
+      "district": 2
+    },
+    {
+      "id": 1276,
+      "he": "אשבל",
+      "en": "Eshbal",
+      "district": 2
+    },
+    {
+      "id": 1278,
+      "he": "באר מילכה",
+      "en": "Be'er Milka",
+      "district": 6
+    },
+    {
+      "id": 1279,
+      "he": "נווה חריף",
+      "en": "Newe Harif",
+      "district": 6
+    },
+    {
+      "id": 1280,
+      "he": "ניצני סיני",
+      "en": "Nizzane Sinay",
+      "district": 6
+    },
+    {
+      "id": 1282,
+      "he": "מירב",
+      "en": "Merav",
+      "district": 2
+    },
+    {
+      "id": 1283,
+      "he": "תל תאומים",
+      "en": "Tel Te'omim",
+      "district": 2
+    },
+    {
+      "id": 1284,
+      "he": "נופית",
+      "en": "Nofit",
+      "district": 3
+    },
+    {
+      "id": 1285,
+      "he": "כרכום",
+      "en": "Karkom",
+      "district": 2
+    },
+    {
+      "id": 1286,
+      "he": "שגב-שלום",
+      "en": "Segev-Shalom",
+      "district": 6
+    },
+    {
+      "id": 1287,
+      "he": "שני",
+      "en": "Shani",
+      "district": 6
+    },
+    {
+      "id": 1288,
+      "he": "גבעת אלה",
+      "en": "Giv'at Ela",
+      "district": 2
+    },
+    {
+      "id": 1290,
+      "he": "זמר",
+      "en": "Zemer",
+      "district": 4
+    },
+    {
+      "id": 1291,
+      "he": "כמהין",
+      "en": "Kemehin",
+      "district": 6
+    },
+    {
+      "id": 1292,
+      "he": "ג'דיידה-מכר",
+      "en": "Judeide-Maker",
+      "district": 2
+    },
+    {
+      "id": 1293,
+      "he": "גבעת אבני",
+      "en": "Giv'at Avni",
+      "district": 2
+    },
+    {
+      "id": 1294,
+      "he": "אור הגנוז",
+      "en": "Or HaGanuz",
+      "district": 2
+    },
+    {
+      "id": 1295,
+      "he": "יאנוח-ג'ת",
+      "en": "Yanuh-Jat",
+      "district": 2
+    },
+    {
+      "id": 1296,
+      "he": "כסרא-סמיע",
+      "en": "Kisra-Sumei",
+      "district": 2
+    },
+    {
+      "id": 1297,
+      "he": "כפר חנניה",
+      "en": "Kefar Hananya",
+      "district": 2
+    },
+    {
+      "id": 1303,
+      "he": "חורה",
+      "en": "Hura",
+      "district": 6
+    },
+    {
+      "id": 1304,
+      "he": "שוהם",
+      "en": "Shoham",
+      "district": 4
+    },
+    {
+      "id": 1309,
+      "he": "אלעד",
+      "en": "El'ad",
+      "district": 4
+    },
+    {
+      "id": 1310,
+      "he": "לפיד",
+      "en": "Lappid",
+      "district": 4
+    },
+    {
+      "id": 1311,
+      "he": "אבשלום",
+      "en": "Avshalom",
+      "district": 6
+    },
+    {
+      "id": 1313,
+      "he": "פורייה עילית",
+      "en": "Poriyya Illit",
+      "district": 2
+    },
+    {
+      "id": 1314,
+      "he": "נווה זיו",
+      "en": "Newe Ziv",
+      "district": 2
+    },
+    {
+      "id": 1315,
+      "he": "מתן",
+      "en": "Mattan",
+      "district": 4
+    },
+    {
+      "id": 1316,
+      "he": "אל -עריאן",
+      "en": "Al-Aryan",
+      "district": 3
+    },
+    {
+      "id": 1317,
+      "he": "דמיידה",
+      "en": "Demeide",
+      "district": 2
+    },
+    {
+      "id": 1318,
+      "he": "מבואות ים",
+      "en": "Mevo'ot Yam",
+      "district": 4
+    },
+    {
+      "id": 1319,
+      "he": "בת חפר",
+      "en": "Bat Hefer",
+      "district": 4
+    },
+    {
+      "id": 1320,
+      "he": "עין חוד",
+      "en": "Ein Hod",
+      "district": 3
+    },
+    {
+      "id": 1321,
+      "he": "ח'ואלד",
+      "en": "Khawaled",
+      "district": 3
+    },
+    {
+      "id": 1322,
+      "he": "הודיות",
+      "en": "Hodayot",
+      "district": 2
+    },
+    {
+      "id": 1323,
+      "he": "בת הדר",
+      "en": "Bat Hadar",
+      "district": 6
+    },
+    {
+      "id": 1324,
+      "he": "ארסוף",
+      "en": "Arsuf",
+      "district": 4
+    },
+    {
+      "id": 1325,
+      "he": "כפר זוהרים",
+      "en": "Kefar Zoharim",
+      "district": 1
+    },
+    {
+      "id": 1326,
+      "he": "בסמ\"ה",
+      "en": "Basma",
+      "district": 3
+    },
+    {
+      "id": 1327,
+      "he": "מעלה עירון",
+      "en": "Ma'ale Iron",
+      "district": 3
+    },
+    {
+      "id": 1330,
+      "he": "אחוזת ברק",
+      "en": "Ahuzzat Baraq",
+      "district": 2
+    },
+    {
+      "id": 1331,
+      "he": "כמאנה",
+      "en": "Kamane",
+      "district": 2
+    },
+    {
+      "id": 1332,
+      "he": "חוסנייה",
+      "en": "Hussniyya",
+      "district": 2
+    },
+    {
+      "id": 1333,
+      "he": "נוף איילון",
+      "en": "Nof Ayyalon",
+      "district": 4
+    },
+    {
+      "id": 1334,
+      "he": "ראס אל-עין",
+      "en": "Ras Al-Ein",
+      "district": 2
+    },
+    {
+      "id": 1335,
+      "he": "ערב אל נעים",
+      "en": "Arab Al Naim",
+      "district": 2
+    },
+    {
+      "id": 1336,
+      "he": "אירוס",
+      "en": "Irus",
+      "district": 4
+    },
+    {
+      "id": 1337,
+      "he": "שמשית",
+      "en": "Shimshit",
+      "district": 2
+    },
+    {
+      "id": 1338,
+      "he": "כדיתה",
+      "en": "Kaddita",
+      "district": 2
+    },
+    {
+      "id": 1339,
+      "he": "אל -עזי",
+      "en": "Al-Azy",
+      "district": 6
+    },
+    {
+      "id": 1340,
+      "he": "מרחב עם",
+      "en": "Merhav Am",
+      "district": 6
+    },
+    {
+      "id": 1341,
+      "he": "רוח מדבר",
+      "en": "Ruah Midbar",
+      "district": 6
+    },
+    {
+      "id": 1342,
+      "he": "אבו קורינאת (יישוב)",
+      "en": "Abu Qureinat",
+      "district": 6
+    },
+    {
+      "id": 1343,
+      "he": "מכחול",
+      "en": "Makchul",
+      "district": 6
+    },
+    {
+      "id": 1344,
+      "he": "גבעות בר",
+      "en": "Geva'ot Bar",
+      "district": 6
+    },
+    {
+      "id": 1345,
+      "he": "צור יצחק",
+      "en": "Zur Yizhaq",
+      "district": 4
+    },
+    {
+      "id": 1346,
+      "he": "תרבין א-צאנע (יישוב)*",
+      "en": "Tarabin As-Sani",
+      "district": 6
+    },
+    {
+      "id": 1347,
+      "he": "קצר א-סר",
+      "en": "Qasr A-Sir",
+      "district": 6
+    },
+    {
+      "id": 1348,
+      "he": "ביר הדאג'",
+      "en": "Bir Hadage",
+      "district": 6
+    },
+    {
+      "id": 1349,
+      "he": "דריג'את",
+      "en": "Derig'at",
+      "district": 6
+    },
+    {
+      "id": 1358,
+      "he": "אום בטין",
+      "en": "Umm Batin",
+      "district": 6
+    },
+    {
+      "id": 1359,
+      "he": "אל סייד",
+      "en": "Al Sayyid",
+      "district": 6
+    },
+    {
+      "id": 1360,
+      "he": "סעוה",
+      "en": "Sa'Wa",
+      "district": 6
+    },
+    {
+      "id": 1361,
+      "he": "בת חן",
+      "en": "Bat Hen",
+      "district": 4
+    },
+    {
+      "id": 1362,
+      "he": "גבעות עדן",
+      "en": "Giv'ot Eden",
+      "district": 1
+    },
+    {
+      "id": 1363,
+      "he": "בני נצרים",
+      "en": "Bne Netsarim",
+      "district": 6
+    },
+    {
+      "id": 1364,
+      "he": "שלומית",
+      "en": "Shlomit",
+      "district": 6
+    },
+    {
+      "id": 1365,
+      "he": "אליאב",
+      "en": "Eliav",
+      "district": 6
+    },
+    {
+      "id": 1366,
+      "he": "נווה",
+      "en": "Nave",
+      "district": 6
+    },
+    {
+      "id": 1367,
+      "he": "כחלה",
+      "en": "Kochlea",
+      "district": 6
+    },
+    {
+      "id": 1368,
+      "he": "בני דקלים",
+      "en": "Bne Dkalim",
+      "district": 6
+    },
+    {
+      "id": 1369,
+      "he": "נטע",
+      "en": "Neta",
+      "district": 6
+    },
+    {
+      "id": 1370,
+      "he": "מצפה אילן",
+      "en": "Mitspe Ilan",
+      "district": 3
+    },
+    {
+      "id": 1371,
+      "he": "גני טל",
+      "en": "Ganne Tal",
+      "district": 4
+    },
+    {
+      "id": 1372,
+      "he": "נצר חזני",
+      "en": "Nezer Hazzani",
+      "district": 4
+    },
+    {
+      "id": 1374,
+      "he": "כרמי קטיף",
+      "en": "Karme Katif",
+      "district": 6
+    },
+    {
+      "id": 1375,
+      "he": "אבו תלול",
+      "en": "Abu Tulul",
+      "district": 6
+    },
+    {
+      "id": 1376,
+      "he": "באר גנים",
+      "en": "Be'er Gannim",
+      "district": 6
+    },
+    {
+      "id": 1377,
+      "he": "שבי דרום",
+      "en": "Shave Darom",
+      "district": 6
+    },
+    {
+      "id": 1378,
+      "he": "שיזף",
+      "en": "Shezaf",
+      "district": 6
+    },
+    {
+      "id": 1419,
+      "he": "ניצן ב'",
+      "en": "Nizzan B",
+      "district": 6
+    },
+    {
+      "id": 2002,
+      "he": "תנובות",
+      "en": "Tenuvot",
+      "district": 4
+    },
+    {
+      "id": 2003,
+      "he": "תלמי אלעזר",
+      "en": "Talme El'azar",
+      "district": 3
+    },
+    {
+      "id": 2006,
+      "he": "כנות",
+      "en": "Kannot",
+      "district": 6
+    },
+    {
+      "id": 2008,
+      "he": "שדה יצחק",
+      "en": "Sede Yizhaq",
+      "district": 3
+    },
+    {
+      "id": 2009,
+      "he": "יובל",
+      "en": "Yuval",
+      "district": 2
+    },
+    {
+      "id": 2010,
+      "he": "כפר בן נון",
+      "en": "Kefar Bin Nun",
+      "district": 4
+    },
+    {
+      "id": 2011,
+      "he": "ינון",
+      "en": "Yinnon",
+      "district": 6
+    },
+    {
+      "id": 2012,
+      "he": "אורות",
+      "en": "Orot",
+      "district": 6
+    },
+    {
+      "id": 2013,
+      "he": "בן שמן (מושב)",
+      "en": "Ben Shemen (Moshav)",
+      "district": 4
+    },
+    {
+      "id": 2014,
+      "he": "גבעולים",
+      "en": "Giv'olim",
+      "district": 6
+    },
+    {
+      "id": 2015,
+      "he": "שדי חמד",
+      "en": "Sede Hemed",
+      "district": 4
+    },
+    {
+      "id": 2016,
+      "he": "רוויה",
+      "en": "Rewaya",
+      "district": 2
+    },
+    {
+      "id": 2018,
+      "he": "גבעת חיים (איחוד)",
+      "en": "Giv'at Hayyim (Ihud)",
+      "district": 4
+    },
+    {
+      "id": 2021,
+      "he": "אשל הנשיא",
+      "en": "Eshel HaNasi",
+      "district": 6
+    },
+    {
+      "id": 2023,
+      "he": "להב",
+      "en": "Lahav",
+      "district": 6
+    },
+    {
+      "id": 2024,
+      "he": "אום אל-קוטוף",
+      "en": "Umm Al-Qutuf",
+      "district": 3
+    },
+    {
+      "id": 2026,
+      "he": "ירדנה",
+      "en": "Yardena",
+      "district": 2
+    },
+    {
+      "id": 2029,
+      "he": "מדרך עוז",
+      "en": "Midrakh Oz",
+      "district": 2
+    },
+    {
+      "id": 2030,
+      "he": "מנוחה",
+      "en": "Menuha",
+      "district": 6
+    },
+    {
+      "id": 2033,
+      "he": "בית חלקיה",
+      "en": "Bet Hilqiyya",
+      "district": 4
+    },
+    {
+      "id": 2034,
+      "he": "חצור הגלילית",
+      "en": "Hazor HaGelilit",
+      "district": 2
+    },
+    {
+      "id": 2035,
+      "he": "עדנים",
+      "en": "Adanim",
+      "district": 4
+    },
+    {
+      "id": 2038,
+      "he": "ברקת",
+      "en": "Bareqet",
+      "district": 4
+    },
+    {
+      "id": 2039,
+      "he": "קריית יערים (מוסד)",
+      "en": "Qiryat Ye'arim(Institute)",
+      "district": 1
+    },
+    {
+      "id": 2042,
+      "he": "עין גדי",
+      "en": "En Gedi",
+      "district": 6
+    },
+    {
+      "id": 2043,
+      "he": "בחן",
+      "en": "Bahan",
+      "district": 4
+    },
+    {
+      "id": 2044,
+      "he": "מלילות",
+      "en": "Melilot",
+      "district": 6
+    },
+    {
+      "id": 2045,
+      "he": "נחלה",
+      "en": "Nahala",
+      "district": 6
+    },
+    {
+      "id": 2046,
+      "he": "סגולה",
+      "en": "Segulla",
+      "district": 6
+    },
+    {
+      "id": 2047,
+      "he": "ניר משה",
+      "en": "Nir Moshe",
+      "district": 6
+    },
+    {
+      "id": 2048,
+      "he": "ניר עקיבא",
+      "en": "Nir Aqiva",
+      "district": 6
+    },
+    {
+      "id": 2049,
+      "he": "שדה צבי",
+      "en": "Sede Zevi",
+      "district": 6
+    },
+    {
+      "id": 2050,
+      "he": "תלמי ביל\"ו",
+      "en": "Talme Bilu",
+      "district": 6
+    },
+    {
+      "id": 2051,
+      "he": "רווחה",
+      "en": "Rewaha",
+      "district": 6
+    },
+    {
+      "id": 2052,
+      "he": "אביטל",
+      "en": "Avital",
+      "district": 2
+    },
+    {
+      "id": 2053,
+      "he": "פרזון",
+      "en": "Perazon",
+      "district": 2
+    },
+    {
+      "id": 2054,
+      "he": "מיטב",
+      "en": "Metav",
+      "district": 2
+    },
+    {
+      "id": 2055,
+      "he": "מאור",
+      "en": "Ma'or",
+      "district": 3
+    },
+    {
+      "id": 2057,
+      "he": "שדי תרומות",
+      "en": "Sede Terumot",
+      "district": 2
+    },
+    {
+      "id": 2059,
+      "he": "פעמי תש\"ז",
+      "en": "Pa'ame Tashaz",
+      "district": 6
+    },
+    {
+      "id": 2060,
+      "he": "ברוש",
+      "en": "Berosh",
+      "district": 6
+    },
+    {
+      "id": 2061,
+      "he": "תדהר",
+      "en": "Tidhar",
+      "district": 6
+    },
+    {
+      "id": 2062,
+      "he": "תאשור",
+      "en": "Te'ashur",
+      "district": 6
+    },
+    {
+      "id": 2063,
+      "he": "דישון",
+      "en": "Dishon",
+      "district": 2
+    },
+    {
+      "id": 2064,
+      "he": "זרועה",
+      "en": "Zeru'a",
+      "district": 6
+    },
+    {
+      "id": 2100,
+      "he": "טירת כרמל",
+      "en": "Tirat Karmel",
+      "district": 3
+    },
+    {
+      "id": 2200,
+      "he": "דימונה",
+      "en": "Dimona",
+      "district": 6
+    },
+    {
+      "id": 2300,
+      "he": "קריית טבעון",
+      "en": "Qiryat Tiv'on",
+      "district": 3
+    },
+    {
+      "id": 2400,
+      "he": "אור יהודה",
+      "en": "Or Yehuda",
+      "district": 5
+    },
+    {
+      "id": 2500,
+      "he": "נשר",
+      "en": "Nesher",
+      "district": 3
+    },
+    {
+      "id": 2530,
+      "he": "באר יעקב",
+      "en": "Be'er Ya'aqov",
+      "district": 4
+    },
+    {
+      "id": 2550,
+      "he": "גדרה",
+      "en": "Gedera",
+      "district": 4
+    },
+    {
+      "id": 2560,
+      "he": "ערד",
+      "en": "Arad",
+      "district": 6
+    },
+    {
+      "id": 2600,
+      "he": "אילת",
+      "en": "Elat",
+      "district": 6
+    },
+    {
+      "id": 2610,
+      "he": "בית שמש",
+      "en": "Bet Shemesh",
+      "district": 1
+    },
+    {
+      "id": 2620,
+      "he": "קריית אונו",
+      "en": "Qiryat Ono",
+      "district": 5
+    },
+    {
+      "id": 2630,
+      "he": "קריית גת",
+      "en": "Qiryat Gat",
+      "district": 6
+    },
+    {
+      "id": 2640,
+      "he": "ראש העין",
+      "en": "Rosh HaAyin",
+      "district": 4
+    },
+    {
+      "id": 2650,
+      "he": "רמת השרון",
+      "en": "Ramat HaSharon",
+      "district": 5
+    },
+    {
+      "id": 2660,
+      "he": "יבנה",
+      "en": "Yavne",
+      "district": 4
+    },
+    {
+      "id": 2710,
+      "he": "אום אל-פחם",
+      "en": "Umm al-Fahm",
+      "district": 3
+    },
+    {
+      "id": 2720,
+      "he": "טירה",
+      "en": "Tire",
+      "district": 4
+    },
+    {
+      "id": 2730,
+      "he": "טייבה",
+      "en": "Tayibe",
+      "district": 4
+    },
+    {
+      "id": 2742,
+      "he": "זבארגה (שבט)",
+      "en": "Az-Zabarika",
+      "district": 6
+    },
+    {
+      "id": 2800,
+      "he": "קריית שמונה",
+      "en": "Qiryat Shemona",
+      "district": 2
+    },
+    {
+      "id": 3000,
+      "he": "ירושלים",
+      "en": "Jerusalem",
+      "district": 1
+    },
+    {
+      "id": 3488,
+      "he": "כפר עציון",
+      "en": "Kefar Ezyon",
+      "district": 7
+    },
+    {
+      "id": 3555,
+      "he": "נתיב הגדוד",
+      "en": "Netiv HaGedud",
+      "district": 7
+    },
+    {
+      "id": 3556,
+      "he": "אלמוג",
+      "en": "Almog",
+      "district": 7
+    },
+    {
+      "id": 3557,
+      "he": "קדומים",
+      "en": "Qedumim",
+      "district": 7
+    },
+    {
+      "id": 3558,
+      "he": "תומר",
+      "en": "Tomer",
+      "district": 7
+    },
+    {
+      "id": 3560,
+      "he": "אלקנה",
+      "en": "Elqana",
+      "district": 7
+    },
+    {
+      "id": 3561,
+      "he": "מגדל עוז",
+      "en": "Migdal Oz",
+      "district": 7
+    },
+    {
+      "id": 3563,
+      "he": "תקוע",
+      "en": "Teqoa",
+      "district": 7
+    },
+    {
+      "id": 3564,
+      "he": "כוכב השחר",
+      "en": "Kokhav HaShahar",
+      "district": 7
+    },
+    {
+      "id": 3565,
+      "he": "רימונים",
+      "en": "Rimmonim",
+      "district": 7
+    },
+    {
+      "id": 3566,
+      "he": "יפית",
+      "en": "Yafit",
+      "district": 7
+    },
+    {
+      "id": 3567,
+      "he": "סלעית",
+      "en": "Sal'it",
+      "district": 7
+    },
+    {
+      "id": 3568,
+      "he": "ריחן",
+      "en": "Rehan",
+      "district": 7
+    },
+    {
+      "id": 3569,
+      "he": "מבוא דותן",
+      "en": "Mevo Dotan",
+      "district": 7
+    },
+    {
+      "id": 3570,
+      "he": "אריאל",
+      "en": "Ari'el",
+      "district": 7
+    },
+    {
+      "id": 3571,
+      "he": "שבי שומרון",
+      "en": "Shave Shomeron",
+      "district": 7
+    },
+    {
+      "id": 3572,
+      "he": "כפר תפוח",
+      "en": "Kefar Tappuah",
+      "district": 7
+    },
+    {
+      "id": 3573,
+      "he": "נווה צוף",
+      "en": "Neve Tsuf",
+      "district": 7
+    },
+    {
+      "id": 3574,
+      "he": "בית אל",
+      "en": "Bet El",
+      "district": 7
+    },
+    {
+      "id": 3575,
+      "he": "בית חורון",
+      "en": "Bet Horon",
+      "district": 7
+    },
+    {
+      "id": 3576,
+      "he": "מצפה יריחו",
+      "en": "Mizpe Yeriho",
+      "district": 7
+    },
+    {
+      "id": 3578,
+      "he": "שדמות מחולה",
+      "en": "Shadmot Mehola",
+      "district": 7
+    },
+    {
+      "id": 3579,
+      "he": "אלון מורה",
+      "en": "Elon More",
+      "district": 7
+    },
+    {
+      "id": 3598,
+      "he": "ארגמן",
+      "en": "Argaman",
+      "district": 7
+    },
+    {
+      "id": 3599,
+      "he": "מחולה",
+      "en": "Mehola",
+      "district": 7
+    },
+    {
+      "id": 3601,
+      "he": "קליה",
+      "en": "Qalya",
+      "district": 7
+    },
+    {
+      "id": 3602,
+      "he": "ראש צורים",
+      "en": "Rosh Zurim",
+      "district": 7
+    },
+    {
+      "id": 3603,
+      "he": "הר גילה",
+      "en": "Har Gillo",
+      "district": 7
+    },
+    {
+      "id": 3604,
+      "he": "אלון שבות",
+      "en": "Allon Shevut",
+      "district": 7
+    },
+    {
+      "id": 3605,
+      "he": "משואה",
+      "en": "Massu'a",
+      "district": 7
+    },
+    {
+      "id": 3606,
+      "he": "גלגל",
+      "en": "Gilgal",
+      "district": 7
+    },
+    {
+      "id": 3607,
+      "he": "ייט\"ב",
+      "en": "Yitav",
+      "district": 7
+    },
+    {
+      "id": 3608,
+      "he": "מעלה אפרים",
+      "en": "Ma'ale Efrayim",
+      "district": 7
+    },
+    {
+      "id": 3609,
+      "he": "חמרה",
+      "en": "Hamra",
+      "district": 7
+    },
+    {
+      "id": 3610,
+      "he": "מצפה שלם",
+      "en": "Mizpe Shalem",
+      "district": 7
+    },
+    {
+      "id": 3611,
+      "he": "קריית ארבע",
+      "en": "Qiryat Arba",
+      "district": 7
+    },
+    {
+      "id": 3612,
+      "he": "בקעות",
+      "en": "Beqa'ot",
+      "district": 7
+    },
+    {
+      "id": 3613,
+      "he": "גיתית",
+      "en": "Gittit",
+      "district": 7
+    },
+    {
+      "id": 3614,
+      "he": "מכורה",
+      "en": "Mekhora",
+      "district": 7
+    },
+    {
+      "id": 3615,
+      "he": "פצאל",
+      "en": "Peza'el",
+      "district": 7
+    },
+    {
+      "id": 3616,
+      "he": "מעלה אדומים",
+      "en": "Ma'ale Adummim",
+      "district": 7
+    },
+    {
+      "id": 3617,
+      "he": "עפרה",
+      "en": "Ofra",
+      "district": 7
+    },
+    {
+      "id": 3618,
+      "he": "אלעזר",
+      "en": "El'azar",
+      "district": 7
+    },
+    {
+      "id": 3619,
+      "he": "רועי",
+      "en": "Ro'i",
+      "district": 7
+    },
+    {
+      "id": 3620,
+      "he": "נערן",
+      "en": "Na'aran",
+      "district": 7
+    },
+    {
+      "id": 3638,
+      "he": "כפר אדומים",
+      "en": "Kefar Adummim",
+      "district": 7
+    },
+    {
+      "id": 3639,
+      "he": "ורד יריחו",
+      "en": "Wered Yeriho",
+      "district": 7
+    },
+    {
+      "id": 3640,
+      "he": "קרני שומרון",
+      "en": "Qarne Shomeron",
+      "district": 7
+    },
+    {
+      "id": 3641,
+      "he": "שילה",
+      "en": "Shilo",
+      "district": 7
+    },
+    {
+      "id": 3643,
+      "he": "חיננית",
+      "en": "Hinnanit",
+      "district": 7
+    },
+    {
+      "id": 3644,
+      "he": "גבעון החדשה",
+      "en": "Giv'on HaHadasha",
+      "district": 7
+    },
+    {
+      "id": 3645,
+      "he": "בית הערבה",
+      "en": "Bet HaArava",
+      "district": 7
+    },
+    {
+      "id": 3646,
+      "he": "חמדת",
+      "en": "Hemdat",
+      "district": 7
+    },
+    {
+      "id": 3647,
+      "he": "יקיר",
+      "en": "Yaqir",
+      "district": 7
+    },
+    {
+      "id": 3648,
+      "he": "מתתיהו",
+      "en": "Mattityahu",
+      "district": 7
+    },
+    {
+      "id": 3649,
+      "he": "שקד",
+      "en": "Shaqed",
+      "district": 7
+    },
+    {
+      "id": 3650,
+      "he": "אפרת",
+      "en": "Efrat",
+      "district": 7
+    },
+    {
+      "id": 3651,
+      "he": "מעלה מכמש",
+      "en": "Ma'ale Mikhmas",
+      "district": 7
+    },
+    {
+      "id": 3652,
+      "he": "בית אריה-עופרים",
+      "en": "Bet Arye-Ofarim",
+      "district": 7
+    },
+    {
+      "id": 3653,
+      "he": "מעלה עמוס",
+      "en": "Ma'ale Amos",
+      "district": 7
+    },
+    {
+      "id": 3654,
+      "he": "ברקן",
+      "en": "Barqan",
+      "district": 7
+    },
+    {
+      "id": 3655,
+      "he": "ניל\"י",
+      "en": "Nili",
+      "district": 7
+    },
+    {
+      "id": 3656,
+      "he": "כרמל",
+      "en": "Karmel",
+      "district": 7
+    },
+    {
+      "id": 3657,
+      "he": "מעון",
+      "en": "Ma'on",
+      "district": 7
+    },
+    {
+      "id": 3658,
+      "he": "עטרת",
+      "en": "Ateret",
+      "district": 7
+    },
+    {
+      "id": 3659,
+      "he": "פסגות",
+      "en": "Pesagot",
+      "district": 7
+    },
+    {
+      "id": 3660,
+      "he": "עמנואל",
+      "en": "Immanu'el",
+      "district": 7
+    },
+    {
+      "id": 3709,
+      "he": "מבוא חורון",
+      "en": "Mevo Horon",
+      "district": 7
+    },
+    {
+      "id": 3710,
+      "he": "ברכה",
+      "en": "Berakha",
+      "district": 7
+    },
+    {
+      "id": 3712,
+      "he": "ענב",
+      "en": "Enav",
+      "district": 7
+    },
+    {
+      "id": 3713,
+      "he": "נעמ\"ה",
+      "en": "Na'ama",
+      "district": 7
+    },
+    {
+      "id": 3715,
+      "he": "עלמון",
+      "en": "Almon",
+      "district": 7
+    },
+    {
+      "id": 3717,
+      "he": "חרמש",
+      "en": "Hermesh",
+      "district": 7
+    },
+    {
+      "id": 3719,
+      "he": "תלם",
+      "en": "Telem",
+      "district": 7
+    },
+    {
+      "id": 3722,
+      "he": "אשכולות",
+      "en": "Eshkolot",
+      "district": 7
+    },
+    {
+      "id": 3723,
+      "he": "פני חבר",
+      "en": "Pene Hever",
+      "district": 7
+    },
+    {
+      "id": 3724,
+      "he": "נגוהות",
+      "en": "Negohot",
+      "district": 7
+    },
+    {
+      "id": 3725,
+      "he": "נווה דניאל",
+      "en": "Newe Daniyyel",
+      "district": 7
+    },
+    {
+      "id": 3726,
+      "he": "נוקדים",
+      "en": "Noqedim",
+      "district": 7
+    },
+    {
+      "id": 3727,
+      "he": "עלי זהב",
+      "en": "Ale Zahav",
+      "district": 7
+    },
+    {
+      "id": 3730,
+      "he": "גבעת זאב",
+      "en": "Giv'at Ze'ev",
+      "district": 7
+    },
+    {
+      "id": 3743,
+      "he": "טנא",
+      "en": "Tene",
+      "district": 7
+    },
+    {
+      "id": 3744,
+      "he": "ברוכין",
+      "en": "Brukhin",
+      "district": 7
+    },
+    {
+      "id": 3745,
+      "he": "מצדות יהודה",
+      "en": "Mezadot Yehuda",
+      "district": 7
+    },
+    {
+      "id": 3746,
+      "he": "קריית נטפים",
+      "en": "Qiryat Netafim",
+      "district": 7
+    },
+    {
+      "id": 3747,
+      "he": "דולב",
+      "en": "Dolev",
+      "district": 7
+    },
+    {
+      "id": 3748,
+      "he": "עתניאל",
+      "en": "Otni'el",
+      "district": 7
+    },
+    {
+      "id": 3749,
+      "he": "יצהר",
+      "en": "Yizhar",
+      "district": 7
+    },
+    {
+      "id": 3750,
+      "he": "אלפי מנשה",
+      "en": "Alfe Menashe",
+      "district": 7
+    },
+    {
+      "id": 3751,
+      "he": "מגדלים",
+      "en": "Migdalim",
+      "district": 7
+    },
+    {
+      "id": 3752,
+      "he": "מעלה לבונה",
+      "en": "Ma'ale Levona",
+      "district": 7
+    },
+    {
+      "id": 3754,
+      "he": "אספר",
+      "en": "Asfar",
+      "district": 7
+    },
+    {
+      "id": 3756,
+      "he": "סוסיה",
+      "en": "Suseya",
+      "district": 7
+    },
+    {
+      "id": 3759,
+      "he": "אדורה",
+      "en": "Adora",
+      "district": 7
+    },
+    {
+      "id": 3760,
+      "he": "אורנית",
+      "en": "Oranit",
+      "district": 7
+    },
+    {
+      "id": 3762,
+      "he": "איתמר",
+      "en": "Itamar",
+      "district": 7
+    },
+    {
+      "id": 3763,
+      "he": "גבע בנימין",
+      "en": "Geva Binyamin",
+      "district": 7
+    },
+    {
+      "id": 3764,
+      "he": "חגי",
+      "en": "Haggay",
+      "district": 7
+    },
+    {
+      "id": 3765,
+      "he": "עלי",
+      "en": "Eli",
+      "district": 7
+    },
+    {
+      "id": 3766,
+      "he": "כרמי צור",
+      "en": "Karme Zur",
+      "district": 7
+    },
+    {
+      "id": 3767,
+      "he": "נחליאל",
+      "en": "Nahali'el",
+      "district": 7
+    },
+    {
+      "id": 3768,
+      "he": "פדואל",
+      "en": "Pedu'el",
+      "district": 7
+    },
+    {
+      "id": 3769,
+      "he": "הר אדר",
+      "en": "Har Adar",
+      "district": 7
+    },
+    {
+      "id": 3770,
+      "he": "חשמונאים",
+      "en": "Hashmona'im",
+      "district": 7
+    },
+    {
+      "id": 3777,
+      "he": "סנסנה",
+      "en": "Sansana",
+      "district": 7
+    },
+    {
+      "id": 3779,
+      "he": "כוכב יעקב",
+      "en": "Kokhav Ya'aqov",
+      "district": 7
+    },
+    {
+      "id": 3780,
+      "he": "ביתר עילית",
+      "en": "Betar Illit",
+      "district": 7
+    },
+    {
+      "id": 3781,
+      "he": "קדר",
+      "en": "Qedar",
+      "district": 7
+    },
+    {
+      "id": 3782,
+      "he": "רותם",
+      "en": "Rotem",
+      "district": 7
+    },
+    {
+      "id": 3784,
+      "he": "שמעה",
+      "en": "Shim'a",
+      "district": 7
+    },
+    {
+      "id": 3785,
+      "he": "משכיות",
+      "en": "Maskiyyot",
+      "district": 7
+    },
+    {
+      "id": 3786,
+      "he": "אבנת",
+      "en": "Avenat",
+      "district": 7
+    },
+    {
+      "id": 3787,
+      "he": "נעלה",
+      "en": "Na'ale",
+      "district": 7
+    },
+    {
+      "id": 3788,
+      "he": "טלמון",
+      "en": "Talmon",
+      "district": 7
+    },
+    {
+      "id": 3790,
+      "he": "נופים",
+      "en": "Nofim",
+      "district": 7
+    },
+    {
+      "id": 3791,
+      "he": "צופים",
+      "en": "Zufim",
+      "district": 7
+    },
+    {
+      "id": 3793,
+      "he": "אבני חפץ",
+      "en": "Avne Hefez",
+      "district": 7
+    },
+    {
+      "id": 3794,
+      "he": "בת עין",
+      "en": "Bat Ayin",
+      "district": 7
+    },
+    {
+      "id": 3795,
+      "he": "רבבה",
+      "en": "Revava",
+      "district": 7
+    },
+    {
+      "id": 3796,
+      "he": "כפר האורנים",
+      "en": "Kefar HaOranim",
+      "district": 7
+    },
+    {
+      "id": 3797,
+      "he": "מודיעין עילית",
+      "en": "Modi'in Illit",
+      "district": 7
+    },
+    {
+      "id": 3815,
+      "he": "תל ציון",
+      "en": "Tel Tsiyon",
+      "district": 7
+    },
+    {
+      "id": 3822,
+      "he": "רחלים",
+      "en": "Rehelim",
+      "district": 7
+    },
+    {
+      "id": 3823,
+      "he": "גני מודיעין",
+      "en": "Ganne Modi'in",
+      "district": 7
+    },
+    {
+      "id": 3824,
+      "he": "עמיחי",
+      "en": "Ammihay",
+      "district": 7
+    },
+    {
+      "id": 3825,
+      "he": "מבואות יריחו",
+      "en": "Mevo'ot Yeriho",
+      "district": 7
+    },
+    {
+      "id": 3826,
+      "he": "שער שומרון",
+      "en": "Sha'ar Shomron",
+      "district": 7
+    },
+    {
+      "id": 4000,
+      "he": "חיפה",
+      "en": "Haifa",
+      "district": 3
+    },
+    {
+      "id": 4001,
+      "he": "בוקעאתא",
+      "en": "Buq'ata",
+      "district": 2
+    },
+    {
+      "id": 4002,
+      "he": "אלי-עד",
+      "en": "Eli-Ad",
+      "district": 2
+    },
+    {
+      "id": 4003,
+      "he": "אל -רום",
+      "en": "El-Rom",
+      "district": 2
+    },
+    {
+      "id": 4004,
+      "he": "כפר חרוב",
+      "en": "Kefar Haruv",
+      "district": 2
+    },
+    {
+      "id": 4005,
+      "he": "חספין",
+      "en": "Haspin",
+      "district": 2
+    },
+    {
+      "id": 4006,
+      "he": "קשת",
+      "en": "Qeshet",
+      "district": 2
+    },
+    {
+      "id": 4007,
+      "he": "יונתן",
+      "en": "Yonatan",
+      "district": 2
+    },
+    {
+      "id": 4008,
+      "he": "מעלה גמלא",
+      "en": "Ma'ale Gamla",
+      "district": 2
+    },
+    {
+      "id": 4009,
+      "he": "שעל",
+      "en": "Sha'al",
+      "district": 2
+    },
+    {
+      "id": 4010,
+      "he": "אודם",
+      "en": "Odem",
+      "district": 2
+    },
+    {
+      "id": 4011,
+      "he": "אבני איתן",
+      "en": "Avne Etan",
+      "district": 2
+    },
+    {
+      "id": 4012,
+      "he": "אניעם",
+      "en": "Ani'am",
+      "district": 2
+    },
+    {
+      "id": 4013,
+      "he": "אורטל",
+      "en": "Ortal",
+      "district": 2
+    },
+    {
+      "id": 4014,
+      "he": "נטור",
+      "en": "Natur",
+      "district": 2
+    },
+    {
+      "id": 4015,
+      "he": "בני יהודה",
+      "en": "Bene Yehuda",
+      "district": 2
+    },
+    {
+      "id": 4017,
+      "he": "אלוני הבשן",
+      "en": "Allone HaBashan",
+      "district": 2
+    },
+    {
+      "id": 4019,
+      "he": "מיצר",
+      "en": "Mezar",
+      "district": 2
+    },
+    {
+      "id": 4021,
+      "he": "גבעת יואב",
+      "en": "Giv'at Yo'av",
+      "district": 2
+    },
+    {
+      "id": 4022,
+      "he": "גשור",
+      "en": "Geshur",
+      "district": 2
+    },
+    {
+      "id": 4024,
+      "he": "קלע",
+      "en": "Qela",
+      "district": 2
+    },
+    {
+      "id": 4025,
+      "he": "קדמת צבי",
+      "en": "Qidmat Zevi",
+      "district": 2
+    },
+    {
+      "id": 4026,
+      "he": "חד-נס",
+      "en": "Had-Nes",
+      "district": 2
+    },
+    {
+      "id": 4028,
+      "he": "כנף",
+      "en": "Kanaf",
+      "district": 2
+    },
+    {
+      "id": 4029,
+      "he": "רמת הנשיא טראמפ",
+      "en": "President Trump Heights",
+      "district": 2
+    },
+    {
+      "id": 4100,
+      "he": "קצרין",
+      "en": "Qazrin",
+      "district": 2
+    },
+    {
+      "id": 4101,
+      "he": "מרום גולן",
+      "en": "Merom Golan",
+      "district": 2
+    },
+    {
+      "id": 4201,
+      "he": "מג'דל שמס",
+      "en": "Majdal Shams",
+      "district": 2
+    },
+    {
+      "id": 4203,
+      "he": "מסעדה",
+      "en": "Mas'ade",
+      "district": 2
+    },
+    {
+      "id": 4204,
+      "he": "מבוא חמה",
+      "en": "Mevo Hamma",
+      "district": 2
+    },
+    {
+      "id": 4301,
+      "he": "אפיק",
+      "en": "Afiq",
+      "district": 2
+    },
+    {
+      "id": 4303,
+      "he": "נווה אטי\"ב",
+      "en": "Newe Ativ",
+      "district": 2
+    },
+    {
+      "id": 4304,
+      "he": "נוב",
+      "en": "Nov",
+      "district": 2
+    },
+    {
+      "id": 4501,
+      "he": "ע'ג'ר",
+      "en": "Ghajar",
+      "district": 2
+    },
+    {
+      "id": 4502,
+      "he": "עין קנייא",
+      "en": "Ein Qiniyye",
+      "district": 2
+    },
+    {
+      "id": 4503,
+      "he": "עין זיוון",
+      "en": "En Ziwan",
+      "district": 2
+    },
+    {
+      "id": 4551,
+      "he": "נאות גולן",
+      "en": "Ne'ot Golan",
+      "district": 2
+    },
+    {
+      "id": 4701,
+      "he": "רמת מגשימים",
+      "en": "Ramat Magshimim",
+      "district": 2
+    },
+    {
+      "id": 4702,
+      "he": "רמות",
+      "en": "Ramot",
+      "district": 2
+    },
+    {
+      "id": 5000,
+      "he": "תל אביב -יפו",
+      "en": "Tel Aviv - Yafo",
+      "district": 5
+    },
+    {
+      "id": 6000,
+      "he": "באקה אל-גרביה",
+      "en": "Baqa Al-Gharbiyye",
+      "district": 3
+    },
+    {
+      "id": 6100,
+      "he": "בני ברק",
+      "en": "Bene Beraq",
+      "district": 5
+    },
+    {
+      "id": 6200,
+      "he": "בת ים",
+      "en": "Bat Yam",
+      "district": 5
+    },
+    {
+      "id": 6300,
+      "he": "גבעתיים",
+      "en": "Giv'atayim",
+      "district": 5
+    },
+    {
+      "id": 6400,
+      "he": "הרצלייה",
+      "en": "Herzliyya",
+      "district": 5
+    },
+    {
+      "id": 6500,
+      "he": "חדרה",
+      "en": "Hadera",
+      "district": 3
+    },
+    {
+      "id": 6600,
+      "he": "חולון",
+      "en": "Holon",
+      "district": 5
+    },
+    {
+      "id": 6700,
+      "he": "טבריה",
+      "en": "Tiberias",
+      "district": 2
+    },
+    {
+      "id": 6800,
+      "he": "קריית אתא",
+      "en": "Qiryat Atta",
+      "district": 3
+    },
+    {
+      "id": 6900,
+      "he": "כפר סבא",
+      "en": "Kefar Sava",
+      "district": 4
+    },
+    {
+      "id": 7000,
+      "he": "לוד",
+      "en": "Lod",
+      "district": 4
+    },
+    {
+      "id": 7100,
+      "he": "אשקלון",
+      "en": "Ashqelon",
+      "district": 6
+    },
+    {
+      "id": 7200,
+      "he": "נס ציונה",
+      "en": "Nes Ziyyona",
+      "district": 4
+    },
+    {
+      "id": 7300,
+      "he": "נצרת",
+      "en": "Nazareth",
+      "district": 2
+    },
+    {
+      "id": 7400,
+      "he": "נתניה",
+      "en": "Netanya",
+      "district": 4
+    },
+    {
+      "id": 7500,
+      "he": "סח'נין",
+      "en": "Sakhnin",
+      "district": 2
+    },
+    {
+      "id": 7600,
+      "he": "עכו",
+      "en": "Akko",
+      "district": 2
+    },
+    {
+      "id": 7700,
+      "he": "עפולה",
+      "en": "Afula",
+      "district": 2
+    },
+    {
+      "id": 7800,
+      "he": "פרדס חנה-כרכור",
+      "en": "Pardes Hanna-Karkur",
+      "district": 3
+    },
+    {
+      "id": 7900,
+      "he": "פתח תקווה",
+      "en": "Petah Tiqwa",
+      "district": 4
+    },
+    {
+      "id": 8000,
+      "he": "צפת",
+      "en": "Zefat",
+      "district": 2
+    },
+    {
+      "id": 8200,
+      "he": "קריית מוצקין",
+      "en": "Qiryat Motzkin",
+      "district": 3
+    },
+    {
+      "id": 8300,
+      "he": "ראשון לציון",
+      "en": "Rishon LeZiyyon",
+      "district": 4
+    },
+    {
+      "id": 8400,
+      "he": "רחובות",
+      "en": "Rehovot",
+      "district": 4
+    },
+    {
+      "id": 8500,
+      "he": "רמלה",
+      "en": "Ramla",
+      "district": 4
+    },
+    {
+      "id": 8600,
+      "he": "רמת גן",
+      "en": "Ramat Gan",
+      "district": 5
+    },
+    {
+      "id": 8700,
+      "he": "רעננה",
+      "en": "Ra'annana",
+      "district": 4
+    },
+    {
+      "id": 8800,
+      "he": "שפרעם",
+      "en": "Shefar'am",
+      "district": 2
+    },
+    {
+      "id": 8900,
+      "he": "טמרה",
+      "en": "Tamra",
+      "district": 2
+    },
+    {
+      "id": 9000,
+      "he": "באר שבע",
+      "en": "Be'er Sheva",
+      "district": 6
+    },
+    {
+      "id": 9100,
+      "he": "נהרייה",
+      "en": "Nahariyya",
+      "district": 2
+    },
+    {
+      "id": 9200,
+      "he": "בית שאן",
+      "en": "Bet She'an",
+      "district": 2
+    },
+    {
+      "id": 9300,
+      "he": "זכרון יעקב",
+      "en": "Zikhron Ya'aqov",
+      "district": 3
+    },
+    {
+      "id": 9400,
+      "he": "יהוד-מונוסון",
+      "en": "Yehud-Monoson",
+      "district": 4
+    },
+    {
+      "id": 9500,
+      "he": "קריית ביאליק",
+      "en": "Qiryat Bialik",
+      "district": 3
+    },
+    {
+      "id": 9600,
+      "he": "קריית ים",
+      "en": "Qiryat Yam",
+      "district": 3
+    },
+    {
+      "id": 9700,
+      "he": "הוד השרון",
+      "en": "Hod HaSharon",
+      "district": 4
+    },
+    {
+      "id": 9800,
+      "he": "בנימינה-גבעת עדה",
+      "en": "Binyamina-Giv'at Ada",
+      "district": 3
+    }
+  ]
+}

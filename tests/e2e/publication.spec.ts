@@ -1,0 +1,365 @@
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { test, expect, type Page } from "@playwright/test";
+import type { Database } from "../../src/types/database";
+
+test.describe.configure({ mode: "serial" });
+const origin = "http://127.0.0.1:3000";
+const api = "http://127.0.0.1:54321";
+const slug = `published-${randomUUID().slice(0, 8)}`;
+const email = `${slug}@mesto.test`;
+const moderatorEmail = `moderator-${slug}@mesto.test`;
+const password = "Local-Publication-123!";
+let admin: SupabaseClient<Database>;
+let owner: SupabaseClient<Database>;
+let moderator: SupabaseClient<Database>;
+let userId: string;
+let moderatorId: string;
+
+test.beforeAll(async () => {
+  if (
+    process.env.NEXT_PUBLIC_SITE_URL !== origin ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== api ||
+    !process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_")
+  )
+    throw new Error(
+      "Publication tests only accept local Supabase with upload access",
+    );
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  admin = createClient<Database>(api, process.env.SUPABASE_SECRET_KEY, options);
+  const a = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  const b = await admin.auth.admin.createUser({
+    email: moderatorEmail,
+    password,
+    email_confirm: true,
+  });
+  if (!a.data.user || !b.data.user)
+    throw new Error("Unable to create publication fixtures");
+  userId = a.data.user.id;
+  moderatorId = b.data.user.id;
+  owner = createClient<Database>(
+    api,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  moderator = createClient<Database>(
+    api,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  if (
+    (await owner.auth.signInWithPassword({ email, password })).error ||
+    (
+      await moderator.auth.signInWithPassword({
+        email: moderatorEmail,
+        password,
+      })
+    ).error
+  )
+    throw new Error("Unable to sign in publication fixtures");
+});
+
+test.afterAll(async () => {
+  if (!admin) return;
+  if (owner && userId) await owner.rpc("unpublish_profile");
+  if (userId) {
+    const p = await admin
+      .from("profiles")
+      .select("id")
+      .eq("owner_id", userId)
+      .maybeSingle();
+    if (p.data) {
+      const files = await admin
+        .from("profile_assets")
+        .select("object_path")
+        .eq("profile_id", p.data.id);
+      if (files.data?.length)
+        await admin.storage
+          .from("profile-images")
+          .remove(files.data.map((row) => row.object_path));
+    }
+  }
+  for (const id of [userId, moderatorId].filter(Boolean))
+    if ((await admin.auth.admin.deleteUser(id)).error)
+      throw new Error("Unable to remove publication fixtures");
+});
+
+async function edit(page: Page) {
+  await page.goto("/ru/login?intent=specialist");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
+  await page.goto("/ru/dashboard/profile");
+  await expect(page.locator("#slug")).toBeEnabled();
+}
+
+test("publication validates completeness, returns correct SEO and keeps saved drafts separate", async ({
+  page,
+  context,
+  request,
+}) => {
+  expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
+  await edit(page);
+  const publication = page.getByRole("region", {
+    name: "Видимость профиля",
+    exact: true,
+  });
+  await expect(
+    publication.getByRole("button", {
+      name: "Сделать профиль видимым",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await page
+    .getByLabel("Короткий адрес профиля в Mesto", { exact: true })
+    .fill(slug);
+  await page
+    .getByLabel("Имя или название", { exact: true })
+    .fill("Публичное имя · עסק");
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(
+    publication.getByRole("button", {
+      name: "Сделать профиль видимым",
+      exact: true,
+    }),
+  ).toBeEnabled();
+  await publication
+    .getByRole("button", { name: "Сделать профиль видимым", exact: true })
+    .click();
+  await expect(
+    publication.getByText(/Чтобы сделать профиль видимым, заполните/),
+  ).toBeVisible();
+  expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
+  await page
+    .getByLabel("О себе и услугах", { exact: true })
+    .fill("Опубликованное описание услуг");
+  await page.getByLabel("Город", { exact: true }).selectOption("haifa");
+  await page
+    .getByLabel("Категория", { exact: true })
+    .selectOption("home-repair");
+  await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
+  await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(
+    publication.getByRole("button", {
+      name: "Сделать профиль видимым",
+      exact: true,
+    }),
+  ).toBeEnabled();
+  await publication
+    .getByRole("button", { name: "Сделать профиль видимым", exact: true })
+    .click();
+  await expect(
+    publication.getByRole("link", { name: "Посмотреть профиль" }),
+  ).toBeVisible();
+  await expect(page.locator("#slug")).toHaveAttribute("readonly", "");
+  const response = await request.get(`/ru/p/${slug}`);
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("Публичное имя");
+  expect(html).not.toContain(email);
+  expect(html).not.toContain(userId);
+  expect(html).toContain(`${origin}/ru/p/${slug}`);
+  expect(html).toContain(`${origin}/he/p/${slug}`);
+  expect(html).toContain("/og-default.png");
+  expect(
+    (await request.get("/og-default.png")).headers()["content-type"],
+  ).toContain("image/png");
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(
+    `/ru/p/${slug}`,
+  );
+  const stale = await context.newPage();
+  await stale.goto("/ru/dashboard/profile");
+  await page
+    .getByLabel("Имя или название", { exact: true })
+    .fill("Новое опубликованное имя");
+  await page
+    .getByLabel("О себе и услугах", { exact: true })
+    .fill("Новый текст сначала остаётся черновиком");
+  await expect(
+    publication.getByRole("button", { name: "Обновить профиль" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(
+    publication.getByRole("button", { name: "Обновить профиль" }),
+  ).toBeEnabled();
+  expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
+    "Опубликованное описание услуг",
+  );
+  await stale
+    .getByRole("button", { name: "Обновить профиль", exact: true })
+    .click();
+  await expect(
+    stale.getByText(/Профиль изменился в другой вкладке/),
+  ).toBeVisible();
+  await stale.close();
+  await publication.getByRole("button", { name: "Обновить профиль" }).click();
+  await expect(
+    publication.getByText("Есть изменения, ещё не видимые посетителям", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
+    "Новый текст сначала остаётся черновиком",
+  );
+});
+
+test("public images follow the snapshot, metadata has stable URLs and unpublish returns 404", async ({
+  page,
+  browser,
+  request,
+}) => {
+  await edit(page);
+  const publication = page.getByRole("region", {
+    name: "Видимость профиля",
+    exact: true,
+  });
+  const jpeg = await sharp({
+    create: { width: 1600, height: 900, channels: 3, background: "#245C46" },
+  })
+    .jpeg()
+    .toBuffer();
+  const upload = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/images") &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByLabel("Обложка", { exact: true })
+    .setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  expect((await upload).status()).toBe(200);
+  const profile = (
+    await owner.from("profiles").select("cover_asset_id").single()
+  ).data!;
+  if (!profile.cover_asset_id) throw new Error("Cover fixture missing");
+  const imagePath = `/api/public-images/${profile.cover_asset_id}`;
+  expect((await request.get(imagePath)).status()).toBe(404);
+  await publication.getByRole("button", { name: "Обновить профиль" }).click();
+  await expect(
+    publication.getByText("Есть изменения, ещё не видимые посетителям", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  const image = await request.get(imagePath);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["cache-control"]).toContain("no-store");
+  expect(image.headers()["content-type"]).toBe("image/webp");
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const publicPage = await mobile.newPage();
+    await publicPage.goto(`/he/p/${slug}`);
+    await expect(publicPage.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(
+      "Новое опубликованное имя",
+    );
+    await expect(publicPage.locator('a[href^="tel:"]')).toHaveAttribute(
+      "href",
+      "tel:+972501234567",
+    );
+    await expect(
+      publicPage.locator('a[href^="https://wa.me/"]'),
+    ).toHaveAttribute("href", "https://wa.me/972501234567");
+    await expect(
+      publicPage.locator('meta[property="og:image"]'),
+    ).toHaveAttribute("content", `${origin}${imagePath}`);
+    await expect(publicPage.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `${origin}/he/p/${slug}`,
+    );
+    expect(
+      await publicPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  } finally {
+    await mobile.close();
+  }
+  await publication.getByRole("button", { name: "Скрыть профиль" }).click();
+  await expect(
+    publication.getByText(
+      "Профиль скрыт от посетителей. Все данные и работы сохранены.",
+    ),
+  ).toBeVisible();
+  expect(
+    (
+      await request.get(`/ru/p/${slug}`, {
+        headers: { "User-Agent": "Mozilla/5.0" },
+      })
+    ).status(),
+  ).toBe(404);
+  expect(
+    (
+      await request.get(`/he/p/${slug}`, {
+        headers: { "User-Agent": "Twitterbot" },
+      })
+    ).status(),
+  ).toBe(404);
+  expect((await request.get(imagePath)).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    `/p/${slug}`,
+  );
+  await expect(page.locator("#slug")).toHaveAttribute("readonly", "");
+});
+
+test("moderation cannot be bypassed and a cleared block permits explicit republishing", async ({
+  page,
+  request,
+}) => {
+  const p = (await owner.from("profiles").select("id,revision").single()).data!;
+  expect(
+    (await owner.rpc("admin_allow_publication", { target_profile_id: p.id }))
+      .error?.code,
+  ).toBe("42501");
+  expect(
+    (
+      await admin
+        .from("account_roles")
+        .insert({ user_id: moderatorId, role: "admin" })
+    ).error,
+  ).toBeNull();
+  expect(
+    (
+      await moderator.rpc("admin_unpublish_profile", {
+        target_profile_id: p.id,
+      })
+    ).error,
+  ).toBeNull();
+  await edit(page);
+  const publication = page.getByRole("region", {
+    name: "Видимость профиля",
+    exact: true,
+  });
+  await expect(
+    publication.getByRole("button", {
+      name: "Сделать профиль видимым",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  expect(
+    (await owner.rpc("publish_profile", { expected_revision: p.revision }))
+      .error?.code,
+  ).toBe("42501");
+  expect(
+    (
+      await moderator.rpc("admin_allow_publication", {
+        target_profile_id: p.id,
+      })
+    ).error,
+  ).toBeNull();
+  await page.reload();
+  await publication
+    .getByRole("button", { name: "Сделать профиль видимым", exact: true })
+    .click();
+  await expect(
+    publication.getByRole("link", { name: "Посмотреть профиль" }),
+  ).toBeVisible();
+  expect((await request.get(`/ru/p/${slug}`)).status()).toBe(200);
+});

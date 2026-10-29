@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { direction, isLocale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { AccountLinks } from "@/components/layout/account-navigation";
+import { ThemeScript } from "@/components/layout/theme-script";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import "../globals.css";
+
+export const metadata: Metadata = {
+  title: "Mesto",
+  description: "Специалисты в Израиле · אנשי מקצוע בישראל",
+};
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = dictionaries[locale];
+  return (
+    <html lang={locale} dir={direction(locale)} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
+          <header className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
+            <Link
+              href={`/${locale}`}
+              className="flex items-center gap-2.5 text-[2rem] font-bold tracking-[-0.06em]"
+              aria-label="Mesto"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-8 grid-cols-2 gap-1 rounded-xl bg-primary p-1.5"
+              >
+                <span className="rounded-t-full bg-[#dce9bb]" />
+                <span className="rounded-full bg-[#d89b7a]" />
+                <span className="rounded-sm bg-[#aac6b5]" />
+                <span className="rounded-t-full bg-[#f5eddb]" />
+              </span>
+              <span dir="ltr">
+                mesto<span className="text-primary">.</span>
+              </span>
+            </Link>
+            <nav
+              aria-label={t.language}
+              className="flex flex-wrap items-center gap-1 text-xs sm:gap-2 sm:text-sm"
+            >
+              <AccountLinks locale={locale} />
+              <ThemeToggle locale={locale} />
+              <Suspense>
+                <LanguageSwitcher locale={locale} />
+              </Suspense>
+            </nav>
+          </header>
+          <main className="flex-1">{children}</main>
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
+            <span
+              className="text-xl font-bold tracking-tight text-primary"
+              dir="ltr"
+            >
+              mesto.
+            </span>
+            <span>{t.footer}</span>
+            <span className="text-xs">{t.footerContext}</span>
+          </footer>
+        </div>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,135 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { isLocale, type Locale } from "@/i18n/config";
+import { getServerEnv } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
+import { authModes, authSchema, type AuthMode, type AuthState } from "./schema";
+import { authDestination } from "./redirect";
+
+export async function submitAuth(
+  mode: AuthMode,
+  locale: Locale,
+  _previous: AuthState,
+  form: FormData,
+): Promise<AuthState> {
+  if (!authModes.includes(mode) || !isLocale(locale))
+    return { status: "error", error: "invalid" };
+  // This is an onboarding destination, never a role or a permission grant.
+  const specialist = form.get("intent") === "specialist";
+  const requested = form.get("next");
+  const returnTo =
+    typeof requested === "string" &&
+    authDestination(requested, locale) !== `/${locale}`
+      ? authDestination(requested, locale)
+      : undefined;
+  let loginDestination =
+    returnTo ?? (specialist ? `/${locale}/dashboard/profile` : `/${locale}`);
+  const parsed = authSchema(mode).safeParse({
+    email: form.get("email") ?? undefined,
+    password: form.get("password") ?? undefined,
+    confirmPassword: form.get("confirmPassword") ?? undefined,
+  });
+  if (!parsed.success) {
+    const fields: AuthState["fields"] = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0];
+      if (key === "email" || key === "password" || key === "confirmPassword")
+        fields[key] = true;
+    }
+    return { status: "error", error: "invalid", fields };
+  }
+  try {
+    const client = await createClient();
+    const { email, password } = parsed.data;
+    const callback = new URL(
+      "/auth/callback",
+      getServerEnv().NEXT_PUBLIC_SITE_URL,
+    );
+    callback.searchParams.set("locale", locale);
+    callback.searchParams.set(
+      "next",
+      mode === "forgot"
+        ? `/${locale}/reset-password`
+        : (returnTo ??
+            (specialist ? `/${locale}/dashboard/profile` : `/${locale}`)),
+    );
+    if (mode === "login") {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email!,
+        password: password!,
+      });
+      if (error)
+        return {
+          status: "error",
+          error: error.status === 429 ? "rateLimited" : "credentials",
+        };
+      if (!specialist && !returnTo && data.user) {
+        const profile = await client
+          .from("profiles")
+          .select("id")
+          .eq("owner_id", data.user.id)
+          .maybeSingle();
+        if (profile.error) return { status: "error", error: "unavailable" };
+        if (profile.data) loginDestination = `/${locale}/dashboard`;
+      }
+    } else if (mode === "register") {
+      const { error } = await client.auth.signUp({
+        email: email!,
+        password: password!,
+        options: { emailRedirectTo: callback.toString() },
+      });
+      if (error)
+        return {
+          status: "error",
+          error: error.status === 429 ? "rateLimited" : "unavailable",
+        };
+      return { status: "emailSent" };
+    } else if (mode === "forgot") {
+      const { error } = await client.auth.resetPasswordForEmail(email!, {
+        redirectTo: callback.toString(),
+      });
+      if (error)
+        return {
+          status: "error",
+          error: error.status === 429 ? "rateLimited" : "unavailable",
+        };
+      return { status: "emailSent" };
+    } else {
+      const {
+        data: { user },
+        error: sessionError,
+      } = await client.auth.getUser();
+      if (sessionError || !user) return { status: "error", error: "expired" };
+      const { error } = await client.auth.updateUser({ password: password! });
+      if (error)
+        return {
+          status: "error",
+          error: error.status === 429 ? "rateLimited" : "unavailable",
+        };
+      // A password reset ends the current session; sign in with the new password.
+      const { error: signOutError } = await client.auth.signOut({
+        scope: "local",
+      });
+      if (signOutError) return { status: "error", error: "unavailable" };
+    }
+  } catch {
+    return { status: "error", error: "unavailable" };
+  }
+  revalidatePath(`/${locale}`, "layout");
+  redirect(
+    mode === "reset"
+      ? `/${locale}/login?notice=password-updated`
+      : loginDestination,
+  );
+}
+
+export async function signOut(locale: Locale) {
+  if (!isLocale(locale)) throw new Error("Invalid language");
+  const client = await createClient();
+  const { error } = await client.auth.signOut({ scope: "local" });
+  if (error) throw new Error("Unable to sign out");
+  revalidatePath(`/${locale}`, "layout");
+  redirect(`/${locale}/login`);
+}
