@@ -57,6 +57,7 @@ pnpm test:account
 pnpm test:locations
 pnpm test:hours
 pnpm test:theme
+pnpm test:container
 ```
 
 E2E запускает production-сервер после сборки и проверяет ru/he, RTL,
@@ -72,6 +73,7 @@ ESLint 9 уже помечен upstream как неподдерживаемый.
 - [Схема данных и модель доступа](docs/database.md)
 - [Этапы разработки и критерии готовности](docs/implementation-plan.md)
 - [Порядок подготовки постоянного запуска](docs/release-runbook.md)
+- [Сборка контейнера и постоянное размещение](docs/deployment.md)
 - [Результат технического аудита MVP](docs/release-audit-2026-10-29.md)
 - [Миграции и проверка безопасности БД](docs/database-testing.md)
 - [Авторизация, почта и особенности локальной среды](docs/authentication.md)

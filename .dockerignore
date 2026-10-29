@@ -1,0 +1,15 @@
+# Allow only build inputs. In particular, no .env files, Git, caches or traces.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!next.config.ts
+!postcss.config.mjs
+!src/
+!src/**
+!public/
+!public/**
+!scripts/
+scripts/*
+!scripts/process-heic.mjs

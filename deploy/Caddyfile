@@ -1,0 +1,13 @@
+# Optional reverse proxy for a VPS. Set MESTO_DOMAIN to the actual domain.
+# The app port is bound to loopback by compose.production.yml.
+{$MESTO_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 32MB
+	}
+	reverse_proxy 127.0.0.1:3000 {
+		transport http {
+			response_header_timeout 150s
+		}
+	}
+}

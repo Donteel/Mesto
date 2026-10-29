@@ -9,6 +9,8 @@ if (publishableKey && !publishableKey.trim().startsWith("sb_publishable_")) {
 }
 
 const nextConfig: NextConfig = {
+  // Docker uses Next's self-contained server; local next start stays unchanged.
+  output: process.env.MESTO_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   async headers() {
     return [

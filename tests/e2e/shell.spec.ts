@@ -14,6 +14,15 @@ test("root redirects to Russian", async ({ page }) => {
   );
 });
 
+test("liveness endpoint returns no configuration or account details", async ({
+  request,
+}) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(await response.json()).toEqual({ status: "ok" });
+});
+
 test("Hebrew switches language and uses RTL without horizontal overflow", async ({
   page,
 }) => {
