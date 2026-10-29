@@ -1,22 +1,28 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 const snapshot = () => document.documentElement.dataset.theme === "dark";
 const serverSnapshot = () => false;
+let tabChoice: "light" | "dark" | null = null;
+function restoreTheme() {
+  let selected: string | null = tabChoice;
+  try {
+    selected = localStorage.getItem("mesto-theme");
+  } catch {
+    // Keep a manual choice in memory when storage is blocked.
+  }
+  document.documentElement.dataset.theme =
+    selected === "light" || selected === "dark"
+      ? selected
+      : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+}
 function subscribe(notify: () => void) {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const sync = () => {
-    try {
-      const saved = localStorage.getItem("mesto-theme");
-      document.documentElement.dataset.theme =
-        saved === "light" || saved === "dark"
-          ? saved
-          : media.matches
-            ? "dark"
-            : "light";
-    } catch {
-      /* Retain the current tab's choice when storage is blocked. */
-    }
+    restoreTheme();
     notify();
   };
   window.addEventListener("storage", sync);
@@ -29,7 +35,14 @@ function subscribe(notify: () => void) {
   };
 }
 export function ThemeToggle({ locale }: { locale: Locale }) {
+  const pathname = usePathname();
   const dark = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  // A locale navigation can reconcile <html> without rerunning its head script.
+  // Restore the persisted choice before paint after each client-side navigation.
+  useLayoutEffect(() => {
+    restoreTheme();
+    window.dispatchEvent(new Event("mesto-theme"));
+  }, [pathname]);
   const label =
     locale === "ru"
       ? dark
@@ -45,6 +58,7 @@ export function ThemeToggle({ locale }: { locale: Locale }) {
       title={label}
       onClick={() => {
         const next = dark ? "light" : "dark";
+        tabChoice = next;
         document.documentElement.dataset.theme = next;
         try {
           localStorage.setItem("mesto-theme", next);

@@ -78,8 +78,14 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
   await page
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  for (const language of ["עברית", "Русский", "עברית"]) {
+    await page.getByRole("link", { name: language, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("mesto-theme"))).toBe(
+      "dark",
+    );
+  }
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/he/p/${slug}`);
