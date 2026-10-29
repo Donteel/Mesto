@@ -1,4 +1,5 @@
 "use client";
+import { palettes, paletteForColor } from "@/features/appearance/palettes";
 
 import { useActionState, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
@@ -82,7 +83,17 @@ export function ProfileEditor({
   const [publishedRevision, setPublishedRevision] = useState(
     draft?.publishedRevision ?? null,
   );
-  const [dirty, setDirty] = useState(false);
+  const fingerprint = JSON.stringify({
+    fields,
+    hours,
+    area: {
+      ...area,
+      serviceCities: [...area.serviceCities].sort(),
+      serviceRegions: [...area.serviceRegions].sort(),
+    },
+  });
+  const [savedFingerprint, setSavedFingerprint] = useState(fingerprint);
+  const dirty = fingerprint !== savedFingerprint;
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
   const [worksDirty, setWorksDirty] = useState(false);
@@ -93,7 +104,7 @@ export function ProfileEditor({
     async (previous: DraftState, data: FormData) => {
       const result = await saveDraft(locale, previous, data);
       if (result.revision) setRevision(result.revision);
-      if (result.status === "saved") setDirty(false);
+      if (result.status === "saved") setSavedFingerprint(fingerprint);
       return result;
     },
     { status: "idle" } satisfies DraftState,
@@ -102,7 +113,6 @@ export function ProfileEditor({
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
     setFields((current) => ({ ...current, [name]: value }));
-    setDirty(true);
   };
   const errorFor = (name: keyof Fields) =>
     state.fields?.[name] ? (
@@ -241,6 +251,54 @@ export function ProfileEditor({
               />
               {errorFor("description")}
             </div>
+            <div className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-6">
+              {!revision && (
+                <p className="text-sm text-foreground/70">{t.saveFirst}</p>
+              )}
+              {(["avatar", "cover"] as const).map((kind) => (
+                <div key={kind}>
+                  <label htmlFor={`${kind}-file`} className="font-medium">
+                    {t[kind]}
+                  </label>
+                  <input
+                    id={`${kind}-file`}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={
+                      !ready || !revision || pending || uploading || workBusy
+                    }
+                    onChange={(event) => {
+                      void upload(kind, event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                    className="mt-2 block w-full text-sm file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 disabled:opacity-50"
+                    aria-describedby={`${kind}-hint image-hint`}
+                  />
+                  <p
+                    id={`${kind}-hint`}
+                    className="mt-2 text-sm leading-relaxed text-foreground/70"
+                  >
+                    {kind === "avatar" ? t.avatarHint : t.coverHint}
+                  </p>
+                </div>
+              ))}
+              <p
+                id="image-hint"
+                className="text-xs leading-relaxed text-foreground/70"
+              >
+                {t.imageHint}
+              </p>
+              <div role="status" aria-live="polite">
+                {uploading && <p className="text-sm">{t.uploading}</p>}
+                {imageMessage && (
+                  <p
+                    className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
+                  >
+                    {t[imageMessage]}
+                  </p>
+                )}
+              </div>
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               {(
                 [
@@ -292,7 +350,6 @@ export function ProfileEditor({
               value={hours}
               onChange={(next) => {
                 setHours(next);
-                setDirty(true);
               }}
               invalid={Boolean(state.fields?.workingHours)}
             />
@@ -302,7 +359,6 @@ export function ProfileEditor({
               area={area}
               onChange={(next) => {
                 setArea(next);
-                setDirty(true);
               }}
               invalid={Boolean(
                 state.fields?.serviceCities ||
@@ -342,22 +398,34 @@ export function ProfileEditor({
               {t.contactHint}
             </p>
             <div>
-              <label htmlFor="themeColor" className="font-medium">
-                {t.themeColor}
-              </label>
-              <div className="mt-2 flex items-center gap-3">
-                <input
-                  id="themeColor"
-                  name="themeColor"
-                  type="color"
-                  value={fields.themeColor}
-                  onChange={(event) => update("themeColor", event.target.value)}
-                  className="h-11 w-16 cursor-pointer rounded border border-border bg-surface p-1"
-                />
-                <span dir="ltr" className="text-sm text-foreground/70">
-                  {fields.themeColor.toUpperCase()}
-                </span>
-              </div>
+              <fieldset id="themeColor">
+                <legend className="font-medium">
+                  {locale === "ru" ? "Стиль профиля" : "סגנון הפרופיל"}
+                </legend>
+                <p className="mt-1 text-sm text-foreground/70">
+                  {locale === "ru"
+                    ? "Фон, карточки и оформление профиля. Светлый и тёмный режим подстраиваются под выбор посетителя."
+                    : "הרקע, הכרטיסים ועיצוב הפרופיל. מצב בהיר או כהה לפי בחירת המבקר."}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {palettes.map((p) => (
+                    <label
+                      key={p.id}
+                      data-palette={p.id}
+                      className="palette-choice flex cursor-pointer items-center gap-2 p-4 text-sm"
+                    >
+                      <input
+                        type="radio"
+                        name="themeColor"
+                        value={p.color}
+                        checked={paletteForColor(fields.themeColor).id === p.id}
+                        onChange={() => update("themeColor", p.color)}
+                      />
+                      <span>{p.name[locale]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {errorFor("themeColor")}
             </div>
             <div role="status" aria-live="polite">
@@ -372,7 +440,9 @@ export function ProfileEditor({
             </div>
             <Button
               type="submit"
-              disabled={pending || uploading || workBusy}
+              disabled={
+                pending || uploading || workBusy || (revision > 0 && !dirty)
+              }
               className="w-full sm:w-auto"
             >
               {pending ? t.saving : t.save}
@@ -380,28 +450,12 @@ export function ProfileEditor({
           </fieldset>
         </form>
         <aside className="space-y-6">
-          <PublicationPanel
-            locale={locale}
-            revision={revision}
-            publishedRevision={publishedRevision}
-            publishedSlug={publishedSlug}
-            blocked={draft?.moderationBlocked ?? false}
-            dirty={dirty || worksDirty}
-            busy={!ready || pending || uploading || workBusy}
-            onResult={(result) => {
-              setPublishedSlug(result.publishedSlug ?? null);
-              setPublishedRevision(result.publishedRevision ?? null);
-              setSlugLocked(Boolean(result.slugLocked));
-            }}
-          />
           <div
-            className="overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface"
+            className="profile-skin profile-panel overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface"
+            data-palette={paletteForColor(fields.themeColor).id}
             aria-label={t.preview}
           >
-            <div
-              className="relative h-36"
-              style={{ backgroundColor: fields.themeColor }}
-            >
+            <div className="profile-cover relative h-36">
               {coverUrl && (
                 <Image
                   src={coverUrl}
@@ -459,48 +513,6 @@ export function ProfileEditor({
               )}
             </div>
           </div>
-          <div className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-6">
-            {!revision && (
-              <p className="text-sm text-foreground/70">{t.saveFirst}</p>
-            )}
-            {(["avatar", "cover"] as const).map((kind) => (
-              <div key={kind}>
-                <label htmlFor={`${kind}-file`} className="font-medium">
-                  {t[kind]}
-                </label>
-                <input
-                  id={`${kind}-file`}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={
-                    !ready || !revision || pending || uploading || workBusy
-                  }
-                  onChange={(event) => {
-                    void upload(kind, event.target.files?.[0]);
-                    event.target.value = "";
-                  }}
-                  className="mt-2 block w-full text-sm file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 disabled:opacity-50"
-                  aria-describedby="image-hint"
-                />
-              </div>
-            ))}
-            <p
-              id="image-hint"
-              className="text-xs leading-relaxed text-foreground/70"
-            >
-              {t.imageHint}
-            </p>
-            <div role="status" aria-live="polite">
-              {uploading && <p className="text-sm">{t.uploading}</p>}
-              {imageMessage && (
-                <p
-                  className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
-                >
-                  {t[imageMessage]}
-                </p>
-              )}
-            </div>
-          </div>
         </aside>
       </div>
       <WorksEditor
@@ -513,6 +525,22 @@ export function ProfileEditor({
         onBusy={setWorkBusy}
         onDirty={setWorksDirty}
       />
+      <div className="mt-8">
+        <PublicationPanel
+          locale={locale}
+          revision={revision}
+          publishedRevision={publishedRevision}
+          publishedSlug={publishedSlug}
+          blocked={draft?.moderationBlocked ?? false}
+          dirty={dirty || worksDirty}
+          busy={!ready || pending || uploading || workBusy}
+          onResult={(result) => {
+            setPublishedSlug(result.publishedSlug ?? null);
+            setPublishedRevision(result.publishedRevision ?? null);
+            setSlugLocked(Boolean(result.slugLocked));
+          }}
+        />
+      </div>
     </section>
   );
 }

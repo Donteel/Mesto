@@ -111,13 +111,15 @@ export function PublicationPanel({
       {blockedNow && <p className="text-sm text-danger">{t.blocked}</p>}
       <form action={action} className="flex flex-wrap gap-3">
         <input type="hidden" name="revision" value={revision} />
-        <Button
-          name="intent"
-          value="publish"
-          disabled={!revision || dirty || busy || pending || blockedNow}
-        >
-          {pending ? t.pending : publishedSlug ? t.update : t.publish}
-        </Button>
+        {(!publishedSlug || dirty || publishedRevision !== revision) && (
+          <Button
+            name="intent"
+            value="publish"
+            disabled={!revision || dirty || busy || pending || blockedNow}
+          >
+            {pending ? t.pending : publishedSlug ? t.update : t.publish}
+          </Button>
+        )}
         {publishedSlug && (
           <Button
             name="intent"

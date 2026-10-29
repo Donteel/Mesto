@@ -30,6 +30,13 @@ test.beforeAll(async () => {
   expect(
     (await owner.auth.signInWithPassword({ email, password })).error,
   ).toBeNull();
+  const category = await owner
+    .from("categories")
+    .select("code")
+    .eq("active", true)
+    .limit(1)
+    .single();
+  expect(category.error).toBeNull();
   expect(
     (
       await owner.from("profiles").insert({
@@ -37,7 +44,7 @@ test.beforeAll(async () => {
         display_name: "Theme test",
         description: "Test profile appearance",
         city_code: "haifa",
-        category_code: "beauty",
+        category_code: category.data!.code,
         theme_color: "#A0522D",
       })
     ).error,
@@ -60,10 +67,10 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(227, 237, 230)");
+  await expect(page.locator("body")).toHaveCSS("color", "rgb(233, 241, 227)");
   await expect(page.locator(".catalog-filter")).toHaveCSS(
     "background-color",
-    "rgb(26, 41, 35)",
+    "rgb(32, 48, 38)",
   );
   await page.screenshot({
     path: test.info().outputPath("dark-catalog.png"),
@@ -89,13 +96,13 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/he/p/${slug}`);
-  await expect(page.locator("article .surface-card")).toHaveCSS(
+  await expect(page.locator("article .surface-card").first()).toHaveCSS(
     "background-color",
-    "rgb(26, 41, 35)",
+    "rgb(58, 40, 33)",
   );
-  await expect(page.locator("article > div > div").first()).toHaveCSS(
-    "background-color",
-    "rgb(160, 82, 45)",
+  await expect(page.locator("article[data-palette]")).toHaveAttribute(
+    "data-palette",
+    "autumn",
   );
   expect(
     await page.evaluate(
@@ -120,18 +127,18 @@ test("dark account, editor and messages retain readable surfaces and preference"
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("article.surface-card")).toHaveCSS(
     "background-color",
-    "rgb(26, 41, 35)",
+    "rgb(43, 28, 24)",
   );
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
     .click();
   await expect(page.locator("#displayName")).toHaveCSS(
     "background-color",
-    "rgb(26, 41, 35)",
+    "rgb(32, 48, 38)",
   );
   await expect(page.locator("#description")).toHaveCSS(
     "color",
-    "rgb(227, 237, 230)",
+    "rgb(233, 241, 227)",
   );
   await page
     .locator("#working-hours")
@@ -145,11 +152,115 @@ test("dark account, editor and messages retain readable surfaces and preference"
   ).toBeVisible();
   await expect(page.locator(".surface-card").last()).toHaveCSS(
     "background-color",
-    "rgb(26, 41, 35)",
+    "rgb(32, 48, 38)",
   );
   await page
     .getByRole("button", { name: "Включить светлую тему", exact: true })
     .click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("profile editor order, reverted edits and saved palette publication", async ({
+  page,
+}) => {
+  await page.goto("/ru/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await page.waitForURL("**/ru/dashboard");
+  await page.goto("/ru/dashboard/profile");
+  await expect(
+    page.getByRole("button", { name: "Обновить профиль", exact: true }),
+  ).toHaveCount(0);
+  const positions = await page.evaluate(() => {
+    const description = document.querySelector("#description")!,
+      avatar = document.querySelector('input[type="file"]')!,
+      category = document.querySelector("#categoryCode")!,
+      visibility = document.querySelector("#profile-visibility")!;
+    return {
+      afterDescription: !!(
+        description.compareDocumentPosition(avatar) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+      ),
+      beforeCategory: !!(
+        avatar.compareDocumentPosition(category) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+      ),
+      visibilityLast: !visibility.parentElement!.nextElementSibling,
+    };
+  });
+  expect(positions).toEqual({
+    afterDescription: true,
+    beforeCategory: true,
+    visibilityLast: true,
+  });
+  await expect(page.locator("#avatar-hint")).toContainText("800");
+  await expect(page.locator("#cover-hint")).toContainText("1600");
+  const initial = await page.locator("#displayName").inputValue();
+  await page.locator("#displayName").fill(initial + " edit");
+  await expect(
+    page.getByRole("button", { name: "Обновить профиль", exact: true }),
+  ).toBeDisabled();
+  await page.locator("#displayName").fill(initial);
+  await expect(
+    page.getByRole("button", { name: "Обновить профиль", exact: true }),
+  ).toHaveCount(0);
+  await page.locator('input[name="themeColor"][value="#7C3AED"]').check();
+  await page
+    .getByRole("button", { name: "Сохранить изменения", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Обновить профиль", exact: true }),
+  ).toBeEnabled();
+  await page
+    .getByRole("button", { name: "Обновить профиль", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Обновить профиль", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (
+          await service
+            .from("published_profiles")
+            .select("theme_color")
+            .eq("slug", slug)
+            .single()
+        ).data?.theme_color,
+    )
+    .toBe("#7C3AED");
+  await page.goto("/ru/p/" + slug);
+  await page
+    .getByRole("combobox", { name: "Стиль сайта", exact: true })
+    .selectOption("cream");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
+  await expect(page.locator("article[data-palette]")).toHaveAttribute(
+    "data-palette",
+    "lavender",
+  );
+  await page
+    .getByRole("button", { name: "Включить тёмную тему", exact: true })
+    .click();
+  await expect(page.locator("article .surface-card").first()).toHaveCSS(
+    "background-color",
+    "rgb(46, 36, 61)",
+  );
+  await page.screenshot({
+    path: test.info().outputPath("profile-lavender-dark.png"),
+    animations: "disabled",
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Включить светлую тему", exact: true })
+    .click();
+  await page.screenshot({
+    path: test.info().outputPath("profile-lavender-light.png"),
+    animations: "disabled",
+    fullPage: true,
+  });
 });

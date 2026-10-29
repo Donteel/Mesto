@@ -1,3 +1,4 @@
+import { paletteForColor } from "@/features/appearance/palettes";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import {
   publicImagePath,
   readPublishedProfile,
 } from "@/features/profiles/public-data";
-import { accentText, summary } from "@/features/profiles/presentation";
+import { summary } from "@/features/profiles/presentation";
 import { WorkGallery } from "@/features/works/media";
 import { chatMessages } from "@/features/messages/messages";
 import { ServiceAreaSummary } from "@/features/locations/summary";
@@ -92,12 +93,12 @@ export default async function PublicProfile({ params }: Props) {
     locale === "he" ? profile.cities?.name_he : profile.cities?.name_ru;
   const category =
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
-  const buttonStyle = {
-    backgroundColor: profile.theme_color,
-    color: accentText(profile.theme_color),
-  };
+
   return (
-    <article className="mx-auto max-w-3xl py-8 sm:py-14">
+    <article
+      data-palette={paletteForColor(profile.theme_color).id}
+      className="profile-skin mx-auto my-8 max-w-3xl sm:my-14"
+    >
       <Link
         href={`/${locale}`}
         className="text-sm underline underline-offset-4"
@@ -105,10 +106,7 @@ export default async function PublicProfile({ params }: Props) {
         {labels.catalog}
       </Link>
       <div className="mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
-        <div
-          className="relative h-44 sm:h-64"
-          style={{ backgroundColor: profile.theme_color }}
-        >
+        <div className="profile-cover relative h-44 sm:h-64">
           {profile.cover_asset_id && (
             <Image
               src={publicImagePath(profile.cover_asset_id)}
@@ -160,7 +158,7 @@ export default async function PublicProfile({ params }: Props) {
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <Link
                 href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
-                style={buttonStyle}
+                data-profile-contact=""
                 className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {chatMessages[locale].write}
@@ -168,7 +166,7 @@ export default async function PublicProfile({ params }: Props) {
               {profile.phone && (
                 <a
                   href={`tel:${profile.phone}`}
-                  style={buttonStyle}
+                  data-profile-contact=""
                   className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {labels.call}
@@ -182,7 +180,7 @@ export default async function PublicProfile({ params }: Props) {
                   href={`https://wa.me/${profile.whatsapp.slice(1)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={buttonStyle}
+                  data-profile-contact=""
                   className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {labels.whatsapp}

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { PaletteSelect } from "@/components/layout/palette-select";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -9,6 +10,12 @@ import { AccountLinks } from "@/components/layout/account-navigation";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import "../globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Mesto",
@@ -32,7 +39,7 @@ export default async function LocaleLayout({
       </head>
       <body>
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
-          <header className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
+          <header className="site-header flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
             <Link
               href={`/${locale}`}
               className="flex items-center gap-2.5 text-[2rem] font-bold tracking-[-0.06em]"
@@ -53,9 +60,10 @@ export default async function LocaleLayout({
             </Link>
             <nav
               aria-label={t.language}
-              className="flex flex-wrap items-center gap-1 text-xs sm:gap-2 sm:text-sm"
+              className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 text-xs sm:w-auto sm:text-sm"
             >
               <AccountLinks locale={locale} />
+              <PaletteSelect locale={locale} />
               <ThemeToggle locale={locale} />
               <Suspense>
                 <LanguageSwitcher locale={locale} />

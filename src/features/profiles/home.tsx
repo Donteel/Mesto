@@ -1,3 +1,4 @@
+import { paletteForColor } from "@/features/appearance/palettes";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
@@ -114,11 +115,11 @@ export function ProfileHome({
           <Link href={edit}>{p.edit}</Link>
         </Button>
       </div>
-      <article className="surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface">
-        <div
-          className="relative h-52 sm:h-64"
-          style={{ backgroundColor: profile.themeColor }}
-        >
+      <article
+        data-palette={paletteForColor(profile.themeColor).id}
+        className="profile-skin profile-panel surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface"
+      >
+        <div className="profile-cover relative h-52 sm:h-64">
           {profile.coverUrl ? (
             <Image
               src={profile.coverUrl}
