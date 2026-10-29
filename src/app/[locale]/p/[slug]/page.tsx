@@ -100,7 +100,7 @@ export default async function PublicProfile({ params }: Props) {
       className="profile-skin mx-auto my-8 max-w-3xl sm:my-14"
     >
       <Link
-        href={`/${locale}`}
+        href={`/${locale}?view=catalog#catalog`}
         className="text-sm underline underline-offset-4"
       >
         {labels.catalog}

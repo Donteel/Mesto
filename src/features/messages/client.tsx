@@ -265,7 +265,10 @@ export function ThreadList({ locale }: { locale: Locale }) {
         <div className="surface-card rounded-3xl border border-border bg-surface p-8 text-center">
           <h2 className="text-xl font-semibold">{t.empty}</h2>
           <p className="mt-3 text-foreground/70">{t.emptyHint}</p>
-          <Link href={`/${locale}`} className="mt-4 inline-block underline">
+          <Link
+            href={`/${locale}?view=catalog#catalog`}
+            className="mt-4 inline-block underline"
+          >
             {t.catalog}
           </Link>
         </div>

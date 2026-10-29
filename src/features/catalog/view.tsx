@@ -77,6 +77,7 @@ export async function Catalog({
         method="get"
         className="catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_auto] sm:p-6"
       >
+        <input type="hidden" name="view" value="catalog" />
         <label className="min-w-0 text-sm font-medium" htmlFor="catalog-q">
           {t.search}
           <input
@@ -132,7 +133,7 @@ export async function Catalog({
           {t.apply}
         </Button>
         <Link
-          href={`/${locale}`}
+          href={`/${locale}?view=catalog#catalog`}
           className="text-sm underline underline-offset-4"
         >
           {t.reset}

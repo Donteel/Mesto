@@ -6,16 +6,29 @@ import { profileMessages } from "@/features/profiles/messages";
 import { authMessages } from "@/features/auth/messages";
 import { MessagesLink } from "@/features/messages/client";
 
-export function AccountLinks({ locale }: { locale: Locale }) {
+export function AccountLinks({
+  locale,
+  authenticated,
+}: {
+  locale: Locale;
+  authenticated: boolean;
+}) {
   const pathname = usePathname();
   if (
     pathname.startsWith(`/${locale}/dashboard`) ||
     pathname.startsWith(`/${locale}/messages`)
   )
-    return null;
+    return (
+      <Link
+        href={`/${locale}?view=catalog#catalog`}
+        className="rounded-full border border-border bg-surface px-3 py-2.5 font-medium hover:bg-primary/5"
+      >
+        {locale === "ru" ? "Найти специалиста" : "חיפוש אנשי מקצוע"}
+      </Link>
+    );
   return (
     <>
-      <MessagesLink locale={locale} />
+      {authenticated && <MessagesLink locale={locale} />}
       <Link
         href={`/${locale}/dashboard`}
         className="me-1 rounded-full border border-border bg-surface px-3 py-2.5 font-medium transition-colors hover:border-primary/30 hover:bg-primary/5"

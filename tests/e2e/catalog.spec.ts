@@ -165,7 +165,7 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
   ).toBeVisible();
   await expect(page.locator("article")).toHaveCount(0);
   await page.getByRole("link", { name: "Сбросить фильтры" }).click();
-  await expect(page).toHaveURL(/\/ru$/);
+  await expect(page).toHaveURL(/\/ru\?view=catalog#catalog$/);
   await page.goto(`/ru?q=${token}&city=tel-aviv&category=beauty&page=2`);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

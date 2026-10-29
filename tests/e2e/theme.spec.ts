@@ -169,6 +169,24 @@ test("profile editor order, reverted edits and saved palette publication", async
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await page.waitForURL("**/ru/dashboard");
+  await page
+    .locator("header")
+    .getByRole("link", { name: "Найти специалиста", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/ru\?view=catalog#catalog$/);
+  await page.locator("#catalog-q").fill("Theme");
+  await page.locator("form.catalog-filter button[type=submit]").click();
+  await expect(page).toHaveURL(/view=catalog.*q=Theme/);
+  await expect(
+    page.getByRole("heading", { name: "Каталог специалистов", exact: true }),
+  ).toBeVisible();
+  await page.locator("form.catalog-filter").getByRole("link").click();
+  await expect(page).toHaveURL(/view=catalog#catalog$/);
+  await expect(
+    page
+      .locator("header")
+      .getByRole("link", { name: "Сообщения", exact: true }),
+  ).toBeVisible();
   await page.goto("/ru/dashboard/profile");
   await expect(
     page.getByRole("button", { name: "Обновить профиль", exact: true }),
@@ -235,9 +253,8 @@ test("profile editor order, reverted edits and saved palette publication", async
     )
     .toBe("#7C3AED");
   await page.goto("/ru/p/" + slug);
-  await page
-    .getByRole("combobox", { name: "Стиль сайта", exact: true })
-    .selectOption("cream");
+  await page.getByRole("button", { name: "Стиль сайта", exact: true }).click();
+  await page.getByRole("button", { name: "Кремовый", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("article[data-palette]")).toHaveAttribute(
     "data-palette",

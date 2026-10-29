@@ -2,6 +2,8 @@ export const palettes = [
   {
     id: "sky",
     color: "#2563EB",
+    light: "#f1f7ff",
+    dark: "#101c30",
     name: {
       ru: "Голубой",
       he: "כחול שמיים",
@@ -10,6 +12,8 @@ export const palettes = [
   {
     id: "tea",
     color: "#245C46",
+    light: "#f3f7ef",
+    dark: "#142119",
     name: {
       ru: "Зелёный чай",
       he: "תה ירוק",
@@ -18,6 +22,8 @@ export const palettes = [
   {
     id: "lavender",
     color: "#7C3AED",
+    light: "#f7f3fc",
+    dark: "#21192d",
     name: {
       ru: "Лавандовый",
       he: "לבנדר",
@@ -26,6 +32,8 @@ export const palettes = [
   {
     id: "autumn",
     color: "#B45332",
+    light: "#fbf3ed",
+    dark: "#2b1c18",
     name: {
       ru: "Красная осень",
       he: "שלכת אדומה",
@@ -34,6 +42,8 @@ export const palettes = [
   {
     id: "graphite",
     color: "#374151",
+    light: "#f1f2f4",
+    dark: "#14161b",
     name: {
       ru: "Чёрный графит",
       he: "גרפיט",
@@ -42,6 +52,8 @@ export const palettes = [
   {
     id: "cream",
     color: "#9A6A31",
+    light: "#faf5eb",
+    dark: "#252219",
     name: {
       ru: "Кремовый",
       he: "קרם",

@@ -32,8 +32,8 @@ export async function generateMetadata({
   return {
     title:
       locale === "ru"
-        ? "Mesto — профиль специалиста и связь с клиентами"
-        : "Mesto — פרופיל מקצועי וקשר עם לקוחות",
+        ? "Mesto — специалисты и услуги в Израиле"
+        : "Mesto — אנשי מקצוע ושירותים בישראל",
     description: dictionaries[locale].description,
     alternates: {
       canonical: `${siteOrigin()}/${locale}`,
@@ -102,11 +102,11 @@ export default async function Home({ params, searchParams }: Props) {
           <div className="absolute start-0 top-[40%] rounded-2xl border border-surface/80 bg-surface/90 px-4 py-3 shadow-[0_12px_40px_-14px_#34544355]">
             <span className="block text-xs text-foreground/70">
               {locale === "ru"
-                ? "Ваши услуги и работы"
-                : "השירותים והעבודות שלכם"}
+                ? "Услуги и примеры работ"
+                : "שירותים ודוגמאות לעבודות"}
             </span>
             <span className="mt-1 block text-sm font-semibold">
-              {locale === "ru" ? "По одной ссылке" : "בקישור אחד"}{" "}
+              {locale === "ru" ? "Знакомьтесь и выбирайте" : "מכירים ובוחרים"}{" "}
               <span aria-hidden="true">↗</span>
             </span>
           </div>
@@ -119,8 +119,8 @@ export default async function Home({ params, searchParams }: Props) {
             </span>
             <span className="text-xs font-medium">
               {locale === "ru"
-                ? "Профиль, которым удобно делиться"
-                : "פרופיל שקל לשתף"}
+                ? "Прямая связь со специалистом"
+                : "קשר ישיר עם אנשי מקצוע"}
             </span>
           </div>
         </div>

@@ -32,6 +32,6 @@ describe("catalog URL validation", () => {
     expect(url.searchParams.get("q")).toBe(filters.q);
     expect(url.searchParams.get("page")).toBe("2");
     expect(url.searchParams.get("city")).toBe("tel-aviv");
-    expect(catalogHref("ru", catalogSchema.parse({}))).toBe("/ru");
+    expect(catalogHref("ru", catalogSchema.parse({}))).toBe("/ru?view=catalog");
   });
 });

@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
 const ids = ["sky", "tea", "lavender", "autumn", "graphite", "cream"];
+const names = [
+  "Голубой",
+  "Зелёный чай",
+  "Лавандовый",
+  "Красная осень",
+  "Чёрный графит",
+  "Кремовый",
+];
 function contrast(a: string, b: string) {
   const luminance = (hex: string) => {
     const c = (
@@ -27,8 +35,11 @@ test("six site palettes have readable light/dark surfaces and survive reload and
     }, mode);
     for (const id of ids) {
       await page
-        .getByRole("combobox", { name: "Стиль сайта", exact: true })
-        .selectOption(id);
+        .getByRole("button", { name: "Стиль сайта", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: names[ids.indexOf(id)], exact: true })
+        .click();
       await expect(page.locator("html")).toHaveAttribute("data-palette", id);
       const tokens = await page.locator("html").evaluate((el) => {
         const s = getComputedStyle(el);
@@ -82,6 +93,56 @@ test("mobile language buttons stay together after scrolling", async ({
       expect(b).not.toBeNull();
       expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
       expect(b!.height).toBeGreaterThanOrEqual(35);
+      await page
+        .getByRole("button", {
+          name: locale === "ru" ? "Стиль сайта" : "סגנון האתר",
+          exact: true,
+        })
+        .click();
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        )
+        .toBe(true);
+      const popup = await page.locator("[data-palette-menu]").boundingBox();
+      expect(popup!.x).toBeGreaterThanOrEqual(7);
+      expect(popup!.x + popup!.width).toBeLessThanOrEqual(width - 7);
+      await page.keyboard.press("Escape");
     }
   }
+});
+
+test("guests see neutral copy without a messages link or unread polling", async ({
+  page,
+}) => {
+  const unread: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/api/messages/unread")
+      unread.push(r.url());
+  });
+  await page.goto("/ru");
+  await expect(
+    page
+      .locator("header")
+      .getByRole("link", { name: "Сообщения", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Специалисты и клиенты — на связи.",
+  );
+  await expect(
+    page
+      .locator("header")
+      .getByRole("link", { name: "Личный кабинет", exact: true }),
+  ).toBeVisible();
+  expect(unread).toEqual([]);
+  await page.getByRole("button", { name: "Стиль сайта", exact: true }).click();
+  await expect(
+    page
+      .getByRole("group", { name: "Стиль сайта", exact: true })
+      .getByRole("button"),
+  ).toHaveCount(6);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("details")).not.toHaveAttribute("open", "");
 });
