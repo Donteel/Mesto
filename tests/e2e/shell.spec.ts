@@ -14,7 +14,6 @@ test("root redirects to Russian", async ({ page }) => {
   );
 });
 
-
 test("Hebrew switches language and uses RTL without horizontal overflow", async ({
   page,
 }) => {
