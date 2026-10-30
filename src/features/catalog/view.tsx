@@ -9,6 +9,7 @@ import { catalogMessages } from "./messages";
 import { LocationSelect } from "@/features/locations/select";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
+import { CategorySelect } from "@/features/categories/select";
 import {
   catalogSchema,
   catalogHref,
@@ -110,25 +111,22 @@ export async function Catalog({
             }))}
           />
         </div>
-        <label
-          className="min-w-0 text-sm font-medium"
-          htmlFor="catalog-category"
-        >
-          {t.category}
-          <select
+        <div className="min-w-0 text-sm font-medium">
+          <label htmlFor="catalog-category">{t.category}</label>
+          <CategorySelect
+            key={`${locale}-${filters.category}`}
+            locale={locale}
             id="catalog-category"
             name="category"
             defaultValue={filters.category}
-            className={inputClass}
-          >
-            <option value="">{t.allCategories}</option>
-            {categories.map((row) => (
-              <option key={row.code} value={row.code}>
-                {name(row)}
-              </option>
-            ))}
-          </select>
-        </label>
+            emptyLabel={t.allCategories}
+            options={categories.map((row) => ({
+              code: row.code,
+              label: name(row),
+              search: `${row.name_ru} ${row.name_he}`,
+            }))}
+          />
+        </div>
         <Button type="submit" className="h-12">
           {t.apply}
         </Button>

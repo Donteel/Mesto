@@ -14,6 +14,7 @@ import { WorksEditor } from "@/features/works/editor";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaEditor } from "@/features/locations/editor";
 import { LocationSelect } from "@/features/locations/select";
+import { CategorySelect } from "@/features/categories/select";
 import type { ServiceArea } from "@/features/locations/schema";
 import { HoursEditor } from "@/features/hours/editor";
 import type { WorkingHours } from "@/features/hours/schema";
@@ -322,24 +323,16 @@ export function ProfileEditor({
                       invalid={Boolean(state.fields?.[name])}
                     />
                   ) : (
-                    <select
+                    <CategorySelect
+                      locale={locale}
+                      options={options}
                       id={name}
                       name={name}
                       value={fields[name]}
-                      onChange={(event) => update(name, event.target.value)}
-                      className={inputClass}
-                      aria-invalid={Boolean(state.fields?.[name])}
-                      aria-describedby={
-                        state.fields?.[name] ? `${name}-error` : undefined
-                      }
-                    >
-                      <option value="">{t.choose}</option>
-                      {options.map((option) => (
-                        <option key={option.code} value={option.code}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(value) => update(name, value)}
+                      emptyLabel={t.choose}
+                      invalid={Boolean(state.fields?.[name])}
+                    />
                   )}
                   {errorFor(name)}
                 </div>

@@ -8,6 +8,99 @@ const token = `catalog-${randomUUID().slice(0, 8)}`;
 const ids: string[] = [];
 let admin: SupabaseClient<Database>;
 let anon: SupabaseClient<Database>;
+
+test("category search supports aliases, keyboard, RTL and preserves catalog filters", async ({
+  page,
+}) => {
+  for (const locale of ["ru", "he"]) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/${locale}?view=catalog`);
+    const search = page.locator("#catalog-category-search");
+    await search.fill("тату мастер");
+    await search.press("Enter");
+    await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
+    await search.fill("no-such-category-zzzz");
+    await expect(page.locator("#catalog-category-results")).toContainText(
+      locale === "ru" ? "Категории не найдены" : "לא נמצאו תחומים",
+    );
+    await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
+    await search.press("Escape");
+    await expect(page.locator("#catalog-category-results")).toBeHidden();
+    await search.fill("הסרת קעקועים");
+    await page.locator("#catalog-category-results").getByRole("option").click();
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "tattoo-removal",
+    );
+    await page.locator("form.catalog-filter button[type=submit]").click();
+    await expect(page).toHaveURL(/category=tattoo-removal/);
+    await page.reload();
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "tattoo-removal",
+    );
+    await search.fill("мануальный терапевт");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await search.press("Enter");
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "manual-therapy",
+    );
+    await page.locator("form.catalog-filter").getByRole("link").click();
+    await expect(page.locator("#catalog-category")).toHaveValue("");
+  }
+});
+
+test("profile category search saves the selected reference and restores it on reload", async ({
+  page,
+}) => {
+  const email = `category-search-${token}@mesto.test`;
+  const user = await admin.auth.admin.createUser({
+    email,
+    password: "Local-Catalog-123!",
+    email_confirm: true,
+  });
+  if (!user.data.user)
+    throw new Error("Unable to create local category fixture");
+  ids.push(user.data.user.id);
+  await page.goto("/ru/login?intent=specialist");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill("Local-Catalog-123!");
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page.locator("#slug")).toBeEnabled();
+  await page.locator("#slug").fill(`category-search-${token}`);
+  await page.locator("#displayName").fill("Local category search test");
+  await page.locator("#categoryCode-search").fill("сведение тату");
+  await page
+    .locator("#categoryCode-results")
+    .getByRole("option", { name: "Удаление татуировок", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Сохранить изменения", exact: true })
+    .click();
+  await expect(
+    page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/he/dashboard/profile");
+  await page.locator("#categoryCode-search").fill("мануальный терапевт");
+  await page.locator("#categoryCode-search").press("Enter");
+  await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.locator("button[type=submit]").click();
+  await expect(page.locator("button[type=submit]")).toBeDisabled();
+  await page.reload();
+  await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
+});
 test.beforeAll(async () => {
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
