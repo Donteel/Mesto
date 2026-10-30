@@ -208,7 +208,7 @@ export function ProfileEditor({
                   readOnly={name === "slug" && slugLocked}
                   dir={name === "slug" ? "ltr" : "auto"}
                   autoComplete={name === "displayName" ? "name" : "off"}
-                  placeholder={name === "slug" ? "donteel" : undefined}
+                  placeholder={name === "slug" ? "my-profile" : undefined}
                   autoCapitalize={name === "slug" ? "none" : undefined}
                   spellCheck={name === "slug" ? false : undefined}
                   className={inputClass}
