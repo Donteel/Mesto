@@ -16,6 +16,18 @@ export async function GET(request: NextRequest) {
       const client = await createClient();
       const { error } = await client.auth.exchangeCodeForSession(code);
       if (!error) destination = authDestination(params.get("next"), locale);
+      else if (
+        error.code === "pkce_code_verifier_not_found" ||
+        error.code === "bad_code_verifier"
+      ) {
+        // Email confirmation happens at Auth before this session exchange.
+        // A missing/mismatched browser verifier does not invalidate that step.
+        const login = new URLSearchParams({ notice: "session-unavailable" });
+        const next = authDestination(params.get("next"), locale);
+        if (next !== `/${locale}` && next !== `/${locale}/reset-password`)
+          login.set("next", next);
+        destination = `/${locale}/login?${login}`;
+      }
     } catch {
       // Tokens, codes and provider error details never appear in the response.
     }

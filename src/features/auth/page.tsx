@@ -61,6 +61,11 @@ export async function AuthPage({
           {t.passwordUpdated}
         </p>
       )}
+      {notice === "session-unavailable" && (
+        <p role="status" className="mb-6 text-sm text-foreground/70">
+          {t.sessionUnavailable}
+        </p>
+      )}
       <AuthForm
         mode={mode}
         locale={locale}

@@ -338,3 +338,75 @@ test("registration, confirmation, login, refresh, logout and password recovery",
     page.getByRole("heading", { name: "Личный кабинет", exact: true }),
   ).toHaveCount(0);
 });
+
+test("confirmation in another browser offers password login without claiming the link is invalid", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const email = `cross-browser-${randomUUID()}@mesto.test`;
+  const password = "Local-Cross-Browser-123!";
+  const admin = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const other = await browser.newContext();
+  try {
+    await page.goto("/ru/register?intent=specialist");
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill(password);
+    await page.locator("#confirmPassword").fill(password);
+    await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await expect(page.locator('form [role="status"]')).toContainText(
+      "Проверьте почту",
+    );
+    const link = await confirmationLink(request, email, new Set());
+    const second = await other.newPage();
+    await second.goto(link);
+    await expect(second).toHaveURL(
+      /\/ru\/login\?notice=session-unavailable&next=/,
+    );
+    await expect(
+      second.getByText(/Не удалось автоматически войти/),
+    ).toBeVisible();
+    await expect(
+      second.getByText(
+        "Ссылка недействительна или уже использована. Запросите новое письмо.",
+        { exact: true },
+      ),
+    ).toHaveCount(0);
+    const users = await admin.auth.admin.listUsers();
+    const user = users.data.users.find((value) => value.email === email);
+    expect(user?.email_confirmed_at).toBeTruthy();
+    await second.locator("#email").fill(email);
+    await second.locator("#password").fill(password);
+    await second
+      .getByRole("button", { name: "Продолжить", exact: true })
+      .click();
+    await expect(second).toHaveURL(/\/ru\/dashboard\/profile$/);
+    // The consumed provider link must still fail, without opening a session.
+    await second.getByRole("button", { name: "Выйти", exact: true }).click();
+    await second.goto(link);
+    await expect(second).toHaveURL(/notice=invalid-link/);
+    const recovery = await second.request.get(
+      "/auth/callback?locale=he&code=untrusted&next=/he/reset-password",
+      { maxRedirects: 0 },
+    );
+    expect(recovery.headers().location).toBe(
+      "http://127.0.0.1:3000/he/login?notice=session-unavailable",
+    );
+    await second.goto(recovery.headers().location);
+    await expect(second.getByText(/לא ניתן היה להיכנס אוטומטית/)).toBeVisible();
+    await second.goto("/he/reset-password");
+    await expect(second).toHaveURL(/\/he\/login$/);
+  } finally {
+    await other.close();
+    const users = await admin.auth.admin.listUsers();
+    const user = users.data.users.find((value) => value.email === email);
+    if (user) {
+      const result = await admin.auth.admin.deleteUser(user.id);
+      expect(result.error).toBeNull();
+    }
+  }
+});
