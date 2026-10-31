@@ -57,6 +57,7 @@ pnpm test:account
 pnpm test:locations
 pnpm test:hours
 pnpm test:theme
+pnpm test:visitor-city
 pnpm test:container
 ```
 

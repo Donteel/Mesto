@@ -33,6 +33,7 @@ export function catalogHref(
   page = filters.page,
 ) {
   const query = new URLSearchParams({ view: "catalog" });
+  query.set("city", filters.city);
   for (const key of ["q", "city", "category"] as const)
     if (filters[key]) query.set(key, filters[key]);
   if (page > 1) query.set("page", String(page));

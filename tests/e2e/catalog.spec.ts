@@ -163,7 +163,7 @@ test.afterAll(async () => {
 test("city typing selects exact names and offers clickable and keyboard suggestions", async ({
   page,
 }) => {
-  await page.goto(`/ru?q=${token}`);
+  await page.goto(`/ru?q=${token}&city=`);
   const search = page.getByRole("combobox", {
     name: "Поиск города",
     exact: true,
@@ -198,7 +198,8 @@ test("city typing selects exact names and offers clickable and keyboard suggesti
 test("catalog searches snapshots, combines filters and paginates without duplicate cards", async ({
   page,
 }) => {
-  await page.goto(`/ru?q=${token}`);
+  // This scenario deliberately tests nationwide pagination, not the visitor default.
+  await page.goto(`/ru?q=${token}&city=`);
   const categoryCount = await anon
     .from("categories")
     .select("code", { count: "exact", head: true })

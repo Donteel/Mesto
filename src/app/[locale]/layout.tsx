@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { HeaderAccountLinks } from "@/components/layout/header-account-links";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -58,6 +59,9 @@ export default async function LocaleLayout({
                 mesto<span className="text-primary">.</span>
               </span>
             </Link>
+            <Suspense>
+              <VisitorCityHeader locale={locale} />
+            </Suspense>
             <nav
               aria-label={t.language}
               className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 text-xs sm:w-auto sm:text-sm"

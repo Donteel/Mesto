@@ -10,6 +10,9 @@ import { LocationSelect } from "@/features/locations/select";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
 import { CategorySelect } from "@/features/categories/select";
+import { readVisitorCity } from "@/features/locations/public-data";
+import { DEFAULT_VISITOR_CITY } from "@/features/locations/visitor";
+import { CatalogFilterForm } from "./filter-form";
 import {
   catalogSchema,
   catalogHref,
@@ -26,9 +29,21 @@ export async function Catalog({
 }) {
   const t = catalogMessages[locale];
   const parsed = catalogSchema.safeParse(searchParams);
-  const filters = parsed.success
+  const baseFilters = parsed.success
     ? parsed.data
     : { q: "", city: "", category: "", page: 1 };
+  let preferredCity = DEFAULT_VISITOR_CITY;
+  try {
+    preferredCity = (await readVisitorCity(locale)).code;
+  } catch {
+    /* Public shell handles unavailable reference data below. */
+  }
+  const filters = {
+    ...baseFilters,
+    city: Object.hasOwn(searchParams, "city")
+      ? baseFilters.city
+      : preferredCity,
+  };
   let result: Awaited<ReturnType<typeof readCatalog>>;
   try {
     result = await readCatalog(filters, locale);
@@ -73,9 +88,8 @@ export async function Catalog({
           {t.invalid}
         </p>
       )}
-      <form
-        action={`/${locale}`}
-        method="get"
+      <CatalogFilterForm
+        locale={locale}
         className="catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_auto] sm:p-6"
       >
         <input type="hidden" name="view" value="catalog" />
@@ -130,13 +144,13 @@ export async function Catalog({
         <Button type="submit" className="h-12">
           {t.apply}
         </Button>
-        <Link
+        <a
           href={`/${locale}?view=catalog#catalog`}
           className="text-sm underline underline-offset-4"
         >
           {t.reset}
-        </Link>
-      </form>
+        </a>
+      </CatalogFilterForm>
       {!invalid && (
         <>
           <p role="status" className="text-sm text-foreground/70">

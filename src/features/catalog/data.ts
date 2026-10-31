@@ -3,6 +3,7 @@ import { publicClient } from "@/lib/supabase/public";
 import type { Locale } from "@/i18n/config";
 import { PAGE_SIZE, type CatalogFilters } from "./schema";
 import { readReferences } from "@/features/references/data";
+import { readPublicCities } from "@/features/locations/public-data";
 
 export async function readCatalog(filters: CatalogFilters, locale: Locale) {
   const client = publicClient();
@@ -21,7 +22,7 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
         "slug,display_name,description,theme_color,avatar_asset_id,city_code,category_code",
       )
       .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
-    readReferences(client, "cities", locale),
+    readPublicCities(locale),
     readReferences(client, "categories", locale),
   ]);
   // PostgREST returns 416 for an offset beyond the last row. Treat this as an

@@ -1,0 +1,42 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
+import { saveVisitorCity } from "@/features/locations/visitor-actions";
+
+export function CatalogFilterForm({
+  locale,
+  children,
+  className,
+}: {
+  locale: Locale;
+  children: ReactNode;
+  className: string;
+}) {
+  const [submitting, setSubmitting] = useState(false);
+  return (
+    <form
+      action={`/${locale}#catalog`}
+      method="get"
+      className={className}
+      aria-busy={submitting}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (submitting) return;
+        const form = event.currentTarget;
+        const values = new FormData(form);
+        setSubmitting(true);
+        const city = values.get("city");
+        try {
+          if (typeof city === "string" && city && !city.startsWith("zone-"))
+            await saveVisitorCity(city);
+        } finally {
+          form.submit();
+          setSubmitting(false);
+        }
+      }}
+    >
+      {children}
+    </form>
+  );
+}

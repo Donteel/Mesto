@@ -34,6 +34,7 @@ jobs:
       - run: pnpm db:env --uploads
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:visitor-city
       - run: pnpm test:auth
       - run: pnpm test:profiles
       - run: pnpm test:publication

@@ -17,6 +17,7 @@ export default defineConfig({
     "**/service-areas.spec.ts",
     "**/working-hours.spec.ts",
     "**/theme.spec.ts",
+    "**/visitor-city.spec.ts",
   ],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

@@ -144,5 +144,5 @@ test("guests see neutral copy without a messages link or unread polling", async 
       .getByRole("button"),
   ).toHaveCount(6);
   await page.keyboard.press("Escape");
-  await expect(page.locator("details")).not.toHaveAttribute("open", "");
+  await expect(page.locator("nav details")).not.toHaveAttribute("open", "");
 });
