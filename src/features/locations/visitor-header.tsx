@@ -24,7 +24,6 @@ export async function VisitorCityHeader({ locale }: { locale: Locale }) {
   }
   return (
     <VisitorCityControl
-      key={`${code}-${hasPreference}`}
       hasPreference={hasPreference}
       locale={locale}
       code={code}

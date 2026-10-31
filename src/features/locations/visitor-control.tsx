@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { LocationOption } from "./schema";
@@ -8,6 +8,8 @@ import { LocationSelect } from "./select";
 import { saveVisitorCity } from "./visitor-actions";
 import { automaticCity } from "./automatic-city";
 import { DEFAULT_VISITOR_CITY } from "./visitor";
+import { Dialog } from "@base-ui/react/dialog";
+import styles from "./visitor-control.module.css";
 
 const messages = {
   ru: {
@@ -20,6 +22,7 @@ const messages = {
     apply: "Применить",
     close: "Закрыть",
     waiting: "Определяем город…",
+    saving: "Сохраняем…",
     hint: "Покажем специалистов, которые работают в выбранном городе.",
     privacy: "Точные координаты не сохраняются и не передаются на сервер.",
     saveFailed: "Не удалось сохранить город. Попробуйте ещё раз.",
@@ -34,6 +37,7 @@ const messages = {
     apply: "החלה",
     close: "סגירה",
     waiting: "מזהים את היישוב…",
+    saving: "שומרים…",
     hint: "נציג אנשי מקצוע שנותנים שירות ביישוב שנבחר.",
     privacy: "המיקום המדויק אינו נשמר ואינו נשלח לשרת.",
     saveFailed: "לא הצלחנו לשמור את היישוב. נסו שוב.",
@@ -53,6 +57,8 @@ export function VisitorCityControl({
   hasPreference: boolean;
 }) {
   const t = messages[locale];
+  const popup = useRef<HTMLDivElement>(null);
+  const [instant, setInstant] = useState(false);
   const [state, setState] = useState<{
     mode: Mode;
     chosen: string;
@@ -84,18 +90,33 @@ export function VisitorCityControl({
   useEffect(() => {
     if (state.mode !== "fallback") return;
     let active = true;
-    void saveVisitorCity(DEFAULT_VISITOR_CITY)
+    const controller = new AbortController();
+    // A background preference must not trigger a Server Action layout refresh
+    // while the visitor is opening the picker or filling another form.
+    void fetch("/api/visitor-city/default", {
+      method: "POST",
+      signal: controller.signal,
+    })
       .then(() => {
         if (active) {
-          setState({ mode: "closed", chosen: DEFAULT_VISITOR_CITY, error: "" });
+          setState((current) =>
+            current.mode === "fallback"
+              ? { mode: "closed", chosen: DEFAULT_VISITOR_CITY, error: "" }
+              : current,
+          );
         }
       })
       .catch(() => {
         if (active)
-          setState({ mode: "closed", chosen: DEFAULT_VISITOR_CITY, error: "" });
+          setState((current) =>
+            current.mode === "fallback"
+              ? { mode: "closed", chosen: DEFAULT_VISITOR_CITY, error: "" }
+              : current,
+          );
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [state.mode]);
   const save = (value: string) =>
@@ -120,98 +141,137 @@ export function VisitorCityControl({
       ? setState({ mode: "closed", chosen: code, error: "" })
       : save(DEFAULT_VISITOR_CITY);
   return (
-    <div
-      className="relative text-sm"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && opened) {
-          event.preventDefault();
-          close();
+    <Dialog.Root
+      open={opened}
+      onOpenChange={(open, event) => {
+        if (pending) {
+          event.cancel();
+          return;
         }
+        setInstant(
+          event.event.type.startsWith("key") ||
+            (event.event.type === "click" &&
+              "detail" in event.event &&
+              event.event.detail === 0),
+        );
+        if (open) setState({ mode: "manual", chosen: code, error: "" });
+        else close();
       }}
     >
-      <button
-        type="button"
+      <Dialog.Trigger
         data-visitor-city-toggle
-        aria-haspopup="dialog"
-        aria-expanded={opened}
-        aria-controls="visitor-city-dialog"
-        aria-label={`${t.city}: ${options.find((option) => option.code === code)?.label ?? ""}`}
-        disabled={pending || state.mode === "fallback"}
-        onClick={() =>
-          opened
-            ? close()
-            : setState({ mode: "manual", chosen: code, error: "" })
+        aria-label={
+          t.city +
+          ": " +
+          (options.find((option) => option.code === code)?.label ?? "")
         }
-        className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-2 text-xs font-medium"
+        disabled={pending}
+        className={styles.trigger}
       >
-        <span aria-hidden="true">⌖</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          className="size-4 shrink-0"
+        >
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
         <span className="max-w-40 truncate">
           {options.find((option) => option.code === code)?.label}
         </span>
-        <span aria-hidden="true">⌄</span>
-      </button>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          className="size-4 shrink-0"
+        >
+          <path d="m7 10 5 5 5-5" />
+        </svg>
+      </Dialog.Trigger>
       {state.mode === "locating" && (
         <span aria-live="polite" className="sr-only">
           {t.waiting}
         </span>
       )}
-      {opened && (
-        <div
-          id="visitor-city-dialog"
-          role="dialog"
-          aria-label={state.mode === "confirm" ? t.question : t.title}
-          className="fixed inset-x-4 top-24 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-surface p-4 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">
-              {state.mode === "confirm" ? t.question : t.title}
-            </h2>
-            <button
-              type="button"
-              aria-label={t.close}
-              disabled={pending}
-              onClick={close}
-              className="size-9 rounded-lg hover:bg-muted"
-            >
-              ×
-            </button>
-          </div>
-          {state.mode === "confirm" ? (
-            <>
-              <p className="mt-2 text-xs text-foreground/70">{t.detected}</p>
-              <p className="mt-3 text-xl font-semibold">
-                {options.find((option) => option.code === state.chosen)?.label}
-              </p>
-              <button
-                type="button"
+      <Dialog.Portal>
+        <Dialog.Backdrop
+          data-instant={instant || undefined}
+          className={styles.backdrop}
+        />
+        <Dialog.Viewport className={styles.viewport}>
+          <Dialog.Popup
+            ref={popup}
+            data-instant={instant || undefined}
+            initialFocus={popup}
+            dir={locale === "he" ? "rtl" : "ltr"}
+            aria-busy={pending}
+            className={styles.popup}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <Dialog.Title className="pt-2 text-xl font-semibold tracking-tight">
+                {state.mode === "confirm" ? t.question : t.title}
+              </Dialog.Title>
+              <Dialog.Close
+                aria-label={t.close}
                 disabled={pending}
-                onClick={() => save(state.chosen)}
-                className="mt-4 min-h-11 w-full rounded-xl bg-primary px-3 py-2 text-primary-foreground"
+                className={styles.close}
               >
-                {t.yes}
-              </button>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  setState((current) => ({
-                    ...current,
-                    mode: "manual",
-                    error: "",
-                  }))
-                }
-                className="mt-2 min-h-11 w-full rounded-xl border border-border px-3 py-2"
-              >
-                {t.no}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-xs leading-5 text-foreground/70">
-                {t.hint}
-              </p>
-              <fieldset disabled={pending} className="mt-3 min-w-0">
-                <label htmlFor="visitor-city" className="text-xs font-medium">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  className="size-5"
+                >
+                  <path d="m6 6 12 12M6 18 18 6" />
+                </svg>
+              </Dialog.Close>
+            </div>
+            <Dialog.Description className={styles.description}>
+              {state.mode === "confirm" ? t.detected : t.hint}
+            </Dialog.Description>
+            {state.mode === "confirm" ? (
+              <>
+                <p className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
+                  {
+                    options.find((option) => option.code === state.chosen)
+                      ?.label
+                  }
+                </p>
+                <div className="mt-6 space-y-2">
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => save(state.chosen)}
+                    className={styles.primary}
+                  >
+                    {pending ? t.saving : t.yes}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() =>
+                      setState((current) => ({
+                        ...current,
+                        mode: "manual",
+                        error: "",
+                      }))
+                    }
+                    className={styles.secondary}
+                  >
+                    {t.no}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <fieldset disabled={pending} className="mt-5 min-w-0">
+                <label htmlFor="visitor-city" className="text-sm font-medium">
                   {t.city}
                 </label>
                 <LocationSelect
@@ -231,23 +291,24 @@ export function VisitorCityControl({
                     !options.some((option) => option.code === state.chosen)
                   }
                   onClick={() => save(state.chosen)}
-                  className="mt-3 min-h-11 w-full rounded-xl bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50"
+                  className={styles.primary + " mt-5"}
                 >
-                  {t.apply}
+                  {pending ? t.saving : t.apply}
                 </button>
               </fieldset>
-            </>
-          )}
-          {state.error && (
-            <p role="alert" className="mt-3 text-xs text-danger">
-              {state.error}
-            </p>
-          )}
-          <p className="mt-3 text-xs leading-5 text-foreground/60">
-            {t.privacy}
-          </p>
-        </div>
-      )}
-    </div>
+            )}
+            <span aria-live="polite" className="sr-only">
+              {pending ? t.saving : ""}
+            </span>
+            {state.error && (
+              <p role="alert" className="mt-3 text-sm text-danger">
+                {state.error}
+              </p>
+            )}
+            <p className={styles.privacy}>{t.privacy}</p>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

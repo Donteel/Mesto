@@ -286,3 +286,132 @@ test("city remains independent from specialist home city and survives logout", a
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
 });
+
+test("city dialog traps keyboard focus, closes on Escape and returns focus to its trigger", async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: "mesto-city",
+      value: "tel-aviv",
+      url: "http://127.0.0.1:3000",
+      httpOnly: true,
+    },
+  ]);
+  await page.goto("/ru?view=catalog");
+  const trigger = page.locator("[data-visitor-city-toggle]");
+  await trigger.focus();
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog", {
+    name: "Выберите город",
+    exact: true,
+  });
+  await expect(dialog).toBeFocused();
+  for (let index = 0; index < 8; index++) {
+    await page.keyboard.press("Tab");
+    expect(
+      await dialog.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true);
+  }
+  expect(
+    await dialog.evaluate(
+      (element) => getComputedStyle(element).transitionDuration,
+    ),
+  ).toBe("0s");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("reduced motion keeps the city dialog still and available on mobile", async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: "mesto-city",
+      value: "tel-aviv",
+      url: "http://127.0.0.1:3000",
+      httpOnly: true,
+    },
+  ]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/he?view=catalog");
+  await page.locator("[data-visitor-city-toggle]").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  expect(
+    await dialog.evaluate((element) => getComputedStyle(element).transform),
+  ).toBe("none");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByRole("button", { name: "סגירה", exact: true }),
+  ).toBeInViewport();
+});
+
+test("background default preserves a saved city and rejects cross-site changes", async ({
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: "mesto-city",
+      value: "il-7700",
+      url: "http://127.0.0.1:3000",
+      httpOnly: true,
+    },
+  ]);
+  const response = await context.request.post("/api/visitor-city/default");
+  expect(response.status()).toBe(204);
+  expect(
+    (await context.cookies()).find((cookie) => cookie.name === "mesto-city")
+      ?.value,
+  ).toBe("il-7700");
+  const blocked = await context.request.post("/api/visitor-city/default", {
+    headers: { origin: "https://example.org", "sec-fetch-site": "cross-site" },
+  });
+  expect(blocked.status()).toBe(403);
+});
+
+test("manual choice remains available while a background default is pending", async ({
+  page,
+  context,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let started = false;
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (_success, fail) =>
+      fail?.({ code: 1, message: "Denied" } as GeolocationPositionError);
+  });
+  await page.route("**/api/visitor-city/default", async (route) => {
+    started = true;
+    await gate;
+    await route.continue().catch(() => {});
+  });
+  try {
+    await page.goto("/ru?view=catalog");
+    await expect.poll(() => started).toBe(true);
+    await page.locator("[data-visitor-city-toggle]").click();
+    await page.locator("#visitor-city").selectOption("il-7700");
+    await page.getByRole("button", { name: "Применить", exact: true }).click();
+    await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  } finally {
+    release();
+  }
+  await page.reload();
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  expect(
+    (await context.cookies()).find((cookie) => cookie.name === "mesto-city")
+      ?.value,
+  ).toBe("il-7700");
+});
