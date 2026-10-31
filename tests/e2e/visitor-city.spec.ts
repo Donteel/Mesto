@@ -189,12 +189,80 @@ test("geolocation is requested only on click and resolves locally after permissi
   await page
     .getByRole("button", { name: "Определить мой город", exact: true })
     .click();
+  await expect(page.locator("#visitor-city")).toHaveValue("haifa");
+  await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+  await expect(page.getByText(/Геолокация приблизительная/)).toBeVisible();
+  await page.getByRole("button", { name: "Применить", exact: true }).click();
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   expect(
     transmissions.some(
       (value) => value.includes("32.80375") || value.includes("35.00928"),
     ),
   ).toBe(false);
+});
+
+test("Afula remains selected when geolocation is closer to Dahi and alternatives need confirmation", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({
+    latitude: 32.62105,
+    longitude: 35.34431,
+    accuracy: 1500,
+  });
+  await context.addCookies([
+    {
+      name: "mesto-city",
+      value: "il-7700",
+      url: "http://127.0.0.1:3000",
+      httpOnly: true,
+    },
+  ]);
+  await page.goto("/ru?view=catalog");
+  await page.locator("summary[aria-label^='Ваш город']").click();
+  await page
+    .getByRole("button", { name: "Определить мой город", exact: true })
+    .click();
+  await expect(
+    page.locator("#visitor-nearby option[value='il-475']"),
+  ).toHaveText("Дахи");
+  await expect(
+    page.locator("#visitor-nearby option[value='il-7700']"),
+  ).toHaveText("Афула");
+  await expect(page.locator("#visitor-city")).toHaveValue("il-7700");
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await page.locator("#visitor-nearby").selectOption("il-475");
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await page.getByRole("button", { name: "Закрыть", exact: true }).click();
+  expect(
+    (await context.cookies()).find((value) => value.name === "mesto-city")
+      ?.value,
+  ).toBe("il-7700");
+});
+
+test("a guest can correct the nearby Dahi suggestion to Afula before saving", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({
+    latitude: 32.62105,
+    longitude: 35.34431,
+    accuracy: 1500,
+  });
+  await page.goto("/ru?view=catalog");
+  await page.locator("summary[aria-label^='Ваш город']").click();
+  await page
+    .getByRole("button", { name: "Определить мой город", exact: true })
+    .click();
+  await expect(page.locator("#visitor-nearby")).toHaveValue("il-475");
+  await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+  await page.locator("#visitor-nearby").selectOption("il-7700");
+  await page.getByRole("button", { name: "Применить", exact: true }).click();
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await page.reload();
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
 });
 
 test("denied or unsupported geolocation keeps a valid default city", async ({

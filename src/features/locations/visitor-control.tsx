@@ -29,6 +29,9 @@ const messages = {
       "Не удалось получить местоположение вовремя. Попробуйте ещё раз или выберите город вручную.",
     insecure:
       "Для определения города откройте сайт по защищённому адресу HTTPS или выберите город вручную.",
+    nearby: "Населённые пункты рядом",
+    confirm:
+      "Геолокация приблизительная. Проверьте город и нажмите «Применить».",
     saveFailed: "Не удалось сохранить город. Попробуйте ещё раз.",
   },
   he: {
@@ -50,6 +53,8 @@ const messages = {
     timeout: "קבלת המיקום ארכה יותר מדי זמן. נסו שוב או בחרו יישוב ידנית.",
     insecure:
       "לזיהוי היישוב פתחו את האתר בכתובת HTTPS מאובטחת או בחרו יישוב ידנית.",
+    nearby: "יישובים בסביבה",
+    confirm: "זיהוי המיקום משוער. בדקו את היישוב ולחצו על החלה.",
     saveFailed: "לא הצלחנו לשמור את היישוב. נסו שוב.",
   },
 };
@@ -67,6 +72,8 @@ export function VisitorCityControl({
   const [chosen, setChosen] = useState(code);
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
+  const [nearby, setNearby] = useState<string[]>([]);
+  const [selectionVersion, setSelectionVersion] = useState(0);
   const [pending, startTransition] = useTransition();
   const details = useRef<HTMLDetailsElement>(null);
   const requestId = useRef(0);
@@ -100,6 +107,7 @@ export function VisitorCityControl({
     });
   const locate = () => {
     setError("");
+    setNearby([]);
     if (!window.isSecureContext) {
       setError(t.insecure);
       return;
@@ -113,18 +121,21 @@ export function VisitorCityControl({
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
-          const { nearestCity } = await import("./geolocation");
+          const { nearbyCities } = await import("./geolocation");
           if (request !== requestId.current) return;
-          const city =
+          const candidates =
             coords.accuracy <= 10000
-              ? nearestCity(
+              ? nearbyCities(
                   coords.latitude,
                   coords.longitude,
                   options.map((option) => option.code),
                 )
-              : undefined;
-          if (city) save(city);
-          else setError(t.failed);
+              : [];
+          if (candidates.length) {
+            setNearby(candidates);
+            setChosen(candidates.includes(code) ? code : candidates[0]);
+            setSelectionVersion((value) => value + 1);
+          } else setError(t.failed);
         } catch {
           if (request === requestId.current) setError(t.failed);
         } finally {
@@ -142,7 +153,7 @@ export function VisitorCityControl({
               : t.unavailable,
         );
       },
-      { timeout: 10000, maximumAge: 300000, enableHighAccuracy: false },
+      { timeout: 15000, maximumAge: 60000, enableHighAccuracy: true },
     );
   };
   return (
@@ -161,6 +172,7 @@ export function VisitorCityControl({
       onToggle={(event) => {
         if (event.currentTarget.open) {
           setChosen(code);
+          setNearby([]);
           setError("");
         } else {
           requestId.current++;
@@ -202,6 +214,7 @@ export function VisitorCityControl({
             {t.city}
           </label>
           <LocationSelect
+            key={selectionVersion}
             locale={locale}
             id="visitor-city"
             name="visitorCity"
@@ -210,6 +223,35 @@ export function VisitorCityControl({
             onChange={setChosen}
             emptyLabel={t.title}
           />
+          {nearby.length > 0 && (
+            <div className="mt-3 space-y-2">
+              <p role="status" className="text-xs leading-5 text-foreground/70">
+                {t.confirm}
+              </p>
+              <label
+                htmlFor="visitor-nearby"
+                className="block text-xs font-medium"
+              >
+                {t.nearby}
+              </label>
+              <select
+                id="visitor-nearby"
+                value={nearby.includes(chosen) ? chosen : ""}
+                onChange={(event) => {
+                  setChosen(event.target.value);
+                  setSelectionVersion((value) => value + 1);
+                }}
+                className="w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base"
+              >
+                <option value="">{t.title}</option>
+                {nearby.map((city) => (
+                  <option key={city} value={city}>
+                    {options.find((option) => option.code === city)?.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <button
             type="button"
             disabled={!options.some((option) => option.code === chosen)}

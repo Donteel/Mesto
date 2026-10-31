@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { visitorCity } from "../../src/features/locations/visitor";
-import { nearestCity } from "../../src/features/locations/geolocation";
+import {
+  nearestCity,
+  nearbyCities,
+} from "../../src/features/locations/geolocation";
+import coordinates from "../../src/features/locations/coordinates.json";
 
 describe("visitor city", () => {
   it("uses Tel Aviv for a new guest or an invalid saved preference", () => {
@@ -16,5 +20,12 @@ describe("visitor city", () => {
     expect(nearestCity(32.80375, 35.00928, ["tel-aviv"])).toBeUndefined();
     expect(nearestCity(51.5, -0.1, active)).toBeUndefined();
     expect(nearestCity(NaN, 35, active)).toBeUndefined();
+  });
+  it("offers Afula near Dahi without treating nearest centres as town boundaries", () => {
+    const codes = coordinates.points.map((point) => point[0] as string);
+    const nearby = nearbyCities(32.62105, 35.34431, codes);
+    expect(nearby[0]).toBe("il-475");
+    expect(nearby).toContain("il-7700");
+    expect(nearby.length).toBeLessThanOrEqual(10);
   });
 });
