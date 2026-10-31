@@ -146,6 +146,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
     .click();
+  await expect(page).toHaveURL(/city=il-9100/);
   await expect(page.locator("article")).toHaveCount(1);
   await signIn();
   await page.setViewportSize({ width: 390, height: 844 });

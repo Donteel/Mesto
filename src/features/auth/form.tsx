@@ -29,7 +29,7 @@ export function AuthForm({
     "mt-2 h-11 w-full rounded-md border border-border bg-surface px-3 focus-visible:outline-2 focus-visible:outline-primary";
   return (
     <>
-      <form action={action} className="space-y-5">
+      <form action={action} className="auth-form space-y-5">
         {specialist && <input type="hidden" name="intent" value="specialist" />}
         {returnTo && <input type="hidden" name="next" value={returnTo} />}
         {mode !== "reset" && (

@@ -1,4 +1,5 @@
 import { openHeaderMenu } from "./header-helpers";
+import { textContrast } from "./contrast";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -131,8 +132,11 @@ test("dark account, editor and messages retain readable surfaces and preference"
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("article.surface-card")).toHaveCSS(
     "background-color",
-    "rgb(43, 28, 24)",
+    "rgb(58, 40, 33)",
   );
+  expect(
+    await textContrast(page.locator("article.surface-card")),
+  ).toBeGreaterThanOrEqual(4.5);
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
     .click();

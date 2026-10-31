@@ -75,10 +75,7 @@ export function ProfileHome({
           {p.title}
         </h1>
         <div className="surface-card mt-6 overflow-hidden rounded-[1.75rem] border border-border bg-surface">
-          <div
-            aria-hidden="true"
-            className="h-32 bg-gradient-to-br from-muted via-background to-surface sm:h-44"
-          />
+          <div aria-hidden="true" className="profile-cover h-24 sm:h-32" />
           <div className="px-6 pb-9 sm:px-9">
             <div
               aria-hidden="true"

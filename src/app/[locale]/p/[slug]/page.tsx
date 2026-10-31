@@ -97,7 +97,7 @@ export default async function PublicProfile({ params }: Props) {
   return (
     <article
       data-palette={paletteForColor(profile.theme_color).id}
-      className="profile-skin mx-auto my-8 max-w-3xl sm:my-14"
+      className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
     >
       <Link
         href={`/${locale}?view=catalog#catalog`}
@@ -105,7 +105,7 @@ export default async function PublicProfile({ params }: Props) {
       >
         {labels.catalog}
       </Link>
-      <div className="mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
+      <div className="public-profile-body mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
         <div className="profile-cover relative h-44 sm:h-64">
           {profile.cover_asset_id && (
             <Image

@@ -11,6 +11,7 @@ import { ThemeScript } from "@/components/layout/theme-script";
 import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import "../globals.css";
+import "../interface.css";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -38,7 +39,7 @@ export default async function LocaleLayout({
       <head>
         <ThemeScript />
       </head>
-      <body>
+      <body className="mesto-interface">
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
           <SiteHeader
             locale={locale}
@@ -59,7 +60,7 @@ export default async function LocaleLayout({
             }
           />
           <main className="flex-1">{children}</main>
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
+          <footer className="site-footer flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
             <span
               className="text-xl font-bold tracking-tight text-primary"
               dir="ltr"

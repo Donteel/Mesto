@@ -164,7 +164,7 @@ export function ProfileEditor({
   }
 
   return (
-    <section className="pb-8">
+    <section className="profile-editor pb-8">
       <Link
         href={`/${locale}/dashboard`}
         className="text-sm underline underline-offset-4"
@@ -177,7 +177,7 @@ export function ProfileEditor({
       <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
         {t.intro}
       </p>
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+      <div className="editor-layout mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
         <form
           action={action}
           className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
@@ -187,6 +187,9 @@ export function ProfileEditor({
             className="min-w-0 space-y-5"
           >
             <input type="hidden" name="revision" value={revision} />
+            <h2 className="editor-section-title">
+              {locale === "ru" ? "Основная информация" : "פרטים בסיסיים"}
+            </h2>
             {(
               [
                 { name: "displayName", max: 100 },
@@ -252,7 +255,10 @@ export function ProfileEditor({
               />
               {errorFor("description")}
             </div>
-            <div className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-6">
+            <div className="editor-media space-y-5">
+              <h2 className="editor-section-title">
+                {locale === "ru" ? "Фото и обложка" : "תמונות הפרופיל"}
+              </h2>
               {!revision && (
                 <p className="text-sm text-foreground/70">{t.saveFirst}</p>
               )}
@@ -300,6 +306,9 @@ export function ProfileEditor({
                 )}
               </div>
             </div>
+            <h2 className="editor-section-title">
+              {locale === "ru" ? "Услуги и город" : "שירותים ויישוב"}
+            </h2>
             <div className="grid gap-5 sm:grid-cols-2">
               {(
                 [
@@ -359,6 +368,9 @@ export function ProfileEditor({
                 state.fields?.serviceCountry,
               )}
             />
+            <h2 className="editor-section-title">
+              {locale === "ru" ? "Контакты" : "פרטי קשר"}
+            </h2>
             <div className="grid gap-5 sm:grid-cols-2">
               {(["phone", "whatsapp"] as const).map((name) => (
                 <div key={name}>

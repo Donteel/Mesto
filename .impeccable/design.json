@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-31T22:59:11.730Z",
+  "generatedAt": "2026-10-31T23:26:27.740Z",
   "title": "Design System: Mesto",
   "extensions": {
     "typographyMeta": {
@@ -19,6 +19,30 @@
       "menu-navigation": {
         "displayName": "Menu navigation",
         "purpose": "Catalogue and authenticated message links."
+      },
+      "display": {
+        "displayName": "display",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
+      },
+      "body": {
+        "displayName": "body",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
+      },
+      "metadata": {
+        "displayName": "metadata",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
+      },
+      "catalogue-headline": {
+        "displayName": "catalogue headline",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
+      },
+      "account-headline": {
+        "displayName": "account headline",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
+      },
+      "brand": {
+        "displayName": "brand",
+        "purpose": "Observed inherited interface hierarchy; see DESIGN.md."
       }
     },
     "shadows": [
@@ -33,12 +57,25 @@
         "name": "header-popover-transition",
         "value": "opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1)",
         "purpose": "Anchored appearance from scale(0.97); disabled for keyboard and reduced motion."
+      },
+      {
+        "name": "interface-feedback",
+        "value": "background-color 140ms ease, border-color 140ms ease",
+        "purpose": "Shared controls and catalogue; no translation."
       }
     ],
     "breakpoints": [
       {
         "name": "header-expanded",
         "value": "640px"
+      },
+      {
+        "name": "intro-expanded",
+        "value": "768px"
+      },
+      {
+        "name": "account-columns",
+        "value": "1024px"
       }
     ]
   },
@@ -82,16 +119,33 @@
       "description": "Opaque popover shell; semantic behavior is supplied by Base UI in the app.",
       "html": "<section class=\"ds-panel\" aria-label=\"Меню\"><div class=\"ds-panel-heading\"><h2>Меню</h2><button class=\"ds-menu\" type=\"button\" aria-label=\"Закрыть меню\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><path d=\"m6 6 12 12M6 18 18 6\"/></svg></button></div><a class=\"ds-panel-link\" href=\"#catalog\">Каталог специалистов</a><p class=\"ds-panel-label\">Язык сайта</p></section>",
       "css": ".ds-menu{display:grid;width:44px;height:44px;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--foreground);cursor:pointer}.ds-menu svg{width:24px;height:24px}.ds-menu:focus-visible{outline:2px solid var(--ring);outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-menu:hover{background:var(--muted)}}.ds-panel{width:min(344px,calc(100vw - 32px));padding:20px;border-radius:20px;background:var(--surface);color:var(--foreground);box-shadow:0 16px 48px color-mix(in srgb,var(--foreground) 16%,transparent);font-family:\"Segoe UI\", Arial, Helvetica, sans-serif}.ds-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.ds-panel h2{margin:0;font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-0.025em}.ds-panel-link{display:flex;align-items:center;min-height:48px;margin-block:16px;color:var(--foreground);font-size:16px;font-weight:500;text-decoration:none}.ds-panel-link:focus-visible{outline:2px solid var(--ring);outline-offset:3px}.ds-panel-label{font-size:13px;font-weight:500;color:color-mix(in srgb,var(--foreground) 80%,var(--surface))}@media(hover:hover) and (pointer:fine){.ds-panel-link:hover{color:var(--primary)}}"
+    },
+    {
+      "name": "Catalogue field",
+      "kind": "input",
+      "description": "Observed compact catalogue presentation.",
+      "html": "<label class=\"ds-label\">Поиск<input class=\"ds-field\" placeholder=\"Имя или услуга\"></label>",
+      "css": ".ds-label{display:block;color:var(--foreground);font-size:14px}.ds-field{display:block;margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--background);color:var(--foreground);font-size:16px}.ds-field:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ds-field:hover{border-color:var(--border)} .ds-label,.ds-field,.ds-card{font-family:\"Segoe UI\",Arial,Helvetica,sans-serif}",
+      "refersTo": "catalogue-field"
+    },
+    {
+      "name": "Catalogue card",
+      "kind": "card",
+      "description": "Observed compact catalogue presentation.",
+      "html": "<article class=\"ds-card\"><h3><a href=\"#profile\">Специалист</a></h3><p>Услуги в вашем городе</p></article>",
+      "css": ".ds-card{padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--foreground);box-shadow:none}.ds-card h3{margin:0;font-size:16px;line-height:22px}.ds-card a{color:inherit;text-decoration:none}.ds-card p{font-size:13px;line-height:1.45}.ds-card a:focus-visible{outline:2px solid var(--ring);outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-card:hover{border-color:var(--primary);background:color-mix(in srgb,var(--surface) 94%,var(--muted))}} .ds-label,.ds-field,.ds-card{font-family:\"Segoe UI\",Arial,Helvetica,sans-serif}",
+      "refersTo": "catalogue-card"
     }
   ],
   "narrative": {
     "northStar": "Existing Mesto identity",
-    "overview": "This is a factual record of the existing Mesto palette roles and the finished shared header. It does not establish a new visual identity or certify unrelated screens. The inherited geometric brand mark, language support and six selectable palettes remain intact. No new metaphor, display face or raster asset was chosen.",
+    "overview": "This records the inherited Mesto identity across the shared header, home/catalogue, authentication, account/profile editor, public profile and messaging presentation. The user retained the concept, colors and fonts. The geometric mark, architectural illustration and six selectable palettes remain intact. No new visual identity or shipping raster asset was chosen.\n\nHierarchy follows existing tasks: introduction before catalogue, identity before details, and editing before settings. Working surfaces use quiet borders and consistent spacing instead of stacked frames. This record describes the sampled scope, not every feature.",
     "keyCharacteristics": [
       "Semantic colors shared by light/dark modes and named palettes.",
       "One compact navigation row with city and a labelled account action.",
       "Secondary preferences grouped in an opaque, non-modal anchored panel.",
-      "Russian and Hebrew layouts, including logical spacing and RTL."
+      "Russian and Hebrew layouts, including logical spacing and RTL.",
+      "Compact catalogue entries, single-frame public profiles and grouped editing tasks."
     ],
     "rules": [],
     "dos": [
@@ -101,10 +155,12 @@
       "Do keep secondary settings in the single anchored panel without nested menus."
     ],
     "donts": [
-      "Don’t turn the shared header back into several wrapping rows of equal pills.",
-      "Don’t replace full accessible names with the shortened visual labels.",
-      "Don’t tie appearance restoration to whether the menu is open.",
-      "Don’t treat legacy hero decoration, platform display typography or unrelated component shadows as approved rules for new surfaces; those are outside this record."
+      "Don't turn the shared header back into several wrapping rows of equal pills.",
+      "Don't replace full accessible names with the shortened visual labels.",
+      "Don't tie appearance restoration to whether the menu is open.",
+      "Don't restore floating hero annotations or redundant nested profile frames.",
+      "Don't replace the retained concept, font family, palette values or personal profile appearance during presentation refinement.",
+      "Don't generalize isolated legacy decoration or avatar shadows into rules for new surfaces."
     ]
   }
 }

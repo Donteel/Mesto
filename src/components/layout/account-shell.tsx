@@ -24,8 +24,8 @@ export async function AccountShell({
 }) {
   const administrator = await isAdmin(await createClient(), user.id);
   return (
-    <div className="grid gap-7 py-6 sm:py-9 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-9">
-      <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+    <div className="account-shell grid gap-7 py-6 sm:py-9 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-9">
+      <aside className="account-sidebar min-w-0 lg:sticky lg:top-6 lg:self-start">
         <h2 className="mb-3 px-4 text-xs font-semibold tracking-wide text-foreground/70">
           {authMessages[locale].dashboard}
         </h2>
@@ -38,7 +38,7 @@ export async function AccountShell({
             {adminMessages[locale].title}
           </Link>
         )}
-        <div className="mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border pt-4 lg:mt-8 lg:flex-col lg:items-stretch">
+        <div className="account-session mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border pt-4 lg:mt-8 lg:flex-col lg:items-stretch">
           <p
             dir="auto"
             className="min-w-0 truncate px-1 text-xs text-foreground/70"

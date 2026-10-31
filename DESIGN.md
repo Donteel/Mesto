@@ -1,6 +1,6 @@
 ---
-name: Mesto — inherited system and shared header
-description: Existing palette roles with the verified responsive header patterns; not a whole-site redesign.
+name: Mesto — inherited interface system
+description: Existing Mesto identity with shared public and account presentation rules.
 colors:
   primary: "#365b38"
   primary-foreground: "#ffffff"
@@ -36,7 +36,34 @@ typography:
     fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "16px"
     fontWeight: 500
+  display:
+    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontSize: "clamp(36px, 4.6vw, 64px)"
+    fontWeight: 600
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  body:
+    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontSize: "16px"
+    lineHeight: 1.65
+  metadata:
+    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontSize: "12px"
+    lineHeight: 1.6
+  catalogue-headline:
+    fontSize: "clamp(26px, 3vw, 36px)"
+    fontWeight: 600
+    lineHeight: 1.15
+  account-headline:
+    fontSize: "clamp(28px, 3vw, 34px)"
+    lineHeight: 1.2
+  brand:
+    fontSize: "32px"
+    fontWeight: 700
+    letterSpacing: "-0.04em"
 rounded:
+  working-card: "16px"
+  hero-desktop: "24px"
   control: "12px"
   panel: "20px"
 spacing:
@@ -45,6 +72,7 @@ spacing:
   header-block: "14px"
   panel: "20px"
   desktop-gap: "24px"
+  section: "clamp(32px, 5vw, 64px)"
 components:
   header-account:
     backgroundColor: "{colors.primary}"
@@ -73,6 +101,15 @@ components:
     textColor: "{colors.primary-foreground}"
     rounded: "9px"
     height: "44px"
+  catalogue-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.working-card}"
+  catalogue-field:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.control}"
+    padding: "12px"
 ---
 
 # Design System: Mesto
@@ -81,10 +118,9 @@ components:
 
 **Creative North Star: "Existing Mesto identity"**
 
-This is a factual record of the existing Mesto palette roles and the finished
-shared header. It does not establish a new visual identity or certify unrelated
-screens. The inherited geometric brand mark, language support and six selectable
-palettes remain intact. No new metaphor, display face or raster asset was chosen.
+This records the inherited Mesto identity across the shared header, home/catalogue, authentication, account/profile editor, public profile and messaging presentation. The user retained the concept, colors and fonts. The geometric mark, architectural illustration and six selectable palettes remain intact. No new visual identity or shipping raster asset was chosen.
+
+Hierarchy follows existing tasks: introduction before catalogue, identity before details, and editing before settings. Working surfaces use quiet borders and consistent spacing instead of stacked frames. This record describes the sampled scope, not every feature.
 
 **Key Characteristics:**
 
@@ -92,6 +128,7 @@ palettes remain intact. No new metaphor, display face or raster asset was chosen
 - One compact navigation row with city and a labelled account action.
 - Secondary preferences grouped in an opaque, non-modal anchored panel.
 - Russian and Hebrew layouts, including logical spacing and RTL.
+- Compact catalogue entries, single-frame public profiles and grouped editing tasks.
 
 ## Colors
 
@@ -121,7 +158,9 @@ The header inherits the existing body stack. Mobile city/account labels use
 header-label; at the established breakpoint they use header-label-desktop. Menu
 navigation is one step larger, with menu-title providing the panel heading.
 The existing wordmark is 32px, weight 700 and tracking -0.04em; it remains a brand
-asset, not a prescription for page display typography.
+asset. Page display uses the same inherited family and the fluid display role above.
+
+The observed size ramp also includes 13px catalogue descriptions, 14px labels, 16px catalogue names (22px line-height), 18px editor section headings (600/1.35), 22px message-empty headings, 30px authentication headings, fluid 30–40px public names and the 36px account/profile name step. The 32px wordmark remains distinct from the home title's 64px fluid endpoint. Supporting metadata remains 12px, without invented uppercase kickers. Intro copy is bounded at 54ch; public biography is 66ch with 1.7 line-height.
 
 ## Layout
 
@@ -139,16 +178,21 @@ padding. Its width is bounded by the viewport, its available height is scrollabl
 and its content uses logical alignment for Hebrew. Palette choices use three
 columns; language choices stay together on one row.
 
+The introduction remains first, with one column below 768px and a 1.3fr/0.7fr split above; the retained architectural illustration is hidden below that breakpoint. Hero padding scales from 24px to 56px. Catalogue section spacing scales from 32px to 64px. Filters form one working surface: mobile has two columns with full-width query/actions. Compact result cards use 48px identity images and a responsive 1/2/3/4-column grid.
+
+Authentication uses one 28rem maximum surface, with 28px padding and 36px from 768px. From 1024px the account shell has a 200px sidebar, 40px gap and logical end separator; the editor uses a 1.2fr/0.8fr form/preview split. Form padding is 20px on mobile and 24px otherwise. Real editor section headings and separators replace nested working cards. Public profiles use a transparent borderless outer wrapper capped at 800px around one personal frame. Message threads are separator rows; the chat log remains a bounded surface.
+
+Logical start/end alignment and inline spacing support Hebrew RTL; explicit phone values retain LTR. Review evidence is the 18 settled captures in .impeccable/review/site: home, public, login, account, editor and messages at 1440px Russian, 390px Russian and 390px Hebrew dark. These captures do not certify every route or state.
+
 ## Elevation & Depth
 
-The header rests on the page with a single bottom separator and no shadow. Only
-the actual floating settings panel in this scope uses elevation:
+The header rests on the page with a single bottom separator and no shadow. The actual floating settings panel uses structural elevation:
 `0 16px 48px color-mix(in srgb, var(--foreground) 16%, transparent)`.
-This is not a rule legitimizing the older shadows elsewhere in the product.
+Shared buttons, surface cards, catalogue, authentication and profile wrappers suppress resting shadows in interface.css. Catalogue hover changes color without translation or lift. Isolated pre-existing avatar shadows are not a general elevation rule.
 
 ## Shapes
 
-Controls use the control radius; the popup uses the panel radius. Existing brand
+Shared buttons/contact actions use control; catalogue/filter/editor/chat working surfaces use working-card. Popup, mobile hero and authentication use panel; desktop hero uses hero-desktop. Personal profile frames retain the palette-driven --profile-radius token, with circular avatars. In the verified tea palette, public body, account panel and editor preview all compute to 32px (--profile-radius: 2rem); other palettes retain their declared token. Unlayered profile CSS overrides the Tailwind rounded utility classes. Editor fields retain their inherited radius rather than receiving an invented global control override. Existing brand
 geometry retains its own small corner treatments. Icons are inline outline SVGs,
 with a consistent 1.75px stroke in the new header; there are no glyph substitutes.
 
@@ -176,6 +220,12 @@ Keyboard activation and reduced-motion preference disable that transition.
 Hover treatments are gated to a fine pointer; keyboard focus uses a 2px ring
 with a 3px offset.
 
+### Shared controls and catalogue
+
+Primary buttons use primary/primary-foreground; outline buttons use background and border. Shared buttons have 44px minimum targets, with 48px intro/auth/contact actions. Shared button and catalogue color/border feedback uses 140ms ease, without decorative entrance or moving reading content. Existing disabled, focus and invalid states remain. Placeholders mix foreground/surface; carets use primary. Danger remains reserved for existing errors and blocked feedback; selected states and publication feedback use existing primary tints.
+
+Catalogue cards are flat with 16px corners; fine-pointer hover changes border to primary and mixes surface with muted. A plain divider status row precedes compact cards. Editor groups use 18px section headings and top separators. Personal palette, cover and real media remain personal; public cover/body form one frame, with no duplicate outer frame. Works placeholders use horizontal separators. Message empty states align to start; threads use bottom separators, ownership uses logical alignment and tonal backgrounds.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -190,5 +240,6 @@ with a 3px offset.
 - **Don't** turn the shared header back into several wrapping rows of equal pills.
 - **Don't** replace full accessible names with the shortened visual labels.
 - **Don't** tie appearance restoration to whether the menu is open.
-- **Don't** treat legacy hero decoration, platform display typography or unrelated
-  component shadows as approved rules for new surfaces; those are outside this record.
+- **Don't** restore floating hero annotations or redundant nested profile frames.
+- **Don't** replace the retained concept, font family, palette values or personal profile appearance during presentation refinement.
+- **Don't** generalize isolated legacy decoration or avatar shadows into rules for new surfaces.

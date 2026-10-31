@@ -93,7 +93,10 @@ export async function Catalog({
         className="catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_auto] sm:p-6"
       >
         <input type="hidden" name="view" value="catalog" />
-        <label className="min-w-0 text-sm font-medium" htmlFor="catalog-q">
+        <label
+          className="catalog-query min-w-0 text-sm font-medium"
+          htmlFor="catalog-q"
+        >
           {t.search}
           <input
             id="catalog-q"
@@ -153,7 +156,10 @@ export async function Catalog({
       </CatalogFilterForm>
       {!invalid && (
         <>
-          <p role="status" className="text-sm text-foreground/70">
+          <p
+            role="status"
+            className="catalog-status text-sm text-foreground/70"
+          >
             {t.count}: {count}
           </p>
           {profiles.length ? (
@@ -217,7 +223,16 @@ export async function Catalog({
                         aria-hidden="true"
                         className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/5 text-sm text-primary transition-colors group-hover:bg-primary/10 rtl:-scale-x-100"
                       >
-                        ↗
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          className="size-4"
+                        >
+                          <path d="M6 18 18 6M6 6h12v12" />
+                        </svg>
                       </span>
                     </div>
                     <p
@@ -231,17 +246,9 @@ export async function Catalog({
               })}
             </div>
           ) : (
-            <div className="rounded-[1.5rem] border border-dashed border-border bg-muted/60 p-10 text-center sm:p-14">
-              <div
-                aria-hidden="true"
-                className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl border border-border bg-surface text-3xl text-primary"
-              >
-                ⌕
-              </div>
+            <div className="catalog-empty">
               <h3 className="text-xl font-semibold">{t.empty}</h3>
-              <p className="mx-auto mt-3 max-w-xl text-foreground/70">
-                {t.emptyHint}
-              </p>
+              <p className="mt-3 max-w-xl text-foreground/80">{t.emptyHint}</p>
             </div>
           )}
           {(count > PAGE_SIZE || filters.page > 1) && (

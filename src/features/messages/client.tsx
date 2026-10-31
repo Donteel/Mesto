@@ -251,7 +251,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
     };
   }, [page, locale, reload]);
   return (
-    <div className="mt-7 space-y-4">
+    <div className="thread-list mt-7 space-y-4">
       {error && (
         <p role="alert" className="text-danger">
           {error}
@@ -262,7 +262,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
       </Button>
       {!items && !error && <p role="status">{t.loading}</p>}
       {items?.length === 0 && (
-        <div className="surface-card rounded-3xl border border-border bg-surface p-8 text-center">
+        <div className="message-empty surface-card rounded-3xl border border-border bg-surface p-8 text-center">
           <h2 className="text-xl font-semibold">{t.empty}</h2>
           <p className="mt-3 text-foreground/70">{t.emptyHint}</p>
           <Link
@@ -278,7 +278,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
           <li key={item.id}>
             <Link
               href={`/${locale}/messages/${item.id}`}
-              className="surface-card block min-w-0 rounded-2xl border border-border bg-surface p-5 hover:border-primary/40"
+              className="thread-row surface-card block min-w-0 rounded-2xl border border-border bg-surface p-5 hover:border-primary/40"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -528,7 +528,7 @@ export function ChatRoom({
         role="log"
         aria-label={locale === "ru" ? "Переписка" : "השיחה"}
         aria-live="polite"
-        className="max-h-[60dvh] min-h-40 space-y-3 overflow-y-auto rounded-3xl border border-border bg-surface p-4 sm:p-6"
+        className="chat-log max-h-[60dvh] min-h-40 space-y-3 overflow-y-auto rounded-3xl border border-border bg-surface p-4 sm:p-6"
       >
         {messages.map((message) => (
           <div
