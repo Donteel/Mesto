@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import { saveVisitorCity } from "@/features/locations/visitor-actions";
+import { preferManualCity } from "@/features/locations/visitor-preference";
 
 export function CatalogFilterForm({
   locale,
@@ -28,8 +29,10 @@ export function CatalogFilterForm({
         setSubmitting(true);
         const city = values.get("city");
         try {
-          if (typeof city === "string" && city && !city.startsWith("zone-"))
+          if (typeof city === "string" && city && !city.startsWith("zone-")) {
+            preferManualCity();
             await saveVisitorCity(city);
+          }
         } finally {
           form.submit();
           setSubmitting(false);

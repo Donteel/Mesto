@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -33,6 +34,7 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
       .getByRole("link", { name: "Создать профиль", exact: true })
       .click();
     await expect(page).toHaveURL(/\/ru\/register\?intent=specialist$/);
+    await openHeaderMenu(page);
     await page.getByRole("link", { name: "עברית", exact: true }).click();
     await expect(page).toHaveURL(/\/he\/register\?intent=specialist$/);
     await page.goto("/ru/login");
@@ -214,6 +216,7 @@ test("Hebrew forms validate confirmation and preserve the route when switching l
     .fill("Different-password-123");
   await page.getByRole("button", { name: "המשך" }).click();
   await expect(page.getByText("הסיסמאות אינן תואמות.")).toBeVisible();
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "Русский", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/register$/);
   expect(

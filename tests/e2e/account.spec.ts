@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
@@ -314,6 +315,7 @@ test("client account has a useful empty profile; private profile stays isolated 
   await page.context().clearCookies();
   await login(page, emails[0]);
   await page.setViewportSize({ width: 390, height: 844 });
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(

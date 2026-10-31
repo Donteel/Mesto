@@ -24,6 +24,14 @@ function restore() {
   } catch {}
   document.documentElement.dataset.palette = choice;
 }
+function selectPalette(id: PaletteId) {
+  choice = id;
+  try {
+    localStorage.setItem("mesto-palette", choice);
+  } catch {}
+  restore();
+  window.dispatchEvent(new Event("mesto-palette"));
+}
 function subscribe(callback: () => void) {
   const update = () => {
     restore();
@@ -36,8 +44,22 @@ function subscribe(callback: () => void) {
     window.removeEventListener("mesto-palette", update);
   };
 }
-export function PaletteSelect({ locale }: { locale: Locale }) {
+export function PaletteSync() {
   const pathname = usePathname();
+  useSyncExternalStore(subscribe, read, () => "tea");
+  useLayoutEffect(() => {
+    restore();
+    window.dispatchEvent(new Event("mesto-palette"));
+  }, [pathname]);
+  return null;
+}
+export function PaletteSelect({
+  locale,
+  inline = false,
+}: {
+  locale: Locale;
+  inline?: boolean;
+}) {
   const menu = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -53,10 +75,6 @@ export function PaletteSelect({ locale }: { locale: Locale }) {
     return () => document.removeEventListener("pointerdown", close);
   }, []);
   const value = useSyncExternalStore(subscribe, read, () => "tea");
-  useLayoutEffect(() => {
-    restore();
-    window.dispatchEvent(new Event("mesto-palette"));
-  }, [pathname]);
   const selected = palettes.find((p) => p.id === value) ?? palettes[1];
   const label = locale === "ru" ? "Стиль сайта" : "סגנון האתר";
   const fitMenu = () => {
@@ -81,6 +99,36 @@ export function PaletteSelect({ locale }: { locale: Locale }) {
       }}
     />
   );
+  const choose = (id: PaletteId) => {
+    selectPalette(id);
+    if (menu.current) {
+      menu.current.open = false;
+      menu.current.querySelector("summary")?.focus();
+    }
+  };
+  if (inline)
+    return (
+      <div
+        role="group"
+        aria-label={label}
+        data-palette-menu
+        className="grid grid-cols-3 gap-2"
+      >
+        {palettes.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-label={p.name[locale]}
+            aria-pressed={value === p.id}
+            onClick={() => choose(p.id)}
+            className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-transparent bg-muted/45 px-1 py-2 text-xs text-foreground aria-pressed:border-primary aria-pressed:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {swatch(p)}
+            <span>{p.name[locale]}</span>
+          </button>
+        ))}
+      </div>
+    );
   return (
     <details
       ref={menu}
@@ -130,18 +178,7 @@ export function PaletteSelect({ locale }: { locale: Locale }) {
             title={p.name[locale]}
             aria-pressed={value === p.id}
             className="flex size-12 items-center justify-center rounded-xl border border-transparent hover:bg-muted aria-pressed:border-primary aria-pressed:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-            onClick={() => {
-              choice = p.id;
-              try {
-                localStorage.setItem("mesto-palette", choice);
-              } catch {}
-              restore();
-              window.dispatchEvent(new Event("mesto-palette"));
-              if (menu.current) {
-                menu.current.open = false;
-                menu.current.querySelector("summary")?.focus();
-              }
-            }}
+            onClick={() => choose(p.id)}
           >
             {swatch(p)}
           </button>

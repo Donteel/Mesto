@@ -8,6 +8,10 @@ import { LocationSelect } from "./select";
 import { saveVisitorCity } from "./visitor-actions";
 import { automaticCity } from "./automatic-city";
 import { DEFAULT_VISITOR_CITY } from "./visitor";
+import {
+  beginBackgroundCityDefault,
+  preferManualCity,
+} from "./visitor-preference";
 import { Dialog } from "@base-ui/react/dialog";
 import styles from "./visitor-control.module.css";
 
@@ -90,7 +94,8 @@ export function VisitorCityControl({
   useEffect(() => {
     if (state.mode !== "fallback") return;
     let active = true;
-    const controller = new AbortController();
+    const controller = beginBackgroundCityDefault();
+    if (!controller) return;
     // A background preference must not trigger a Server Action layout refresh
     // while the visitor is opening the picker or filling another form.
     void fetch("/api/visitor-city/default", {
@@ -121,6 +126,7 @@ export function VisitorCityControl({
   }, [state.mode]);
   const save = (value: string) =>
     startTransition(async () => {
+      preferManualCity();
       try {
         if (!(await saveVisitorCity(value))) throw new Error("city");
         setState({ mode: "closed", chosen: value, error: "" });
@@ -154,8 +160,10 @@ export function VisitorCityControl({
               "detail" in event.event &&
               event.event.detail === 0),
         );
-        if (open) setState({ mode: "manual", chosen: code, error: "" });
-        else close();
+        if (open) {
+          preferManualCity();
+          setState({ mode: "manual", chosen: code, error: "" });
+        } else close();
       }}
     >
       <Dialog.Trigger

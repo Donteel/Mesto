@@ -34,15 +34,19 @@ function subscribe(notify: () => void) {
     media.removeEventListener("change", sync);
   };
 }
-export function ThemeToggle({ locale }: { locale: Locale }) {
+export function ThemeSync() {
   const pathname = usePathname();
-  const dark = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   // A locale navigation can reconcile <html> without rerunning its head script.
   // Restore the persisted choice before paint after each client-side navigation.
   useLayoutEffect(() => {
     restoreTheme();
     window.dispatchEvent(new Event("mesto-theme"));
   }, [pathname]);
+  return null;
+}
+export function ThemeToggle({ locale }: { locale: Locale }) {
+  const dark = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const label =
     locale === "ru"
       ? dark

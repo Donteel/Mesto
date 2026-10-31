@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { test, expect } from "@playwright/test";
 const ids = ["sky", "tea", "lavender", "autumn", "graphite", "cream"];
 const names = [
@@ -27,6 +28,7 @@ test("six site palettes have readable light/dark surfaces and survive reload and
   page,
 }) => {
   await page.goto("/ru");
+  await openHeaderMenu(page);
   const backgrounds = new Set<string>();
   for (const mode of ["light", "dark"]) {
     await page.evaluate((mode) => {
@@ -34,9 +36,6 @@ test("six site palettes have readable light/dark surfaces and survive reload and
       document.documentElement.dataset.theme = mode;
     }, mode);
     for (const id of ids) {
-      await page
-        .getByRole("button", { name: "Стиль сайта", exact: true })
-        .click();
       await page
         .getByRole("button", { name: names[ids.indexOf(id)], exact: true })
         .click();
@@ -67,12 +66,14 @@ test("six site palettes have readable light/dark surfaces and survive reload and
   expect(backgrounds.size).toBe(12);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
-test("mobile language buttons stay together after scrolling", async ({
+
+test("mobile language and appearance settings stay inside the viewport", async ({
   page,
 }) => {
   for (const width of [320, 375, 390, 430]) {
@@ -86,30 +87,34 @@ test("mobile language buttons stay together after scrolling", async ({
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      const links = page.locator('[role="group"]').getByRole("link");
-      const a = await links.nth(0).boundingBox(),
-        b = await links.nth(1).boundingBox();
-      expect(a).not.toBeNull();
-      expect(b).not.toBeNull();
-      expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-      expect(b!.height).toBeGreaterThanOrEqual(35);
-      await page
-        .getByRole("button", {
-          name: locale === "ru" ? "Стиль сайта" : "סגנון האתר",
+      await openHeaderMenu(page);
+      const dialog = page.getByRole("dialog", {
+        name: locale === "ru" ? "Меню" : "תפריט",
+        exact: true,
+      });
+      const links = dialog
+        .getByRole("group", {
+          name: locale === "ru" ? "Язык сайта" : "שפת האתר",
           exact: true,
         })
-        .click();
-      await expect
-        .poll(() =>
-          page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        )
-        .toBe(true);
-      const popup = await page.locator("[data-palette-menu]").boundingBox();
-      expect(popup!.x).toBeGreaterThanOrEqual(7);
-      expect(popup!.x + popup!.width).toBeLessThanOrEqual(width - 7);
+        .getByRole("link");
+      const a = await links.nth(0).boundingBox(),
+        b = await links.nth(1).boundingBox();
+      expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
+      expect(b!.height).toBeGreaterThanOrEqual(44);
+      const popup = await dialog.boundingBox();
+      expect(popup!.x).toBeGreaterThanOrEqual(15);
+      expect(popup!.x + popup!.width).toBeLessThanOrEqual(width - 15);
+      await expect(
+        dialog
+          .getByRole("group", {
+            name: locale === "ru" ? "Стиль сайта" : "סגנון האתר",
+            exact: true,
+          })
+          .getByRole("button"),
+      ).toHaveCount(6);
       await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
     }
   }
 });
@@ -123,11 +128,6 @@ test("guests see neutral copy without a messages link or unread polling", async 
       unread.push(r.url());
   });
   await page.goto("/ru");
-  await expect(
-    page
-      .locator("header")
-      .getByRole("link", { name: "Сообщения", exact: true }),
-  ).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Специалисты и клиенты — на связи.",
   );
@@ -136,13 +136,20 @@ test("guests see neutral copy without a messages link or unread polling", async 
       .locator("header")
       .getByRole("link", { name: "Личный кабинет", exact: true }),
   ).toBeVisible();
-  expect(unread).toEqual([]);
-  await page.getByRole("button", { name: "Стиль сайта", exact: true }).click();
+  await openHeaderMenu(page);
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Сообщения", exact: true }),
+  ).toHaveCount(0);
   await expect(
     page
       .getByRole("group", { name: "Стиль сайта", exact: true })
       .getByRole("button"),
   ).toHaveCount(6);
   await page.keyboard.press("Escape");
-  await expect(page.locator("nav details")).not.toHaveAttribute("open", "");
+  await expect(
+    page.getByRole("dialog", { name: "Меню", exact: true }),
+  ).toHaveCount(0);
+  expect(unread).toEqual([]);
 });

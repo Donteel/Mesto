@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -110,6 +111,7 @@ test("manual city persists for guests across reload, language and filter reset",
   expect(cookie?.httpOnly).toBe(true);
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await page.setViewportSize({ width: 375, height: 812 });
@@ -380,38 +382,50 @@ test("background default preserves a saved city and rejects cross-site changes",
   expect(blocked.status()).toBe(403);
 });
 
-test("manual choice remains available while a background default is pending", async ({
-  page,
-  context,
-}) => {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let started = false;
-  await page.addInitScript(() => {
-    navigator.geolocation.getCurrentPosition = (_success, fail) =>
-      fail?.({ code: 1, message: "Denied" } as GeolocationPositionError);
-  });
-  await page.route("**/api/visitor-city/default", async (route) => {
-    started = true;
-    await gate;
-    await route.continue().catch(() => {});
-  });
-  try {
-    await page.goto("/ru?view=catalog");
-    await expect.poll(() => started).toBe(true);
-    await page.locator("[data-visitor-city-toggle]").click();
-    await page.locator("#visitor-city").selectOption("il-7700");
-    await page.getByRole("button", { name: "Применить", exact: true }).click();
-    await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-  } finally {
-    release();
-  }
-  await page.reload();
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-  expect(
-    (await context.cookies()).find((cookie) => cookie.name === "mesto-city")
-      ?.value,
-  ).toBe("il-7700");
-});
+for (const entry of ["header", "catalog"] as const) {
+  test(
+    "manual choice from " +
+      entry +
+      " remains available while a background default is pending",
+    async ({ page, context }) => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let started = false;
+      await page.addInitScript(() => {
+        navigator.geolocation.getCurrentPosition = (_success, fail) =>
+          fail?.({ code: 1, message: "Denied" } as GeolocationPositionError);
+      });
+      await page.route("**/api/visitor-city/default", async (route) => {
+        started = true;
+        await gate;
+        await route.continue().catch(() => {});
+      });
+      try {
+        await page.goto("/ru?view=catalog");
+        await expect.poll(() => started).toBe(true);
+        if (entry === "header") {
+          await page.locator("[data-visitor-city-toggle]").click();
+          await page.locator("#visitor-city").selectOption("il-7700");
+          await page
+            .getByRole("button", { name: "Применить", exact: true })
+            .click();
+        } else {
+          await page.locator("#catalog-city").selectOption("il-7700");
+          await page.locator("form.catalog-filter button[type=submit]").click();
+          await expect(page).toHaveURL(/city=il-7700/);
+        }
+        await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+      } finally {
+        release();
+      }
+      await page.reload();
+      await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+      expect(
+        (await context.cookies()).find((cookie) => cookie.name === "mesto-city")
+          ?.value,
+      ).toBe("il-7700");
+    },
+  );
+}

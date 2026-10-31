@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { test, expect } from "@playwright/test";
 
 test("root redirects to Russian", async ({ page }) => {
@@ -27,6 +28,7 @@ test("Hebrew switches language and uses RTL without horizontal overflow", async 
   page,
 }) => {
   await page.goto("/ru");
+  await openHeaderMenu(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

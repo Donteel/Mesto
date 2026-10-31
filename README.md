@@ -45,6 +45,7 @@ pnpm test:db
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm exec playwright test header.spec.ts appearance.spec.ts
 pnpm test:auth
 pnpm test:profiles
 pnpm test:publication

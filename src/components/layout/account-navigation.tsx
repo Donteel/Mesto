@@ -9,9 +9,11 @@ import { MessagesLink } from "@/features/messages/client";
 export function AccountLinks({
   locale,
   authenticated,
+  includeMessages = true,
 }: {
   locale: Locale;
   authenticated: boolean;
+  includeMessages?: boolean;
 }) {
   const pathname = usePathname();
   if (
@@ -21,19 +23,53 @@ export function AccountLinks({
     return (
       <Link
         href={`/${locale}?view=catalog#catalog`}
-        className="rounded-full border border-border bg-surface px-3 py-2.5 font-medium hover:bg-primary/5"
+        aria-label={locale === "ru" ? "Найти специалиста" : "חיפוש אנשי מקצוע"}
+        className="header-account-link"
       >
-        {locale === "ru" ? "Найти специалиста" : "חיפוש אנשי מקצוע"}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          className="size-4 shrink-0"
+        >
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <span className="header-account-wide">
+          {locale === "ru" ? "Найти специалиста" : "חיפוש אנשי מקצוע"}
+        </span>
+        <span className="header-account-short">
+          {locale === "ru" ? "Каталог" : "חיפוש"}
+        </span>
       </Link>
     );
   return (
     <>
-      {authenticated && <MessagesLink locale={locale} />}
+      {authenticated && includeMessages && <MessagesLink locale={locale} />}
       <Link
         href={`/${locale}/dashboard`}
-        className="me-1 rounded-full border border-border bg-surface px-3 py-2.5 font-medium transition-colors hover:border-primary/30 hover:bg-primary/5"
+        aria-label={authMessages[locale].dashboard}
+        className="header-account-link"
       >
-        {authMessages[locale].dashboard}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          className="size-4 shrink-0"
+        >
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+        </svg>
+        <span className="header-account-wide">
+          {authMessages[locale].dashboard}
+        </span>
+        <span className="header-account-short">
+          {locale === "ru" ? "Кабинет" : "אזור אישי"}
+        </span>
       </Link>
     </>
   );

@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -76,17 +77,20 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
     path: test.info().outputPath("dark-catalog.png"),
     fullPage: true,
   });
+  await openHeaderMenu(page);
   await page
     .getByRole("button", { name: "Включить светлую тему", exact: true })
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await openHeaderMenu(page);
   await page
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
   await page.emulateMedia({ colorScheme: "light" });
   for (const language of ["עברית", "Русский", "עברית"]) {
+    await openHeaderMenu(page);
     await page.getByRole("link", { name: language, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await page.evaluate(() => localStorage.getItem("mesto-theme"))).toBe(
@@ -154,6 +158,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
     "background-color",
     "rgb(32, 48, 38)",
   );
+  await openHeaderMenu(page);
   await page
     .getByRole("button", { name: "Включить светлую тему", exact: true })
     .click();
@@ -182,11 +187,13 @@ test("profile editor order, reverted edits and saved palette publication", async
   ).toBeVisible();
   await page.locator("form.catalog-filter").getByRole("link").click();
   await expect(page).toHaveURL(/view=catalog#catalog$/);
+  await openHeaderMenu(page);
   await expect(
     page
-      .locator("header")
+      .getByRole("dialog", { name: "Меню", exact: true })
       .getByRole("link", { name: "Сообщения", exact: true }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.goto("/ru/dashboard/profile");
   await expect(
     page.getByRole("button", { name: "Обновить профиль", exact: true }),
@@ -253,13 +260,14 @@ test("profile editor order, reverted edits and saved palette publication", async
     )
     .toBe("#7C3AED");
   await page.goto("/ru/p/" + slug);
-  await page.getByRole("button", { name: "Стиль сайта", exact: true }).click();
+  await openHeaderMenu(page);
   await page.getByRole("button", { name: "Кремовый", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("article[data-palette]")).toHaveAttribute(
     "data-palette",
     "lavender",
   );
+  await openHeaderMenu(page);
   await page
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
@@ -272,6 +280,7 @@ test("profile editor order, reverted edits and saved palette publication", async
     animations: "disabled",
     fullPage: true,
   });
+  await openHeaderMenu(page);
   await page
     .getByRole("button", { name: "Включить светлую тему", exact: true })
     .click();
