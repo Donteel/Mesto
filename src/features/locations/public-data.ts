@@ -15,6 +15,9 @@ export async function readVisitorCity(locale: Locale) {
   const stored = (await cookies()).get(VISITOR_CITY_COOKIE)?.value;
   return {
     cities,
+    hasPreference: Boolean(
+      stored && cities.some((city) => city.code === stored),
+    ),
     code: visitorCity(
       stored,
       cities.map((city) => city.code),

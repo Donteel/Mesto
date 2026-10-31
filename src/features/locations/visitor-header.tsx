@@ -6,12 +6,14 @@ import type { LocationOption } from "./schema";
 
 export async function VisitorCityHeader({ locale }: { locale: Locale }) {
   let code = DEFAULT_VISITOR_CITY;
+  let hasPreference = false;
   let options: LocationOption[] = [
     { code, label: locale === "ru" ? "Тель-Авив — Яффо" : "תל אביב - יפו" },
   ];
   try {
     const result = await readVisitorCity(locale);
     code = result.code;
+    hasPreference = result.hasPreference;
     options = result.cities.map((city) => ({
       code: city.code,
       label: locale === "ru" ? city.name_ru : city.name_he,
@@ -22,7 +24,8 @@ export async function VisitorCityHeader({ locale }: { locale: Locale }) {
   }
   return (
     <VisitorCityControl
-      key={code}
+      key={`${code}-${hasPreference}`}
+      hasPreference={hasPreference}
       locale={locale}
       code={code}
       options={options}

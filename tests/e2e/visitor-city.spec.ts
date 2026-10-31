@@ -63,12 +63,13 @@ test.afterAll(async () => {
 });
 
 async function chooseCity(page: Page, code: string) {
-  await page.locator("summary[aria-label^='Ваш город']").click();
+  await page.locator("[data-visitor-city-toggle]").click();
   await page.locator("#visitor-city").selectOption(code);
   await page.getByRole("button", { name: "Применить", exact: true }).click();
-  await expect(
-    page.locator("summary[aria-label^='Ваш город']"),
-  ).toHaveAttribute("aria-label", code === "haifa" ? /Хайфа/ : /Тель/);
+  await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
+    "aria-label",
+    code === "haifa" ? /Хайфа/ : /Тель/,
+  );
 }
 
 test("default Tel Aviv results include city, service cities, region and country, excluding other areas", async ({
@@ -82,9 +83,10 @@ test("default Tel Aviv results include city, service cities, region and country,
   ).toHaveCount(0);
   await page.goto(`/ru?view=catalog&q=${token}&city=`);
   await expect(page.locator("article.catalog-card")).toHaveCount(5);
-  await expect(
-    page.locator("summary[aria-label^='Ваш город']"),
-  ).toHaveAttribute("aria-label", /Тель/);
+  await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
+    "aria-label",
+    /Тель/,
+  );
   await page
     .getByRole("link", { name: "Сбросить фильтры", exact: true })
     .click();
@@ -111,7 +113,7 @@ test("manual city persists for guests across reload, language and filter reset",
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.locator("summary[aria-label^='העיר שלכם']").click();
+  await page.locator("[data-visitor-city-toggle]").click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -154,7 +156,7 @@ test("repeated city changes and filter reset keep a single catalog anchor", asyn
   await expect(page).toHaveURL(/\/ru\?view=catalog#catalog$/);
 });
 
-test("geolocation is requested only on click and resolves locally after permission", async ({
+test("first visit automatically proposes a city and saves after confirmation", async ({
   page,
   context,
 }) => {
@@ -164,36 +166,25 @@ test("geolocation is requested only on click and resolves locally after permissi
     longitude: 35.00928,
     accuracy: 20,
   });
-  await page.addInitScript(() => {
-    const original = navigator.geolocation.getCurrentPosition.bind(
-      navigator.geolocation,
-    );
-    Object.defineProperty(window, "geoCalls", { value: { count: 0 } });
-    navigator.geolocation.getCurrentPosition = (...args) => {
-      (window as unknown as { geoCalls: { count: number } }).geoCalls.count++;
-      return original(...args);
-    };
-  });
   const transmissions: string[] = [];
   page.on("request", (request) =>
     transmissions.push(request.url() + (request.postData() ?? "")),
   );
   await page.goto("/ru?view=catalog");
-  expect(
-    await page.evaluate(
-      () =>
-        (window as unknown as { geoCalls: { count: number } }).geoCalls.count,
-    ),
-  ).toBe(0);
-  await page.locator("summary[aria-label^='Ваш город']").click();
-  await page
-    .getByRole("button", { name: "Определить мой город", exact: true })
-    .click();
-  await expect(page.locator("#visitor-city")).toHaveValue("haifa");
+  const dialog = page.getByRole("dialog", { name: "Это ваш город?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Хайфа");
   await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
-  await expect(page.getByText(/Геолокация приблизительная/)).toBeVisible();
-  await page.getByRole("button", { name: "Применить", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Да, всё верно", exact: true })
+    .click();
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+  await page.reload();
+  await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
+    "aria-label",
+    /Хайфа/,
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(
     transmissions.some(
       (value) => value.includes("32.80375") || value.includes("35.00928"),
@@ -201,16 +192,60 @@ test("geolocation is requested only on click and resolves locally after permissi
   ).toBe(false);
 });
 
-test("Afula remains selected when geolocation is closer to Dahi and alternatives need confirmation", async ({
-  page,
-  context,
-}) => {
+test("a guest can reject Dahi and choose Afula", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({
     latitude: 32.62105,
     longitude: 35.34431,
     accuracy: 1500,
   });
+  await page.goto("/ru?view=catalog");
+  await expect(
+    page.getByRole("dialog", { name: "Это ваш город?" }),
+  ).toContainText("Дахи");
+  await page
+    .getByRole("button", { name: "Нет, изменить", exact: true })
+    .click();
+  await page.locator("#visitor-city").selectOption("il-7700");
+  await page.getByRole("button", { name: "Применить", exact: true }).click();
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await page.reload();
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+for (const code of [1, 2, 3, 0]) {
+  test(
+    "geolocation failure " + code + " automatically saves Tel Aviv",
+    async ({ page, context }) => {
+      await page.addInitScript((errorCode) => {
+        if (!errorCode)
+          Object.defineProperty(navigator, "geolocation", { value: undefined });
+        else
+          navigator.geolocation.getCurrentPosition = (_success, fail) =>
+            fail?.({
+              code: errorCode,
+              message: "Local fixture",
+            } as GeolocationPositionError);
+      }, code);
+      await page.goto("/ru?view=catalog");
+      await expect
+        .poll(
+          async () =>
+            (await context.cookies()).find(
+              (cookie) => cookie.name === "mesto-city",
+            )?.value,
+        )
+        .toBe("tel-aviv");
+      await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await chooseCity(page, "haifa");
+      await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+    },
+  );
+}
+
+test("saved city skips automatic geolocation", async ({ page, context }) => {
   await context.addCookies([
     {
       name: "mesto-city",
@@ -219,110 +254,18 @@ test("Afula remains selected when geolocation is closer to Dahi and alternatives
       httpOnly: true,
     },
   ]);
-  await page.goto("/ru?view=catalog");
-  await page.locator("summary[aria-label^='Ваш город']").click();
-  await page
-    .getByRole("button", { name: "Определить мой город", exact: true })
-    .click();
-  await expect(
-    page.locator("#visitor-nearby option[value='il-475']"),
-  ).toHaveText("Дахи");
-  await expect(
-    page.locator("#visitor-nearby option[value='il-7700']"),
-  ).toHaveText("Афула");
-  await expect(page.locator("#visitor-city")).toHaveValue("il-7700");
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-  await page.locator("#visitor-nearby").selectOption("il-475");
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-  await page.getByRole("button", { name: "Закрыть", exact: true }).click();
-  expect(
-    (await context.cookies()).find((value) => value.name === "mesto-city")
-      ?.value,
-  ).toBe("il-7700");
-});
-
-test("a guest can correct the nearby Dahi suggestion to Afula before saving", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({
-    latitude: 32.62105,
-    longitude: 35.34431,
-    accuracy: 1500,
-  });
-  await page.goto("/ru?view=catalog");
-  await page.locator("summary[aria-label^='Ваш город']").click();
-  await page
-    .getByRole("button", { name: "Определить мой город", exact: true })
-    .click();
-  await expect(page.locator("#visitor-nearby")).toHaveValue("il-475");
-  await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
-  await page.locator("#visitor-nearby").selectOption("il-7700");
-  await page.getByRole("button", { name: "Применить", exact: true }).click();
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-  await page.reload();
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-});
-
-test("denied or unsupported geolocation keeps a valid default city", async ({
-  page,
-}) => {
   await page.addInitScript(() => {
-    navigator.geolocation.getCurrentPosition = (_success, fail) =>
-      fail?.({ code: 1, message: "Denied" } as GeolocationPositionError);
+    navigator.geolocation.getCurrentPosition = () => {
+      document.documentElement.dataset.unexpectedGeo = "yes";
+    };
   });
   await page.goto("/ru?view=catalog");
-  await page.locator("summary[aria-label^='Ваш город']").click();
-  await page
-    .getByRole("button", { name: "Определить мой город", exact: true })
-    .click();
-  await expect(
-    page.getByText(/Доступ к местоположению запрещён/),
-  ).toBeVisible();
-  await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
-  await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
-});
-
-for (const [code, message] of [
-  [2, "Браузер не смог получить местоположение"],
-  [3, "Не удалось получить местоположение вовремя"],
-] as const) {
-  test(`geolocation error ${code} shows its actual reason and keeps the selected city`, async ({
-    page,
-  }) => {
-    await page.addInitScript((errorCode) => {
-      navigator.geolocation.getCurrentPosition = (_success, fail) =>
-        fail?.({
-          code: errorCode,
-          message: "Local fixture",
-        } as GeolocationPositionError);
-    }, code);
-    await page.goto("/ru?view=catalog");
-    await page.locator("summary[aria-label^='Ваш город']").click();
-    await page
-      .getByRole("button", { name: "Определить мой город", exact: true })
-      .click();
-    await expect(page.getByText(message, { exact: false })).toBeVisible();
-    await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
-  });
-}
-
-test("browser without geolocation offers a supported browser instead of a permission error", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, "geolocation", { value: undefined }),
-  );
-  await page.goto("/ru?view=catalog");
-  await page.locator("summary[aria-label^='Ваш город']").click();
-  await page
-    .getByRole("button", { name: "Определить мой город", exact: true })
-    .click();
-  await expect(
-    page.getByText(/Этот браузер не поддерживает определение местоположения/),
-  ).toBeVisible();
-  await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
+  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  await page.locator("[data-visitor-city-toggle]").click();
+  await expect(page.locator("#visitor-city")).toHaveValue("il-7700");
+  expect(
+    await page.locator("html").getAttribute("data-unexpected-geo"),
+  ).toBeNull();
 });
 
 test("city remains independent from specialist home city and survives logout", async ({
@@ -333,9 +276,10 @@ test("city remains independent from specialist home city and survives logout", a
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
-  await expect(
-    page.locator("summary[aria-label^='Ваш город']"),
-  ).toHaveAttribute("aria-label", /Тель/);
+  await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
+    "aria-label",
+    /Тель/,
+  );
   await chooseCity(page, "haifa");
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
   await page.getByRole("button", { name: "Выйти", exact: true }).click();

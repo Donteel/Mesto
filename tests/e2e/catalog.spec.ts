@@ -97,7 +97,11 @@ test("profile category search saves the selected reference and restores it on re
     ),
   ).toBe(true);
   await page.locator("button[type=submit]").click();
-  await expect(page.locator("button[type=submit]")).toBeDisabled();
+  await expect(
+    page.getByText("השינויים נשמרו. הפרופיל גלוי כרגע רק לכם.", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await page.reload();
   await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
 });
