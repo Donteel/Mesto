@@ -210,10 +210,51 @@ test("denied or unsupported geolocation keeps a valid default city", async ({
     .getByRole("button", { name: "Определить мой город", exact: true })
     .click();
   await expect(
-    page.getByText(/Геолокация недоступна или запрещена/),
+    page.getByText(/Доступ к местоположению запрещён/),
   ).toBeVisible();
   await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
   await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+});
+
+for (const [code, message] of [
+  [2, "Браузер не смог получить местоположение"],
+  [3, "Не удалось получить местоположение вовремя"],
+] as const) {
+  test(`geolocation error ${code} shows its actual reason and keeps the selected city`, async ({
+    page,
+  }) => {
+    await page.addInitScript((errorCode) => {
+      navigator.geolocation.getCurrentPosition = (_success, fail) =>
+        fail?.({
+          code: errorCode,
+          message: "Local fixture",
+        } as GeolocationPositionError);
+    }, code);
+    await page.goto("/ru?view=catalog");
+    await page.locator("summary[aria-label^='Ваш город']").click();
+    await page
+      .getByRole("button", { name: "Определить мой город", exact: true })
+      .click();
+    await expect(page.getByText(message, { exact: false })).toBeVisible();
+    await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
+  });
+}
+
+test("browser without geolocation offers a supported browser instead of a permission error", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "geolocation", { value: undefined }),
+  );
+  await page.goto("/ru?view=catalog");
+  await page.locator("summary[aria-label^='Ваш город']").click();
+  await page
+    .getByRole("button", { name: "Определить мой город", exact: true })
+    .click();
+  await expect(
+    page.getByText(/Этот браузер не поддерживает определение местоположения/),
+  ).toBeVisible();
+  await expect(page.locator("#visitor-city")).toHaveValue("tel-aviv");
 });
 
 test("city remains independent from specialist home city and survives logout", async ({
