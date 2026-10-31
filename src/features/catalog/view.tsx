@@ -143,79 +143,78 @@ export async function Catalog({
             {t.count}: {count}
           </p>
           {profiles.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {profiles.map((profile) => (
-                <article
-                  key={profile.slug}
-                  className="catalog-card relative min-w-0 overflow-hidden rounded-[1.5rem] border border-border bg-surface"
-                >
-                  <div
-                    className="h-20 opacity-15"
-                    style={{ backgroundColor: profile.theme_color }}
-                  />
-                  <div className="relative -mt-9 p-6 pt-0">
-                    <div
-                      className="relative mb-4 flex size-18 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-muted text-2xl font-semibold shadow-sm"
-                      aria-hidden="true"
-                    >
-                      {profile.avatar_asset_id ? (
-                        <Image
-                          src={publicImagePath(profile.avatar_asset_id)}
-                          alt=""
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                      ) : (
-                        [...profile.display_name][0]
-                      )}
-                    </div>
-                    <h3
-                      dir="auto"
-                      className="text-xl font-semibold break-words"
-                    >
-                      <Link
-                        href={`/${locale}/p/${profile.slug}`}
-                        prefetch={false}
-                        className="underline-offset-4 hover:underline"
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {profiles.map((profile) => {
+                const category = categories.find(
+                  (row) => row.code === profile.category_code,
+                );
+                const city = cities.find(
+                  (row) => row.code === profile.city_code,
+                );
+                return (
+                  <article
+                    key={profile.slug}
+                    className="catalog-card group relative min-w-0 overflow-hidden border border-border bg-surface p-3.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-lg font-semibold text-foreground"
+                        aria-hidden="true"
+                        style={{ borderColor: profile.theme_color }}
                       >
-                        {profile.display_name}
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-sm text-foreground/70">
-                      {[
-                        cities.find((c) => c.code === profile.city_code),
-                        categories.find(
-                          (c) => c.code === profile.category_code,
-                        ),
-                      ]
-                        .filter((r): r is NonNullable<typeof r> => Boolean(r))
-                        .map(name)
-                        .join(" · ")}
-                    </p>
-                    <p
-                      dir="auto"
-                      className="mt-4 line-clamp-3 min-h-16 break-words text-sm leading-relaxed text-foreground/70"
-                    >
-                      {summary(profile.description)}
-                    </p>
-                    <Link
-                      href={`/${locale}/p/${profile.slug}`}
-                      prefetch={false}
-                      aria-label={`${t.open}: ${profile.display_name}`}
-                      className="mt-5 flex items-center justify-between border-t border-border pt-4 text-primary"
-                    >
-                      <span className="text-xs">{t.open}</span>
+                        {profile.avatar_asset_id ? (
+                          <Image
+                            src={publicImagePath(profile.avatar_asset_id)}
+                            alt=""
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        ) : (
+                          [...profile.display_name][0]
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          dir="auto"
+                          className="truncate text-sm leading-5 font-semibold sm:text-base"
+                        >
+                          <Link
+                            href={`/${locale}/p/${profile.slug}`}
+                            prefetch={false}
+                            aria-label={`${t.open}: ${profile.display_name}`}
+                            title={profile.display_name}
+                            className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-inset"
+                          >
+                            {profile.display_name}
+                          </Link>
+                        </h3>
+                        <p
+                          className="mt-0.5 truncate text-xs leading-5 text-foreground/80"
+                          title={category ? name(category) : undefined}
+                        >
+                          {category ? name(category) : ""}
+                        </p>
+                        <p className="truncate text-xs leading-4 text-foreground/60">
+                          {city ? name(city) : ""}
+                        </p>
+                      </div>
                       <span
                         aria-hidden="true"
-                        className="flex size-7 items-center justify-center rounded-full bg-primary/5 rtl:-scale-x-100"
+                        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/5 text-sm text-primary transition-colors group-hover:bg-primary/10 rtl:-scale-x-100"
                       >
                         ↗
                       </span>
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    </div>
+                    <p
+                      dir="auto"
+                      className="mt-3 line-clamp-2 min-h-9 break-words text-xs leading-[1.125rem] text-foreground/70"
+                    >
+                      {summary(profile.description)}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-[1.5rem] border border-dashed border-border bg-muted/60 p-10 text-center sm:p-14">
