@@ -136,7 +136,7 @@ test.beforeAll(async () => {
       display_name: `${token} Мастер ${i}`,
       description:
         i === 0 ? "שירות בעברית 100% _literal" : "Ремонт и обслуживание",
-      city_code: i === 0 ? "haifa" : "tel-aviv",
+      service_city_codes: [i === 0 ? "haifa" : "tel-aviv"],
       category_code: "beauty",
       theme_color: "#245C46",
     };

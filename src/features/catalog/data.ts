@@ -19,7 +19,7 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
         { count: "exact" },
       )
       .select(
-        "slug,display_name,description,theme_color,avatar_asset_id,city_code,category_code",
+        "slug,display_name,description,theme_color,avatar_asset_id,category_code",
       )
       .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
     readPublicCities(locale),

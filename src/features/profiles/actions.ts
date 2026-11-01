@@ -71,15 +71,15 @@ export async function saveDraft(
       if (result.error) throw new Error("Reference lookup failed");
       return Boolean(result.data);
     };
-    const [cityValid, categoryValid] = await Promise.all([
-      referenceExists("cities", input.cityCode),
-      referenceExists("categories", input.categoryCode),
-    ]);
-    if (!cityValid || !categoryValid)
+    const categoryValid = await referenceExists(
+      "categories",
+      input.categoryCode,
+    );
+    if (!categoryValid)
       return {
         status: "error",
         error: "invalid",
-        fields: { cityCode: !cityValid, categoryCode: !categoryValid },
+        fields: { categoryCode: true },
       };
     // Validate every selected locality server-side; DB triggers independently
     // enforce these references for direct API writes as well.
@@ -106,7 +106,6 @@ export async function saveDraft(
       display_name: input.displayName,
       description: input.description,
       category_code: input.categoryCode || null,
-      city_code: input.cityCode || null,
       phone: input.phone,
       whatsapp: input.whatsapp,
       theme_color: input.themeColor,

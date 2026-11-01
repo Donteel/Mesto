@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import pg from "pg";
+import { testServiceAreaMigration } from "./service-area-migration-test.mjs";
 import { testConcurrentProfileCreation } from "./database-concurrency.mjs";
 import { testConcurrentChat } from "./chat-concurrency.mjs";
 
@@ -39,7 +40,12 @@ try {
       .filter((name) => name.endsWith(".sql"))
       .sort();
     for (const name of migrations) {
-      await db.exec(await read(`supabase/migrations/${name}`));
+      const apply = async () =>
+        db.exec(await read(`supabase/migrations/${name}`));
+      if (name === "20261101000100_service_area_only.sql") {
+        await db.exec(await read("supabase/seed.sql"));
+        await testServiceAreaMigration(db, apply);
+      } else await apply();
       console.log(`Applied ${name}`);
     }
     await db.exec(await read("supabase/seed.sql"));

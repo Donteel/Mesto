@@ -89,8 +89,6 @@ export default async function PublicProfile({ params }: Props) {
           avatar: "Аватар",
           cover: "Обложка",
         };
-  const city =
-    locale === "he" ? profile.cities?.name_he : profile.cities?.name_ru;
   const category =
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
 
@@ -135,11 +133,7 @@ export default async function PublicProfile({ params }: Props) {
           <h1 dir="auto" className="text-3xl font-bold break-words sm:text-4xl">
             {profile.display_name}
           </h1>
-          {(city || category) && (
-            <p className="mt-3 text-foreground/70">
-              {[city, category].filter(Boolean).join(" · ")}
-            </p>
-          )}
+          {category && <p className="mt-3 text-foreground/70">{category}</p>}
           <p
             dir="auto"
             className="mt-7 whitespace-pre-wrap break-words text-lg leading-relaxed"
@@ -152,7 +146,6 @@ export default async function PublicProfile({ params }: Props) {
             country={profile.service_country}
             cities={profile.service_city_codes}
             regions={profile.service_region_codes}
-            mainCity={profile.city_code}
           />
           {
             <div className="mt-8 grid gap-3 sm:grid-cols-2">

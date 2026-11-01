@@ -9,13 +9,11 @@ export async function ServiceAreaSummary({
   country,
   cities,
   regions,
-  mainCity,
 }: {
   locale: Locale;
   country: boolean;
   cities: string[];
   regions: string[];
-  mainCity?: string;
 }) {
   const t = locationMessages[locale];
   const names: string[] = [];
@@ -23,7 +21,7 @@ export async function ServiceAreaSummary({
   else {
     for (const code of regionCodes)
       if (regions.includes(code)) names.push(t[code]);
-    const extra = cities.filter((c) => c !== mainCity);
+    const extra = cities;
     if (extra.length) {
       const client = publicClient();
       for (let i = 0; i < extra.length; i += 80) {

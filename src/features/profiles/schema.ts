@@ -53,7 +53,6 @@ export const draftSchema = z
     displayName: z.string().trim().max(100),
     description: z.string().trim().max(3000),
     categoryCode: reference,
-    cityCode: reference,
     phone: contact,
     whatsapp: contact,
     themeColor: z
@@ -79,7 +78,6 @@ export type Draft = ServiceArea & {
   displayName: string;
   description: string;
   categoryCode: string;
-  cityCode: string;
   phone: string;
   whatsapp: string;
   themeColor: string;

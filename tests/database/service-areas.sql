@@ -23,7 +23,7 @@ insert into public.profiles(owner_id,slug,display_name,description,city_code,cat
 set local role authenticated;
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000001',true);
 select public.publish_profile(1);
-select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','haifa',null)),'main city always covered');
+select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','haifa',null)),'legacy city is normalized into initial service area');
 select pg_temp.area_assert((select count(*)=0 from public.search_catalog('Area test','il-7600',null)),'no implicit nearby coverage');
 update public.profiles set service_city_codes=array['il-7600','il-9100'],service_region_codes=array['south'];
 select pg_temp.area_assert((select revision=2 from public.profiles),'areas increment revision');
@@ -34,7 +34,7 @@ select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area t
 select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','il-9100',null)),'multiple cities covered');
 select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','beer-sheva',null)),'whole region covers city');
 select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','zone-north',null)),'zone finds explicit cities');
-select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','zone-haifa',null)),'zone finds main city');
+select pg_temp.area_assert((select count(*)=0 from public.search_catalog('Area test','zone-haifa',null)),'removed legacy city no longer affects search');
 select pg_temp.area_assert((select count(*)=1 from public.search_catalog('Area test','zone-south',null)),'zone finds region coverage');
 select pg_temp.area_assert((select count(*)=0 from public.search_catalog('Area test','jerusalem',null)),'unselected city excluded');
 select pg_temp.area_expect($q$update public.profiles set service_city_codes=array['missing']$q$,'23514','invalid city rejected at DB boundary');
@@ -57,6 +57,24 @@ select pg_temp.area_expect($q$select * from public.profiles$q$,'42501','anonymou
 set local role authenticated;
 select public.unpublish_profile();
 select pg_temp.area_assert((select count(*)=0 from public.search_catalog('Area test','haifa',null)),'hide removes area search result');
+reset role;
+-- New profiles need only a service territory, including region/country-only work.
+insert into public.profiles(owner_id,slug,display_name,description,category_code,service_region_codes)
+ values('b0000000-0000-4000-8000-000000000002','area-no-city','No city','Services','beauty',array['north']);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000002',true);
+select public.publish_profile(1);
+select pg_temp.area_assert((select city_code is null from public.published_profiles where slug='area-no-city'),'publish with no standalone city');
+select pg_temp.area_assert((select count(*)=1 from public.search_catalog('No city','il-7600',null)),'region-only profile found in city');
+update public.profiles set service_region_codes='{}', service_country=true where slug='area-no-city';
+select public.publish_profile(2);
+select pg_temp.area_assert((select count(*)=1 from public.search_catalog('No city','jerusalem',null)),'country-only profile found');
+update public.profiles set service_country=false,service_city_codes=array['il-2600'] where slug='area-no-city';
+select public.publish_profile(3);
+select pg_temp.area_assert((select count(*)=1 from public.search_catalog('No city','il-2600',null)),'city territory without standalone city');
+update public.profiles set service_city_codes='{}' where slug='area-no-city';
+select pg_temp.area_expect($q$select public.publish_profile(4)$q$,'23514','empty service territory cannot publish');
+select pg_temp.area_assert((select count(*)=1 from public.search_catalog('No city','il-2600',null)),'rejected empty draft keeps previous public territory');
 reset role;
 select count(*)::int as areas_passed from area_results;
 rollback;

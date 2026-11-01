@@ -410,7 +410,7 @@ export type Database = {
         Row: {
           avatar_asset_id: string | null;
           category_code: string;
-          city_code: string;
+          city_code: string | null;
           cover_asset_id: string | null;
           description: string;
           display_name: string;
@@ -428,7 +428,7 @@ export type Database = {
         Insert: {
           avatar_asset_id?: string | null;
           category_code: string;
-          city_code: string;
+          city_code?: string | null;
           cover_asset_id?: string | null;
           description: string;
           display_name: string;
@@ -445,7 +445,7 @@ export type Database = {
         Update: {
           avatar_asset_id?: string | null;
           category_code?: string;
-          city_code?: string;
+          city_code?: string | null;
           cover_asset_id?: string | null;
           description?: string;
           display_name?: string;
@@ -673,7 +673,7 @@ export type Database = {
         Returns: {
           avatar_asset_id: string | null;
           category_code: string;
-          city_code: string;
+          city_code: string | null;
           cover_asset_id: string | null;
           description: string;
           display_name: string;

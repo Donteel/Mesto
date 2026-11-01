@@ -15,13 +15,12 @@ export async function readOwnProfile(
 ): Promise<{
   draft: Draft | null;
   works: WorkItem[];
-  city: { name_ru: string; name_he: string } | null;
   category: { name_ru: string; name_he: string } | null;
 }> {
   const profile = await client
     .from("profiles")
     .select(
-      "id,slug,display_name,description,category_code,city_code,phone,whatsapp,theme_color,revision,first_published_at,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,cities(name_ru,name_he),categories(name_ru,name_he)",
+      "id,slug,display_name,description,category_code,phone,whatsapp,theme_color,revision,first_published_at,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,categories(name_ru,name_he)",
     )
     .eq("owner_id", ownerId)
     .maybeSingle();
@@ -69,7 +68,6 @@ export async function readOwnProfile(
     }
   }
   return {
-    city: p?.cities ?? null,
     category: p?.categories ?? null,
     works,
     draft: p
@@ -82,7 +80,6 @@ export async function readOwnProfile(
           displayName: p.display_name,
           description: p.description,
           categoryCode: p.category_code ?? "",
-          cityCode: p.city_code ?? "",
           phone: p.phone ?? "",
           whatsapp: p.whatsapp ?? "",
           themeColor: p.theme_color,

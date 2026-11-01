@@ -168,9 +168,6 @@ export async function Catalog({
                 const category = categories.find(
                   (row) => row.code === profile.category_code,
                 );
-                const city = cities.find(
-                  (row) => row.code === profile.city_code,
-                );
                 return (
                   <article
                     key={profile.slug}
@@ -214,9 +211,6 @@ export async function Catalog({
                           title={category ? name(category) : undefined}
                         >
                           {category ? name(category) : ""}
-                        </p>
-                        <p className="truncate text-xs leading-4 text-foreground/60">
-                          {city ? name(city) : ""}
                         </p>
                       </div>
                       <span

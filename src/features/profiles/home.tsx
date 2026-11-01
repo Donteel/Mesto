@@ -14,13 +14,11 @@ export function ProfileHome({
   locale,
   profile,
   works,
-  city,
   category,
 }: {
   locale: Locale;
   profile: Draft | null;
   works: WorkItem[];
-  city: string;
   category: string;
 }) {
   const p = profileMessages[locale];
@@ -193,10 +191,8 @@ export function ProfileHome({
               >
                 {profile.displayName || p.placeholderName}
               </h2>
-              {(city || category) && (
-                <p className="mt-3 text-sm text-foreground/70">
-                  {[city, category].filter(Boolean).join(" · ")}
-                </p>
+              {category && (
+                <p className="mt-3 text-sm text-foreground/70">{category}</p>
               )}
             </div>
             {profile.publishedSlug && (
@@ -246,7 +242,6 @@ export function ProfileHome({
               country={profile.serviceCountry}
               cities={profile.serviceCities}
               regions={profile.serviceRegions}
-              mainCity={profile.cityCode}
             />
           </div>
           {(profile.phone || profile.whatsapp) && (

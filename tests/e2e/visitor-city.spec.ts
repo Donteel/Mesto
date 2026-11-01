@@ -48,6 +48,9 @@ test.beforeAll(async () => {
       category_code: "beauty",
       theme_color: "#245C46",
       ...extra,
+      service_city_codes: [
+        ...new Set([city, ...(extra.service_city_codes ?? [])]),
+      ],
     };
     const draft = await admin
       .from("profiles")

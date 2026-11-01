@@ -13,7 +13,6 @@ import { PublicationPanel } from "./publication-panel";
 import { WorksEditor } from "@/features/works/editor";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaEditor } from "@/features/locations/editor";
-import { LocationSelect } from "@/features/locations/select";
 import { CategorySelect } from "@/features/categories/select";
 import type { ServiceArea } from "@/features/locations/schema";
 import { HoursEditor } from "@/features/hours/editor";
@@ -25,7 +24,6 @@ type Fields = Pick<
   | "displayName"
   | "description"
   | "categoryCode"
-  | "cityCode"
   | "phone"
   | "whatsapp"
   | "themeColor"
@@ -65,7 +63,6 @@ export function ProfileEditor({
     displayName: draft?.displayName ?? "",
     description: draft?.description ?? "",
     categoryCode: draft?.categoryCode ?? "",
-    cityCode: draft?.cityCode ?? "",
     phone: draft?.phone ?? "",
     whatsapp: draft?.whatsapp ?? "",
     themeColor: draft?.themeColor ?? "#245C46",
@@ -307,45 +304,25 @@ export function ProfileEditor({
               </div>
             </div>
             <h2 className="editor-section-title">
-              {locale === "ru" ? "Услуги и город" : "שירותים ויישוב"}
+              {locale === "ru"
+                ? "Услуги и территория работы"
+                : "שירותים ואזורי שירות"}
             </h2>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {(
-                [
-                  { name: "cityCode", options: cities },
-                  { name: "categoryCode", options: categories },
-                ] as const
-              ).map(({ name, options }) => (
-                <div key={name}>
-                  <label htmlFor={name} className="font-medium">
-                    {t[name]}
-                  </label>
-                  {name === "cityCode" ? (
-                    <LocationSelect
-                      locale={locale}
-                      options={cities}
-                      id={name}
-                      name={name}
-                      value={fields[name]}
-                      onChange={(value) => update(name, value)}
-                      emptyLabel={t.choose}
-                      invalid={Boolean(state.fields?.[name])}
-                    />
-                  ) : (
-                    <CategorySelect
-                      locale={locale}
-                      options={options}
-                      id={name}
-                      name={name}
-                      value={fields[name]}
-                      onChange={(value) => update(name, value)}
-                      emptyLabel={t.choose}
-                      invalid={Boolean(state.fields?.[name])}
-                    />
-                  )}
-                  {errorFor(name)}
-                </div>
-              ))}
+            <div>
+              <label htmlFor="categoryCode" className="font-medium">
+                {t.categoryCode}
+              </label>
+              <CategorySelect
+                locale={locale}
+                options={categories}
+                id="categoryCode"
+                name="categoryCode"
+                value={fields.categoryCode}
+                onChange={(value) => update("categoryCode", value)}
+                emptyLabel={t.choose}
+                invalid={Boolean(state.fields?.categoryCode)}
+              />
+              {errorFor("categoryCode")}
             </div>
             <HoursEditor
               locale={locale}
@@ -494,7 +471,6 @@ export function ProfileEditor({
               </h2>
               <p className="mt-2 text-sm text-foreground/70">
                 {[
-                  cities.find((city) => city.code === fields.cityCode)?.label,
                   categories.find(
                     (category) => category.code === fields.categoryCode,
                   )?.label,
