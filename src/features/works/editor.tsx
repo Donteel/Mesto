@@ -223,7 +223,17 @@ export function WorksEditor({
       <h2 id="works-editor-title" className="text-2xl font-semibold">
         {t.title}
       </h2>
-      <p className="text-sm leading-relaxed text-foreground/70">{t.hint}</p>
+      <p className="text-sm leading-relaxed text-foreground/70">
+        {locale === "ru"
+          ? "Соберите отдельный альбом: фотографии и видео откроются в удобном просмотре внутри анкеты."
+          : "בנו אלבום נפרד: התמונות והסרטונים ייפתחו לצפייה בתוך הפרופיל."}
+      </p>
+      <details className="text-sm leading-relaxed text-foreground/70">
+        <summary className="min-h-11 cursor-pointer py-3 font-medium">
+          {locale === "ru" ? "Форматы и ограничения" : "פורמטים ומגבלות"}
+        </summary>
+        <p className="pb-3">{t.hint}</p>
+      </details>
       <p className="text-sm leading-relaxed text-foreground/70">
         {t.publication}
       </p>

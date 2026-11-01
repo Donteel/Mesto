@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
@@ -170,6 +170,32 @@ test("photos remain private until publication; captions and removals preserve th
     page.getByRole("link", { name: "Посмотреть профиль", exact: true }),
   ).toBeVisible();
   expect((await request.get(`/api/work-media/${asset}`)).status()).toBe(200);
+  const single = await page.context().newPage();
+  await single.goto("/ru/p/" + slug);
+  const singleAlbum = single.getByRole("region", {
+    name: "Мои работы",
+    exact: true,
+  });
+  await singleAlbum
+    .getByRole("button", { name: "Открыть альбом", exact: true })
+    .click();
+  const singleDialog = single.getByRole("dialog", {
+    name: "Мои работы",
+    exact: true,
+  });
+  await expect(
+    singleDialog.getByRole("button", {
+      name: "Предыдущая работа",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await expect(
+    singleDialog.getByRole("button", { name: "Следующая работа", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    singleDialog.getByText("До и после · לפני ואחרי", { exact: true }),
+  ).toBeVisible();
+  await single.close();
   await expect(area.getByLabel("Подпись 1", { exact: true })).toBeEnabled();
   await area.getByLabel("Подпись 1", { exact: true }).fill("Draft caption");
   await area
@@ -260,7 +286,13 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
     await expect(
       publicPage.getByRole("heading", { name: "העבודות שלי", exact: true }),
     ).toBeVisible();
-    await expect(publicPage.locator("video")).toHaveAttribute("controls", "");
+    await expect(publicPage.locator("video")).toHaveCount(0);
+    await publicPage
+      .getByRole("button", { name: "פתיחת האלבום", exact: true })
+      .click();
+    await expect(
+      publicPage.getByRole("dialog").locator("video"),
+    ).toHaveAttribute("controls", "");
     expect(
       await publicPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -437,4 +469,224 @@ test("batch phone photos are sequential, retain successful files and report indi
         .eq("profile_id", profileId)
     ).data,
   ).toEqual(count.data);
+});
+
+test("work album opens compactly, navigates mixed media, restores focus and supports mobile RTL", async ({
+  browser,
+  page: editorPage,
+}) => {
+  const third = (
+    await owner
+      .from("profile_works")
+      .select("asset_id")
+      .eq("profile_id", profileId)
+      .order("position")
+      .order("asset_id")
+  ).data![2];
+  expect(
+    (
+      await owner.rpc("change_profile_work", {
+        target_asset_id: third.asset_id,
+        expected_revision: await currentRevision(),
+        new_caption: "Пример работы с подробной подписью. לפני ואחרי. "
+          .repeat(4)
+          .slice(0, 190),
+      })
+    ).error,
+  ).toBeNull();
+  expect(
+    (
+      await owner.rpc("publish_profile", {
+        expected_revision: await currentRevision(),
+      })
+    ).error,
+  ).toBeNull();
+  await mkdir(".impeccable/review/album", { recursive: true });
+  await edit(editorPage);
+  await editorPage.setViewportSize({ width: 1440, height: 900 });
+  await editorPage
+    .locator("#profile-works")
+    .screenshot({ path: ".impeccable/review/album/editor-1440-ru.png" });
+  await editorPage.setViewportSize({ width: 390, height: 900 });
+  await editorPage.goto("/he/dashboard/profile");
+  await editorPage
+    .locator("#profile-works")
+    .screenshot({ path: ".impeccable/review/album/editor-390-he.png" });
+  await editorPage.goto("/ru/dashboard");
+  await editorPage
+    .getByRole("button", { name: "Открыть альбом", exact: true })
+    .click();
+  await expect(
+    editorPage.getByRole("dialog", { name: "Мои работы", exact: true }),
+  ).toBeVisible();
+  await editorPage.keyboard.press("Escape");
+  for (const [width, locale] of [
+    [1440, "ru"],
+    [768, "ru"],
+    [390, "ru"],
+    [320, "ru"],
+    [390, "he"],
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    if (locale === "he")
+      await page.addInitScript(() =>
+        localStorage.setItem("mesto-theme", "dark"),
+      );
+    try {
+      await page.goto(`/${locale}/p/${slug}`);
+      const album = page.getByRole("region", {
+        name: locale === "ru" ? "Мои работы" : "העבודות שלי",
+        exact: true,
+      });
+      const opener = album.getByRole("button", {
+        name: locale === "ru" ? "Открыть альбом" : "פתיחת האלבום",
+        exact: true,
+      });
+      await expect(album.locator("img")).toHaveCount(3);
+      await expect(page.locator("video")).toHaveCount(0);
+      await album.screenshot({
+        path: `.impeccable/review/album/cover-${width}-${locale}.png`,
+      });
+      if (width === 1440 || width === 390)
+        await page.screenshot({
+          path:
+            ".impeccable/review/album/profile-" + width + "-" + locale + ".png",
+          fullPage: true,
+        });
+      await opener.click();
+      const dialog = page.getByRole("dialog", {
+        name: locale === "ru" ? "Мои работы" : "העבודות שלי",
+        exact: true,
+      });
+      await expect(dialog).toBeVisible();
+      const prev = dialog.getByRole("button", {
+        name: locale === "ru" ? "Предыдущая работа" : "העבודה הקודמת",
+        exact: true,
+      });
+      const next = dialog.getByRole("button", {
+        name: locale === "ru" ? "Следующая работа" : "העבודה הבאה",
+        exact: true,
+      });
+      const close = dialog.getByRole("button", {
+        name: locale === "ru" ? "Закрыть альбом" : "סגירת האלבום",
+        exact: true,
+      });
+      await expect(prev).toBeDisabled();
+      await expect(dialog.locator("video")).toBeVisible();
+      await dialog
+        .locator("video")
+        .evaluate(async (video: HTMLVideoElement) => {
+          video.muted = true;
+          await video.play();
+        });
+      await next.click();
+      await expect(dialog.locator("video")).toHaveCount(0);
+      await expect(prev).toBeEnabled();
+      await close.focus();
+      await page.keyboard.press(locale === "ru" ? "ArrowRight" : "ArrowLeft");
+      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
+        "aria-label",
+        /3/,
+      );
+      await expect(dialog.locator("img").first()).toBeVisible();
+      await expect
+        .poll(() =>
+          dialog
+            .locator("img")
+            .first()
+            .evaluate(
+              (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+            ),
+        )
+        .toBe(true);
+      await dialog.screenshot({
+        path: `.impeccable/review/album/viewer-${width}-${locale}.png`,
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      const bounds = await dialog.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+      for (const button of [prev, next, close])
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await next.click();
+      await expect(next).toBeDisabled();
+      await next.press("Tab");
+      const focusedInside = await dialog.evaluate((el) =>
+        el.contains(document.activeElement),
+      );
+      expect(focusedInside).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(opener).toBeFocused();
+      await album
+        .getByRole("button", {
+          name: new RegExp(
+            locale === "ru"
+              ? "Открыть альбом: Работа 3"
+              : "פתיחת האלבום: עבודה 3",
+          ),
+        })
+        .click();
+      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
+        "aria-label",
+        /3/,
+      );
+      const stage = dialog.locator("img").first().locator("..");
+      await stage.dispatchEvent("pointerdown", {
+        pointerType: "touch",
+        clientX: locale === "ru" ? 250 : 100,
+        clientY: 200,
+      });
+      await stage.dispatchEvent("pointerup", {
+        pointerType: "touch",
+        clientX: locale === "ru" ? 100 : 250,
+        clientY: 205,
+      });
+      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
+        "aria-label",
+        /4/,
+      );
+      await close.click();
+      await expect(dialog).toHaveCount(0);
+      if (width === 1440) {
+        await page.route("**/api/work-media/**", (route) =>
+          route.request().url().includes(videoId)
+            ? route.continue()
+            : route.abort(),
+        );
+        await page.reload();
+        await album
+          .getByRole("button", { name: /Открыть альбом: Работа 3/ })
+          .click();
+        await expect(dialog.getByRole("status")).toContainText(
+          "Не удалось загрузить",
+        );
+        await expect(
+          dialog.getByRole("link", { name: "Открыть оригинал" }),
+        ).toBeVisible();
+        await expect(dialog.locator("[data-preview-failed]")).toHaveCount(3);
+        await dialog.screenshot({
+          path: ".impeccable/review/album/failure-1440-ru.png",
+        });
+        await close.click();
+        await expect(album.locator("[data-preview-failed]")).toHaveCount(2);
+        await album.screenshot({
+          path: ".impeccable/review/album/failure-cover-1440-ru.png",
+        });
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
 });

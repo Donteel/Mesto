@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { profileMessages } from "./messages";
 import type { Draft } from "./schema";
-import { WorkGallery } from "@/features/works/media";
+import { WorkGallery } from "@/features/works/gallery";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
@@ -272,6 +272,7 @@ export function ProfileHome({
           {works.length ? (
             <WorkGallery
               items={works}
+              palette={paletteForColor(profile.themeColor).id}
               locale={locale}
               action={
                 <Link

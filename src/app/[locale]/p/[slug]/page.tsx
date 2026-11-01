@@ -10,7 +10,7 @@ import {
   readPublishedProfile,
 } from "@/features/profiles/public-data";
 import { summary } from "@/features/profiles/presentation";
-import { WorkGallery } from "@/features/works/media";
+import { WorkGallery } from "@/features/works/gallery";
 import { chatMessages } from "@/features/messages/messages";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
@@ -181,7 +181,11 @@ export default async function PublicProfile({ params }: Props) {
               )}
             </div>
           }
-          <WorkGallery items={profile.works} locale={locale} />
+          <WorkGallery
+            items={profile.works}
+            locale={locale}
+            palette={paletteForColor(profile.theme_color).id}
+          />
         </div>
       </div>
     </article>
