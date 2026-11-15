@@ -14,9 +14,16 @@ Pending edits keep sharing the existing public snapshot. Both locales supported.
 - [x] Inspect dashboard, public route, visibility state and Next client boundary docs.
 - [x] Add failing tests for public URLs, blocked/hidden state, sharing and fallbacks.
 - [x] Add the sharing component and dashboard integration; verify unit tests.
-- [ ] Check formatting, lint, TypeScript and production build.
-- [ ] Deploy a candidate while retaining the running release; check health.
-- [ ] Check sharing from an authenticated dashboard and opening its URL anonymously.
+- [x] Check formatting, lint, TypeScript and production build.
+- [x] Deploy a candidate while retaining the running release; check health.
+- [x] Check sharing from an authenticated dashboard and opening its URL anonymously.
 
 Review focus: no dashboard URLs, no draft exposure, no success on clipboard denial,
 no fallback after user cancellation, long links usable on mobile and RTL.
+
+Validation: TypeScript and ESLint pass; 82 unit tests pass; production Docker build
+exits 0. Candidate and live containers healthy. Live dashboard Copy reports success;
+mobile Russian/Hebrew layouts checked, console has no warnings/errors. Anonymous
+HTTP requests to both shared profile URLs return 200 with the specialist profile.
+
+Deployed release: fa1780a on 155.212.210.218; previous release retained for rollback.
