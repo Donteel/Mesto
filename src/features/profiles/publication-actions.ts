@@ -5,6 +5,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { cleanupProfileAssets } from "@/features/uploads/storage.server";
 import { cleanupWorkAssets } from "@/features/works/storage.server";
+import { cleanupProductAssets } from "@/features/products/storage.server";
 import { publicationSchema, type PublicationState } from "./publication-schema";
 
 export async function changePublication(
@@ -52,6 +53,7 @@ export async function changePublication(
     if (publication.error) return { status: "error", error: "unavailable" };
     await cleanupProfileAssets(own.data.id);
     await cleanupWorkAssets(own.data.id);
+    await cleanupProductAssets(own.data.id);
     for (const language of ["ru", "he"]) {
       revalidatePath(`/${language}`);
       revalidatePath(`/${language}/dashboard`);

@@ -15,13 +15,17 @@ export default async function Dashboard({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { user, client } = await requireUser(locale);
-  const { draft, works, category } = await readOwnProfile(client, user.id);
+  const { draft, works, products, category } = await readOwnProfile(
+    client,
+    user.id,
+  );
   return (
     <AccountShell locale={locale} user={user}>
       <ProfileHome
         locale={locale}
         profile={draft}
         works={works}
+        products={products}
         category={
           (locale === "ru" ? category?.name_ru : category?.name_he) ?? ""
         }

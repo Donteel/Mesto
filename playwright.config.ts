@@ -12,6 +12,7 @@ export default defineConfig({
     "**/catalog.spec.ts",
     "**/admin.spec.ts",
     "**/works.spec.ts",
+    "**/products.spec.ts",
     "**/messages.spec.ts",
     "**/account.spec.ts",
     "**/service-areas.spec.ts",

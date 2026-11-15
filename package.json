@@ -33,6 +33,7 @@
     "demo:seed": "node scripts/seed-demo-profiles.mjs",
     "preview:stop": "node scripts/stop-preview.mjs",
     "test:works": "playwright test --config playwright.works.config.ts",
+    "test:products": "playwright test --config playwright.products.config.ts",
     "test:messages": "playwright test --config playwright.messages.config.ts",
     "test:account": "playwright test --config playwright.account.config.ts",
     "test:locations": "playwright test --config playwright.locations.config.ts",

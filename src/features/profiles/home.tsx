@@ -12,16 +12,20 @@ import { WorkingHoursBlock } from "@/features/hours/view";
 import { siteOrigin } from "@/lib/site";
 import { ProfileShare } from "./share";
 import { profileShareUrl } from "./sharing";
+import { ProductGallery } from "@/features/products/gallery";
+import type { ProductItem } from "@/features/products/schema";
 
 export function ProfileHome({
   locale,
   profile,
   works,
+  products,
   category,
 }: {
   locale: Locale;
   profile: Draft | null;
   works: WorkItem[];
+  products: ProductItem[];
   category: string;
 }) {
   const p = profileMessages[locale];
@@ -281,6 +285,18 @@ export function ProfileHome({
               </dl>
             </div>
           )}
+          <ProductGallery items={products} locale={locale} />
+          <Button asChild variant="outline" className="mt-6">
+            <Link href={`${edit}#profile-products`}>
+              {locale === "ru"
+                ? products.length
+                  ? "Изменить каталог товаров"
+                  : "Добавить товары (необязательно)"
+                : products.length
+                  ? "עריכת קטלוג המוצרים"
+                  : "הוספת מוצרים (לא חובה)"}
+            </Link>
+          </Button>
           {works.length ? (
             <WorkGallery
               items={works}

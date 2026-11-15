@@ -1,0 +1,220 @@
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { test, expect } from "@playwright/test";
+import type { Database } from "../../src/types/database";
+
+const api = "http://127.0.0.1:54321";
+const slug = `products-${randomUUID().slice(0, 8)}`;
+const email = `${slug}@mesto.test`;
+const password = "Local-Products-12345!";
+let service: SupabaseClient<Database>;
+let owner: SupabaseClient<Database>;
+let userId: string;
+let profileId: string;
+
+test.beforeAll(async () => {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== api ||
+    process.env.NEXT_PUBLIC_SITE_URL !== "http://127.0.0.1:3000"
+  )
+    throw new Error("Product tests require disposable local Supabase");
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  service = createClient<Database>(
+    api,
+    process.env.SUPABASE_SECRET_KEY!,
+    options,
+  );
+  owner = createClient<Database>(
+    api,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  const created = await service.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (created.error || !created.data.user)
+    throw new Error("Unable to create product fixture");
+  userId = created.data.user.id;
+  await owner.auth.signInWithPassword({ email, password });
+  const profile = await owner
+    .from("profiles")
+    .insert({
+      slug,
+      display_name: "Product fixture",
+      description: "Test catalog",
+      category_code: "photography",
+      service_country: true,
+      whatsapp: "+972500000000",
+    })
+    .select("id")
+    .single();
+  if (profile.error) throw new Error("Unable to create fixture profile");
+  profileId = profile.data.id;
+});
+test.afterAll(async () => {
+  if (!service) return;
+  if (owner) await owner.rpc("unpublish_profile");
+  if (profileId) {
+    const assets = await service
+      .from("product_assets")
+      .select("object_path")
+      .eq("profile_id", profileId);
+    if (assets.data?.length)
+      await service.storage
+        .from("profile-products")
+        .remove(assets.data.map((row) => row.object_path));
+  }
+  if (userId && (await service.auth.admin.deleteUser(userId)).error)
+    throw new Error("Product fixture cleanup failed");
+});
+
+test("optional catalog supports photo, exact prices, pending edits, hiding and removal", async ({
+  page,
+  request,
+  browser,
+}) => {
+  const photo = await sharp({
+    create: { width: 700, height: 500, channels: 3, background: "#c7dcbc" },
+  })
+    .jpeg()
+    .toBuffer();
+  await page.goto("/ru/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/dashboard$/);
+  await page.goto("/ru/dashboard/profile");
+  const editor = page.locator("#profile-products");
+  await editor
+    .getByRole("button", { name: "Добавить товар", exact: true })
+    .click();
+  await editor
+    .getByLabel("Название товара", { exact: true })
+    .fill("Test product");
+  await editor
+    .getByLabel("Описание товара", { exact: true })
+    .fill("Product description");
+  await editor.getByLabel("Цена, ₪", { exact: true }).fill("123,45");
+  await editor
+    .getByLabel("Фото товара", { exact: true })
+    .setInputFiles({
+      name: "product.jpg",
+      mimeType: "image/jpeg",
+      buffer: photo,
+    });
+  await editor
+    .getByRole("button", { name: "Сохранить товар", exact: true })
+    .click();
+  await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+  const row = await owner
+    .from("profile_products")
+    .select("id,asset_id,price_agorot")
+    .eq("profile_id", profileId)
+    .single();
+  expect(row.data?.price_agorot).toBe(12345);
+  const asset = row.data!.asset_id;
+  expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
+    404,
+  );
+  expect(
+    (await page.request.get(`/api/product-images/${asset}`)).status(),
+  ).toBe(200);
+  await page
+    .getByRole("button", { name: "Сделать профиль видимым", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Посмотреть профиль", exact: true }),
+  ).toBeVisible();
+  expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
+    200,
+  );
+  const visitor = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const publicPage = await visitor.newPage();
+    await publicPage.goto(`/he/p/${slug}`);
+    await expect(publicPage.locator("#products")).toContainText("Test product");
+    await expect(
+      publicPage
+        .locator("#products")
+        .getByRole("link", { name: "בירור ב־WhatsApp" }),
+    ).toHaveAttribute("href", /wa\.me\/972500000000\?text=/);
+    await editor
+      .getByRole("button", { name: "Изменить товар", exact: true })
+      .click();
+    await editor.getByLabel("Цена, ₪", { exact: true }).fill("150");
+    await editor
+      .getByRole("button", { name: "Сохранить товар", exact: true })
+      .click();
+    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+    expect(
+      (
+        await owner
+          .from("published_products")
+          .select("price_agorot")
+          .eq("id", row.data!.id)
+          .single()
+      ).data!.price_agorot,
+    ).toBe(12345);
+    await page
+      .getByRole("button", { name: "Обновить профиль", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Обновить профиль", exact: true }),
+    ).toHaveCount(0);
+    expect(
+      (
+        await owner
+          .from("published_products")
+          .select("price_agorot")
+          .eq("id", row.data!.id)
+          .single()
+      ).data!.price_agorot,
+    ).toBe(15000);
+    await page
+      .getByRole("button", { name: "Скрыть профиль", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", {
+        name: "Сделать профиль видимым",
+        exact: true,
+      }),
+    ).toBeEnabled();
+    expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
+      404,
+    );
+    await page
+      .getByRole("button", { name: "Сделать профиль видимым", exact: true })
+      .click();
+    await expect(
+      page.getByRole("link", { name: "Посмотреть профиль", exact: true }),
+    ).toBeVisible();
+    await editor
+      .getByRole("button", { name: "Удалить товар", exact: true })
+      .click();
+    await editor
+      .getByRole("button", { name: "Удалить товар", exact: true })
+      .click();
+    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+    expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
+      200,
+    );
+    await page
+      .getByRole("button", { name: "Обновить профиль", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Обновить профиль", exact: true }),
+    ).toHaveCount(0);
+    await publicPage.reload();
+    await expect(publicPage.locator("#products")).toHaveCount(0);
+    expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
+      404,
+    );
+  } finally {
+    await visitor.close();
+  }
+});

@@ -6,6 +6,8 @@ import { readReferences } from "@/features/references/data";
 import { readOwnWorks } from "@/features/works/data";
 import type { WorkItem } from "@/features/works/schema";
 import { workingHoursSchema } from "@/features/hours/schema";
+import { readOwnProducts } from "@/features/products/data";
+import type { ProductItem } from "@/features/products/schema";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -15,6 +17,7 @@ export async function readOwnProfile(
 ): Promise<{
   draft: Draft | null;
   works: WorkItem[];
+  products: ProductItem[];
   category: { name_ru: string; name_he: string } | null;
 }> {
   const profile = await client
@@ -26,7 +29,12 @@ export async function readOwnProfile(
     .maybeSingle();
   if (profile.error) throw new Error("Unable to load profile editor");
   const p = profile.data;
-  const works = p ? await readOwnWorks(client, p.id) : [];
+  const [works, products] = p
+    ? await Promise.all([
+        readOwnWorks(client, p.id),
+        readOwnProducts(client, p.id),
+      ])
+    : [[], []];
   let avatarUrl: string | null = null;
   let coverUrl: string | null = null;
   let publication: {
@@ -70,6 +78,7 @@ export async function readOwnProfile(
   return {
     category: p?.categories ?? null,
     works,
+    products,
     draft: p
       ? {
           slug: p.slug,
@@ -104,6 +113,7 @@ export async function readEditor(
   cities: ReferenceOption[];
   categories: ReferenceOption[];
   works: WorkItem[];
+  products: ProductItem[];
 }> {
   const [own, cities, categories] = await Promise.all([
     readOwnProfile(client, ownerId),
@@ -120,6 +130,7 @@ export async function readEditor(
   return {
     draft: own.draft,
     works: own.works,
+    products: own.products,
     cities: options(cities),
     categories: options(categories),
   };

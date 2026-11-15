@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   experimental: { globalNotFound: true },
   outputFileTracingIncludes: {
+    "/api/products": [
+      "./scripts/process-heic.mjs",
+      "./node_modules/libheif-js/**/*",
+    ],
     "/api/works": [
       "./scripts/process-heic.mjs",
       "./node_modules/libheif-js/**/*",

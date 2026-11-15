@@ -14,6 +14,7 @@ import { WorkGallery } from "@/features/works/gallery";
 import { chatMessages } from "@/features/messages/messages";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
+import { ProductGallery } from "@/features/products/gallery";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -181,6 +182,15 @@ export default async function PublicProfile({ params }: Props) {
               )}
             </div>
           }
+          <ProductGallery
+            items={profile.products}
+            locale={locale}
+            contact={{
+              slug: profile.slug,
+              phone: profile.phone,
+              whatsapp: profile.whatsapp,
+            }}
+          />
           <WorkGallery
             items={profile.works}
             locale={locale}

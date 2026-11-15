@@ -15,9 +15,17 @@ export const readPublishedProfile = cache(async (slug: string) => {
     .maybeSingle();
   if (error) throw new Error("Unable to load published profile");
   if (!data) return null;
+  const products = await publicClient()
+    .from("published_products")
+    .select("id,asset_id,name,description,price_agorot,position")
+    .eq("profile_slug", slug)
+    .order("position")
+    .order("id");
+  if (products.error) throw new Error("Unable to load product catalog");
   const { published_works, ...profile } = data;
   return {
     ...profile,
+    products: products.data,
     works: published_works
       .sort(
         (a, b) =>

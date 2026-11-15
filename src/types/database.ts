@@ -182,6 +182,45 @@ export type Database = {
           },
         ];
       };
+      product_assets: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          height: number;
+          id: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          height: number;
+          id: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          object_path?: string;
+          profile_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_assets: {
         Row: {
           byte_size: number;
@@ -220,6 +259,52 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profile_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_products: {
+        Row: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          description?: string;
+          id?: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_id: string;
+        };
+        Update: {
+          asset_id?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          price_agorot?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_products_asset_id_profile_id_fkey";
+            columns: ["asset_id", "profile_id"];
+            isOneToOne: false;
+            referencedRelation: "product_assets";
+            referencedColumns: ["id", "profile_id"];
+          },
+          {
+            foreignKeyName: "profile_products_profile_id_fkey";
             columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -326,6 +411,7 @@ export type Database = {
           updated_at: string;
           whatsapp: string | null;
           working_hours: Json | null;
+          products_revision: number;
           works_revision: number;
         };
         ComputedFields: never;
@@ -350,6 +436,7 @@ export type Database = {
           updated_at?: string;
           whatsapp?: string | null;
           working_hours?: Json | null;
+          products_revision?: number;
           works_revision?: number;
         };
         Update: {
@@ -373,6 +460,7 @@ export type Database = {
           updated_at?: string;
           whatsapp?: string | null;
           working_hours?: Json | null;
+          products_revision?: number;
           works_revision?: number;
         };
         Relationships: [
@@ -403,6 +491,52 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "profile_assets";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      published_products: {
+        Row: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_slug: string;
+        };
+        Update: {
+          asset_id?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          price_agorot?: number;
+          profile_slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_products_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: false;
+            referencedRelation: "product_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_products_profile_slug_fkey";
+            columns: ["profile_slug"];
+            isOneToOne: false;
+            referencedRelation: "published_profiles";
+            referencedColumns: ["slug"];
           },
         ];
       };
@@ -667,6 +801,21 @@ export type Database = {
       publish_profile: {
         Args: { expected_revision: number };
         Returns: undefined;
+      };
+      remove_product: {
+        Args: { expected_revision: number; target_product_id: string };
+        Returns: number;
+      };
+      save_product: {
+        Args: {
+          expected_revision: number;
+          product_description: string;
+          product_name: string;
+          product_price: number;
+          target_asset_id: string;
+          target_product_id: string;
+        };
+        Returns: number;
       };
       search_catalog: {
         Args: { category?: string; city?: string; search_text?: string };

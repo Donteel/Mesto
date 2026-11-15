@@ -44,6 +44,7 @@ jobs:
       - name: Install video processing tools
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm test:works
+      - run: pnpm test:products
       - run: pnpm test:messages
       - run: pnpm test:account
       - run: pnpm test:locations

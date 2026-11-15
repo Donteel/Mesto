@@ -17,6 +17,8 @@ import { CategorySelect } from "@/features/categories/select";
 import type { ServiceArea } from "@/features/locations/schema";
 import { HoursEditor } from "@/features/hours/editor";
 import type { WorkingHours } from "@/features/hours/schema";
+import { ProductsEditor } from "@/features/products/editor";
+import type { ProductItem } from "@/features/products/schema";
 
 type Fields = Pick<
   Draft,
@@ -49,12 +51,14 @@ export function ProfileEditor({
   cities,
   categories,
   works,
+  products,
 }: {
   locale: Locale;
   draft: Draft | null;
   cities: ReferenceOption[];
   categories: ReferenceOption[];
   works: WorkItem[];
+  products: ProductItem[];
 }) {
   const t = profileMessages[locale];
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
@@ -95,6 +99,8 @@ export function ProfileEditor({
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
   const [worksDirty, setWorksDirty] = useState(false);
+  const [productBusy, setProductBusy] = useState(false);
+  const [productDirty, setProductDirty] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
   const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
@@ -180,7 +186,14 @@ export function ProfileEditor({
           className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
         >
           <fieldset
-            disabled={!ready || pending || uploading || workBusy}
+            disabled={
+              !ready ||
+              pending ||
+              uploading ||
+              workBusy ||
+              productBusy ||
+              productDirty
+            }
             className="min-w-0 space-y-5"
           >
             <input type="hidden" name="revision" value={revision} />
@@ -269,7 +282,13 @@ export function ProfileEditor({
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     disabled={
-                      !ready || !revision || pending || uploading || workBusy
+                      !ready ||
+                      !revision ||
+                      pending ||
+                      uploading ||
+                      workBusy ||
+                      productBusy ||
+                      productDirty
                     }
                     onChange={(event) => {
                       void upload(kind, event.target.files?.[0]);
@@ -423,7 +442,12 @@ export function ProfileEditor({
             <Button
               type="submit"
               disabled={
-                pending || uploading || workBusy || (revision > 0 && !dirty)
+                pending ||
+                uploading ||
+                workBusy ||
+                productBusy ||
+                productDirty ||
+                (revision > 0 && !dirty)
               }
               className="w-full sm:w-auto"
             >
@@ -500,11 +524,21 @@ export function ProfileEditor({
         locale={locale}
         initial={works}
         revision={revision}
-        disabled={!ready || pending || uploading}
+        disabled={!ready || pending || uploading || productBusy || productDirty}
         dirty={dirty}
         onChange={setRevision}
         onBusy={setWorkBusy}
         onDirty={setWorksDirty}
+      />
+      <ProductsEditor
+        locale={locale}
+        initial={products}
+        revision={revision}
+        disabled={!ready || pending || uploading || workBusy}
+        dirty={dirty || worksDirty}
+        onChange={setRevision}
+        onBusy={setProductBusy}
+        onDirty={setProductDirty}
       />
       <div className="mt-8">
         <PublicationPanel
@@ -513,8 +547,8 @@ export function ProfileEditor({
           publishedRevision={publishedRevision}
           publishedSlug={publishedSlug}
           blocked={draft?.moderationBlocked ?? false}
-          dirty={dirty || worksDirty}
-          busy={!ready || pending || uploading || workBusy}
+          dirty={dirty || worksDirty || productDirty}
+          busy={!ready || pending || uploading || workBusy || productBusy}
           onResult={(result) => {
             setPublishedSlug(result.publishedSlug ?? null);
             setPublishedRevision(result.publishedRevision ?? null);

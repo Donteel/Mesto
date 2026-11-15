@@ -54,6 +54,17 @@ try {
   }
 
   const sql = await read("tests/database/security.sql");
+  const productResults = integration
+    ? await db.query(await read("tests/database/products-security.sql"))
+    : await db.exec(await read("tests/database/products-security.sql"));
+  const productSummary = productResults.find(
+    (result) => result.rows?.[0]?.products_passed !== undefined,
+  );
+  if (!productSummary || productSummary.rows[0].products_passed < 20)
+    throw new Error("Product security checks incomplete");
+  console.log(
+    `${productSummary.rows[0].products_passed} product security assertions: PASS`,
+  );
   const results = integration ? await db.query(sql) : await db.exec(sql);
   const summary = results.find(
     (result) => result.rows?.[0]?.passed !== undefined,
