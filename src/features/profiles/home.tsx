@@ -9,6 +9,9 @@ import { WorkGallery } from "@/features/works/gallery";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
+import { siteOrigin } from "@/lib/site";
+import { ProfileShare } from "./share";
+import { profileShareUrl } from "./sharing";
 
 export function ProfileHome({
   locale,
@@ -110,6 +113,16 @@ export function ProfileHome({
           <Link href={edit}>{p.edit}</Link>
         </Button>
       </div>
+      <ProfileShare
+        locale={locale}
+        name={profile.displayName}
+        url={profileShareUrl(
+          siteOrigin(),
+          locale,
+          profile.publishedSlug,
+          profile.moderationBlocked,
+        )}
+      />
       <article
         data-palette={paletteForColor(profile.themeColor).id}
         className="profile-skin profile-panel surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface"

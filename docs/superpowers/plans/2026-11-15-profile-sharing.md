@@ -1,0 +1,22 @@
+# Profile sharing implementation plan
+
+Goal: let specialists send clients their public profile directly from the dashboard.
+
+Architecture: reuse the existing anonymous public profile route and configured site
+origin. Pass only the published URL and display name to a small client component.
+No new database fields, access rules, dependencies, or changes to visibility.
+
+Approach: a visible link with Copy and native Share actions. Native sharing falls
+back to clipboard; denied clipboard access falls back to manual selection.
+Hidden and blocked profiles show visibility guidance, without a shareable URL.
+Pending edits keep sharing the existing public snapshot. Both locales supported.
+
+- [x] Inspect dashboard, public route, visibility state and Next client boundary docs.
+- [x] Add failing tests for public URLs, blocked/hidden state, sharing and fallbacks.
+- [x] Add the sharing component and dashboard integration; verify unit tests.
+- [ ] Check formatting, lint, TypeScript and production build.
+- [ ] Deploy a candidate while retaining the running release; check health.
+- [ ] Check sharing from an authenticated dashboard and opening its URL anonymously.
+
+Review focus: no dashboard URLs, no draft exposure, no success on clipboard denial,
+no fallback after user cancellation, long links usable on mobile and RTL.
