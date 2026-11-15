@@ -5,16 +5,12 @@ import {
 } from "../../src/features/profiles/sharing";
 
 describe("profile sharing", () => {
-  it("uses the public snapshot slug and language, never a dashboard URL", () => {
-    expect(
-      profileShareUrl("https://mesto-dev.com", "he", "daniel", false),
-    ).toBe("https://mesto-dev.com/he/p/daniel");
-    expect(
-      profileShareUrl("https://mesto-dev.com", "ru", null, false),
-    ).toBeNull();
-    expect(
-      profileShareUrl("https://mesto-dev.com", "ru", "daniel", true),
-    ).toBeNull();
+  it("uses a language-neutral public snapshot URL, never a dashboard URL", () => {
+    expect(profileShareUrl("https://mesto-dev.com", "daniel", false)).toBe(
+      "https://mesto-dev.com/p/daniel",
+    );
+    expect(profileShareUrl("https://mesto-dev.com", null, false)).toBeNull();
+    expect(profileShareUrl("https://mesto-dev.com", "daniel", true)).toBeNull();
   });
   it("shares a direct profile link through the native share sheet", async () => {
     const share = vi.fn().mockResolvedValue(undefined);

@@ -1,13 +1,10 @@
-import type { Locale } from "@/i18n/config";
-
 export function profileShareUrl(
   origin: string,
-  locale: Locale,
   publishedSlug: string | null,
   blocked: boolean,
 ) {
   return publishedSlug && !blocked
-    ? `${new URL(origin).origin}/${locale}/p/${encodeURIComponent(publishedSlug)}`
+    ? `${new URL(origin).origin}/p/${encodeURIComponent(publishedSlug)}`
     : null;
 }
 

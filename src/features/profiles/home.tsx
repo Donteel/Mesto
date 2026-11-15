@@ -118,7 +118,6 @@ export function ProfileHome({
         name={profile.displayName}
         url={profileShareUrl(
           siteOrigin(),
-          locale,
           profile.publishedSlug,
           profile.moderationBlocked,
         )}
