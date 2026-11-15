@@ -98,13 +98,11 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     .getByLabel("Описание товара", { exact: true })
     .fill("Product description");
   await editor.getByLabel("Цена, ₪", { exact: true }).fill("123,45");
-  await editor
-    .getByLabel("Фото товара", { exact: true })
-    .setInputFiles({
-      name: "product.jpg",
-      mimeType: "image/jpeg",
-      buffer: photo,
-    });
+  await editor.getByLabel("Фото товара", { exact: true }).setInputFiles({
+    name: "product.jpg",
+    mimeType: "image/jpeg",
+    buffer: photo,
+  });
   await editor
     .getByRole("button", { name: "Сохранить товар", exact: true })
     .click();

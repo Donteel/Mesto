@@ -57,7 +57,6 @@ export async function POST(request: Request) {
       "intent",
       "revision",
       "id",
-      "assetId",
       "name",
       "description",
       "price",

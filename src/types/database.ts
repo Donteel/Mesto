@@ -402,6 +402,7 @@ export type Database = {
           id: string;
           owner_id: string;
           phone: string | null;
+          products_revision: number;
           revision: number;
           service_city_codes: string[];
           service_country: boolean;
@@ -411,7 +412,6 @@ export type Database = {
           updated_at: string;
           whatsapp: string | null;
           working_hours: Json | null;
-          products_revision: number;
           works_revision: number;
         };
         ComputedFields: never;
@@ -427,6 +427,7 @@ export type Database = {
           id?: string;
           owner_id?: string;
           phone?: string | null;
+          products_revision?: number;
           revision?: number;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -436,7 +437,6 @@ export type Database = {
           updated_at?: string;
           whatsapp?: string | null;
           working_hours?: Json | null;
-          products_revision?: number;
           works_revision?: number;
         };
         Update: {
@@ -451,6 +451,7 @@ export type Database = {
           id?: string;
           owner_id?: string;
           phone?: string | null;
+          products_revision?: number;
           revision?: number;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -460,7 +461,6 @@ export type Database = {
           updated_at?: string;
           whatsapp?: string | null;
           working_hours?: Json | null;
-          products_revision?: number;
           works_revision?: number;
         };
         Relationships: [

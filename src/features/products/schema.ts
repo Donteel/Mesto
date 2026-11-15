@@ -11,7 +11,6 @@ export const priceSchema = z
 export const productSchema = z.object({
   revision: z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   id: z.uuid().optional(),
-  assetId: z.uuid().optional(),
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(2000),
   price: priceSchema,
