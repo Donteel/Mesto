@@ -122,6 +122,18 @@ try {
   console.log(
     `${hoursSummary.rows[0].hours_passed} working hours assertions: PASS`,
   );
+  const newsSql = await read("tests/database/news-security.sql");
+  const newsResults = integration
+    ? await db.query(newsSql)
+    : await db.exec(newsSql);
+  const newsSummary = newsResults.find(
+    (result) => result.rows?.[0]?.news_passed !== undefined,
+  );
+  if (!newsSummary || newsSummary.rows[0].news_passed < 30)
+    throw new Error("News security checks incomplete");
+  console.log(
+    `${newsSummary.rows[0].news_passed} news security assertions: PASS`,
+  );
   if (integration)
     await testConcurrentProfileCreation(db, process.env.TEST_DATABASE_URL);
   if (integration) await testConcurrentChat(process.env.TEST_DATABASE_URL);

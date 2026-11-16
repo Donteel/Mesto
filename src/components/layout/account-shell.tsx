@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/features/admin/access";
 import { signOut } from "@/features/auth/actions";
 import { authMessages } from "@/features/auth/messages";
+import { newsMessages } from "@/features/news/messages";
 import { adminMessages } from "@/features/admin/messages";
 import { Button } from "@/components/ui/button";
 import { AccountNavigation } from "./account-navigation";
@@ -36,6 +37,14 @@ export async function AccountShell({
             className="mt-3 block rounded-xl px-4 py-2 text-sm text-foreground/70 hover:bg-surface"
           >
             {adminMessages[locale].title}
+          </Link>
+        )}
+        {administrator && (
+          <Link
+            href={`/${locale}/admin/news`}
+            className="mt-1 block rounded-xl px-4 py-2 text-sm text-foreground/70 hover:bg-surface"
+          >
+            {newsMessages[locale].manage}
           </Link>
         )}
         <div className="account-session mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border pt-4 lg:mt-8 lg:flex-col lg:items-stretch">

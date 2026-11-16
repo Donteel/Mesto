@@ -31,5 +31,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     if (!data || data.length < 100) break;
   }
+  for (const locale of ["ru", "he"])
+    entries.push({ url: `${origin}/${locale}/news` });
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await client
+      .from("published_news")
+      .select("id,updated_at")
+      .order("id")
+      .range(offset, offset + 99);
+    if (error) throw new Error("Unable to generate news sitemap");
+    for (const post of data ?? [])
+      for (const locale of ["ru", "he"])
+        entries.push({
+          url: `${origin}/${locale}/news/${post.id}`,
+          lastModified: new Date(post.updated_at),
+        });
+    if (!data || data.length < 100) break;
+  }
   return entries;
 }

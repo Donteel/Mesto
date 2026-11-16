@@ -38,6 +38,11 @@ export default async function AdminPage({
         {t.dashboard}
       </Link>
       <h1 className="text-3xl font-semibold">{t.title}</h1>
+      <Button asChild variant="outline">
+        <Link href={`/${locale}/admin/news`}>
+          {locale === "ru" ? "Управление новостями" : "ניהול חדשות"}
+        </Link>
+      </Button>
       <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
         {t.hint}
       </p>

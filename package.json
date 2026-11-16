@@ -40,7 +40,8 @@
     "test:hours": "playwright test --config playwright.hours.config.ts",
     "test:theme": "playwright test --config playwright.theme.config.ts",
     "test:visitor-city": "playwright test --config playwright.visitor-city.config.ts",
-    "test:container": "node scripts/verify-container.mjs"
+    "test:container": "node scripts/verify-container.mjs",
+    "test:news": "playwright test --config playwright.news.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

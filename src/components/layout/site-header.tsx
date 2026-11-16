@@ -15,6 +15,7 @@ const labels = {
     close: "Закрыть меню",
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
+    news: "Новости",
     language: "Язык сайта",
     appearance: "Оформление",
     theme: "Светлая / тёмная тема",
@@ -25,6 +26,7 @@ const labels = {
     close: "סגירת התפריט",
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
+    news: "חדשות",
     language: "שפת האתר",
     appearance: "מראה האתר",
     theme: "מצב בהיר / כהה",
@@ -151,6 +153,21 @@ export function SiteHeader({
                         <path d="m15 15 6 6" />
                       </svg>
                     </a>
+                    <Link
+                      href={`/${locale}/news`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.news}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+                      </svg>
+                    </Link>
                     {messages}
                   </nav>
                   <div className={styles.settingsGroup}>

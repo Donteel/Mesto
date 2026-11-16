@@ -9,6 +9,65 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      news_posts: {
+        Row: {
+          id: string;
+          title: string;
+          body: string;
+          revision: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          title: string;
+          body: string;
+          revision?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          body?: string;
+          revision?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      published_news: {
+        Row: {
+          id: string;
+          title: string;
+          body: string;
+          published_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          title: string;
+          body: string;
+          published_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          body?: string;
+          published_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_news_id_fkey";
+            columns: ["id"];
+            isOneToOne: true;
+            referencedRelation: "news_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       account_roles: {
         Row: {
           role: string;
@@ -749,6 +808,24 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_save_news: {
+        Args: {
+          target_news_id: string;
+          expected_revision: number;
+          news_title: string;
+          news_body: string;
+          publish_now?: boolean;
+        };
+        Returns: number;
+      };
+      admin_manage_news: {
+        Args: {
+          target_news_id: string;
+          expected_revision: number;
+          operation: string;
+        };
+        Returns: undefined;
+      };
       admin_allow_publication: {
         Args: { target_profile_id: string };
         Returns: undefined;
