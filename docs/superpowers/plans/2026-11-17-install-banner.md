@@ -61,3 +61,5 @@ Ruling: leave changes reviewable in the current checkout, following the user's p
 ## Production release
 
 The user subsequently confirmed that the banner works and explicitly authorized production deployment on 2026-11-17. Deploy the committed feature as a new isolated container on port 3117, verify it before switching Caddy, and retain ec970db on port 3116 for rollback. No database migration is required. Record the final release and verification in docs/administration.md after successful public verification.
+
+Completed: release 8482f1f deployed to https://mesto-dev.com, healthy/unless-stopped on port 3117. Linux build and all 14 candidate scenarios passed (one browser crash retried successfully); all 12 public install/shell scenarios passed. Existing ec970db container stopped and retained with proxy backup Caddyfile.before-8482f1f. Private deployment state updated; final rollout and rollback recorded in docs/administration.md. No database changes.
