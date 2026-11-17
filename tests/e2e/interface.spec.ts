@@ -17,7 +17,7 @@ test("existing introduction, calls to action and palette fonts remain intact", a
 }) => {
   await page.goto("/ru");
   await expect(page.locator(".intro-title")).toHaveText(
-    "Специалисты и клиенты — на связи.",
+    "Ваша страница услуг — бесплатно.",
   );
   await expect(page.locator("#catalog-city")).toBeVisible();
   const hero = await page.locator(".home-intro").boundingBox(),

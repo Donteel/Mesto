@@ -11,7 +11,7 @@ test("root redirects to Russian", async ({ page }) => {
   await expect(page).toHaveURL(/\/ru$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Покажите клиентам, что вы умеете.",
+    "Ваша страница услуг — бесплатно.",
   );
 });
 
@@ -33,7 +33,7 @@ test("Hebrew switches language and uses RTL without horizontal overflow", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "הראו ללקוחות מה אתם יודעים לעשות.",
+    "עמוד לשירותים שלכם — בחינם.",
   );
   expect(
     await page.evaluate(

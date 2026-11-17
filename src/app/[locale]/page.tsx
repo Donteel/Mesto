@@ -54,6 +54,11 @@ export default async function Home({ params, searchParams }: Props) {
         <div className="intro-copy">
           <h1 className="intro-title">{t.title}</h1>
           <p className="intro-description">{t.description}</p>
+          <ol className="intro-steps" aria-label={t.profileStepsLabel}>
+            {t.profileSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
           <div className="intro-actions">
             <Button asChild size="lg">
               <Link href={`/${locale}/register?intent=specialist`}>
@@ -66,7 +71,6 @@ export default async function Home({ params, searchParams }: Props) {
           </div>
           <div className="intro-meta">
             <span>{t.eyebrow}</span>
-            <span>{t.free}</span>
             <Link href={`/${locale}/login`}>
               {locale === "ru"
                 ? "Уже есть аккаунт? Войти"
