@@ -13,6 +13,10 @@ type ShareBrowser = {
   clipboard?: { writeText: (text: string) => Promise<void> };
 };
 
+export function whatsappShareUrl(url: string, name: string) {
+  return `https://wa.me/?text=${encodeURIComponent(`${name} | Mesto\n${url}`)}`;
+}
+
 export async function shareProfile(
   url: string,
   name: string,

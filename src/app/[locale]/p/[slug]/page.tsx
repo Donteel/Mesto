@@ -15,6 +15,7 @@ import { chatMessages } from "@/features/messages/messages";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
 import { ProductGallery } from "@/features/products/gallery";
+import { ProfileShare } from "@/features/profiles/share";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -82,6 +83,8 @@ export default async function PublicProfile({ params }: Props) {
           whatsapp: "כתבו ב־WhatsApp",
           avatar: "תמונת פרופיל",
           cover: "תמונת נושא",
+          about: "על איש המקצוע והשירותים",
+          contacts: "יצירת קשר",
         }
       : {
           catalog: "В каталог",
@@ -89,6 +92,8 @@ export default async function PublicProfile({ params }: Props) {
           whatsapp: "Написать в WhatsApp",
           avatar: "Аватар",
           cover: "Обложка",
+          about: "О специалисте и услугах",
+          contacts: "Связаться",
         };
   const category =
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
@@ -134,13 +139,22 @@ export default async function PublicProfile({ params }: Props) {
           <h1 dir="auto" className="text-3xl font-bold break-words sm:text-4xl">
             {profile.display_name}
           </h1>
-          {category && <p className="mt-3 text-foreground/70">{category}</p>}
-          <p
-            dir="auto"
-            className="mt-7 whitespace-pre-wrap break-words text-lg leading-relaxed"
-          >
-            {profile.description}
-          </p>
+          {category?.trim() && (
+            <p className="mt-3 text-foreground/70">{category}</p>
+          )}
+          {profile.description.trim() && (
+            <section className="mt-7" aria-labelledby="profile-about-title">
+              <h2 id="profile-about-title" className="text-lg font-semibold">
+                {labels.about}
+              </h2>
+              <p
+                dir="auto"
+                className="mt-3 whitespace-pre-wrap break-words leading-relaxed"
+              >
+                {profile.description}
+              </p>
+            </section>
+          )}
           <WorkingHoursBlock locale={locale} value={profile.working_hours} />
           <ServiceAreaSummary
             locale={locale}
@@ -148,8 +162,11 @@ export default async function PublicProfile({ params }: Props) {
             cities={profile.service_city_codes}
             regions={profile.service_region_codes}
           />
-          {
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <section className="mt-8" aria-labelledby="profile-contacts-title">
+            <h2 id="profile-contacts-title" className="text-lg font-semibold">
+              {labels.contacts}
+            </h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
                 data-profile-contact=""
@@ -181,7 +198,13 @@ export default async function PublicProfile({ params }: Props) {
                 </a>
               )}
             </div>
-          }
+          </section>
+          <ProfileShare
+            compact
+            locale={locale}
+            name={profile.display_name}
+            url={`${siteOrigin()}/${locale}/p/${profile.slug}`}
+          />
           <ProductGallery
             items={profile.products}
             locale={locale}

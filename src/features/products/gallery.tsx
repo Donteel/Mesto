@@ -31,26 +31,26 @@ export function ProductGallery({
           <article
             key={item.id}
             id={`product-${item.id}`}
-            className="min-w-0 overflow-hidden rounded-2xl border border-border bg-background/50"
+            className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-background/50 sm:block"
           >
             <div className="relative aspect-square bg-background">
               <Image
                 src={productImagePath(item.asset_id)}
                 alt={item.name}
                 fill
-                sizes="(max-width: 640px) 100vw, 360px"
+                sizes="(max-width: 639px) 80px, 360px"
                 unoptimized
                 className="object-contain"
               />
             </div>
-            <div className="p-5">
+            <div className="min-w-0 p-3 sm:p-5">
               <h3 dir="auto" className="break-words text-lg font-semibold">
                 {item.name}
               </h3>
               <p className="mt-2 text-xl font-semibold">
                 <bdi>{money.format(item.price_agorot / 100)}</bdi>
               </p>
-              {item.description && (
+              {item.description.trim() && (
                 <p
                   dir="auto"
                   className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/75"
@@ -65,14 +65,14 @@ export function ProductGallery({
                       href={`https://wa.me/${contact.whatsapp.slice(1)}?text=${encodeURIComponent(`${t.inquiry}: ${item.name} (${money.format(item.price_agorot / 100)})`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
                     >
                       {t.whatsapp}
                     </a>
                   ) : (
                     <Link
                       href={`/${locale}/messages/new?profile=${encodeURIComponent(contact.slug)}`}
-                      className="text-primary underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
                     >
                       {t.contact}
                     </Link>
@@ -80,7 +80,7 @@ export function ProductGallery({
                   {contact.phone && (
                     <a
                       href={`tel:${contact.phone}`}
-                      className="text-primary underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
                     >
                       {t.call}
                     </a>

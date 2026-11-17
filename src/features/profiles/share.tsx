@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
-import { shareProfile } from "./sharing";
+import { shareProfile, whatsappShareUrl } from "./sharing";
 
 export function ProfileShare({
   locale,
   url,
   name,
+  compact = false,
 }: {
   locale: Locale;
   url: string | null;
   name: string;
+  compact?: boolean;
 }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,8 +25,10 @@ export function ProfileShare({
       ? {
           title: "Поделиться профилем",
           hint: "Отправьте ссылку клиентам — они увидят ваш профиль без регистрации.",
-          link: "Ссылка на ваш профиль",
+          link: "Ссылка на профиль",
           copy: "Скопировать ссылку",
+          copyShort: "Копировать",
+          whatsapp: "Отправить профиль в WhatsApp",
           share: "Поделиться",
           copied: "Ссылка скопирована",
           shared: "Ссылка передана в меню «Поделиться».",
@@ -37,8 +41,10 @@ export function ProfileShare({
       : {
           title: "שיתוף הפרופיל",
           hint: "שלחו את הקישור ללקוחות — הם יוכלו לראות את הפרופיל ללא הרשמה.",
-          link: "הקישור לפרופיל שלכם",
+          link: "הקישור לפרופיל",
           copy: "העתקת קישור",
+          copyShort: "העתקה",
+          whatsapp: "שליחת הפרופיל ב־WhatsApp",
           share: "שיתוף",
           copied: "הקישור הועתק",
           shared: "הקישור הועבר לתפריט השיתוף.",
@@ -46,6 +52,13 @@ export function ProfileShare({
           hidden: "הקישור יהיה זמין כשהפרופיל יהיה גלוי ללקוחות.",
           visibility: "הגדרות נראות",
         };
+
+  useEffect(() => {
+    if (status === t.manual) {
+      input.current?.focus();
+      input.current?.select();
+    }
+  }, [status, t.manual]);
 
   async function send(copyOnly: boolean) {
     if (!url || busy) return;
@@ -58,10 +71,6 @@ export function ProfileShare({
         copyOnly ? { clipboard: navigator.clipboard } : navigator,
       );
       setStatus(result === "cancelled" ? "" : t[result]);
-      if (result === "manual") {
-        input.current?.focus();
-        input.current?.select();
-      }
     } finally {
       setBusy(false);
     }
@@ -70,34 +79,52 @@ export function ProfileShare({
   return (
     <section
       aria-label={t.title}
-      className="surface-card mb-6 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      className={
+        compact
+          ? "mt-5"
+          : "surface-card mb-6 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      }
     >
-      <h2 className="text-lg font-semibold">{t.title}</h2>
-      <p className="mt-2 text-sm text-foreground/70">
-        {url ? t.hint : t.hidden}
-      </p>
+      {!compact && <h2 className="text-lg font-semibold">{t.title}</h2>}
+      {!compact && (
+        <p className="mt-2 text-sm text-foreground/70">
+          {url ? t.hint : t.hidden}
+        </p>
+      )}
       {url ? (
         <>
-          <label htmlFor="profile-share-url" className="sr-only">
-            {t.link}
-          </label>
-          <input
-            ref={input}
-            id="profile-share-url"
-            dir="ltr"
-            type="text"
-            readOnly
-            value={url}
-            onFocus={(event) => event.currentTarget.select()}
-            className="mt-4 w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
-          />
-          <div className="mt-3 flex flex-wrap gap-2">
+          {(!compact || status === t.manual) && (
+            <>
+              <label htmlFor="profile-share-url" className="sr-only">
+                {t.link}
+              </label>
+              <input
+                ref={input}
+                id="profile-share-url"
+                dir="ltr"
+                type="text"
+                readOnly
+                value={url}
+                onFocus={(event) => event.currentTarget.select()}
+                className="mt-4 w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
+              />
+            </>
+          )}
+          <div
+            className={
+              compact
+                ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+                : "mt-3 flex flex-wrap gap-2"
+            }
+          >
             <Button
               type="button"
+              variant={compact ? "outline" : "default"}
               disabled={busy}
               onClick={() => void send(false)}
+              className={compact ? "col-span-2" : undefined}
             >
-              {t.share}
+              {compact ? t.title : t.share}
             </Button>
             <Button
               type="button"
@@ -105,7 +132,17 @@ export function ProfileShare({
               disabled={busy}
               onClick={() => void send(true)}
             >
-              {t.copy}
+              {compact ? t.copyShort : t.copy}
+            </Button>
+            <Button asChild variant="outline">
+              <a
+                href={whatsappShareUrl(url, name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.whatsapp}
+              >
+                WhatsApp
+              </a>
             </Button>
           </div>
           <p

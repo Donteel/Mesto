@@ -2,9 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 import {
   profileShareUrl,
   shareProfile,
+  whatsappShareUrl,
 } from "../../src/features/profiles/sharing";
 
 describe("profile sharing", () => {
+  it("encodes the profile name and exact localized URL for WhatsApp", () => {
+    const link = new URL(
+      whatsappShareUrl("https://mesto-dev.com/he/p/anna", "Анна & אנה"),
+    );
+    expect(link.origin + link.pathname).toBe("https://wa.me/");
+    expect(link.searchParams.get("text")).toBe(
+      "Анна & אנה | Mesto\nhttps://mesto-dev.com/he/p/anna",
+    );
+  });
   it("uses a language-neutral public snapshot URL, never a dashboard URL", () => {
     expect(profileShareUrl("https://mesto-dev.com", "daniel", false)).toBe(
       "https://mesto-dev.com/p/daniel",

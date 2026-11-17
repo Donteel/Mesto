@@ -17,6 +17,15 @@ it("renders no heading or empty section when catalog is not configured", () => {
     ),
   ).toBe("");
 });
+it("does not create a description block for whitespace-only optional text", () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductGallery, {
+      items: [{ ...item, description: " \n " }],
+      locale: "ru",
+    }),
+  );
+  expect(html).not.toMatch(/<p\b[^>]*>\s*<\/p>/);
+});
 it("renders a product with escaped text, exact price and seller contact", () => {
   const html = renderToStaticMarkup(
     createElement(ProductGallery, {
