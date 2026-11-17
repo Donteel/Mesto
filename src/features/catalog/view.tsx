@@ -63,7 +63,7 @@ export async function Catalog({
       </div>
     );
   }
-  const { profiles, count, cities, categories } = result;
+  const { profiles, count, cities, categories, categoryLabels } = result;
   const invalid =
     !parsed.success ||
     Boolean(
@@ -165,7 +165,7 @@ export async function Catalog({
           {profiles.length ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {profiles.map((profile) => {
-                const category = categories.find(
+                const category = categoryLabels.find(
                   (row) => row.code === profile.category_code,
                 );
                 return (

@@ -51,7 +51,7 @@ export async function saveDraft(
   try {
     const current = await client
       .from("profiles")
-      .select("id,revision,slug,first_published_at")
+      .select("id,revision,slug,first_published_at,category_code")
       .eq("owner_id", user.id)
       .maybeSingle();
     if (current.error) return { status: "error", error: "unavailable" };
@@ -73,10 +73,9 @@ export async function saveDraft(
       if (result.error) throw new Error("Reference lookup failed");
       return Boolean(result.data);
     };
-    const categoryValid = await referenceExists(
-      "categories",
-      input.categoryCode,
-    );
+    const categoryValid =
+      input.categoryCode === current.data?.category_code ||
+      (await referenceExists("categories", input.categoryCode));
     if (!categoryValid)
       return {
         status: "error",

@@ -43,10 +43,21 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
     count = total.count ?? 0;
   }
   if (profiles.error && !outOfRange) throw new Error("Unable to load catalog");
+  const missingCodes = [
+    ...new Set((profiles.data ?? []).map((profile) => profile.category_code)),
+  ].filter((code) => !categories.some((row) => row.code === code));
+  const inactiveLabels = missingCodes.length
+    ? await client
+        .from("categories")
+        .select("code,name_ru,name_he")
+        .in("code", missingCodes)
+    : null;
+  if (inactiveLabels?.error) throw new Error("Unable to load category labels");
   return {
     profiles: profiles.data ?? [],
     count,
     cities,
     categories,
+    categoryLabels: [...categories, ...(inactiveLabels?.data ?? [])],
   };
 }

@@ -127,6 +127,22 @@ export async function readEditor(
       search: `${row.name_ru} ${row.name_he} ${"name_en" in row ? row.name_en : ""}`,
       region: "region_code" in row ? (row.region_code ?? undefined) : undefined,
     }));
+  // Keep an existing inactive selection visible without offering it to other owners.
+  if (
+    own.draft?.categoryCode &&
+    own.category &&
+    !categories.some((row) => row.code === own.draft!.categoryCode)
+  ) {
+    const suffix =
+      locale === "ru"
+        ? " (отключена; для публикации выберите активную)"
+        : " (מושבת; לפרסום יש לבחור תחום פעיל)";
+    categories.push({
+      code: own.draft.categoryCode,
+      name_ru: own.category.name_ru + suffix,
+      name_he: own.category.name_he + suffix,
+    });
+  }
   return {
     draft: own.draft,
     works: own.works,

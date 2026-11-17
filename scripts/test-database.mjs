@@ -67,6 +67,18 @@ try {
     console.log("Reference seed replay: PASS");
   }
 
+  const categorySql = await read("tests/database/categories-security.sql");
+  const categoryResults = integration
+    ? await db.query(categorySql)
+    : await db.exec(categorySql);
+  const categorySummary = categoryResults.find(
+    (result) => result.rows?.[0]?.categories_passed !== undefined,
+  );
+  if (!categorySummary || categorySummary.rows[0].categories_passed < 20)
+    throw new Error("Category security checks incomplete");
+  console.log(
+    `${categorySummary.rows[0].categories_passed} category security assertions: PASS`,
+  );
   const sql = await read("tests/database/security.sql");
   const productResults = integration
     ? await db.query(await read("tests/database/products-security.sql"))

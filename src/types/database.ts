@@ -99,6 +99,7 @@ export type Database = {
       categories: {
         Row: {
           active: boolean;
+          revision: number;
           code: string;
           name_he: string;
           name_ru: string;
@@ -106,12 +107,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active?: boolean;
+          revision?: number;
           code: string;
           name_he: string;
           name_ru: string;
         };
         Update: {
           active?: boolean;
+          revision?: number;
           code?: string;
           name_he?: string;
           name_ru?: string;
@@ -820,6 +823,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_save_category: {
+        Args: {
+          target_code: string;
+          expected_revision: number;
+          category_name_ru: string;
+          category_name_he: string;
+          category_active: boolean;
+        };
+        Returns: number;
+      };
       admin_save_news_bilingual: {
         Args: {
           target_news_id: string;
