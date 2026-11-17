@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { openHeaderMenu } from "./header-helpers";
 
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([
     {
       name: "mesto-city",
       value: "il-7700",
-      url: "http://127.0.0.1:3000",
+      url: baseURL!,
       httpOnly: true,
     },
   ]);
@@ -15,6 +15,7 @@ test.beforeEach(async ({ context }) => {
 test("mobile header keeps city and labelled account on one row even with a long city", async ({
   page,
   context,
+  baseURL,
 }) => {
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toBeVisible();
@@ -35,7 +36,7 @@ test("mobile header keeps city and labelled account on one row even with a long 
     {
       name: "mesto-city",
       value: longCity,
-      url: "http://127.0.0.1:3000",
+      url: baseURL!,
       httpOnly: true,
     },
   ]);

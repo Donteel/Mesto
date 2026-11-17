@@ -24,3 +24,7 @@ User requested resolving the four failed header checks before publishing. No dep
 The application defect was fixed and protected by a regression test observed failing before the fix and passing afterward in both browser projects. Catalog failures were caused by the absent local backend, not by branding changes; real API reads and rendered catalog now pass with an available backend. EPERM did not recur across the final serial browser run with process permissions. Production build, 149 unit tests, full ESLint and 40 selected e2e tests passed. Full mutation-based integration suites were not run. Changes remain local and uncommitted; nothing published to the server.
 
 Local development still requires a running backend: restore Docker/Supabase per README for tests that create accounts or fixtures. The temporary read-only connection intentionally cannot run those mutation suites. It is only a verification aid and is not part of the application or a deployment artifact.
+
+## Publication follow-up
+
+User subsequently authorized deployment. Release bc37e24 is live; see `docs/deployment.md`. Both candidate and public HTTPS passed the complete 34-case Linux release suite and branding verification. Windows launch instability was isolated from the final verification path. Temporary Linux verification resources were removed; previous release f2a8cc6 remains stopped and available for rollback. Header test cookies now use the configured baseURL so deployment checks cover the actual target host.
