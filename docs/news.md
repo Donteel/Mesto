@@ -43,3 +43,13 @@ RLS разрешает чтение черновиков только admin. К�
 - All own temporary accounts/news removed. Existing counts remain 11 users and 7 profiles; one existing confirmed account received admin at the user's explicit request. No real profile/account content was edited.
 - Previous image mesto:57e6365 and container 41f7e84-app-1 retained, stopped after successful activation. Proxy backup: /opt/mesto/proxy/Caddyfile.before-7695318. Rollback: start the old container, restore that Caddyfile, reload Caddy, restore current symlink to /opt/mesto/releases/57e6365. Additive news tables can remain.
 - Production env mode 600 now records MESTO_IMAGE_TAG=7695318 and MESTO_PORT=3108 so compose recreates the correct release. Remote GitHub push/CI was not part of this deployment.
+
+## Bilingual news production release — 2026-11-17
+
+- Released image/commit ce2f073 on 155.212.210.218. Current /opt/mesto/releases/ce2f073; container ce2f073-app-1; loopback 3109. Server build/typecheck passed, container running/healthy with unless-stopped.
+- Applied migration 20261117000300_bilingual_news transactionally with migration history. Existing news data saved privately outside Git first; original RU content/snapshots preserved.
+- 96 unit tests, TypeScript, lint, 253 SQL assertions (45 news) pass, including both-version publication gate, legacy RPC enforcement, Unicode whitespace and migration preservation. Fresh review found the whitespace gap; failing SQL regression added, trim aligned with ECMAScript, suite green.
+- Real Supabase candidate browser lifecycle passed in 49.5s: partial Russian draft, blocked incomplete publication with retained text, RU/HE publication, language switch keeping id, Hebrew feed/detail and metadata, private draft edits, stale revision conflict, unpublish/delete and mobile HE/RTL. Revoked-role scenario passed separately on retry. Some Windows Chromium starts crashed before the scenario; no failing assertions were disabled.
+- Activated Caddy to 3109; external /api/health, /ru/news, /he/news, /ru, /he return200; anonymous admin route redirects307 to login. Own temporary accounts and news removed: 11 users,7 profiles,0 news; existing one admin unchanged.
+- Previous release7695318 retained and container stopped. Rollback: start7695318-app-1, restore /opt/mesto/proxy/Caddyfile.before-ce2f073, reload Caddy and restore current symlink to /opt/mesto/releases/7695318. Additive migration can remain; old RPC is compatible and enforces complete translations for publication.
+- Production env mode600 records MESTO_IMAGE_TAG=ce2f073 and MESTO_PORT=3109. Source changes committed locally; no GitHub push/CI was requested.
