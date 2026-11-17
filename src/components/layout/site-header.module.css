@@ -12,6 +12,8 @@
   padding-top: max(14px, env(safe-area-inset-top, 0px));
 }
 .brand {
+  color: var(--brand-ink);
+  direction: ltr;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -19,36 +21,18 @@
   min-width: 44px;
 }
 .mark {
-  display: grid;
-  width: 32px;
+  display: block;
+  flex-shrink: 0;
+  width: 48px;
   height: 32px;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
-  padding: 6px;
-  border-radius: 11px;
-  background: var(--primary);
-}
-.mark span:nth-child(1) {
-  background: #dce9bb;
-  border-radius: 100% 100% 0 0;
-}
-.mark span:nth-child(2) {
-  background: #d89b7a;
-  border-radius: 100%;
-}
-.mark span:nth-child(3) {
-  background: #aac6b5;
-  border-radius: 2px;
-}
-.mark span:nth-child(4) {
-  background: #f5eddb;
-  border-radius: 100% 100% 0 0;
+  background: currentColor;
+  mask: url("/icons/mesto-mark.svg") center / contain no-repeat;
 }
 .wordmark {
   display: none;
   font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-weight: 800;
+  letter-spacing: -0.06em;
 }
 .city {
   min-width: 0;

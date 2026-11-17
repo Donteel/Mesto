@@ -115,7 +115,7 @@ test.describe("mobile home screen installation", () => {
     }
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
       "href",
-      "/icons/apple-touch-icon.png",
+      "/icons/apple-touch-icon.png?v=2",
     );
   });
 });

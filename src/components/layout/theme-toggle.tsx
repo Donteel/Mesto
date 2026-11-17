@@ -5,6 +5,15 @@ import type { Locale } from "@/i18n/config";
 const snapshot = () => document.documentElement.dataset.theme === "dark";
 const serverSnapshot = () => false;
 let tabChoice: "light" | "dark" | null = null;
+function syncFavicon() {
+  const mode =
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  document
+    .querySelectorAll<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]')
+    .forEach((link) => {
+      link.href = `/icons/favicon-${mode}.svg?v=2`;
+    });
+}
 function restoreTheme() {
   let selected: string | null = tabChoice;
   try {
@@ -18,6 +27,7 @@ function restoreTheme() {
       : window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
+  syncFavicon();
 }
 function subscribe(notify: () => void) {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -64,6 +74,7 @@ export function ThemeToggle({ locale }: { locale: Locale }) {
         const next = dark ? "light" : "dark";
         tabChoice = next;
         document.documentElement.dataset.theme = next;
+        syncFavicon();
         try {
           localStorage.setItem("mesto-theme", next);
         } catch {

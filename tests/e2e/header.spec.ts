@@ -138,3 +138,35 @@ test("opening city dismisses the menu and gives the city dialog focus", async ({
   await page.keyboard.press("Escape");
   await expect(city).toHaveCount(0);
 });
+
+test("a new visitor can dismiss the city picker without saving a preference", async ({
+  page,
+  context,
+}) => {
+  await context.clearCookies();
+  let saves = 0;
+  await page.route("**/*", async (route) => {
+    if (route.request().headers()["next-action"]) {
+      saves++;
+      await route.fulfill({ status: 503, body: "Unavailable" });
+    } else await route.continue();
+  });
+  await page.goto("/ru");
+  const trigger = page.locator("[data-visitor-city-toggle]");
+  for (const dismiss of ["Escape", "button"] as const) {
+    await trigger.click();
+    const dialog = page.getByRole("dialog", {
+      name: "Выберите город",
+      exact: true,
+    });
+    await expect(dialog).toBeVisible();
+    if (dismiss === "Escape") await page.keyboard.press("Escape");
+    else
+      await dialog
+        .getByRole("button", { name: "Закрыть", exact: true })
+        .click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+  expect(saves).toBe(0);
+});

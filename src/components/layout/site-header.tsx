@@ -55,14 +55,9 @@ export function SiteHeader({
       <PaletteSync />
       <header className={"site-header " + styles.header}>
         <Link href={`/${locale}`} aria-label="Mesto" className={styles.brand}>
-          <span aria-hidden="true" className={styles.mark}>
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
+          <span aria-hidden="true" className={styles.mark} />
           <span dir="ltr" className={styles.wordmark}>
-            mesto<span className="text-primary">.</span>
+            mesto.
           </span>
         </Link>
         <div className={styles.city}>{city}</div>

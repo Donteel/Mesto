@@ -142,10 +142,9 @@ export function VisitorCityControl({
       }
     });
   const opened = state.mode === "confirm" || state.mode === "manual";
-  const close = () =>
-    hasPreference
-      ? setState({ mode: "closed", chosen: code, error: "" })
-      : save(DEFAULT_VISITOR_CITY);
+  // Dismissing the picker is a local action. Only an explicit confirmation
+  // should save a preference or depend on the availability of the backend.
+  const close = () => setState({ mode: "closed", chosen: code, error: "" });
   return (
     <Dialog.Root
       open={opened}

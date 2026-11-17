@@ -28,10 +28,17 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Mesto", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    icon: [
+      { url: "/icons/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      {
+        url: "/icons/favicon-light.svg?v=2",
+        sizes: "any",
+        type: "image/svg+xml",
+      },
+    ],
     apple: [
       {
-        url: "/icons/apple-touch-icon.png",
+        url: "/icons/apple-touch-icon.png?v=2",
         sizes: "180x180",
         type: "image/png",
       },
@@ -78,7 +85,7 @@ export default async function LocaleLayout({
           <main className="flex-1">{children}</main>
           <footer className="site-footer flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
             <span
-              className="text-xl font-bold tracking-tight text-primary"
+              className="text-xl font-bold tracking-tight text-[var(--brand-ink)]"
               dir="ltr"
             >
               mesto.
