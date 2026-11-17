@@ -68,7 +68,7 @@ export const draftSchema = z
 export type ProfileField = keyof z.input<typeof draftSchema>;
 export type DraftState = {
   status: "idle" | "saved" | "error";
-  error?: "invalid" | "conflict" | "slugTaken" | "unavailable";
+  error?: "invalid" | "conflict" | "slugTaken" | "unavailable" | "outdated";
   fields?: Partial<Record<ProfileField, boolean>>;
   revision?: number;
   saved?: ProfileValues;

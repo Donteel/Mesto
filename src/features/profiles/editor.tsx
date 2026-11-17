@@ -4,10 +4,10 @@ import { palettes, paletteForColor } from "@/features/appearance/palettes";
 import { useActionState, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { saveDraft } from "./actions";
+import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
@@ -137,8 +137,7 @@ export function ProfileEditor({
       try {
         result = await saveDraft(locale, previous, data);
       } catch (error) {
-        unstable_rethrow(error);
-        return { status: "error", error: "unavailable" } satisfies DraftState;
+        return profileSaveError(error);
       }
       if (result.revision) setRevision(result.revision);
       if (result.status === "saved" && result.saved) {
@@ -507,6 +506,17 @@ export function ProfileEditor({
               {state.status === "error" && state.error && (
                 <p className="text-sm text-danger">{t[state.error]}</p>
               )}
+              {state.error === "outdated" &&
+                (recovery.unavailable ? (
+                  <p className="text-sm text-danger">{t.copyBeforeReload}</p>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                  >
+                    {t.reloadEditor}
+                  </Button>
+                ))}
             </div>
             <Button
               type="submit"
