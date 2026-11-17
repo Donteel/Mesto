@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { serviceAreaSchema, type ServiceArea } from "../locations/schema";
 import { workingHoursSchema, type WorkingHours } from "../hours/schema";
+import type { ProfileValues } from "./recovery-schema";
 
 const reservedSlugs = new Set([
   "admin",
@@ -70,6 +71,7 @@ export type DraftState = {
   error?: "invalid" | "conflict" | "slugTaken" | "unavailable";
   fields?: Partial<Record<ProfileField, boolean>>;
   revision?: number;
+  saved?: ProfileValues;
 };
 
 export type Draft = ServiceArea & {

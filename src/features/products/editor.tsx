@@ -1,5 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { useTabDraft } from "@/components/forms/use-tab-draft";
+import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import Image from "next/image";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
@@ -16,7 +19,17 @@ import {
   MAX_WORK_PHOTO_BYTES,
 } from "@/features/works/photo-limits";
 
+const productDraftSchema = z
+  .object({
+    id: z.uuid().nullable(),
+    name: z.string().max(120),
+    description: z.string().max(2000),
+    price: z.string().max(100),
+  })
+  .nullable();
+
 export function ProductsEditor({
+  recoveryKey,
   locale,
   initial,
   revision,
@@ -26,6 +39,7 @@ export function ProductsEditor({
   onBusy,
   onDirty,
 }: {
+  recoveryKey: string;
   locale: Locale;
   initial: ProductItem[];
   revision: number;
@@ -37,24 +51,44 @@ export function ProductsEditor({
 }) {
   const t = productMessages[locale];
   const [items, setItems] = useState(initial);
-  const [editing, setEditing] = useState<ProductItem | null | undefined>();
+  const recovery = useTabDraft<z.infer<typeof productDraftSchema>>(
+    recoveryKey,
+    null,
+    productDraftSchema,
+    JSON.stringify(items),
+  );
+  const productDraft = recovery.value;
+  const editing = productDraft
+    ? productDraft.id
+      ? (items.find((item) => item.id === productDraft.id) ?? null)
+      : null
+    : undefined;
+  useEffect(() => {
+    onDirty(Boolean(productDraft) || recovery.conflict);
+  }, [productDraft, recovery.conflict, onDirty]);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const busy = useRef(false);
-  const blocked = disabled || dirty || !revision || pending;
+  const blocked =
+    disabled || dirty || !revision || pending || recovery.conflict;
   const money = new Intl.NumberFormat(locale === "he" ? "he-IL" : "ru-RU", {
     style: "currency",
     currency: "ILS",
   });
   function edit(item: ProductItem | null) {
-    setEditing(item);
+    recovery.setValue({
+      id: item?.id ?? null,
+      name: item?.name ?? "",
+      description: item?.description ?? "",
+      price: item ? (item.price_agorot / 100).toFixed(2) : "",
+    });
     setMessage("");
     setConfirmId(null);
     onDirty(true);
   }
   function cancel() {
-    setEditing(undefined);
+    recovery.clear();
     onDirty(false);
     setMessage("");
   }
@@ -110,7 +144,7 @@ export function ProductsEditor({
       }
       setItems(result.products);
       onChange(result.revision);
-      setEditing(undefined);
+      recovery.clear();
       setConfirmId(null);
       onDirty(false);
       setMessage(t.saved);
@@ -149,6 +183,20 @@ export function ProductsEditor({
         </Button>
       </div>
       <p className="mt-3 text-sm text-foreground/70">{t.optional}</p>
+      <RecoveryNotice
+        locale={locale}
+        recovery={{
+          ...recovery,
+          unavailable: recovery.unavailable && Boolean(productDraft),
+        }}
+      />
+      {productDraft?.id && editing === null && (
+        <p className="mt-3 text-sm text-foreground/70">
+          {locale === "ru"
+            ? "Сохранённый товар удалён. Ваш текст восстановлен как новый товар; выберите для него фотографию."
+            : "המוצר השמור נמחק. הטקסט שוחזר כמוצר חדש; בחרו עבורו תמונה."}
+        </p>
+      )}
       <p className="mt-2 text-sm text-foreground/70">{t.publication}</p>
       {!revision ? (
         <p className="mt-3 text-sm">{t.saveFirst}</p>
@@ -180,7 +228,14 @@ export function ProductsEditor({
                 name="name"
                 required
                 maxLength={120}
-                defaultValue={editing?.name ?? ""}
+                value={productDraft?.name ?? ""}
+                onChange={(event) => {
+                  if (productDraft)
+                    recovery.setValue({
+                      ...productDraft,
+                      name: event.target.value,
+                    });
+                }}
                 dir="auto"
                 className={input}
               />
@@ -191,7 +246,14 @@ export function ProductsEditor({
                 name="description"
                 maxLength={2000}
                 rows={3}
-                defaultValue={editing?.description ?? ""}
+                value={productDraft?.description ?? ""}
+                onChange={(event) => {
+                  if (productDraft)
+                    recovery.setValue({
+                      ...productDraft,
+                      description: event.target.value,
+                    });
+                }}
                 dir="auto"
                 className={input}
               />
@@ -203,9 +265,15 @@ export function ProductsEditor({
                 required
                 inputMode="decimal"
                 dir="ltr"
-                defaultValue={
-                  editing ? (editing.price_agorot / 100).toFixed(2) : ""
-                }
+                maxLength={100}
+                value={productDraft?.price ?? ""}
+                onChange={(event) => {
+                  if (productDraft)
+                    recovery.setValue({
+                      ...productDraft,
+                      price: event.target.value,
+                    });
+                }}
                 placeholder="125.00"
                 className={input}
               />
@@ -232,6 +300,11 @@ export function ProductsEditor({
             </label>
             <p className="text-xs leading-relaxed text-foreground/70">
               {t.photoHint}
+            </p>
+            <p className="text-xs leading-relaxed text-foreground/70">
+              {locale === "ru"
+                ? "После обновления страницы текст восстановится, а файл нужно выбрать заново."
+                : "לאחר רענון העמוד הטקסט ישוחזר, אך יש לבחור את הקובץ מחדש."}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="submit">{t.save}</Button>

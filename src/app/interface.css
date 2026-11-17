@@ -1,4 +1,20 @@
 /* Existing Mesto identity; shared presentation rules, no palette/font overrides. */
+.profile-completion {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.profile-completion::-webkit-progress-bar {
+  background: var(--muted);
+}
+.profile-completion::-webkit-progress-value {
+  background: var(--primary);
+}
+.profile-completion::-moz-progress-bar {
+  background: var(--primary);
+}
 .mesto-interface {
   --ui-radius: 16px;
   --ui-control-radius: 12px;

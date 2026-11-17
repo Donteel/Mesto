@@ -4,6 +4,7 @@ import { palettes, paletteForColor } from "@/features/appearance/palettes";
 import { useActionState, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { saveDraft } from "./actions";
@@ -19,6 +20,10 @@ import { HoursEditor } from "@/features/hours/editor";
 import type { WorkingHours } from "@/features/hours/schema";
 import { ProductsEditor } from "@/features/products/editor";
 import type { ProductItem } from "@/features/products/schema";
+import { useTabDraft } from "@/components/forms/use-tab-draft";
+import { RecoveryNotice } from "@/components/forms/recovery-notice";
+import { profileRecoverySchema } from "./recovery-schema";
+import { profileCompletion } from "./onboarding";
 
 type Fields = Pick<
   Draft,
@@ -46,6 +51,7 @@ const clientReady = () => true;
 const serverReady = () => false;
 
 export function ProfileEditor({
+  ownerId,
   locale,
   draft,
   cities,
@@ -53,6 +59,7 @@ export function ProfileEditor({
   works,
   products,
 }: {
+  ownerId: string;
   locale: Locale;
   draft: Draft | null;
   cities: ReferenceOption[];
@@ -62,23 +69,34 @@ export function ProfileEditor({
 }) {
   const t = profileMessages[locale];
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
-  const [fields, setFields] = useState<Fields>({
-    slug: draft?.slug ?? "",
-    displayName: draft?.displayName ?? "",
-    description: draft?.description ?? "",
-    categoryCode: draft?.categoryCode ?? "",
-    phone: draft?.phone ?? "",
-    whatsapp: draft?.whatsapp ?? "",
-    themeColor: draft?.themeColor ?? "#245C46",
-  });
+  const [savedValues, setSavedValues] = useState(() => ({
+    fields: {
+      slug: draft?.slug ?? "",
+      displayName: draft?.displayName ?? "",
+      description: draft?.description ?? "",
+      categoryCode: draft?.categoryCode ?? "",
+      phone: draft?.phone ?? "",
+      whatsapp: draft?.whatsapp ?? "",
+      themeColor: draft?.themeColor ?? "#245C46",
+    } satisfies Fields,
+    hours: draft?.workingHours ?? (null as WorkingHours),
+    area: {
+      serviceCountry: draft?.serviceCountry ?? false,
+      serviceCities: draft?.serviceCities ?? [],
+      serviceRegions: draft?.serviceRegions ?? [],
+    } satisfies ServiceArea,
+  }));
+  const recoveryKey = `mesto:profile-draft:${ownerId}`;
+  const recovery = useTabDraft(recoveryKey, savedValues, profileRecoverySchema);
+  const { hours, area } = recovery.value;
   const [revision, setRevision] = useState(draft?.revision ?? 0);
-  const [hours, setHours] = useState<WorkingHours>(draft?.workingHours ?? null);
-  const [area, setArea] = useState<ServiceArea>({
-    serviceCountry: draft?.serviceCountry ?? false,
-    serviceCities: draft?.serviceCities ?? [],
-    serviceRegions: draft?.serviceRegions ?? [],
-  });
   const [slugLocked, setSlugLocked] = useState(draft?.slugLocked ?? false);
+  // Another tab can publish while local text is unsaved. Keep the newly locked
+  // server address while recovering every other field.
+  const fields = {
+    ...recovery.value.fields,
+    slug: slugLocked ? savedValues.fields.slug : recovery.value.fields.slug,
+  };
   const [publishedSlug, setPublishedSlug] = useState(
     draft?.publishedSlug ?? null,
   );
@@ -94,8 +112,17 @@ export function ProfileEditor({
       serviceRegions: [...area.serviceRegions].sort(),
     },
   });
-  const [savedFingerprint, setSavedFingerprint] = useState(fingerprint);
-  const dirty = fingerprint !== savedFingerprint;
+  const dirty =
+    recovery.conflict ||
+    fingerprint !==
+      JSON.stringify({
+        ...savedValues,
+        area: {
+          ...savedValues.area,
+          serviceCities: [...savedValues.area.serviceCities].sort(),
+          serviceRegions: [...savedValues.area.serviceRegions].sort(),
+        },
+      });
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
   const [worksDirty, setWorksDirty] = useState(false);
@@ -106,26 +133,46 @@ export function ProfileEditor({
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
   const [state, action, pending] = useActionState(
     async (previous: DraftState, data: FormData) => {
-      const result = await saveDraft(locale, previous, data);
+      let result: DraftState;
+      try {
+        result = await saveDraft(locale, previous, data);
+      } catch (error) {
+        unstable_rethrow(error);
+        return { status: "error", error: "unavailable" } satisfies DraftState;
+      }
       if (result.revision) setRevision(result.revision);
-      if (result.status === "saved") setSavedFingerprint(fingerprint);
+      if (result.status === "saved" && result.saved) {
+        setSavedValues(result.saved);
+        recovery.clear();
+      }
       return result;
     },
     { status: "idle" } satisfies DraftState,
   );
+  const completed = profileCompletion({ ...fields, ...area });
+  const completedCount = completed.filter(Boolean).length;
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
-    setFields((current) => ({ ...current, [name]: value }));
+    recovery.setValue({
+      ...recovery.value,
+      fields: { ...fields, [name]: value },
+    });
   };
   const errorFor = (name: keyof Fields) =>
     state.fields?.[name] ? (
       <p id={`${name}-error`} className="mt-2 text-sm text-danger">
         {name === "slug"
-          ? slugLocked
-            ? t.slugLocked
-            : t.slugInvalid
-          : t.fieldError}
+          ? state.error === "slugTaken"
+            ? t.slugTaken
+            : slugLocked
+              ? t.slugLocked
+              : t.slugInvalid
+          : name === "phone" || name === "whatsapp"
+            ? t.phoneInvalid
+            : name === "categoryCode"
+              ? t.categoryInvalid
+              : t.fieldError}
       </p>
     ) : null;
 
@@ -180,6 +227,26 @@ export function ProfileEditor({
       <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
         {t.intro}
       </p>
+      <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
+        <p className="text-sm font-medium">
+          {t.completion}: {completedCount} / 4
+        </p>
+        <progress
+          className="profile-completion block h-2 w-full"
+          aria-label={t.completion}
+          max={4}
+          value={completedCount}
+        />
+        <p className="text-sm text-foreground/70">
+          {completed.every(Boolean)
+            ? t.readyToPublish
+            : `${t.remaining} ${[t.displayName, t.description, t.categoryCode, t.serviceArea].filter((_, i) => !completed[i]).join(", ")}.`}
+        </p>
+        {dirty && !recovery.unavailable && (
+          <p className="text-xs text-foreground/70">{t.tabDraft}</p>
+        )}
+      </div>
+      <RecoveryNotice locale={locale} recovery={recovery} />
       <div className="editor-layout mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
         <form
           action={action}
@@ -188,6 +255,7 @@ export function ProfileEditor({
           <fieldset
             disabled={
               !ready ||
+              recovery.conflict ||
               pending ||
               uploading ||
               workBusy ||
@@ -216,7 +284,6 @@ export function ProfileEditor({
                   value={fields[name]}
                   onChange={(event) => update(name, event.target.value)}
                   maxLength={max}
-                  required={name === "slug"}
                   minLength={name === "slug" ? 3 : undefined}
                   readOnly={name === "slug" && slugLocked}
                   dir={name === "slug" ? "ltr" : "auto"}
@@ -239,7 +306,9 @@ export function ProfileEditor({
                     id="slug-hint"
                     className="mt-2 text-xs leading-relaxed text-foreground/70"
                   >
-                    {slugLocked ? t.slugLocked : t.slugHint}
+                    {slugLocked
+                      ? t.slugLocked
+                      : `${t.slugOptional} ${t.slugHint}`}
                   </p>
                 )}
                 {errorFor(name)}
@@ -347,7 +416,7 @@ export function ProfileEditor({
               locale={locale}
               value={hours}
               onChange={(next) => {
-                setHours(next);
+                recovery.setValue({ ...recovery.value, hours: next });
               }}
               invalid={Boolean(state.fields?.workingHours)}
             />
@@ -356,7 +425,7 @@ export function ProfileEditor({
               cities={cities}
               area={area}
               onChange={(next) => {
-                setArea(next);
+                recovery.setValue({ ...recovery.value, area: next });
               }}
               invalid={Boolean(
                 state.fields?.serviceCities ||
@@ -521,6 +590,7 @@ export function ProfileEditor({
         </aside>
       </div>
       <WorksEditor
+        recoveryKey={`${recoveryKey}:works`}
         locale={locale}
         initial={works}
         revision={revision}
@@ -531,6 +601,7 @@ export function ProfileEditor({
         onDirty={setWorksDirty}
       />
       <ProductsEditor
+        recoveryKey={`${recoveryKey}:products`}
         locale={locale}
         initial={products}
         revision={revision}

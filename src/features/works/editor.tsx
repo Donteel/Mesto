@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { useTabDraft } from "@/components/forms/use-tab-draft";
+import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import {
@@ -15,7 +18,12 @@ import {
   workFileType,
 } from "./photo-limits";
 
+const captionsSchema = z.record(z.string().max(100), z.string().max(200));
+const captionValues = (items: WorkItem[]) =>
+  Object.fromEntries(items.map((item) => [item.assetId, item.caption]));
+
 export function WorksEditor({
+  recoveryKey,
   locale,
   initial,
   revision,
@@ -25,6 +33,7 @@ export function WorksEditor({
   onBusy,
   onDirty,
 }: {
+  recoveryKey: string;
   locale: Locale;
   initial: WorkItem[];
   revision: number;
@@ -35,7 +44,12 @@ export function WorksEditor({
   onDirty: (dirty: boolean) => void;
 }) {
   const [items, setItems] = useState(initial);
-  const [captions, setCaptions] = useState<Record<string, string>>({});
+  const recovery = useTabDraft(
+    recoveryKey,
+    captionValues(items),
+    captionsSchema,
+  );
+  const captions = recovery.value;
   const [pending, setPending] = useState(false);
   const busyRef = useRef(false);
   const [progress, setProgress] = useState<{
@@ -98,13 +112,27 @@ export function WorksEditor({
         };
   useEffect(() => {
     onDirty(
-      items.some(
-        (item) =>
-          captions[item.assetId] !== undefined &&
-          captions[item.assetId] !== item.caption,
-      ),
+      recovery.conflict ||
+        items.some(
+          (item) =>
+            captions[item.assetId] !== undefined &&
+            captions[item.assetId] !== item.caption,
+        ),
     );
-  }, [captions, items, onDirty]);
+  }, [captions, items, onDirty, recovery.conflict]);
+  function acceptWorks(next: WorkItem[], changedId?: string) {
+    const baseline = captionValues(next);
+    const values = Object.fromEntries(
+      next.map((item) => [
+        item.assetId,
+        item.assetId === changedId
+          ? item.caption
+          : (captions[item.assetId] ?? item.caption),
+      ]),
+    );
+    setItems(next);
+    recovery.setValue(values, JSON.stringify(baseline));
+  }
   async function mutate(
     form: FormData,
     method: "POST" | "PATCH",
@@ -128,14 +156,8 @@ export function WorksEditor({
         );
         return;
       }
-      setItems(data.works);
+      acceptWorks(data.works, changedId);
       onChange(data.revision);
-      if (changedId)
-        setCaptions((current) => {
-          const next = { ...current };
-          delete next[changedId];
-          return next;
-        });
       setMessage(t.saved);
     } catch {
       setMessage(t.unavailable);
@@ -195,7 +217,7 @@ export function WorksEditor({
           continue;
         }
         nextRevision = data.revision;
-        setItems(data.works);
+        acceptWorks(data.works);
         onChange(nextRevision);
         added++;
       }
@@ -213,7 +235,8 @@ export function WorksEditor({
       onBusy(false);
     }
   }
-  const blocked = disabled || dirty || pending || revision < 1;
+  const blocked =
+    disabled || dirty || pending || revision < 1 || recovery.conflict;
   return (
     <section
       id="profile-works"
@@ -223,6 +246,15 @@ export function WorksEditor({
       <h2 id="works-editor-title" className="text-2xl font-semibold">
         {t.title}
       </h2>
+      <RecoveryNotice
+        locale={locale}
+        recovery={{
+          ...recovery,
+          unavailable:
+            recovery.unavailable &&
+            items.some((item) => captions[item.assetId] !== item.caption),
+        }}
+      />
       <p className="text-sm leading-relaxed text-foreground/70">
         {locale === "ru"
           ? "Соберите отдельный альбом: фотографии и видео откроются в удобном просмотре внутри анкеты."
@@ -295,10 +327,10 @@ export function WorksEditor({
               dir="auto"
               value={captions[item.assetId] ?? item.caption}
               onChange={(event) =>
-                setCaptions((current) => ({
-                  ...current,
+                recovery.setValue({
+                  ...captions,
                   [item.assetId]: event.target.value,
-                }))
+                })
               }
               className="mt-2 min-h-20 w-full rounded-lg border border-border p-3"
             />

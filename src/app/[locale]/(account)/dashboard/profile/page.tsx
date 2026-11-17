@@ -19,7 +19,12 @@ export default async function EditorPage({
   const data = await readEditor(client, user.id, locale);
   return (
     <AccountShell locale={locale} user={user}>
-      <ProfileEditor locale={locale} {...data} />
+      <ProfileEditor
+        key={user.id}
+        ownerId={user.id}
+        locale={locale}
+        {...data}
+      />
     </AccountShell>
   );
 }

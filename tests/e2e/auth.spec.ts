@@ -216,6 +216,14 @@ test("Hebrew forms validate confirmation and preserve the route when switching l
     .fill("Different-password-123");
   await page.getByRole("button", { name: "המשך" }).click();
   await expect(page.getByText("הסיסמאות אינן תואמות.")).toBeVisible();
+  await expect(page.locator("#email")).toHaveValue("validation@mesto.test");
+  await expect(page.locator("#password")).toHaveValue("Long-password-123");
+  await expect(page.locator("#confirmPassword")).toHaveValue(
+    "Different-password-123",
+  );
+  await page.reload();
+  await expect(page.locator("#email")).toHaveValue("validation@mesto.test");
+  await expect(page.locator("#password")).toHaveValue("");
   await openHeaderMenu(page);
   await page.getByRole("link", { name: "Русский", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/register$/);

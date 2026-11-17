@@ -103,6 +103,28 @@ async function login(page: Page, email: string, locale = "ru") {
   await page.goto(`/${locale}/dashboard/profile`);
 }
 
+test("unsaved profile input survives reload, validation errors and locale changes", async ({
+  page,
+}) => {
+  await login(page, emailA);
+  await page.locator("#displayName").fill("Новый специалист");
+  await page.locator("#description").fill("טיוטה שלא נשמרה");
+  await page.locator("#phone").fill("invalid-phone");
+  await page.reload();
+  await expect(page.locator("#displayName")).toHaveValue("Новый специалист");
+  await expect(page.locator("#description")).toHaveValue("טיוטה שלא נשמרה");
+  await expect(page.locator("progress")).toHaveAttribute("value", "2");
+  await page
+    .getByRole("button", { name: "Сохранить изменения", exact: true })
+    .click();
+  await expect(page.locator("#phone-error")).toBeVisible();
+  await expect(page.locator("#phone")).toHaveValue("invalid-phone");
+  await page.goto("/he/dashboard/profile");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("#description")).toHaveValue("טיוטה שלא נשמרה");
+  await expect(page.locator("#phone")).toHaveValue("invalid-phone");
+});
+
 test("draft saves, survives reload and rejects stale tabs without losing their input", async ({
   page,
   context,
