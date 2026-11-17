@@ -14,7 +14,7 @@ import {
 function failure(code?: string): NewsState {
   return {
     error:
-      code === "40001"
+      code === "40001" || code === "PT409"
         ? "conflict"
         : code === "P0002"
           ? "missing"

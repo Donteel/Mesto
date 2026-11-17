@@ -15,11 +15,11 @@ select set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-000000000001'
 select pg_temp.news_assert(public.admin_save_news('d1000000-0000-4000-8000-000000000001',0,'Original','Public body',false)=1,'admin creates draft');
 select pg_temp.news_assert((select count(*)=1 from public.news_posts),'admin reads drafts');
 select pg_temp.news_assert((select count(*)=0 from public.published_news),'draft not published');
-select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',0,'Clobber','Text',true)$q$,'40001','duplicate creation rejected');
+select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',0,'Clobber','Text',true)$q$,'PT409','duplicate creation rejected');
 select public.admin_save_news('d1000000-0000-4000-8000-000000000001',1,'Original','Public body',true);
 select public.admin_save_news('d1000000-0000-4000-8000-000000000001',2,'Secret draft','Hidden body',false);
 select pg_temp.news_assert((select title='Original' and body='Public body' from public.published_news),'saving leaves snapshot unchanged');
-select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',2,'Stale','Text',true)$q$,'40001','stale editor rejected');
+select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',2,'Stale','Text',true)$q$,'PT409','stale editor rejected');
 select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',3,' ','Text',false)$q$,'23514','blank title rejected');
 select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000001',3,'Title',repeat('x',20001),false)$q$,'23514','oversize body rejected');
 select pg_temp.news_expect($q$select public.admin_manage_news('d1000000-0000-4000-8000-000000000001',3,'unsupported')$q$,'22023','unknown operation rejected');
@@ -40,7 +40,7 @@ select pg_temp.news_expect($q$select public.admin_manage_news('d1000000-0000-400
 select pg_temp.news_expect($q$insert into public.news_posts(id,title,body) values('d1000000-0000-4000-8000-000000000002','Attack','Text')$q$,'42501','direct creation denied');
 select pg_temp.news_expect($q$update public.published_news set title='Attack'$q$,'42501','direct snapshot edit denied');
 select set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-000000000001',true);
-select pg_temp.news_expect($q$select public.admin_manage_news('d1000000-0000-4000-8000-000000000001',2,'unpublish')$q$,'40001','stale management rejected');
+select pg_temp.news_expect($q$select public.admin_manage_news('d1000000-0000-4000-8000-000000000001',2,'unpublish')$q$,'PT409','stale management rejected');
 select public.admin_manage_news('d1000000-0000-4000-8000-000000000001',3,'unpublish');
 select pg_temp.news_assert((select count(*)=0 from public.published_news),'unpublish removes snapshot');
 select pg_temp.news_assert((select revision=4 from public.news_posts),'unpublish keeps draft and bumps revision');
