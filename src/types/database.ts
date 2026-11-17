@@ -9,6 +9,28 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      analytics_daily: {
+        Row: {
+          day: string;
+          event: string;
+          locale: string;
+          has_query: boolean;
+          has_city: boolean;
+          has_category: boolean;
+          count: number;
+        };
+        Insert: {
+          day?: string;
+          event: string;
+          locale: string;
+          has_query?: boolean;
+          has_city?: boolean;
+          has_category?: boolean;
+          count: number;
+        };
+        Update: { count?: number };
+        Relationships: [];
+      };
       news_posts: {
         Row: {
           id: string;
@@ -823,6 +845,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      record_browser_event: {
+        Args: {
+          action: string;
+          language: string;
+          query_used?: boolean;
+          city_used?: boolean;
+          category_used?: boolean;
+        };
+        Returns: undefined;
+      };
       admin_save_category: {
         Args: {
           target_code: string;

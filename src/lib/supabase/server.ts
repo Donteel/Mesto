@@ -3,14 +3,16 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getServerEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
+import type { Locale } from "@/i18n/config";
 
-export async function createClient() {
+export async function createClient(locale?: Locale) {
   const env = getServerEnv();
   const cookieStore = await cookies();
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      global: locale ? { headers: { "x-mesto-locale": locale } } : undefined,
       cookieOptions: {
         sameSite: "lax",
         secure: new URL(env.NEXT_PUBLIC_SITE_URL).protocol === "https:",

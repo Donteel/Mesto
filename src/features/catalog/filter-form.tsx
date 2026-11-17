@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import { saveVisitorCity } from "@/features/locations/visitor-actions";
 import { preferManualCity } from "@/features/locations/visitor-preference";
+import { track } from "@/features/analytics/client";
 
 export function CatalogFilterForm({
   locale,
@@ -26,6 +27,13 @@ export function CatalogFilterForm({
         if (submitting) return;
         const form = event.currentTarget;
         const values = new FormData(form);
+        track({
+          event: "catalog_searched",
+          locale,
+          has_query: Boolean(String(values.get("q") ?? "").trim()),
+          has_city: Boolean(values.get("city")),
+          has_category: Boolean(values.get("category")),
+        });
         setSubmitting(true);
         const city = values.get("city");
         try {

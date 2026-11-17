@@ -18,6 +18,7 @@ import { ProductGallery } from "@/features/products/gallery";
 import { ProfileShare } from "@/features/profiles/share";
 import { profileStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ProfileTracker } from "@/features/analytics/profile-tracker";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -105,6 +106,7 @@ export default async function PublicProfile({ params }: Props) {
       data-palette={paletteForColor(profile.theme_color).id}
       className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
     >
+      <ProfileTracker key={`${locale}:${profile.slug}`} locale={locale} />
       <JsonLd
         data={profileStructuredData(siteOrigin(), locale, {
           slug: profile.slug,
@@ -192,6 +194,7 @@ export default async function PublicProfile({ params }: Props) {
               {profile.phone && (
                 <a
                   href={`tel:${profile.phone}`}
+                  data-analytics-event="phone_clicked"
                   data-profile-contact=""
                   className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
@@ -204,6 +207,7 @@ export default async function PublicProfile({ params }: Props) {
               {profile.whatsapp && (
                 <a
                   href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+                  data-analytics-event="whatsapp_clicked"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-profile-contact=""

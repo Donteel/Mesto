@@ -63,6 +63,7 @@ export function ProductGallery({
                   {contact.whatsapp ? (
                     <a
                       href={`https://wa.me/${contact.whatsapp.slice(1)}?text=${encodeURIComponent(`${t.inquiry}: ${item.name} (${money.format(item.price_agorot / 100)})`)}`}
+                      data-analytics-event="whatsapp_clicked"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
@@ -80,6 +81,7 @@ export function ProductGallery({
                   {contact.phone && (
                     <a
                       href={`tel:${contact.phone}`}
+                      data-analytics-event="phone_clicked"
                       className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
                     >
                       {t.call}

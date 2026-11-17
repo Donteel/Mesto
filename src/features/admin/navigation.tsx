@@ -18,6 +18,7 @@ export function AdminNavigation({ locale }: { locale: Locale }) {
           ["/profiles", t.profiles],
           ["/news", t.news],
           ["/categories", t.categories],
+          ["/analytics", t.analytics],
         ] as const
       ).map(([path, label]) => {
         const href = `/${locale}/admin${path}`;

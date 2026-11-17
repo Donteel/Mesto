@@ -160,6 +160,18 @@ try {
   console.log(
     `${newsSummary.rows[0].news_passed} news security assertions: PASS`,
   );
+  const analyticsSql = await read("tests/database/analytics-security.sql");
+  const analyticsResults = integration
+    ? await db.query(analyticsSql)
+    : await db.exec(analyticsSql);
+  const analyticsSummary = analyticsResults.find(
+    (result) => result.rows?.[0]?.analytics_passed !== undefined,
+  );
+  if (!analyticsSummary || analyticsSummary.rows[0].analytics_passed < 24)
+    throw new Error("Analytics security checks incomplete");
+  console.log(
+    `${analyticsSummary.rows[0].analytics_passed} analytics assertions: PASS`,
+  );
   if (integration)
     await testConcurrentProfileCreation(db, process.env.TEST_DATABASE_URL);
   if (integration) await testConcurrentChat(process.env.TEST_DATABASE_URL);

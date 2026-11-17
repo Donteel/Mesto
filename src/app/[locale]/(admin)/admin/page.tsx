@@ -21,12 +21,13 @@ export default async function AdminPage({
         <h1 className="text-3xl font-semibold tracking-tight">{t.title}</h1>
         <p className="text-foreground/70">{t.intro}</p>
       </header>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {(
           [
             ["profiles", t.profiles, t.profilesHint],
             ["news", t.news, t.newsHint],
             ["categories", t.categories, t.categoriesHint],
+            ["analytics", t.analytics, t.analyticsHint],
           ] as const
         ).map(([path, title, hint]) => (
           <Link

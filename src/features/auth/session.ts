@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
 
 export async function requireUser(locale: Locale) {
-  const client = await createClient();
+  const client = await createClient(locale);
   const {
     data: { user },
     error,

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { track } from "@/features/analytics/client";
 import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export function AuthForm({
   returnTo?: string;
 }) {
   const t = authMessages[locale];
+  const started = useRef(false);
   const emailDraft = useTabDraft("mesto:auth-email", "", emailDraftSchema);
   // Passwords survive a failed submission, but never enter browser storage.
   const [password, setPassword] = useState("");
@@ -50,7 +52,16 @@ export function AuthForm({
     "mt-2 h-11 w-full rounded-md border border-border bg-surface px-3 focus-visible:outline-2 focus-visible:outline-primary";
   return (
     <>
-      <form action={action} className="auth-form space-y-5">
+      <form
+        action={action}
+        className="auth-form space-y-5"
+        onInput={() => {
+          if (mode === "register" && !started.current) {
+            started.current = true;
+            track({ event: "registration_started", locale });
+          }
+        }}
+      >
         {specialist && <input type="hidden" name="intent" value="specialist" />}
         {returnTo && <input type="hidden" name="next" value={returnTo} />}
         {mode !== "reset" && (
