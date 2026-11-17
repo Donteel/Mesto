@@ -26,7 +26,7 @@ export default async function NewsAdmin({
   const parsed = newsPageSchema.safeParse((await searchParams).page);
   if (!parsed.success) notFound();
   const page = parsed.data;
-  const { rows, count } = await readAdminNewsPage(client, page);
+  const { rows, count } = await readAdminNewsPage(client, page, locale);
   const t = newsMessages[locale];
   return (
     <section className="mx-auto max-w-4xl space-y-7 py-10 sm:py-16">
@@ -62,7 +62,7 @@ export default async function NewsAdmin({
                   href={`/${locale}/admin/news/${post.id}`}
                   className="block wrap-anywhere font-medium hover:text-primary"
                 >
-                  {post.title}
+                  {post.title || t.draft}
                 </Link>
                 <p className="mt-2 text-xs text-foreground/65">
                   {post.published_news ? t.published : t.draft}
@@ -73,7 +73,7 @@ export default async function NewsAdmin({
                 className="text-sm text-primary underline"
               >
                 {t.edit}
-                <span className="sr-only">: {post.title}</span>
+                <span className="sr-only">: {post.title || t.draft}</span>
               </Link>
             </li>
           ))}

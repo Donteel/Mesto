@@ -62,8 +62,10 @@ export default async function EditNews({
         locale={locale}
         id={id}
         revision={post.revision}
-        initialTitle={post.title}
-        initialBody={post.body}
+        initialTitleRu={post.title}
+        initialBodyRu={post.body}
+        initialTitleHe={post.title_he}
+        initialBodyHe={post.body_he}
         published={Boolean(post.published_news)}
       />
     </section>

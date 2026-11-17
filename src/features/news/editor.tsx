@@ -10,20 +10,48 @@ export function NewsEditor({
   locale,
   id,
   revision = 0,
-  initialTitle = "",
-  initialBody = "",
+  initialTitleRu = "",
+  initialBodyRu = "",
+  initialTitleHe = "",
+  initialBodyHe = "",
   published = false,
 }: {
   locale: Locale;
   id: string;
   revision?: number;
-  initialTitle?: string;
-  initialBody?: string;
+  initialTitleRu?: string;
+  initialBodyRu?: string;
+  initialTitleHe?: string;
+  initialBodyHe?: string;
   published?: boolean;
 }) {
   const t = newsMessages[locale];
-  const [title, setTitle] = useState(initialTitle);
-  const [body, setBody] = useState(initialBody);
+  const [content, setContent] = useState({
+    titleRu: initialTitleRu,
+    bodyRu: initialBodyRu,
+    titleHe: initialTitleHe,
+    bodyHe: initialBodyHe,
+  });
+  const versions = [
+    {
+      lang: "ru",
+      dir: "ltr",
+      legend: t.russian,
+      titleField: "titleRu",
+      bodyField: "bodyRu",
+      titleLabel: t.headingRu,
+      bodyLabel: t.bodyRu,
+    },
+    {
+      lang: "he",
+      dir: "rtl",
+      legend: t.hebrew,
+      titleField: "titleHe",
+      bodyField: "bodyHe",
+      titleLabel: t.headingHe,
+      bodyLabel: t.bodyHe,
+    },
+  ] as const;
   const [state, action, pending] = useActionState(
     saveNews.bind(null, locale, id, revision),
     {} as NewsState,
@@ -44,31 +72,48 @@ export function NewsEditor({
         aria-busy={pending}
       >
         <fieldset disabled={busy} className="min-w-0 space-y-6">
-          <label className="block text-sm font-medium">
-            {t.heading}
-            <input
-              name="title"
-              dir="auto"
-              required
-              maxLength={180}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={input}
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            {t.body}
-            <textarea
-              name="body"
-              dir="auto"
-              required
-              maxLength={20000}
-              rows={14}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className={input + " resize-y leading-relaxed"}
-            />
-          </label>
+          {versions.map((version) => (
+            <fieldset key={version.lang} className="min-w-0 space-y-5">
+              <legend className="mb-4 text-lg font-semibold">
+                {version.legend}
+              </legend>
+              <label className="block text-sm font-medium">
+                {version.titleLabel}
+                <input
+                  name={version.titleField}
+                  lang={version.lang}
+                  dir={version.dir}
+                  maxLength={180}
+                  value={content[version.titleField]}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      [version.titleField]: e.target.value,
+                    })
+                  }
+                  className={input}
+                />
+              </label>
+              <label className="block text-sm font-medium">
+                {version.bodyLabel}
+                <textarea
+                  name={version.bodyField}
+                  lang={version.lang}
+                  dir={version.dir}
+                  maxLength={20000}
+                  rows={8}
+                  value={content[version.bodyField]}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      [version.bodyField]: e.target.value,
+                    })
+                  }
+                  className={input + " resize-y leading-relaxed"}
+                />
+              </label>
+            </fieldset>
+          ))}
           <p className="max-w-2xl text-sm leading-relaxed text-foreground/70">
             {t.hint}
           </p>

@@ -72,7 +72,7 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
   ]) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(404);
-    await expect(page.locator('input[name="title"]')).toHaveCount(0);
+    await expect(page.locator('input[name="titleRu"]')).toHaveCount(0);
   }
   await page.goto("/ru/dashboard");
   await expect(
@@ -85,9 +85,9 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
     .getByRole("link", { name: "Создать новость", exact: true })
     .click();
   const title = "Новость " + prefix;
-  await page.getByLabel("Заголовок", { exact: true }).fill(title);
+  await page.getByLabel("Заголовок на русском", { exact: true }).fill(title);
   await page
-    .getByLabel("Текст новости", { exact: true })
+    .getByLabel("Текст на русском", { exact: true })
     .fill(
       "Первая строка\n\nВторая строка <script>window.newsInjected=true</script>",
     );
@@ -100,6 +100,21 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
   const reader = await browser.newContext();
   const publicPage = await reader.newPage();
   expect((await publicPage.goto("/ru/news/" + id))?.status()).toBe(404);
+  await page.getByRole("button", { name: "Опубликовать", exact: true }).click();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "заполните заголовок и текст на русском и иврите" }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Заголовок на русском", { exact: true }),
+  ).toHaveValue(title);
+  await page
+    .getByLabel("Заголовок на иврите", { exact: true })
+    .fill("חדשות " + prefix);
+  await page
+    .getByLabel("Текст на иврите", { exact: true })
+    .fill("טקסט בעברית\n\nפסקה נוספת");
   await page.getByRole("button", { name: "Опубликовать", exact: true }).click();
   await expect(
     page.getByRole("status").filter({ hasText: /^Опубликовано$/ }),
@@ -117,15 +132,30 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
     ),
   ).toBe(false);
   await expect(
-    publicPage.locator('form, input[name="title"], textarea[name="body"]'),
+    publicPage.locator('form, input[name="titleRu"], textarea[name="bodyRu"]'),
   ).toHaveCount(0);
   await expect(
     publicPage.getByRole("link", { name: "Управление новостями", exact: true }),
   ).toHaveCount(0);
+  await publicPage.getByRole("button", { name: "Меню", exact: true }).click();
+  await publicPage.getByRole("link", { name: "עברית", exact: true }).click();
+  await expect(publicPage).toHaveURL(new RegExp("/he/news/" + id + "$"));
+  await expect(
+    publicPage.getByRole("heading", { name: "חדשות " + prefix, exact: true }),
+  ).toBeVisible();
+  await expect(publicPage).toHaveTitle("חדשות " + prefix + " · Mesto");
+  await expect(
+    publicPage.getByText("טקסט בעברית", { exact: false }),
+  ).toBeVisible();
+  await publicPage.goto("/he/news");
+  await expect(
+    publicPage.getByRole("heading", { name: "חדשות " + prefix, exact: true }),
+  ).toBeVisible();
+  await publicPage.goto("/ru/news/" + id);
   const stale = await page.context().newPage();
   await stale.goto("/ru/admin/news/" + id);
   await page
-    .getByLabel("Заголовок", { exact: true })
+    .getByLabel("Заголовок на русском", { exact: true })
     .fill("Черновик " + prefix);
   await page
     .getByRole("button", { name: "Сохранить черновик", exact: true })
@@ -187,11 +217,13 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
 test("revoked role cannot submit an already open editor", async ({ page }) => {
   await login(page, emails[0]);
   await page.goto("/ru/admin/news/new");
-  await page.getByLabel("Заголовок", { exact: true }).fill(prefix + " revoked");
-  await page.getByLabel("Текст новости", { exact: true }).fill("Hidden");
+  await page
+    .getByLabel("Заголовок на русском", { exact: true })
+    .fill(prefix + " revoked");
+  await page.getByLabel("Текст на русском", { exact: true }).fill("Hidden");
   await service.from("account_roles").delete().eq("user_id", users[0]);
   await page.getByRole("button", { name: "Опубликовать", exact: true }).click();
-  await expect(page.locator('input[name="title"]')).toHaveCount(0);
+  await expect(page.locator('input[name="titleRu"]')).toHaveCount(0);
   const result = await service
     .from("published_news")
     .select("id")

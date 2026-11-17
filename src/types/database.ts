@@ -14,6 +14,8 @@ export type Database = {
           id: string;
           title: string;
           body: string;
+          body_he: string;
+          title_he: string;
           revision: number;
           created_at: string;
           updated_at: string;
@@ -22,6 +24,8 @@ export type Database = {
           id: string;
           title: string;
           body: string;
+          body_he?: string;
+          title_he?: string;
           revision?: number;
           created_at?: string;
           updated_at?: string;
@@ -30,6 +34,8 @@ export type Database = {
           id?: string;
           title?: string;
           body?: string;
+          body_he?: string;
+          title_he?: string;
           revision?: number;
           created_at?: string;
           updated_at?: string;
@@ -41,6 +47,8 @@ export type Database = {
           id: string;
           title: string;
           body: string;
+          body_he: string;
+          title_he: string;
           published_at: string;
           updated_at: string;
         };
@@ -48,6 +56,8 @@ export type Database = {
           id: string;
           title: string;
           body: string;
+          body_he?: string;
+          title_he?: string;
           published_at?: string;
           updated_at?: string;
         };
@@ -55,6 +65,8 @@ export type Database = {
           id?: string;
           title?: string;
           body?: string;
+          body_he?: string;
+          title_he?: string;
           published_at?: string;
           updated_at?: string;
         };
@@ -808,6 +820,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_save_news_bilingual: {
+        Args: {
+          target_news_id: string;
+          expected_revision: number;
+          news_title_ru: string;
+          news_body_ru: string;
+          news_title_he: string;
+          news_body_he: string;
+          publish_now?: boolean;
+        };
+        Returns: number;
+      };
       admin_save_news: {
         Args: {
           target_news_id: string;

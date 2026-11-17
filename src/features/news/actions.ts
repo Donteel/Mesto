@@ -47,13 +47,23 @@ export async function saveNews(
     !newsRevisionSchema.safeParse(revision).success ||
     !parsed.success
   )
-    return { error: "invalid" };
+    return {
+      error:
+        !parsed.success &&
+        parsed.error.issues.some(
+          (issue) => issue.message === "translationsRequired",
+        )
+          ? "translations"
+          : "invalid",
+    };
   try {
-    const result = await client.rpc("admin_save_news", {
+    const result = await client.rpc("admin_save_news_bilingual", {
       target_news_id: id,
       expected_revision: revision,
-      news_title: parsed.data.title,
-      news_body: parsed.data.body,
+      news_title_ru: parsed.data.titleRu,
+      news_body_ru: parsed.data.bodyRu,
+      news_title_he: parsed.data.titleHe,
+      news_body_he: parsed.data.bodyHe,
       publish_now: parsed.data.intent === "publish",
     });
     if (result.error) return failure(result.error.code);

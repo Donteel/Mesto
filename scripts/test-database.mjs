@@ -45,6 +45,20 @@ try {
       if (name === "20261101000100_service_area_only.sql") {
         await db.exec(await read("supabase/seed.sql"));
         await testServiceAreaMigration(db, apply);
+      } else if (name === "20261117000300_bilingual_news.sql") {
+        await db.exec(`insert into public.news_posts(id,title,body) values('d2000000-0000-4000-8000-000000000001','Legacy draft','Private legacy text');
+        insert into public.published_news(id,title,body) values('d2000000-0000-4000-8000-000000000001','Legacy snapshot','Published legacy text');
+        create temporary table legacy_news_before as select to_jsonb(p) as row from public.published_news p;`);
+        await apply();
+        await db.exec(`do $$begin
+          if not exists(select 1 from public.published_news p join legacy_news_before b on (to_jsonb(p)-'title_he'-'body_he')=b.row where p.title_he='' and p.body_he='') then raise exception 'Legacy snapshot changed during bilingual migration';end if;
+          if not exists(select 1 from public.news_posts where title='Legacy draft' and body='Private legacy text' and title_he='' and body_he='') then raise exception 'Legacy draft lost';end if;
+        end$$;
+        delete from public.news_posts where id='d2000000-0000-4000-8000-000000000001';
+        drop table legacy_news_before;`);
+        console.log(
+          "Bilingual migration preserves independent legacy snapshots: PASS",
+        );
       } else await apply();
       console.log(`Applied ${name}`);
     }
@@ -129,7 +143,7 @@ try {
   const newsSummary = newsResults.find(
     (result) => result.rows?.[0]?.news_passed !== undefined,
   );
-  if (!newsSummary || newsSummary.rows[0].news_passed < 30)
+  if (!newsSummary || newsSummary.rows[0].news_passed < 45)
     throw new Error("News security checks incomplete");
   console.log(
     `${newsSummary.rows[0].news_passed} news security assertions: PASS`,

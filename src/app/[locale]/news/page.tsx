@@ -25,7 +25,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
   const parsed = newsPageSchema.safeParse((await searchParams).page);
   if (!parsed.success) notFound();
   const page = parsed.data;
-  const { rows, count } = await readNewsPage(page);
+  const { rows, count } = await readNewsPage(page, locale);
   const t = newsMessages[locale];
   if (page > 1 && rows.length === 0) notFound();
   return (
@@ -57,7 +57,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
                   className="hover:text-primary"
                   href={`/${locale}/news/${post.id}`}
                 >
-                  {post.title}
+                  {post.title || t.draft}
                 </Link>
               </h2>
               <p
@@ -72,7 +72,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
                 href={`/${locale}/news/${post.id}`}
               >
                 {t.read}
-                <span className="sr-only">: {post.title}</span>
+                <span className="sr-only">: {post.title || t.draft}</span>
               </Link>
             </article>
           ))}

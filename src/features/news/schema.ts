@@ -12,15 +12,25 @@ export const newsPageSchema = z.preprocess(
         : value,
   z.number().int().min(1).max(10000),
 );
-export const newsSchema = z.object({
-  title: z.string().trim().min(1).max(180),
-  body: z.string().trim().min(1).max(20000),
-  intent: z.enum(["draft", "publish"]),
-});
+export const newsSchema = z
+  .object({
+    titleRu: z.string().trim().max(180).default(""),
+    bodyRu: z.string().trim().max(20000).default(""),
+    titleHe: z.string().trim().max(180).default(""),
+    bodyHe: z.string().trim().max(20000).default(""),
+    intent: z.enum(["draft", "publish"]),
+  })
+  .superRefine((value, ctx) => {
+    const fields = [value.titleRu, value.bodyRu, value.titleHe, value.bodyHe];
+    if (value.intent === "publish" && fields.some((text) => !text))
+      ctx.addIssue({ code: "custom", message: "translationsRequired" });
+    else if (fields.every((text) => !text))
+      ctx.addIssue({ code: "custom", message: "emptyDraft" });
+  });
 export const newsManagementSchema = z.object({
   revision: newsRevisionSchema.min(1),
   operation: z.enum(["unpublish", "delete"]),
 });
 export type NewsState = {
-  error?: "invalid" | "conflict" | "missing" | "unavailable";
+  error?: "translations" | "invalid" | "conflict" | "missing" | "unavailable";
 };

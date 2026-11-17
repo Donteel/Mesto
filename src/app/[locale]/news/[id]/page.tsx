@@ -12,12 +12,18 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   if (!isLocale(locale) || !newsIdSchema.safeParse(id).success) notFound();
-  const post = await readPublishedNews(id);
+  const post = await readPublishedNews(id, locale);
   if (!post) notFound();
   return {
     title: post.title + " · Mesto",
     description: Array.from(post.body).slice(0, 160).join(""),
-    alternates: { canonical: siteOrigin() + `/${locale}/news/${id}` },
+    alternates: {
+      canonical: siteOrigin() + `/${locale}/news/${id}`,
+      languages: {
+        ru: siteOrigin() + `/ru/news/${id}`,
+        he: siteOrigin() + `/he/news/${id}`,
+      },
+    },
     openGraph: {
       type: "article",
       title: post.title,
@@ -29,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewsDetail({ params }: Props) {
   const { locale, id } = await params;
   if (!isLocale(locale) || !newsIdSchema.safeParse(id).success) notFound();
-  const post = await readPublishedNews(id);
+  const post = await readPublishedNews(id, locale);
   if (!post) notFound();
   const t = newsMessages[locale];
   return (
@@ -46,7 +52,7 @@ export default async function NewsDetail({ params }: Props) {
           dir="auto"
           className="wrap-anywhere text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
         >
-          {post.title}
+          {post.title || t.draft}
         </h1>
         <div
           dir="auto"
