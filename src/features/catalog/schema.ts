@@ -15,7 +15,7 @@ export const catalogSchema = z.object({
   city: z.preprocess(scalar, z.string().regex(/^(?:[a-z][a-z0-9-]{0,59})?$/)),
   category: z.preprocess(
     scalar,
-    z.string().regex(/^(?:[a-z][a-z0-9-]{0,59})?$/),
+    z.string().regex(/^(?:[a-z0-9][a-z0-9-]{0,59})?$/),
   ),
   page: z.preprocess(
     (v) => (v === undefined || v === "" ? "1" : v),

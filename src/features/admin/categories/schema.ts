@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const categorySchema = z.object({
-  code: z.string().regex(/^[a-z][a-z0-9-]{1,59}$/),
+  code: z.string().regex(/^[a-z0-9][a-z0-9-]{1,59}$/),
   nameRu: z.string().trim().min(1).max(120),
   nameHe: z.string().trim().min(1).max(120),
   active: z.enum(["true", "false"]).transform((value) => value === "true"),

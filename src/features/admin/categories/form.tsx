@@ -45,7 +45,7 @@ export function CategoryForm({
             name="code"
             dir="ltr"
             required
-            pattern={"[a-z][a-z0-9\\-]{1,59}"}
+            pattern={"[a-z0-9][a-z0-9\\-]{1,59}"}
             minLength={2}
             maxLength={60}
             readOnly={Boolean(category)}

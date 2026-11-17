@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { categorySchema } from "../../src/features/admin/categories/schema";
+import { catalogSchema } from "../../src/features/catalog/schema";
+import { draftSchema } from "../../src/features/profiles/schema";
 
 const valid = {
   code: "new-service",
@@ -36,4 +38,26 @@ it("requires bilingual names and a stable bounded ASCII code", () => {
   expect(
     categorySchema.parse({ ...valid, active: "false", revision: "5" }).active,
   ).toBe(false);
+});
+
+it("accepts digit-leading category codes in administration, profiles and catalog", () => {
+  expect(
+    categorySchema.safeParse({ ...valid, code: "3d-printing" }).success,
+  ).toBe(true);
+  expect(catalogSchema.safeParse({ category: "3d-printing" }).success).toBe(
+    true,
+  );
+  // Inspect the field through the real draft schema without constructing unrelated profile data.
+  expect(draftSchema.shape.categoryCode.safeParse("3d-printing").success).toBe(
+    true,
+  );
+  for (const code of [
+    "-service",
+    "3D-printing",
+    "3d printing",
+    "3d_printing",
+  ]) {
+    expect(categorySchema.safeParse({ ...valid, code }).success).toBe(false);
+  }
+  expect(catalogSchema.safeParse({ city: "3d-printing" }).success).toBe(false);
 });

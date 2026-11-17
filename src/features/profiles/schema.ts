@@ -40,7 +40,7 @@ const contact = z
 const reference = z
   .string()
   .max(60)
-  .refine((value) => value === "" || /^[a-z][a-z0-9-]{1,59}$/.test(value));
+  .refine((value) => value === "" || /^[a-z0-9][a-z0-9-]{1,59}$/.test(value));
 
 export const draftSchema = z
   .object({

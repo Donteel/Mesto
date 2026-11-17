@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 import type { Database } from "../../src/types/database";
 
 const api = "http://127.0.0.1:54321";
-const code = `category-test-${randomUUID().slice(0, 8)}`;
+const code = `3d-printing-test-${randomUUID().slice(0, 8)}`;
 const email = `${code}@mesto.test`;
 const password = "Local-Category-Tests-123!";
 let service: SupabaseClient<Database>;

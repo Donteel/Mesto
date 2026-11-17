@@ -13,6 +13,8 @@ insert into public.account_roles values('e0000000-0000-4000-8000-000000000001','
 set local role authenticated;
 select set_config('request.jwt.claim.sub','e0000000-0000-4000-8000-000000000001',true);
 select pg_temp.category_assert(public.admin_save_category('test-category',0,' Тест ',' בדיקה ',true)=1,'admin creates category');
+select pg_temp.category_assert(public.admin_save_category('3d-printing',0,'3D-печать','הדפסת תלת ממד',true)=1,'digit-leading category can be created through RPC and table constraint');
+select pg_temp.category_assert(public.admin_save_category('3d-printing',1,'3D-печать','הדפסת תלת ממד',false)=2,'digit-leading category can be edited');
 select pg_temp.category_assert((select name_ru='Тест' and name_he='בדיקה' from public.categories where code='test-category'),'names trimmed');
 select pg_temp.category_expect($s$select public.admin_save_category('test-category',0,'Other','אחר',true)$s$,'23505','duplicate does not overwrite');
 select pg_temp.category_expect($s$select public.admin_save_category('test-category',1,'','אחר',true)$s$,'22023','empty name rejected');
