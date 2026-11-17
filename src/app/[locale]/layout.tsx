@@ -10,6 +10,7 @@ import {
 import { ThemeScript } from "@/components/layout/theme-script";
 import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
+import { InstallBanner } from "@/components/install/install-banner";
 import "../globals.css";
 import "../interface.css";
 
@@ -22,6 +23,17 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Mesto",
   description: "Специалисты в Израиле · אנשי מקצוע בישראל",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Mesto", statusBarStyle: "default" },
+  icons: {
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default async function LocaleLayout({
@@ -59,6 +71,7 @@ export default async function LocaleLayout({
               </Suspense>
             }
           />
+          <InstallBanner locale={locale} />
           <main className="flex-1">{children}</main>
           <footer className="site-footer flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
             <span

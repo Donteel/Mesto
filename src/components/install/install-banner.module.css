@@ -1,0 +1,125 @@
+.banner {
+  margin-block: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius, 16px);
+  background: var(--surface);
+  color: var(--foreground);
+}
+.summary {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: 0 8px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  color: var(--primary);
+}
+.icon svg {
+  width: 26px;
+  height: 26px;
+}
+.copy {
+  min-width: 0;
+  padding-block: 3px;
+}
+.copy h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.copy p {
+  margin-block: 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.close,
+.add {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  border-radius: var(--ui-control-radius, 12px);
+}
+.close {
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: var(--foreground);
+  background: transparent;
+}
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+.close:hover {
+  background: var(--muted);
+}
+.add {
+  grid-column: 2 / -1;
+  justify-self: start;
+  margin-block-start: 10px;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+.add:hover {
+  opacity: 0.9;
+}
+.add:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.close:focus-visible,
+.add:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.instructions {
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.instructions h3 {
+  font-weight: 600;
+}
+.instructions ol {
+  list-style: decimal;
+  padding-inline-start: 22px;
+  margin-block: 8px;
+}
+.instructions li + li {
+  margin-block-start: 6px;
+}
+.instructions p {
+  font-size: 13px;
+}
+@media (min-width: 480px) {
+  .summary {
+    grid-template-columns: 36px minmax(0, 1fr) auto 44px;
+    align-items: center;
+  }
+  .add {
+    grid-column: 3;
+    grid-row: 1;
+    margin-block-start: 0;
+  }
+  .close {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+@media (min-width: 768px) {
+  .banner {
+    display: none;
+  }
+}
