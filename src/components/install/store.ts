@@ -1,6 +1,10 @@
-import { installPlatform, isInstallDismissed } from "./policy";
+import {
+  installPlatform,
+  isInstallDismissed,
+  installDismissalKey,
+} from "./policy";
 
-const storageKey = "mesto-install-dismissed-until";
+const storageKey = installDismissalKey;
 const dismissalDuration = 30 * 24 * 60 * 60 * 1000;
 type Platform = "ios" | "android" | null;
 type InstallEvent = Event & {
@@ -40,6 +44,7 @@ function refresh() {
           navigator.maxTouchPoints,
           window.matchMedia("(max-width: 767px)").matches,
         );
+  document.documentElement.dataset.installPlatform = platform ?? "";
   listeners.forEach((notify) => notify());
 }
 

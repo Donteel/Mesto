@@ -6,18 +6,34 @@ import { readNewsPage } from "@/features/news/data";
 import { newsMessages } from "@/features/news/messages";
 import { newsPageSchema } from "@/features/news/schema";
 import { NewsDate, NewsPagination } from "@/features/news/view";
+import { siteOrigin } from "@/lib/site";
+import { publicMetadata } from "@/features/seo/metadata";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ page?: string | string[] }>;
 };
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return {
-    title: newsMessages[locale].title + " · Mesto",
-    description: newsMessages[locale].intro,
-  };
+  const page = newsPageSchema.safeParse((await searchParams).page);
+  if (!page.success) notFound();
+  return publicMetadata(
+    siteOrigin(),
+    locale,
+    `/news${page.data > 1 ? `?page=${page.data}` : ""}`,
+    newsMessages[locale].title +
+      (page.data > 1
+        ? locale === "ru"
+          ? ` — страница ${page.data}`
+          : ` — עמוד ${page.data}`
+        : "") +
+      " · Mesto",
+    newsMessages[locale].intro,
+  );
 }
 export default async function NewsPage({ params, searchParams }: Props) {
   const { locale } = await params;

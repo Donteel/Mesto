@@ -1,10 +1,17 @@
 .banner {
+  display: none;
   margin-block: 16px 0;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--ui-radius, 16px);
   background: var(--surface);
   color: var(--foreground);
+}
+@media (max-width: 767px) {
+  :global(html[data-install-platform="ios"]) .banner,
+  :global(html[data-install-platform="android"]) .banner {
+    display: block;
+  }
 }
 .summary {
   display: grid;

@@ -22,6 +22,32 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      ...["ru", "he"].flatMap((locale) =>
+        [
+          "dashboard",
+          "messages",
+          "admin",
+          "login",
+          "register",
+          "forgot-password",
+          "reset-password",
+        ].map((path) => ({
+          source: `/${locale}/${path}/:path*`,
+          headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        })),
+      ),
+      ...[
+        "/auth/:path*",
+        "/api/health",
+        "/api/images",
+        "/api/messages/:path*",
+        "/api/products",
+        "/api/works",
+        "/api/visitor-city/:path*",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
   },
   // Resolve profile metadata before streaming, including notFound(), so missing

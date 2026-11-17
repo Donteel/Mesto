@@ -7,6 +7,8 @@ import { newsMessages } from "@/features/news/messages";
 import { newsIdSchema } from "@/features/news/schema";
 import { NewsDate } from "@/features/news/view";
 import { siteOrigin } from "@/lib/site";
+import { publicMetadata } from "@/features/seo/metadata";
+import { summary } from "@/features/profiles/presentation";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -14,17 +16,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale) || !newsIdSchema.safeParse(id).success) notFound();
   const post = await readPublishedNews(id, locale);
   if (!post) notFound();
+  const base = publicMetadata(
+    siteOrigin(),
+    locale,
+    `/news/${id}`,
+    post.title + " · Mesto",
+    summary(post.body),
+  );
   return {
-    title: post.title + " · Mesto",
-    description: Array.from(post.body).slice(0, 160).join(""),
-    alternates: {
-      canonical: siteOrigin() + `/${locale}/news/${id}`,
-      languages: {
-        ru: siteOrigin() + `/ru/news/${id}`,
-        he: siteOrigin() + `/he/news/${id}`,
-      },
-    },
+    ...base,
     openGraph: {
+      ...base.openGraph,
       type: "article",
       title: post.title,
       publishedTime: post.published_at,

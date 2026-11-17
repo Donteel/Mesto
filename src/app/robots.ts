@@ -5,23 +5,13 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/auth/",
-        "/api/images",
-        "/api/messages",
-        ...["ru", "he"].flatMap((locale) =>
-          [
-            "dashboard",
-            "messages",
-            "admin",
-            "login",
-            "register",
-            "forgot-password",
-            "reset-password",
-          ].map((path) => `/${locale}/${path}`),
-        ),
+      allow: [
+        "/",
+        "/api/public-images/",
+        "/api/product-images/",
+        "/api/work-media/",
       ],
+      disallow: ["/auth/", "/api/"],
     },
     sitemap: `${siteOrigin()}/sitemap.xml`,
   };

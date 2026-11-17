@@ -16,6 +16,8 @@ import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
 import { ProductGallery } from "@/features/products/gallery";
 import { ProfileShare } from "@/features/profiles/share";
+import { profileStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -103,6 +105,19 @@ export default async function PublicProfile({ params }: Props) {
       data-palette={paletteForColor(profile.theme_color).id}
       className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
     >
+      <JsonLd
+        data={profileStructuredData(siteOrigin(), locale, {
+          slug: profile.slug,
+          display_name: profile.display_name,
+          description: profile.description,
+          category,
+          serviceCountry: profile.service_country,
+          image:
+            profile.cover_asset_id || profile.avatar_asset_id
+              ? `${siteOrigin()}${publicImagePath((profile.cover_asset_id || profile.avatar_asset_id)!)}`
+              : undefined,
+        })}
+      />
       <Link
         href={`/${locale}?view=catalog#catalog`}
         className="text-sm underline underline-offset-4"

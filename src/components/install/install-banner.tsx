@@ -46,23 +46,33 @@ const copy = {
   },
 };
 
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
+
 export function InstallBanner({ locale }: { locale: Locale }) {
   const platform = useSyncExternalStore(
     subscribeToInstall,
     getInstallSnapshot,
     getServerInstallSnapshot,
   );
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
   const [expanded, setExpanded] = useState(false);
   const [pending, setPending] = useState(false);
   const id = useId();
   const t = copy[locale];
-  if (!platform) return null;
+  if (hydrated && !platform) return null;
 
   return (
     <section
       className={styles.banner}
       aria-labelledby={`${id}-title`}
       data-install-banner
+      data-nosnippet=""
     >
       <div className={styles.summary}>
         <span className={styles.icon} aria-hidden="true">
@@ -123,7 +133,7 @@ export function InstallBanner({ locale }: { locale: Locale }) {
       >
         <h3>{t.how}</h3>
         <ol>
-          {t[platform].map((step) => (
+          {t[platform ?? "ios"].map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>

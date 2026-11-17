@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 import { NeighborhoodArt } from "@/components/layout/neighborhood-art";
 import { authenticated } from "@/features/auth/authenticated";
 import { authMessages } from "@/features/auth/messages";
+import { publicMetadata } from "@/features/seo/metadata";
+import { websiteStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -32,15 +35,15 @@ export async function generateMetadata({
       filters.data.page > 1,
     );
   return {
-    title:
+    ...publicMetadata(
+      siteOrigin(),
+      locale,
+      "",
       locale === "ru"
         ? "Mesto — специалисты и услуги в Израиле"
         : "Mesto — אנשי מקצוע ושירותים בישראל",
-    description: dictionaries[locale].description,
-    alternates: {
-      canonical: `${siteOrigin()}/${locale}`,
-      languages: { ru: `${siteOrigin()}/ru`, he: `${siteOrigin()}/he` },
-    },
+      dictionaries[locale].description,
+    ),
     robots: { index: !filtered, follow: true },
   };
 }
@@ -53,6 +56,14 @@ export default async function Home({ params, searchParams }: Props) {
   const signedIn = await authenticated();
   return (
     <>
+      <JsonLd
+        data={websiteStructuredData(
+          siteOrigin(),
+          locale,
+          t.catalog,
+          t.description,
+        )}
+      />
       <section className="hero-panel home-intro">
         <div className="intro-copy">
           <h1 className="intro-title">{signedIn ? t.accountTitle : t.title}</h1>

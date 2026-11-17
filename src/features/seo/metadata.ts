@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import type { Locale } from "../../i18n/config";
+
+export function localizedAlternates(origin: string, locale: Locale, path = "") {
+  return {
+    canonical: `${origin}/${locale}${path}`,
+    languages: {
+      ru: `${origin}/ru${path}`,
+      he: `${origin}/he${path}`,
+      "x-default": `${origin}/ru${path}`,
+    },
+  };
+}
+
+export function publicMetadata(
+  origin: string,
+  locale: Locale,
+  path: string,
+  title: string,
+  description: string,
+): Metadata {
+  return {
+    title,
+    description,
+    alternates: localizedAlternates(origin, locale, path),
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `${origin}/${locale}${path}`,
+      siteName: "Mesto",
+      locale: locale === "he" ? "he_IL" : "ru_RU",
+      alternateLocale: [locale === "he" ? "ru_RU" : "he_IL"],
+      images: [
+        {
+          url: `${origin}/og-default.png`,
+          width: 1200,
+          height: 630,
+          alt: "Mesto",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`${origin}/og-default.png`],
+    },
+  };
+}

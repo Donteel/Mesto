@@ -11,6 +11,7 @@ import { ThemeScript } from "@/components/layout/theme-script";
 import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
+import { siteOrigin } from "@/lib/site";
 import "../globals.css";
 import "../interface.css";
 
@@ -21,11 +22,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
   title: "Mesto",
   description: "Специалисты в Израиле · אנשי מקצוע בישראל",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Mesto", statusBarStyle: "default" },
   icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [
       {
         url: "/icons/apple-touch-icon.png",
