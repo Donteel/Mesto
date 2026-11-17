@@ -53,4 +53,4 @@ All tasks complete. Verification and limitations: docs/administration.md.
 Independent review found two issues; both fixed and checked in the browser.
 Production build passed after clearing a generated validator for the moved route
 in the isolated candidate. Project configuration was restored before the successful build.
-No production deployment, role assignment or real user data changes.
+Initial implementation did not deploy. The user subsequently authorized release cf91116; see docs/administration.md for production checks and rollback. Only disposable test roles were assigned; no real user content changed.
