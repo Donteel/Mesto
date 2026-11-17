@@ -22,26 +22,19 @@ function restoreTheme() {
     // Keep a manual choice in memory when storage is blocked.
   }
   document.documentElement.dataset.theme =
-    selected === "light" || selected === "dark"
-      ? selected
-      : window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+    selected === "light" || selected === "dark" ? selected : "light";
   syncFavicon();
 }
 function subscribe(notify: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
   const sync = () => {
     restoreTheme();
     notify();
   };
   window.addEventListener("storage", sync);
   window.addEventListener("mesto-theme", notify);
-  media.addEventListener("change", sync);
   return () => {
     window.removeEventListener("storage", sync);
     window.removeEventListener("mesto-theme", notify);
-    media.removeEventListener("change", sync);
   };
 }
 export function ThemeSync() {

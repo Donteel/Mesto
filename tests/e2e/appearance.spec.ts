@@ -2,12 +2,12 @@ import { openHeaderMenu } from "./header-helpers";
 import { test, expect } from "@playwright/test";
 const ids = ["sky", "tea", "lavender", "autumn", "graphite", "cream"];
 const names = [
-  "Голубой",
-  "Зелёный чай",
-  "Лавандовый",
-  "Красная осень",
-  "Чёрный графит",
-  "Кремовый",
+  "Небесный",
+  "Шалфей",
+  "Лаванда",
+  "Терракота",
+  "Графит",
+  "Песочный",
 ];
 function contrast(a: string, b: string) {
   const luminance = (hex: string) => {
@@ -24,6 +24,62 @@ function contrast(a: string, b: string) {
   const values = [luminance(a), luminance(b)].sort((x, y) => x - y);
   return (values[1] + 0.05) / (values[0] + 0.05);
 }
+
+test("visitors without a manual choice get light sage regardless of system theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/ru");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  expect(
+    await page.evaluate(() => localStorage.getItem("mesto-theme")),
+  ).toBeNull();
+  await openHeaderMenu(page);
+  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await openHeaderMenu(page);
+  await page
+    .getByRole("button", { name: "מעבר למצב כהה", exact: true })
+    .click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("blocked storage uses the site standard and preserves a manual choice during navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("blocked");
+      },
+    });
+  });
+  await page.goto("/ru");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  await openHeaderMenu(page);
+  await page
+    .getByRole("button", { name: "Включить тёмную тему", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Графит", exact: true }).click();
+  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-palette",
+    "graphite",
+  );
+});
 test("six site palettes have readable light/dark surfaces and survive reload and language changes", async ({
   page,
 }) => {

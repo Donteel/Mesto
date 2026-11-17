@@ -63,7 +63,14 @@ export async function Catalog({
       </div>
     );
   }
-  const { profiles, count, cities, categories, categoryLabels } = result;
+  const {
+    profiles,
+    count,
+    cities,
+    categories,
+    categoryLabels,
+    recommendations,
+  } = result;
   const invalid =
     !parsed.success ||
     Boolean(
@@ -76,6 +83,10 @@ export async function Catalog({
     );
   const name = (row: { name_ru: string; name_he: string }) =>
     locale === "ru" ? row.name_ru : row.name_he;
+  const selectedCity = cities.find((row) => row.code === filters.city);
+  const displayedProfiles = profiles.length
+    ? profiles
+    : (recommendations?.profiles ?? []);
   const inputClass =
     "mt-2 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base";
   return (
@@ -162,9 +173,61 @@ export async function Catalog({
           >
             {t.count}: {count}
           </p>
-          {profiles.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {profiles.map((profile) => {
+          {!profiles.length && (
+            <div className="catalog-empty">
+              <h3 className="text-xl font-semibold">
+                {count === 0 && selectedCity
+                  ? t.cityEmpty.replace("{city}", name(selectedCity))
+                  : t.empty}
+              </h3>
+              {!recommendations && (
+                <p className="mt-3 max-w-xl text-foreground/80">
+                  {t.emptyHint}
+                </p>
+              )}
+            </div>
+          )}
+          {recommendations && (
+            <div className="space-y-3 border-t border-border pt-6">
+              <h3
+                id="catalog-recommendations-title"
+                className="text-xl font-semibold"
+              >
+                {t.recommendations.replace(
+                  "{region}",
+                  locationMessages[locale][recommendations.region],
+                )}
+              </h3>
+              <p className="max-w-2xl text-sm text-foreground/80">
+                {recommendations.unavailable
+                  ? t.recommendationsUnavailable
+                  : t.recommendationsHint}
+              </p>
+              {!recommendations.unavailable && (
+                <p className="text-sm text-foreground/70">
+                  {t.count}: {recommendations.count}
+                </p>
+              )}
+              <Link
+                href={catalogHref(locale, {
+                  ...filters,
+                  city: `zone-${recommendations.region}`,
+                  page: 1,
+                })}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                {t.allRegional}
+              </Link>
+            </div>
+          )}
+          {displayedProfiles.length > 0 && (
+            <div
+              aria-labelledby={
+                recommendations ? "catalog-recommendations-title" : undefined
+              }
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            >
+              {displayedProfiles.map((profile) => {
                 const category = categoryLabels.find(
                   (row) => row.code === profile.category_code,
                 );
@@ -238,11 +301,6 @@ export async function Catalog({
                   </article>
                 );
               })}
-            </div>
-          ) : (
-            <div className="catalog-empty">
-              <h3 className="text-xl font-semibold">{t.empty}</h3>
-              <p className="mt-3 max-w-xl text-foreground/80">{t.emptyHint}</p>
             </div>
           )}
           {(count > PAGE_SIZE || filters.page > 1) && (

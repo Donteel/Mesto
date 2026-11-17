@@ -58,7 +58,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (id) expect((await service.auth.admin.deleteUser(id)).error).toBeNull();
 });
-test("system preference, manual switch, reload, language and RTL preserve theme", async ({
+test("site default, manual switch, reload, language and RTL preserve theme", async ({
   page,
 }) => {
   const hydration: string[] = [];
@@ -68,11 +68,17 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
   });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await openHeaderMenu(page);
+  await page
+    .getByRole("button", { name: "Включить тёмную тему", exact: true })
+    .click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(233, 241, 227)");
+  await expect(page.locator("body")).toHaveCSS("color", "rgb(233, 240, 231)");
   await expect(page.locator(".catalog-filter")).toHaveCSS(
     "background-color",
-    "rgb(32, 48, 38)",
+    "rgb(36, 49, 41)",
   );
   await page.screenshot({
     path: test.info().outputPath("dark-catalog.png"),
@@ -103,7 +109,7 @@ test("system preference, manual switch, reload, language and RTL preserve theme"
   await page.goto(`/he/p/${slug}`);
   await expect(page.locator("article .surface-card").first()).toHaveCSS(
     "background-color",
-    "rgb(58, 40, 33)",
+    "rgb(58, 45, 37)",
   );
   await expect(page.locator("article[data-palette]")).toHaveAttribute(
     "data-palette",
@@ -125,6 +131,11 @@ test("dark account, editor and messages retain readable surfaces and preference"
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru/login");
+  await openHeaderMenu(page);
+  await page
+    .getByRole("button", { name: "Включить тёмную тему", exact: true })
+    .click();
+  await page.keyboard.press("Escape");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
@@ -132,7 +143,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("article.surface-card")).toHaveCSS(
     "background-color",
-    "rgb(58, 40, 33)",
+    "rgb(58, 45, 37)",
   );
   expect(
     await textContrast(page.locator("article.surface-card")),
@@ -142,11 +153,11 @@ test("dark account, editor and messages retain readable surfaces and preference"
     .click();
   await expect(page.locator("#displayName")).toHaveCSS(
     "background-color",
-    "rgb(32, 48, 38)",
+    "rgb(36, 49, 41)",
   );
   await expect(page.locator("#description")).toHaveCSS(
     "color",
-    "rgb(233, 241, 227)",
+    "rgb(233, 240, 231)",
   );
   await page
     .locator("#working-hours")
@@ -160,7 +171,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
   ).toBeVisible();
   await expect(page.locator(".surface-card").last()).toHaveCSS(
     "background-color",
-    "rgb(32, 48, 38)",
+    "rgb(36, 49, 41)",
   );
   await openHeaderMenu(page);
   await page
@@ -265,7 +276,7 @@ test("profile editor order, reverted edits and saved palette publication", async
     .toBe("#7C3AED");
   await page.goto("/ru/p/" + slug);
   await openHeaderMenu(page);
-  await page.getByRole("button", { name: "Кремовый", exact: true }).click();
+  await page.getByRole("button", { name: "Песочный", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("article[data-palette]")).toHaveAttribute(
     "data-palette",
@@ -277,7 +288,7 @@ test("profile editor order, reverted edits and saved palette publication", async
     .click();
   await expect(page.locator("article .surface-card").first()).toHaveCSS(
     "background-color",
-    "rgb(46, 36, 61)",
+    "rgb(48, 41, 56)",
   );
   await page.screenshot({
     path: test.info().outputPath("profile-lavender-dark.png"),

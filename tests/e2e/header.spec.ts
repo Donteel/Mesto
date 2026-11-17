@@ -99,9 +99,7 @@ test("menu preserves search and city across language changes and appearance rema
 }) => {
   await page.goto("/ru?view=catalog&city=il-7700&q=repair");
   await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Чёрный графит", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Графит", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Меню", exact: true }),
   ).toBeVisible();
