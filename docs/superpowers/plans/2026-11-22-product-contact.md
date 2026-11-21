@@ -38,3 +38,7 @@ Interfaces: product query UUID; product attachment type from Task 1.
 - Local Supabase and Docker are unavailable; real-service browser e2e was not run. Updated products.spec.ts covers dialog/mobile checks for the local integration environment.
 - Independent review found authDestination dropping product-bearing return URLs and router navigation resetting drafts on removal. Both fixed and verified by RED→GREEN checks. Popup background regression without a palette was also reproduced and fixed.
 - Deployment requires applying 20261122000100_chat_product_attachments.sql; no remote migration or deployment performed.
+
+## Production release
+
+User authorized server deployment and old-container cleanup. Release 0aaf727 published to https://mesto-dev.com after backup, atomic migration and actual candidate/live browser verification. Full suite now 184/184: outdated home-session assertion updated for the pre-existing intentional removal of the redundant catalog button. Temporary production fixtures cleaned; original data counts unchanged. Supersedes the earlier local-service limitations above for the tested product flow. Rollback release 94c5b9e retained; older bc37e24 container/image/network removed. See docs/deployment.md for evidence and rollback.
