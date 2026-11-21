@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       customer_name: data.data.name,
       message_body: data.data.text,
       request_nonce: data.data.nonce,
+      ...(data.data.productId ? { target_product: data.data.productId } : {}),
     });
     return result.error
       ? chatFailure(result.error.code)

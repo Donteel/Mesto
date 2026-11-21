@@ -47,6 +47,7 @@ test.beforeAll(async () => {
       description: "Test catalog",
       category_code: "photography",
       service_country: true,
+      phone: "+972500000000",
       whatsapp: "+972500000000",
     })
     .select("id")
@@ -136,11 +137,28 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     const publicPage = await visitor.newPage();
     await publicPage.goto(`/he/p/${slug}`);
     await expect(publicPage.locator("#products")).toContainText("Test product");
+    await expect(publicPage.locator("[data-product-description]")).toBeHidden();
+    await publicPage
+      .getByRole("button", { name: "פתיחת המוצר: Test product" })
+      .click();
+    const dialog = publicPage.getByRole("dialog");
+    await expect(dialog).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(dialog).toContainText("Product description");
     await expect(
-      publicPage
-        .locator("#products")
-        .getByRole("link", { name: "בירור ב־WhatsApp" }),
-    ).toHaveAttribute("href", /wa\.me\/972500000000\?text=/);
+      dialog.getByRole("link", { name: "שליחת הודעה" }),
+    ).toHaveAttribute(
+      "href",
+      `/he/messages/new?profile=${slug}&product=${row.data!.id}`,
+    );
+    await expect(dialog.getByRole("link", { name: "התקשרו" })).toHaveAttribute(
+      "href",
+      "tel:+972500000000",
+    );
+    await publicPage.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(
+      publicPage.getByRole("button", { name: "פתיחת המוצר: Test product" }),
+    ).toBeFocused();
     await editor
       .getByRole("button", { name: "Изменить товар", exact: true })
       .click();

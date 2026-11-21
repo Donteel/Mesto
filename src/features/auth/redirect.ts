@@ -9,14 +9,15 @@ export function authDestination(value: string | null, locale: Locale) {
     `/${locale}/reset-password`,
     `/${locale}/messages`,
   ];
+  const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   const chat =
     value &&
     value.length <= 160 &&
-    (new RegExp(
-      `^/${locale}/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`,
-    ).test(value) ||
+    (new RegExp(`^/${locale}/messages/${uuid}(\\?product=${uuid})?$`).test(
+      value,
+    ) ||
       new RegExp(
-        `^/${locale}/messages/new\\?profile=[a-z0-9]+(-[a-z0-9]+)*$`,
+        `^/${locale}/messages/new\\?profile=[a-z0-9]+(-[a-z0-9]+)*(&product=${uuid})?$`,
       ).test(value));
   return value && (allowed.includes(value) || chat) ? value : `/${locale}`;
 }

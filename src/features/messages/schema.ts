@@ -20,6 +20,7 @@ export const startMessageSchema = z
       ),
     text: z.string().trim().min(1).max(2000),
     nonce: z.uuid(),
+    productId: z.uuid().optional(),
   })
   .strict();
 export const chatActionSchema = z.discriminatedUnion("intent", [
@@ -28,6 +29,7 @@ export const chatActionSchema = z.discriminatedUnion("intent", [
       intent: z.literal("send"),
       text: z.string().trim().min(1).max(2000),
       nonce: z.uuid(),
+      productId: z.uuid().optional(),
     })
     .strict(),
   z
@@ -51,6 +53,7 @@ export type ChatMessage = {
   text: string;
   mine: boolean;
   createdAt: string;
+  product?: import("@/features/products/schema").ProductAttachment | null;
 };
 export type ThreadSummary = {
   id: string;

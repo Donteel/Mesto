@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chatActionSchema } from "@/features/messages/schema";
+import { productAttachmentSchema } from "@/features/products/schema";
 import {
   chatUser,
   chatJson,
@@ -32,7 +33,7 @@ export async function GET(request: Request, { params }: Context) {
       return chatJson({ error: "invalid" }, 400);
     let select = client
       .from("chat_messages")
-      .select("id,body,sender_id,created_at")
+      .select("id,body,sender_id,created_at,product")
       .eq("thread_id", id)
       .order("id", { ascending: !!after })
       .limit(41);
@@ -47,6 +48,7 @@ export async function GET(request: Request, { params }: Context) {
         text: m.body,
         mine: m.sender_id === user.id,
         createdAt: m.created_at,
+        product: productAttachmentSchema.safeParse(m.product).data ?? null,
       }))
       .sort((a, b) => a.id - b.id);
     return chatJson({
@@ -77,6 +79,7 @@ export async function POST(request: Request, { params }: Context) {
             target_thread: id,
             message_body: action.text,
             request_nonce: action.nonce,
+            ...(action.productId ? { target_product: action.productId } : {}),
           })
         : action.intent === "read"
           ? await client.rpc("mark_chat_read", {

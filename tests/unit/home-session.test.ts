@@ -32,7 +32,7 @@ it.each(["ru", "he"])(
     expect(html).not.toContain(`href="/${locale}/register`);
     expect(html).not.toContain(`href="/${locale}/login"`);
     expect(html).not.toContain("intro-steps");
-    expect(html).toContain('href="#catalog"');
+    expect(html).toContain('id="catalog"');
   },
 );
 

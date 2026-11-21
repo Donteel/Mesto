@@ -225,6 +225,7 @@ export default async function PublicProfile({ params }: Props) {
             url={`${siteOrigin()}/${locale}/p/${profile.slug}`}
           />
           <ProductGallery
+            palette={paletteForColor(profile.theme_color).id}
             items={profile.products}
             locale={locale}
             contact={{

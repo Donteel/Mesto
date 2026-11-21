@@ -67,6 +67,18 @@ try {
     console.log("Reference seed replay: PASS");
   }
 
+  const attachmentSql = await read("tests/database/chat-products.sql");
+  const attachmentResults = integration
+    ? await db.query(attachmentSql)
+    : await db.exec(attachmentSql);
+  const attachmentSummary = attachmentResults.find(
+    (r) => r.rows?.[0]?.attachments_passed !== undefined,
+  );
+  if (!attachmentSummary || attachmentSummary.rows[0].attachments_passed < 14)
+    throw new Error("Attachment checks incomplete");
+  console.log(
+    `${attachmentSummary.rows[0].attachments_passed} product attachment assertions: PASS`,
+  );
   const categorySql = await read("tests/database/categories-security.sql");
   const categoryResults = integration
     ? await db.query(categorySql)

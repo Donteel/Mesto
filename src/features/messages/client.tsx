@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { chatMessages } from "./messages";
 import type { ChatMessage, ChatThread, ThreadSummary } from "./schema";
+import type { ProductAttachment } from "@/features/products/schema";
+import { AttachedProduct } from "@/features/products/attachment";
+import { productMessages } from "@/features/products/messages";
 
 async function jsonFetch(url: string, body?: unknown, signal?: AbortSignal) {
   const response = await fetch(url, {
@@ -123,14 +126,17 @@ export function NewMessage({
   locale,
   slug,
   nonce: initialNonce,
+  product,
 }: {
   locale: Locale;
   slug: string;
   nonce: string;
+  product?: ProductAttachment | null;
 }) {
   const t = chatMessages[locale];
   const router = useRouter();
   const [nonce] = useState(initialNonce);
+  const [attachment, setAttachment] = useState(product ?? null);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
@@ -151,6 +157,7 @@ export function NewMessage({
             name,
             text,
             nonce,
+            ...(attachment ? { productId: attachment.id } : {}),
           });
           announce();
           router.push(`/${locale}/messages/${data.id}`);
@@ -181,6 +188,19 @@ export function NewMessage({
         />
       </div>
       <p className="text-sm text-foreground/70">{t.nameHint}</p>
+      {attachment && (
+        <div className="space-y-2">
+          <AttachedProduct product={attachment} locale={locale} />
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setAttachment(null)}
+            className="min-h-11 text-sm text-foreground/70 underline"
+          >
+            {productMessages[locale].removeAttachment}
+          </button>
+        </div>
+      )}
       <div>
         <label htmlFor="chat-new-message" className="block font-medium">
           {t.text}
@@ -341,12 +361,15 @@ export function ChatRoom({
   locale,
   initial,
   nonce: initialNonce,
+  product,
 }: {
   locale: Locale;
   initial: ChatThread;
   nonce: string;
+  product?: ProductAttachment | null;
 }) {
   const t = chatMessages[locale];
+  const [attachment, setAttachment] = useState(product ?? null);
   const [thread, setThread] = useState(initial);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -544,6 +567,11 @@ export function ChatRoom({
             >
               {message.text}
             </p>
+            {message.product && (
+              <div className="mt-3">
+                <AttachedProduct product={message.product} locale={locale} />
+              </div>
+            )}
             <time
               dateTime={message.createdAt}
               className="mt-2 block text-xs text-foreground/70"
@@ -583,8 +611,16 @@ export function ChatRoom({
                 intent: "send",
                 text: body,
                 nonce,
+                ...(attachment ? { productId: attachment.id } : {}),
               });
               setText("");
+              setAttachment(null);
+              if (attachment)
+                window.history.replaceState(
+                  null,
+                  "",
+                  `/${locale}/messages/${thread.id}`,
+                );
               setNonce(crypto.randomUUID());
               if (data.id)
                 setMessages((old) =>
@@ -597,6 +633,7 @@ export function ChatRoom({
                           text: body.trim(),
                           mine: true,
                           createdAt: new Date().toISOString(),
+                          product: attachment,
                         },
                       ].sort((a, b) => a.id - b.id),
                 );
@@ -611,6 +648,26 @@ export function ChatRoom({
             }
           }}
         >
+          {attachment && (
+            <div className="space-y-2">
+              <AttachedProduct product={attachment} locale={locale} />
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  setAttachment(null);
+                  window.history.replaceState(
+                    null,
+                    "",
+                    `/${locale}/messages/${thread.id}`,
+                  );
+                }}
+                className="min-h-11 text-sm text-foreground/70 underline"
+              >
+                {productMessages[locale].removeAttachment}
+              </button>
+            </div>
+          )}
           <div>
             <label htmlFor="chat-message" className="block font-medium">
               {t.text}

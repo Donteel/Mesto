@@ -41,8 +41,8 @@ it("renders a product with escaped text, exact price and seller contact", () => 
   expect(html).toContain("123,45");
   expect(html).toContain("Coffee &amp; &lt;script&gt;");
   expect(html).not.toContain("<script>");
-  expect(html).toContain("https://wa.me/972500000000?text=");
-  expect(html).toContain("tel:+972500000000");
+  expect(html).toContain('aria-haspopup="dialog"');
+  expect(html).not.toContain("https://wa.me/");
 });
 it("provides localized message contact when WhatsApp is not configured", () => {
   const html = renderToStaticMarkup(
@@ -52,6 +52,6 @@ it("provides localized message contact when WhatsApp is not configured", () => {
       contact: { slug: "seller", phone: null, whatsapp: null },
     }),
   );
-  expect(html).toContain("/he/messages/new?profile=seller");
+  expect(html).toContain('aria-haspopup="dialog"');
   expect(html).toContain("מוצרים");
 });

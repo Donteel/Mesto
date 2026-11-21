@@ -28,3 +28,11 @@ export type ProductItem = {
   position: number;
 };
 export const productImagePath = (id: string) => `/api/product-images/${id}`;
+export const productAttachmentSchema = z.object({
+  id: z.uuid(),
+  asset_id: z.uuid(),
+  name: z.string().min(1).max(120),
+  price_agorot: z.number().int().min(0).max(99999999),
+  profile_slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+});
+export type ProductAttachment = z.infer<typeof productAttachmentSchema>;

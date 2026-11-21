@@ -145,6 +145,7 @@ export type Database = {
       };
       chat_messages: {
         Row: {
+          product: Json | null;
           body: string;
           created_at: string;
           id: number;
@@ -154,6 +155,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          product?: Json | null;
           body: string;
           created_at?: string;
           id?: never;
@@ -162,6 +164,7 @@ export type Database = {
           thread_id: string;
         };
         Update: {
+          product?: Json | null;
           body?: string;
           created_at?: string;
           id?: never;
@@ -991,6 +994,7 @@ export type Database = {
       };
       send_chat_message: {
         Args: {
+          target_product?: string;
           message_body: string;
           request_nonce: string;
           target_thread: string;
@@ -1003,6 +1007,7 @@ export type Database = {
       };
       start_chat: {
         Args: {
+          target_product?: string;
           customer_name: string;
           message_body: string;
           profile_slug: string;

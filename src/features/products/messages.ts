@@ -1,6 +1,13 @@
 export const productMessages = {
   ru: {
     title: "Товары",
+    open: "Открыть товар",
+    close: "Закрыть товар",
+    write: "Написать",
+    contactHint: "Выберите, как связаться с продавцом",
+    attached: "Прикреплённый товар",
+    removeAttachment: "Убрать товар из сообщения",
+    unavailablePhoto: "Фото недоступно",
     optional:
       "Каталог необязателен. Если товаров нет, этот раздел не виден клиентам.",
     add: "Добавить товар",
@@ -44,6 +51,13 @@ export const productMessages = {
   },
   he: {
     title: "מוצרים",
+    open: "פתיחת המוצר",
+    close: "סגירת המוצר",
+    write: "שליחת הודעה",
+    contactHint: "בחרו איך ליצור קשר עם המוכר",
+    attached: "המוצר המצורף",
+    removeAttachment: "הסרת המוצר מההודעה",
+    unavailablePhoto: "התמונה לא זמינה",
     optional: "הקטלוג אינו חובה. אם אין מוצרים, האזור הזה לא מוצג ללקוחות.",
     add: "הוספת מוצר",
     edit: "עריכת המוצר",

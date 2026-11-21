@@ -89,9 +89,6 @@ export default async function Home({ params, searchParams }: Props) {
                 {signedIn ? authMessages[locale].dashboard : t.createProfile}
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <a href="#catalog">{t.findSpecialist}</a>
-            </Button>
           </div>
           <div className="intro-meta">
             <span>{t.eyebrow}</span>
