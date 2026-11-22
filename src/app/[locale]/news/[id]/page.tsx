@@ -6,6 +6,7 @@ import { readPublishedNews } from "@/features/news/data";
 import { newsMessages } from "@/features/news/messages";
 import { newsIdSchema } from "@/features/news/schema";
 import { NewsDate } from "@/features/news/view";
+import { NewsArticle } from "@/features/news/article";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { summary } from "@/features/profiles/presentation";
@@ -56,11 +57,8 @@ export default async function NewsDetail({ params }: Props) {
         >
           {post.title || t.draft}
         </h1>
-        <div
-          dir="auto"
-          className="wrap-anywhere whitespace-pre-wrap text-lg leading-relaxed text-foreground/85"
-        >
-          {post.body}
+        <div dir={locale === "he" ? "rtl" : "ltr"}>
+          <NewsArticle document={post.document} body={post.body} />
         </div>
       </article>
     </div>

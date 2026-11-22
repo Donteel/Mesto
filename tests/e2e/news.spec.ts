@@ -110,6 +110,7 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
   await expect(
     page.getByLabel("Заголовок на русском", { exact: true }),
   ).toHaveValue(title);
+  await page.getByRole("tab", { name: "Иврит · עברית", exact: true }).click();
   await page
     .getByLabel("Заголовок на иврите", { exact: true })
     .fill("חדשות " + prefix);

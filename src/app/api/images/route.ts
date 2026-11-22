@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getServerEnv } from "@/lib/env";
+import { privateProfileImagePath } from "@/features/profiles/image-path";
+import { avatarCropSchema } from "@/features/profiles/avatar-crop";
 import {
   MAX_IMAGE_BYTES,
   processImage,
@@ -21,6 +23,7 @@ let uploadInProgress = false;
 const metadataSchema = z.object({
   kind: z.enum(["avatar", "cover"]),
   revision: z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  crop: avatarCropSchema.optional(),
 });
 const reply = (error: string, status: number) =>
   NextResponse.json(
@@ -49,14 +52,29 @@ export async function POST(request: Request) {
     const form = await readImageForm(request);
     if (
       [...form.keys()].some(
-        (key) => !["file", "kind", "revision"].includes(key),
+        (key) => !["file", "kind", "revision", "crop"].includes(key),
       ) ||
-      ["file", "kind", "revision"].some((key) => form.getAll(key).length !== 1)
+      ["file", "kind", "revision"].some(
+        (key) => form.getAll(key).length !== 1,
+      ) ||
+      form.getAll("crop").length > 1
     )
       return reply("invalidFile", 400);
+    let crop: unknown;
+    if (form.has("crop")) {
+      const raw = form.get("crop");
+      if (typeof raw !== "string" || raw.length > 300)
+        return reply("invalidFile", 400);
+      try {
+        crop = JSON.parse(raw);
+      } catch {
+        return reply("invalidFile", 400);
+      }
+    }
     const parsed = metadataSchema.safeParse({
       kind: form.get("kind"),
       revision: form.get("revision"),
+      crop,
     });
     const file = form.get("file");
     if (!parsed.success || !(file instanceof File))
@@ -77,6 +95,7 @@ export async function POST(request: Request) {
       Buffer.from(await file.arrayBuffer()),
       file.type,
       parsed.data.kind,
+      parsed.data.crop,
     );
     const assetId = randomUUID();
     const objectPath = `${assetId}.webp`;
@@ -123,13 +142,10 @@ export async function POST(request: Request) {
       );
     }
     await discardUnusedAsset(service, profile[column], profile.id);
-    const { data: signed } = await client.storage
-      .from("profile-images")
-      .createSignedUrl(objectPath, 300);
     revalidatePath("/ru/dashboard/profile");
     revalidatePath("/he/dashboard/profile");
     return NextResponse.json(
-      { revision: saved.data.revision, url: signed?.signedUrl ?? null },
+      { revision: saved.data.revision, url: privateProfileImagePath(assetId) },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {

@@ -228,6 +228,10 @@ test("images are processed, private and protected against malformed and stale re
     mimeType: "image/jpeg",
     buffer: image,
   });
+  await page
+    .getByRole("dialog", { name: "Настроить аватар" })
+    .getByRole("button", { name: "Сохранить аватар", exact: true })
+    .click();
   await expect(
     page.getByText("Изображение сохранено.", { exact: true }),
   ).toBeVisible();
@@ -264,9 +268,10 @@ test("images are processed, private and protected against malformed and stale re
       .error,
   ).toBeTruthy();
   const signedUrl = await page
-    .getByAltText("Аватар", { exact: true })
+    .locator('[data-profile-image-picker="avatar"] img')
     .getAttribute("src");
-  expect((await request.get(signedUrl!)).status()).toBe(200);
+  expect((await page.request.get(signedUrl!)).status()).toBe(200);
+  expect((await request.get(signedUrl!)).status()).toBe(404);
   const coverResponse = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/images") &&
@@ -277,6 +282,10 @@ test("images are processed, private and protected against malformed and stale re
     mimeType: "image/jpeg",
     buffer: image,
   });
+  await page
+    .getByRole("dialog", { name: "Настроить обложку" })
+    .getByRole("button", { name: "Сохранить обложку", exact: true })
+    .click();
   expect((await coverResponse).status()).toBe(200);
   profile = (
     await clientA.from("profiles").select("avatar_asset_id,revision").single()
@@ -381,6 +390,10 @@ test("images are processed, private and protected against malformed and stale re
     mimeType: "image/jpeg",
     buffer: image,
   });
+  await page
+    .getByRole("dialog", { name: "Настроить аватар" })
+    .getByRole("button", { name: "Сохранить аватар", exact: true })
+    .click();
   expect((await replacementResponse).status()).toBe(200);
   await expect(
     page.getByText("Изображение сохранено.", { exact: true }),

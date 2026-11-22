@@ -14,6 +14,9 @@ import { ProfileShare } from "./share";
 import { profileShareUrl } from "./sharing";
 import { ProductGallery } from "@/features/products/gallery";
 import type { ProductItem } from "@/features/products/schema";
+import { ProfileCompletionCard } from "./completion-card";
+import { needsProfileSetup } from "./onboarding";
+import { setupMessages } from "./setup-messages";
 
 export function ProfileHome({
   locale,
@@ -114,9 +117,19 @@ export function ProfileHome({
           {p.title}
         </h1>
         <Button asChild>
-          <Link href={edit}>{p.edit}</Link>
+          <Link href={edit}>
+            {needsProfileSetup(profile)
+              ? setupMessages[locale].continue
+              : p.edit}
+          </Link>
         </Button>
       </div>
+      <ProfileCompletionCard
+        locale={locale}
+        profile={profile}
+        products={products.length}
+        works={works.length}
+      />
       <ProfileShare
         locale={locale}
         name={profile.displayName}
@@ -286,18 +299,20 @@ export function ProfileHome({
             </div>
           )}
           <ProductGallery items={products} locale={locale} />
-          <Button asChild variant="outline" className="mt-6">
-            <Link href={`${edit}#profile-products`}>
-              {locale === "ru"
-                ? products.length
-                  ? "Изменить каталог товаров"
-                  : "Добавить товары (необязательно)"
-                : products.length
-                  ? "עריכת קטלוג המוצרים"
-                  : "הוספת מוצרים (לא חובה)"}
-            </Link>
-          </Button>
-          {works.length ? (
+          {products.length > 0 && (
+            <Button asChild variant="outline" className="mt-6">
+              <Link href={`${edit}#profile-products`}>
+                {locale === "ru"
+                  ? products.length
+                    ? "Изменить каталог товаров"
+                    : "Добавить товары (необязательно)"
+                  : products.length
+                    ? "עריכת קטלוג המוצרים"
+                    : "הוספת מוצרים (לא חובה)"}
+              </Link>
+            </Button>
+          )}
+          {works.length > 0 && (
             <WorkGallery
               items={works}
               palette={paletteForColor(profile.themeColor).id}
@@ -311,18 +326,6 @@ export function ProfileHome({
                 </Link>
               }
             />
-          ) : (
-            <section className="mt-9 border-t border-border pt-7">
-              <h2 className="text-2xl font-semibold">{t.works}</h2>
-              <div className="mt-5 rounded-2xl border border-dashed border-border bg-background/40 p-6 text-center">
-                <p className="text-sm leading-relaxed text-foreground/70">
-                  {t.emptyWorks}
-                </p>
-                <Button asChild variant="outline" className="mt-4">
-                  <Link href={`${edit}#profile-works`}>{t.addWorks}</Link>
-                </Button>
-              </div>
-            </section>
           )}
         </div>
       </article>

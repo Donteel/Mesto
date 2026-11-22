@@ -1,4 +1,4 @@
-import { switchSiteLanguage } from "./header-helpers";
+import { openHeaderMenu, switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
@@ -203,7 +203,17 @@ test("account opens the owner's latest profile and offers cover editing without 
   await expect(
     page.getByText("Private portfolio example", { exact: true }),
   ).toBeVisible();
-  const nav = page.getByRole("navigation", {
+  await expect(page.locator("main .account-sidebar")).toHaveCount(0);
+  await expect(
+    page.getByRole("main").getByText(emails[0], { exact: true }),
+  ).toHaveCount(0);
+  await openHeaderMenu(page);
+  const menu = page.getByRole("dialog", { name: "Меню", exact: true });
+  await expect(menu.getByText(emails[0], { exact: true })).toBeVisible();
+  await expect(
+    menu.getByRole("button", { name: "Выйти", exact: true }),
+  ).toBeVisible();
+  const nav = menu.getByRole("navigation", {
     name: "Разделы кабинета",
     exact: true,
   });
@@ -221,6 +231,7 @@ test("account opens the owner's latest profile and offers cover editing without 
       .locator("header")
       .getByRole("link", { name: "Сообщения", exact: true }),
   ).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("img", { name: "Обложка профиля", exact: true }),
   ).toBeVisible();
@@ -253,6 +264,10 @@ test("account opens the owner's latest profile and offers cover editing without 
     mimeType: "image/jpeg",
     buffer: replacement,
   });
+  await page
+    .getByRole("dialog", { name: "Настроить обложку" })
+    .getByRole("button", { name: "Сохранить обложку", exact: true })
+    .click();
   await expect(
     page.getByText("Изображение сохранено.", { exact: true }),
   ).toBeVisible();
@@ -263,6 +278,7 @@ test("account opens the owner's latest profile and offers cover editing without 
       .eq("id", profileId)
       .single()
   ).data!.cover_asset_id!;
+  await openHeaderMenu(page);
   await nav.getByRole("link", { name: "Мой профиль", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
   await expect(
@@ -277,14 +293,17 @@ test("account opens the owner's latest profile and offers cover editing without 
         .single()
     ).data?.cover_asset_id,
   ).toBeNull();
+  await openHeaderMenu(page);
   await nav.getByRole("link", { name: "Сообщения", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/messages$/);
   await expect(
     page.getByRole("heading", { name: "Сообщения", exact: true }),
   ).toBeVisible();
+  await openHeaderMenu(page);
   await expect(
     nav.getByRole("link", { name: "Сообщения", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("heading", { name: "My latest profile", exact: true }),
   ).toHaveCount(0);

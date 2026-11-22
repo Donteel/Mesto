@@ -5,11 +5,12 @@ import { requireAdmin } from "@/features/admin/access";
 import { isLocale, type Locale } from "@/i18n/config";
 import {
   newsIdSchema,
-  newsSchema,
+  newsDocumentFormSchema,
   newsRevisionSchema,
   newsManagementSchema,
   type NewsState,
 } from "./schema";
+import { cleanupNewsImages } from "./images.server";
 
 function failure(code?: string): NewsState {
   return {
@@ -41,7 +42,7 @@ export async function saveNews(
 ): Promise<NewsState> {
   if (!isLocale(locale)) return { error: "invalid" };
   const { client } = await requireAdmin(locale);
-  const parsed = newsSchema.safeParse(Object.fromEntries(form));
+  const parsed = newsDocumentFormSchema.safeParse(Object.fromEntries(form));
   if (
     !newsIdSchema.safeParse(id).success ||
     !newsRevisionSchema.safeParse(revision).success ||
@@ -57,13 +58,13 @@ export async function saveNews(
           : "invalid",
     };
   try {
-    const result = await client.rpc("admin_save_news_bilingual", {
+    const result = await client.rpc("admin_save_news_document", {
       target_news_id: id,
       expected_revision: revision,
       news_title_ru: parsed.data.titleRu,
-      news_body_ru: parsed.data.bodyRu,
+      news_document_ru: parsed.data.documentRu,
       news_title_he: parsed.data.titleHe,
-      news_body_he: parsed.data.bodyHe,
+      news_document_he: parsed.data.documentHe,
       publish_now: parsed.data.intent === "publish",
     });
     if (result.error) return failure(result.error.code);
@@ -103,6 +104,7 @@ export async function manageNews(
     return { error: "unavailable" };
   }
   invalidate(id);
+  await cleanupNewsImages();
   redirect(
     parsed.data.operation === "delete"
       ? `/${locale}/admin/news`

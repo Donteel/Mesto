@@ -7,6 +7,25 @@ import {
 } from "../../src/features/uploads/images";
 
 describe("safe image processing", () => {
+  it("preserves portrait news photos without cropping or enlargement", async () => {
+    for (const [width, height, expectedWidth, expectedHeight] of [
+      [1200, 2400, 800, 1600],
+      [240, 320, 240, 320],
+    ]) {
+      const bytes = await sharp({
+        create: { width, height, channels: 3, background: "red" },
+      })
+        .png()
+        .withMetadata()
+        .toBuffer();
+      const result = await processImage(bytes, "image/png", "news");
+      expect(result).toMatchObject({
+        width: expectedWidth,
+        height: expectedHeight,
+      });
+      expect((await sharp(result.bytes).metadata()).exif).toBeUndefined();
+    }
+  });
   it("orients, crops and re-encodes avatars without EXIF metadata", async () => {
     const jpeg = await sharp({
       create: { width: 800, height: 600, channels: 3, background: "red" },

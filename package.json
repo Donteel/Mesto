@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "test:auth": "playwright test --config playwright.auth.config.ts",
     "test:profiles": "playwright test --config playwright.profiles.config.ts",
+    "test:setup": "playwright test --config playwright.setup.config.ts",
     "test:publication": "playwright test --config playwright.publication.config.ts",
     "test:db": "node scripts/test-database.mjs",
     "test:db:supabase": "node scripts/test-database.mjs --supabase",
@@ -41,13 +42,18 @@
     "test:theme": "playwright test --config playwright.theme.config.ts",
     "test:visitor-city": "playwright test --config playwright.visitor-city.config.ts",
     "test:container": "node scripts/verify-container.mjs",
-    "test:news": "playwright test --config playwright.news.config.ts"
+    "test:news": "playwright test --config playwright.news.config.ts",
+    "news:cleanup": "node scripts/cleanup-news-images.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@radix-ui/react-slot": "1.5.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
+    "@tiptap/core": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "libheif-js": "1.23.5",

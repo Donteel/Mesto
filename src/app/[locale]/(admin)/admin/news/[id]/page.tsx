@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireAdmin } from "@/features/admin/access";
-import { readNewsDraft } from "@/features/news/data";
+import { readNewsDraft, readNewsAssets } from "@/features/news/data";
 import { NewsEditor } from "@/features/news/editor";
 import { newsMessages } from "@/features/news/messages";
 import { newsIdSchema } from "@/features/news/schema";
@@ -28,6 +28,7 @@ export default async function EditNews({
   if (!newsIdSchema.safeParse(id).success) notFound();
   const post = await readNewsDraft(client, id);
   if (!post) notFound();
+  const assets = await readNewsAssets(client, id);
   const t = newsMessages[locale];
   const query = await searchParams;
   const notice =
@@ -51,8 +52,9 @@ export default async function EditNews({
       </div>
       {notice && (
         <p
+          id="news-save-feedback"
           role="status"
-          className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm"
+          className="sticky top-3 z-20 rounded-xl border border-primary/30 bg-surface p-4 text-sm font-medium shadow-md"
         >
           {notice}
         </p>
@@ -66,6 +68,9 @@ export default async function EditNews({
         initialBodyRu={post.body}
         initialTitleHe={post.title_he}
         initialBodyHe={post.body_he}
+        initialDocumentRu={post.document_ru}
+        initialDocumentHe={post.document_he}
+        initialAssets={assets}
         published={Boolean(post.published_news)}
       />
     </section>

@@ -92,6 +92,9 @@ export type Database = {
       };
       news_posts: {
         Row: {
+          document_ru: Json | null;
+          document_he: Json | null;
+          is_placeholder: boolean;
           id: string;
           title: string;
           body: string;
@@ -102,6 +105,9 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          document_ru?: Json | null;
+          document_he?: Json | null;
+          is_placeholder?: boolean;
           id: string;
           title: string;
           body: string;
@@ -112,6 +118,9 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          document_ru?: Json | null;
+          document_he?: Json | null;
+          is_placeholder?: boolean;
           id?: string;
           title?: string;
           body?: string;
@@ -125,6 +134,8 @@ export type Database = {
       };
       published_news: {
         Row: {
+          document_ru: Json | null;
+          document_he: Json | null;
           id: string;
           title: string;
           body: string;
@@ -134,6 +145,8 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          document_ru?: Json | null;
+          document_he?: Json | null;
           id: string;
           title: string;
           body: string;
@@ -143,6 +156,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          document_ru?: Json | null;
+          document_he?: Json | null;
           id?: string;
           title?: string;
           body?: string;
@@ -160,6 +175,50 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      news_assets: {
+        Row: {
+          id: string;
+          news_id: string | null;
+          object_path: string;
+          status: string;
+          width: number | null;
+          height: number | null;
+          byte_size: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          news_id?: string | null;
+          object_path: string;
+          status?: string;
+          width?: number | null;
+          height?: number | null;
+          byte_size?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          news_id?: string | null;
+          status?: string;
+          width?: number | null;
+          height?: number | null;
+          byte_size?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "news_assets_news_id_fkey";
+            columns: ["news_id"];
+            isOneToOne: false;
+            referencedRelation: "news_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      news_asset_refs: {
+        Row: { news_id: string; asset_id: string; snapshot: boolean };
+        Insert: { news_id: string; asset_id: string; snapshot: boolean };
+        Update: { news_id?: string; asset_id?: string; snapshot?: boolean };
+        Relationships: [];
       };
       account_roles: {
         Row: {
@@ -549,6 +608,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          onboarding_step: number;
           avatar_asset_id: string | null;
           category_code: string | null;
           city_code: string | null;
@@ -574,6 +634,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          onboarding_step?: number;
           avatar_asset_id?: string | null;
           category_code?: string | null;
           city_code?: string | null;
@@ -598,6 +659,7 @@ export type Database = {
           works_revision?: number;
         };
         Update: {
+          onboarding_step?: number;
           avatar_asset_id?: string | null;
           category_code?: string | null;
           city_code?: string | null;
@@ -907,6 +969,39 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_save_news_document: {
+        Args: {
+          target_news_id: string;
+          expected_revision: number;
+          news_title_ru: string;
+          news_document_ru: Json;
+          news_title_he: string;
+          news_document_he: Json;
+          publish_now?: boolean;
+        };
+        Returns: number;
+      };
+      admin_begin_news_upload: {
+        Args: {
+          target_news_id: string;
+          expected_revision: number;
+          asset_id: string;
+        };
+        Returns: number;
+      };
+      admin_finish_news_upload: {
+        Args: {
+          asset_id: string;
+          image_width: number;
+          image_height: number;
+          image_bytes: number;
+        };
+        Returns: undefined;
+      };
+      claim_news_asset_cleanup: {
+        Args: Record<string, never>;
+        Returns: Database["public"]["Tables"]["news_assets"]["Row"][];
+      };
       chat_peer_avatars: {
         Args: { target_threads: string[] };
         Returns: { thread_id: string; asset_id: string | null }[];

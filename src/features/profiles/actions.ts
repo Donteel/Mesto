@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { draftSchema, type DraftState, type ProfileField } from "./schema";
-import { draftSlug } from "./onboarding";
+import { draftSlug, setupStepSchema } from "./onboarding";
 
 export async function saveDraft(
   locale: Locale,
@@ -13,6 +13,10 @@ export async function saveDraft(
 ): Promise<DraftState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
   const { client, user } = await requireUser(locale);
+  const step = form.has("onboardingStep")
+    ? setupStepSchema.safeParse(form.get("onboardingStep"))
+    : null;
+  if (step && !step.success) return { status: "error", error: "invalid" };
   let workingHours: unknown = null;
   try {
     const raw = form.get("workingHours");
@@ -48,6 +52,8 @@ export async function saveDraft(
     return { status: "error", error: "invalid", fields };
   }
   const input = parsed.data;
+  if (step && [...input.displayName].length < 2)
+    return { status: "error", error: "invalid", fields: { displayName: true } };
   try {
     const current = await client
       .from("profiles")
@@ -103,6 +109,7 @@ export async function saveDraft(
         };
     }
     const values = {
+      ...(step?.success ? { onboarding_step: step.data } : {}),
       slug: input.slug,
       display_name: input.displayName,
       description: input.description,

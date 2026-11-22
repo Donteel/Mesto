@@ -24,6 +24,8 @@ import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { profileRecoverySchema } from "./recovery-schema";
 import { profileCompletion } from "./onboarding";
+import { AvatarPicker } from "./avatar-picker";
+import type { AvatarCrop } from "./avatar-crop";
 
 type Fields = Pick<
   Draft,
@@ -175,15 +177,19 @@ export function ProfileEditor({
       </p>
     ) : null;
 
-  async function upload(kind: "avatar" | "cover", file?: File) {
-    if (!file) return;
+  async function upload(
+    kind: "avatar" | "cover",
+    file?: File,
+    crop?: AvatarCrop,
+  ) {
+    if (!file) return false;
     if (file.size > 5 * 1024 * 1024) {
       setImageMessage("tooLarge");
-      return;
+      return false;
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setImageMessage("invalidFile");
-      return;
+      return false;
     }
     setUploading(true);
     setImageMessage(null);
@@ -192,6 +198,7 @@ export function ProfileEditor({
       body.set("file", file);
       body.set("kind", kind);
       body.set("revision", String(revision));
+      if (crop) body.set("crop", JSON.stringify(crop));
       const response = await fetch("/api/images", { method: "POST", body });
       const data: { error?: string; revision?: number; url?: string | null } =
         await response.json();
@@ -199,14 +206,16 @@ export function ProfileEditor({
         setImageMessage(
           uploadCodes.find((code) => code === data.error) ?? "unavailable",
         );
-        return;
+        return false;
       }
       setRevision(data.revision);
       if (kind === "avatar") setAvatarUrl(data.url ?? null);
       else setCoverUrl(data.url ?? null);
       setImageMessage("imageSaved");
+      return true;
     } catch {
       setImageMessage("unavailable");
+      return false;
     } finally {
       setUploading(false);
     }
@@ -345,10 +354,10 @@ export function ProfileEditor({
                   <label htmlFor={`${kind}-file`} className="font-medium">
                     {t[kind]}
                   </label>
-                  <input
-                    id={`${kind}-file`}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                  <AvatarPicker
+                    kind={kind}
+                    currentUrl={kind === "avatar" ? avatarUrl : coverUrl}
+                    locale={locale}
                     disabled={
                       !ready ||
                       !revision ||
@@ -358,12 +367,15 @@ export function ProfileEditor({
                       productBusy ||
                       productDirty
                     }
-                    onChange={(event) => {
-                      void upload(kind, event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                    className="mt-2 block w-full text-sm file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 disabled:opacity-50"
-                    aria-describedby={`${kind}-hint image-hint`}
+                    busy={uploading}
+                    error={
+                      imageMessage && imageMessage !== "imageSaved"
+                        ? t[imageMessage]
+                        : null
+                    }
+                    describedBy={`${kind}-hint image-hint`}
+                    onSelect={() => setImageMessage(null)}
+                    onSave={(file, crop) => upload(kind, file, crop)}
                   />
                   <p
                     id={`${kind}-hint`}

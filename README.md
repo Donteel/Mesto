@@ -48,6 +48,7 @@ pnpm test:e2e
 pnpm exec playwright test header.spec.ts appearance.spec.ts interface.spec.ts
 pnpm test:auth
 pnpm test:profiles
+pnpm test:setup
 pnpm test:publication
 pnpm test:catalog
 pnpm test:catalog:db

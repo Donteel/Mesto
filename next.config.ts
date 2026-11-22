@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
         "/api/health",
         "/api/analytics",
         "/api/images",
+        "/api/news/:path*",
         "/api/messages/:path*",
         "/api/products",
         "/api/works",

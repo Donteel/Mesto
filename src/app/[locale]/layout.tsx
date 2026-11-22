@@ -3,10 +3,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { direction, isLocale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
-import {
-  HeaderAccountLinks,
-  HeaderMessagesLink,
-} from "@/components/layout/header-account-links";
+import { HeaderAccountLinks } from "@/components/layout/header-account-links";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
@@ -75,9 +73,9 @@ export default async function LocaleLayout({
                 <HeaderAccountLinks locale={locale} />
               </Suspense>
             }
-            messages={
+            accountMenu={
               <Suspense>
-                <HeaderMessagesLink locale={locale} />
+                <AccountMenu locale={locale} />
               </Suspense>
             }
           />

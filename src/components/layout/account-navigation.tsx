@@ -81,7 +81,7 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
   return (
     <nav
       aria-label={locale === "ru" ? "Разделы кабинета" : "ניווט באזור האישי"}
-      className="flex flex-wrap gap-2 lg:flex-col"
+      className="flex flex-col gap-2"
     >
       <Link
         href={`/${locale}/dashboard`}

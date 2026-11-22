@@ -98,11 +98,15 @@ try {
     mimeType: "image/png",
     buffer: bytes,
   });
+  await page
+    .getByRole("dialog", { name: "Настроить аватар" })
+    .getByRole("button", { name: "Сохранить аватар", exact: true })
+    .click();
   const upload = await uploadResponse;
   assert.equal(upload.status(), 200);
   const image = await upload.json();
-  assert.ok(image.url.startsWith(origin + "/supabase/storage/"));
-  assert.equal((await fetch(image.url)).status, 200);
+  assert.ok(image.url.startsWith("/api/profile-images/"));
+  assert.equal((await page.request.get(image.url)).status(), 200);
   await page.getByText("Изображение сохранено.", { exact: true }).waitFor();
   const area = page.getByRole("region", { name: "Мои работы", exact: true });
   await area
@@ -171,6 +175,10 @@ try {
   await page
     .locator("#cover-file")
     .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: cover });
+  await page
+    .getByRole("dialog", { name: "Настроить обложку" })
+    .getByRole("button", { name: "Сохранить обложку", exact: true })
+    .click();
   assert.equal((await coverResponse).status(), 200);
   await page.getByText("Изображение сохранено.", { exact: true }).waitFor();
   assert.equal(

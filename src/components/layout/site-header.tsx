@@ -6,8 +6,6 @@ import { Popover } from "@base-ui/react/popover";
 import type { Locale } from "@/i18n/config";
 import { ThemeSync } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
-import { SettingsLink } from "@/features/settings/link";
-import { settingsMessages } from "@/features/settings/messages";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -31,12 +29,12 @@ export function SiteHeader({
   locale,
   city,
   account,
-  messages,
+  accountMenu,
 }: {
   locale: Locale;
   city: ReactNode;
   account: ReactNode;
-  messages: ReactNode;
+  accountMenu: ReactNode;
 }) {
   const t = labels[locale];
   const [open, setOpen] = useState(false);
@@ -156,24 +154,7 @@ export function SiteHeader({
                         <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
                       </svg>
                     </Link>
-                    {messages}
-                    <SettingsLink
-                      locale={locale}
-                      className={styles.catalogLink}
-                    >
-                      <span>{settingsMessages[locale].title}</span>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                      >
-                        <path d="M4 7h16M4 17h16" />
-                        <circle cx="9" cy="7" r="3" fill="var(--surface)" />
-                        <circle cx="15" cy="17" r="3" fill="var(--surface)" />
-                      </svg>
-                    </SettingsLink>
+                    {accountMenu}
                   </nav>
                 </Popover.Popup>
               </Popover.Positioner>

@@ -67,6 +67,12 @@ try {
     console.log("Reference seed replay: PASS");
   }
 
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/profile-setup.sql"),
+  );
+  console.log(
+    "Profile setup defaults, progress, revisions, ownership and visibility: PASS",
+  );
   const emailResults = await db[integration ? "query" : "exec"](
     await read("tests/database/chat-email.sql"),
   );
@@ -182,6 +188,17 @@ try {
     throw new Error("News security checks incomplete");
   console.log(
     `${newsSummary.rows[0].news_passed} news security assertions: PASS`,
+  );
+  const editorResults = await db[integration ? "query" : "exec"](
+    await read("tests/database/news-editor.sql"),
+  );
+  const editorSummary = editorResults.find(
+    (r) => r.rows?.[0]?.news_editor_passed !== undefined,
+  );
+  if (!editorSummary || editorSummary.rows[0].news_editor_passed < 25)
+    throw new Error("News editor checks incomplete");
+  console.log(
+    `${editorSummary.rows[0].news_editor_passed} news editor assertions: PASS`,
   );
   const analyticsSql = await read("tests/database/analytics-security.sql");
   const analyticsResults = integration

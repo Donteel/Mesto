@@ -8,6 +8,9 @@ export function authDestination(value: string | null, locale: Locale) {
     `/${locale}/dashboard/profile`,
     `/${locale}/reset-password`,
     `/${locale}/messages`,
+    // Destination pages still requireAdmin; allowing a return URL grants no role.
+    `/${locale}/admin/news`,
+    `/${locale}/admin/news/new`,
   ];
   const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   const chat =

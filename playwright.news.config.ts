@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import base from "./playwright.config";
 export default defineConfig({
   ...base,
-  testMatch: "**/news.spec.ts",
+  testMatch: ["**/news.spec.ts", "**/news-editor.spec.ts"],
   testIgnore: [],
   fullyParallel: false,
   workers: 1,

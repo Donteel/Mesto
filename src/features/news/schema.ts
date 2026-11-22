@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseNewsDocument, newsDocumentText } from "./document";
 
 export const NEWS_PAGE_SIZE = 10;
 export const newsIdSchema = z.uuid();
@@ -34,3 +35,34 @@ export const newsManagementSchema = z.object({
 export type NewsState = {
   error?: "translations" | "invalid" | "conflict" | "missing" | "unavailable";
 };
+const serializedDocument = z
+  .string()
+  .max(250000)
+  .transform((value, ctx) => {
+    try {
+      return parseNewsDocument(value);
+    } catch {
+      ctx.addIssue({ code: "custom", message: "invalidDocument" });
+      return z.NEVER;
+    }
+  });
+export const newsDocumentFormSchema = z
+  .object({
+    titleRu: z.string().trim().max(180),
+    titleHe: z.string().trim().max(180),
+    documentRu: serializedDocument,
+    documentHe: serializedDocument,
+    intent: z.enum(["draft", "publish"]),
+  })
+  .superRefine((value, ctx) => {
+    const fields = [
+      value.titleRu,
+      newsDocumentText(value.documentRu),
+      value.titleHe,
+      newsDocumentText(value.documentHe),
+    ];
+    if (value.intent === "publish" && fields.some((text) => !text))
+      ctx.addIssue({ code: "custom", message: "translationsRequired" });
+    else if (fields.every((text) => !text))
+      ctx.addIssue({ code: "custom", message: "emptyDraft" });
+  });

@@ -47,6 +47,19 @@ describe("authentication validation", () => {
 });
 
 describe("callback destinations", () => {
+  it("preserves the explicit news administration destination without accepting role flags or other locales", () => {
+    for (const locale of ["ru", "he"] as const) {
+      for (const destination of [
+        `/${locale}/admin/news`,
+        `/${locale}/admin/news/new`,
+      ])
+        expect(authDestination(destination, locale)).toBe(destination);
+      expect(
+        authDestination(`/${locale}/admin/news/new?role=admin`, locale),
+      ).toBe(`/${locale}`);
+    }
+    expect(authDestination("/he/admin/news/new", "ru")).toBe("/ru");
+  });
   it.each([
     "https://evil.test",
     "//evil.test",
