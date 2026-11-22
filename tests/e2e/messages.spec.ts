@@ -169,7 +169,7 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
       .toBe(0);
     await expect(
       master
-        .getByRole("navigation", { name: "Разделы кабинета", exact: true })
+        .getByRole("complementary", { name: "Диалоги", exact: true })
         .getByLabel(/Непрочитанные сообщения/),
     ).toHaveCount(0, { timeout: 10_000 });
     await master
@@ -184,7 +184,7 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     expect((await customer.rpc("chat_unread_count")).data).toBe(1);
     await login(page, emails[1], `/ru/messages/${threadId}`);
     await page.setViewportSize({ width: 390, height: 844 });
-    await openHeaderMenu(page);
+    await page.getByLabel("Действия с диалогом", { exact: true }).click();
     await page.getByRole("link", { name: "עברית", exact: true }).click();
     await page.bringToFront();
     await expect(page.getByRole("log")).toContainText(
@@ -196,9 +196,11 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    await master.getByLabel("Действия с диалогом", { exact: true }).click();
     await master
       .getByRole("button", { name: "Заблокировать собеседника", exact: true })
       .click();
+    await master.getByLabel("Действия с диалогом", { exact: true }).click();
     await expect(
       master.getByRole("button", {
         name: "Разблокировать собеседника",
@@ -214,15 +216,21 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await expect(
       page.getByText("המשתתף הגביל את השיחה.", { exact: false }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(
+      page.getByRole("textbox", { name: "הודעה", exact: true }),
+    ).toHaveCount(0);
     await master
       .getByRole("button", { name: "Разблокировать собеседника", exact: true })
       .click();
     await page.bringToFront();
-    await expect(page.getByRole("textbox")).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole("textbox", { name: "הודעה", exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.getByLabel("פעולות בשיחה", { exact: true }).click();
     await page
       .getByRole("button", { name: "חסימת המשתתף", exact: true })
       .click();
+    await page.getByLabel("פעולות בשיחה", { exact: true }).click();
     await expect(
       page.getByRole("button", { name: "ביטול חסימת המשתתף", exact: true }),
     ).toBeVisible();

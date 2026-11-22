@@ -73,7 +73,7 @@ export async function readThread(
   const { data, error } = await client
     .from("chat_threads")
     .select(
-      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked",
+      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id",
     )
     .eq("id", id)
     .maybeSingle();
@@ -88,6 +88,9 @@ export async function readThread(
     blockedByMe: professional
       ? data.professional_blocked
       : data.customer_blocked,
+    otherReadId: professional
+      ? data.customer_read_id
+      : data.professional_read_id,
     blockedByOther: professional
       ? data.customer_blocked
       : data.professional_blocked,

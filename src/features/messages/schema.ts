@@ -47,6 +47,7 @@ export type ChatThread = {
   isProfessional: boolean;
   blockedByMe: boolean;
   blockedByOther: boolean;
+  otherReadId?: number;
 };
 export type ChatMessage = {
   id: number;

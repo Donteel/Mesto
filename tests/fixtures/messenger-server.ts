@@ -1,0 +1,222 @@
+import { createServer, type Server } from "node:http";
+import { createHmac } from "node:crypto";
+
+export const threadId = "b5000000-0000-4000-8000-000000000001";
+export const secondId = "b5000000-0000-4000-8000-000000000002";
+export const userId = "b6000000-0000-4000-8000-000000000001";
+const ownerId = "b6000000-0000-4000-8000-000000000002";
+const productId = "b7000000-0000-4000-8000-000000000001";
+const user = {
+  id: userId,
+  email: "messenger-fixture@example.test",
+  aud: "authenticated",
+  role: "authenticated",
+  app_metadata: {},
+  user_metadata: {},
+  created_at: "2026-01-01T00:00:00Z",
+};
+type Row = {
+  id: number;
+  body: string;
+  sender_id: string;
+  created_at: string;
+  product: null;
+};
+export const fixture = {
+  blocked: false,
+  older: false,
+  failSend: false,
+  failAfterCommit: false,
+  requests: [] as Record<string, unknown>[],
+  messages: [] as Row[],
+  reset() {
+    this.blocked = false;
+    this.older = false;
+    this.failSend = false;
+    this.failAfterCommit = false;
+    this.requests = [];
+    this.messages = [
+      {
+        id: 1,
+        body: "Здравствуйте, Анна! Можно записаться на завтра?",
+        sender_id: userId,
+        created_at: "2026-11-21T10:00:00Z",
+        product: null,
+      },
+      {
+        id: 2,
+        body: "Здравствуйте! Да, есть время в 14:00 и 16:30. Как вам удобнее?",
+        sender_id: ownerId,
+        created_at: "2026-11-21T10:02:00Z",
+        product: null,
+      },
+      {
+        id: 3,
+        body: "В 14:00 будет отлично, спасибо!",
+        sender_id: userId,
+        created_at: "2026-11-22T10:03:00Z",
+        product: null,
+      },
+      {
+        id: 4,
+        body: "Договорились. Буду вас ждать!",
+        sender_id: ownerId,
+        created_at: "2026-11-22T10:04:00Z",
+        product: null,
+      },
+    ];
+  },
+};
+
+export function fixtureCookie() {
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const encode = (data: unknown) =>
+    Buffer.from(JSON.stringify(data)).toString("base64url");
+  const payload = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, aud: "authenticated", role: "authenticated", exp: expires, iat: expires - 3600 })}`;
+  const token = `${payload}.${createHmac("sha256", "isolated-fixture-only").update(payload).digest("base64url")}`;
+  return {
+    name: "sb-127-auth-token",
+    value: `base64-${encode({ access_token: token, refresh_token: "fixture", expires_at: expires, expires_in: 3600, token_type: "bearer", user })}`,
+    url: "http://127.0.0.1:3105",
+  };
+}
+
+export async function startMessengerFixture(): Promise<Server> {
+  fixture.reset();
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url!, "http://127.0.0.1:54329");
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(Buffer.from(chunk));
+    const body = chunks.length
+      ? JSON.parse(Buffer.concat(chunks).toString())
+      : {};
+    let data: unknown = [];
+    let status = 200;
+    if (url.pathname === "/auth/v1/user") data = user;
+    else if (url.pathname.endsWith("/chat_threads")) {
+      const id = url.searchParams.get("id")?.replace("eq.", "");
+      // A new profile contact has no existing thread.
+      data = id
+        ? {
+            id,
+            customer_id: userId,
+            professional_id: ownerId,
+            customer_name: "Михаил",
+            professional_name: id === secondId ? "Давид Коэн" : "Анна Леви",
+            profile_slug: "anna-fixture",
+            customer_blocked: fixture.blocked,
+            professional_blocked: false,
+            customer_read_id: 4,
+            professional_read_id: 3,
+          }
+        : null;
+    } else if (url.pathname.endsWith("/chat_messages")) {
+      let rows = fixture.messages;
+      const cursor = url.searchParams.get("id");
+      if (cursor?.startsWith("gt."))
+        rows = rows.filter((row) => row.id > Number(cursor.slice(3)));
+      else if (cursor?.startsWith("lt."))
+        rows = Array.from({ length: 40 }, (_, i) => ({
+          id: -40 + i,
+          body: `Предыдущее сообщение ${i + 1}`,
+          sender_id: ownerId,
+          created_at: "2026-11-20T10:00:00Z",
+          product: null,
+        }));
+      else if (fixture.older)
+        rows = Array.from({ length: 45 }, (_, i) => ({
+          id: i + 1,
+          body: `Сообщение ${i + 1}: проверка длинной истории переписки`,
+          sender_id: i % 2 ? userId : ownerId,
+          created_at: "2026-11-22T10:00:00Z",
+          product: null,
+        }));
+      data = [...rows]
+        .sort((a, b) => (cursor?.startsWith("gt.") ? a.id - b.id : b.id - a.id))
+        .slice(0, 41);
+    } else if (url.pathname.endsWith("/rpc/list_chat_threads")) {
+      data =
+        body.page_number === 1
+          ? [
+              {
+                id: threadId,
+                label: "Анна Леви",
+                last_body: fixture.messages.at(-1)?.body,
+                updated_at: "2026-11-22T10:04:00Z",
+                unread_count: 2,
+                is_professional: false,
+                blocked_by_me: fixture.blocked,
+                blocked_by_other: false,
+              },
+              {
+                id: secondId,
+                label: "Давид Коэн",
+                last_body: "Спасибо за обращение. Пришлите размеры комнаты.",
+                updated_at: "2026-11-21T12:00:00Z",
+                unread_count: 0,
+                is_professional: false,
+                blocked_by_me: false,
+                blocked_by_other: false,
+              },
+            ]
+          : [];
+    } else if (url.pathname.endsWith("/rpc/chat_unread_count")) data = 2;
+    else if (url.pathname.endsWith("/rpc/send_chat_message")) {
+      const previous = fixture.requests.find(
+        (item) =>
+          item.request_nonce === body.request_nonce &&
+          typeof item.resultId === "number",
+      );
+      fixture.requests.push(body);
+      if (previous) data = previous.resultId;
+      else if (fixture.failSend) {
+        fixture.failSend = false;
+        status = 503;
+        data = { code: "XX000", message: "fixture unavailable" };
+      } else {
+        const id = (fixture.messages.at(-1)?.id ?? 0) + 1;
+        fixture.messages.push({
+          id,
+          body: body.message_body,
+          sender_id: userId,
+          created_at: new Date().toISOString(),
+          product: null,
+        });
+        body.resultId = id;
+        data = id;
+        if (fixture.failAfterCommit) {
+          fixture.failAfterCommit = false;
+          status = 503;
+          data = { code: "XX000", message: "Response lost after commit" };
+        }
+      }
+    } else if (url.pathname.endsWith("/rpc/set_chat_blocked")) {
+      fixture.blocked = body.blocked;
+      data = null;
+    } else if (url.pathname.endsWith("/rpc/mark_chat_read")) data = null;
+    else if (url.pathname.endsWith("/rpc/start_chat")) {
+      fixture.requests.push(body);
+      data = threadId;
+    } else if (url.pathname.endsWith("/published_profiles"))
+      data = { slug: "anna-fixture", display_name: "Анна Леви" };
+    else if (url.pathname.endsWith("/profiles")) data = null;
+    else if (url.pathname.endsWith("/published_products"))
+      data = {
+        id: productId,
+        asset_id: "b7000000-0000-4000-8000-000000000002",
+        name: "Керамическая ваза",
+        price_agorot: 18000,
+        profile_slug: "anna-fixture",
+      };
+    response.writeHead(status, {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    });
+    response.end(JSON.stringify(data));
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(54329, "127.0.0.1", resolve);
+  });
+  return server;
+}
