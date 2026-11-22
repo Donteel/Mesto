@@ -13,3 +13,4 @@
 !scripts/
 scripts/*
 !scripts/process-heic.mjs
+!scripts/chat-email-worker.mjs

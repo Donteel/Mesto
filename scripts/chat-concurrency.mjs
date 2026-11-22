@@ -111,6 +111,39 @@ export async function testConcurrentChat(connectionString) {
       10,
     );
     console.log("Concurrent chat retries and per-user send limits: PASS");
+    await admin.query(
+      "update auth.users set email_confirmed_at=now() where id=$1",
+      [owner],
+    );
+    await admin.query(
+      "update public.chat_email_notifications set due_at=now()-interval '1 second' where thread_id=$1",
+      [thread],
+    );
+    const claims = await Promise.all(
+      clients.map(async (client) => {
+        await client.query("begin");
+        try {
+          await client.query("set local role service_role");
+          const claimed = await client.query(
+            "select * from public.claim_chat_email()",
+          );
+          await client.query("commit");
+          return claimed.rows;
+        } catch (error) {
+          await client.query("rollback");
+          throw error;
+        }
+      }),
+    );
+    const jobs = claims.flat();
+    assert.equal(
+      jobs.length,
+      1,
+      "only one concurrent worker may claim the unread episode",
+    );
+    assert.equal(jobs[0].thread_id, thread);
+    assert.equal(jobs[0].recipient_email, slug + "-owner@mesto.test");
+    console.log("Concurrent chat email claims across 12 workers: PASS");
   } finally {
     await Promise.allSettled(clients.map((client) => client.end()));
     try {

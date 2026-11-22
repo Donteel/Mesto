@@ -9,6 +9,65 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      chat_email_notifications: {
+        Row: {
+          id: string;
+          thread_id: string;
+          first_message_id: number;
+          last_message_id: number;
+          due_at: string;
+          delivered_at: string | null;
+          closed_at: string | null;
+          first_attempt_at: string | null;
+          last_attempt_at: string | null;
+          attempts: number;
+          lease_token: string | null;
+          lease_until: string | null;
+          payload: Json | null;
+          provider_payload: Json | null;
+        };
+        Insert: {
+          id?: string;
+          thread_id: string;
+          first_message_id: number;
+          last_message_id: number;
+          due_at: string;
+          delivered_at?: string | null;
+          closed_at?: string | null;
+          first_attempt_at?: string | null;
+          last_attempt_at?: string | null;
+          attempts?: number;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          payload?: Json | null;
+          provider_payload?: Json | null;
+        };
+        Update: {
+          id?: string;
+          thread_id?: string;
+          first_message_id?: number;
+          last_message_id?: number;
+          due_at?: string;
+          delivered_at?: string | null;
+          closed_at?: string | null;
+          first_attempt_at?: string | null;
+          last_attempt_at?: string | null;
+          attempts?: number;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          payload?: Json | null;
+          provider_payload?: Json | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_email_notifications_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_threads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       analytics_daily: {
         Row: {
           day: string;
@@ -848,6 +907,30 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_chat_email: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          job_id: string;
+          claim_token: string;
+          thread_id: string;
+          recipient_email: string;
+          locale: string;
+          customer_name: string;
+          provider_payload: Json | null;
+        }[];
+      };
+      prepare_chat_email: {
+        Args: { job_id: string; claim_token: string; frozen_payload: Json };
+        Returns: Json;
+      };
+      chat_email_is_current: {
+        Args: { job_id: string; claim_token: string };
+        Returns: boolean;
+      };
+      finish_chat_email: {
+        Args: { job_id: string; claim_token: string; delivered: boolean };
+        Returns: undefined;
+      };
       record_browser_event: {
         Args: {
           action: string;

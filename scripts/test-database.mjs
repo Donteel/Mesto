@@ -67,6 +67,17 @@ try {
     console.log("Reference seed replay: PASS");
   }
 
+  const emailResults = await db[integration ? "query" : "exec"](
+    await read("tests/database/chat-email.sql"),
+  );
+  const emailSummary = emailResults.find(
+    (r) => r.rows?.[0]?.email_passed !== undefined,
+  );
+  if (!emailSummary || emailSummary.rows[0].email_passed < 30)
+    throw new Error("Chat email checks incomplete");
+  console.log(
+    `${emailSummary.rows[0].email_passed} chat email assertions: PASS`,
+  );
   const attachmentSql = await read("tests/database/chat-products.sql");
   const attachmentResults = integration
     ? await db.query(attachmentSql)

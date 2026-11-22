@@ -12,10 +12,31 @@ services:
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
       SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Set the server-only key}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CHAT_EMAIL_FROM: ${CHAT_EMAIL_FROM:-}
+      CHAT_EMAIL_CRON_SECRET: ${CHAT_EMAIL_CRON_SECRET:-}
     ports:
       - "127.0.0.1:${MESTO_PORT:-3000}:3000"
     init: true
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+  chat-email-worker:
+    profiles: [chat-email]
+    image: mesto:${MESTO_IMAGE_TAG:-local}
+    command: [node, scripts/chat-email-worker.mjs]
+    environment:
+      CHAT_EMAIL_CRON_SECRET: ${CHAT_EMAIL_CRON_SECRET:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      disable: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
