@@ -130,7 +130,6 @@
   display: grid;
   gap: 8px;
   padding-block: 16px;
-  border-bottom: 1px solid var(--border);
 }
 .menuNavigation :global(a) {
   display: flex;
@@ -154,44 +153,6 @@
 .catalogLink svg {
   width: 20px;
   height: 20px;
-}
-.settingsGroup {
-  margin-top: 20px;
-}
-.settingLabel {
-  font-size: 13px;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--foreground) 80%, var(--surface));
-}
-.language {
-  margin-top: 10px;
-}
-.language :global([role="group"]) {
-  display: flex;
-  width: 100%;
-  border: none;
-  background: var(--muted);
-  border-radius: 12px;
-}
-.language :global(a) {
-  min-height: 44px;
-  flex: 1;
-  border-radius: 9px;
-  font-size: 14px;
-}
-.preferenceRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.preferenceRow :global(button) {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--muted);
 }
 .brand:focus-visible,
 .menuTrigger:focus-visible,

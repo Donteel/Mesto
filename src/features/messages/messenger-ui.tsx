@@ -1,11 +1,41 @@
-import type { ReactNode } from "react";
+"use client";
+
+import Image from "next/image";
+import { useState, type ReactNode } from "react";
 import { chatInitials } from "./presentation";
 import styles from "./messenger.module.css";
 
-export function ChatAvatar({ label }: { label: string }) {
+function AvatarPicture({ assetId, label }: { assetId: string; label: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    chatInitials(label)
+  ) : (
+    <Image
+      src={`/api/public-images/${assetId}`}
+      alt=""
+      fill
+      sizes="48px"
+      unoptimized
+      className="object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+export function ChatAvatar({
+  label,
+  assetId,
+}: {
+  label: string;
+  assetId?: string | null;
+}) {
   return (
-    <span className={styles.avatar} aria-hidden="true">
-      {chatInitials(label)}
+    <span className={styles.avatar} aria-hidden="true" data-chat-avatar="">
+      {assetId ? (
+        <AvatarPicture key={assetId} assetId={assetId} label={label} />
+      ) : (
+        chatInitials(label)
+      )}
     </span>
   );
 }

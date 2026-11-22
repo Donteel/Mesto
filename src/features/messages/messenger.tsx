@@ -7,8 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { chatMessages } from "./messages";
 import { ThreadList } from "./thread-list";
 import { ChatIcon } from "./messenger-ui";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SettingsLink } from "@/features/settings/link";
 import styles from "./messenger.module.css";
 
 export function Messenger({
@@ -84,8 +83,7 @@ export function Messenger({
         </header>
         <ThreadList locale={locale} />
         <div className={styles.mobileSettings}>
-          <LanguageSwitcher locale={locale} />
-          <ThemeToggle locale={locale} />
+          <SettingsLink locale={locale} className={styles.settingsLink} />
         </div>
       </aside>
       <div className={styles.conversation}>{children}</div>

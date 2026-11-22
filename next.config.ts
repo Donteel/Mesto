@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
         [
           "dashboard",
           "messages",
+          "settings",
           "admin",
           "login",
           "register",

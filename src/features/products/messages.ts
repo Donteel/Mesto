@@ -8,6 +8,7 @@ export const productMessages = {
     attached: "Прикреплённый товар",
     removeAttachment: "Убрать товар из сообщения",
     unavailablePhoto: "Фото недоступно",
+    noDescription: "Описание не указано.",
     optional:
       "Каталог необязателен. Если товаров нет, этот раздел не виден клиентам.",
     add: "Добавить товар",
@@ -58,6 +59,7 @@ export const productMessages = {
     attached: "המוצר המצורף",
     removeAttachment: "הסרת המוצר מההודעה",
     unavailablePhoto: "התמונה לא זמינה",
+    noDescription: "לא נוסף תיאור.",
     optional: "הקטלוג אינו חובה. אם אין מוצרים, האזור הזה לא מוצג ללקוחות.",
     add: "הוספת מוצר",
     edit: "עריכת המוצר",

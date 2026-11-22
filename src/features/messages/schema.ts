@@ -48,6 +48,7 @@ export type ChatThread = {
   blockedByMe: boolean;
   blockedByOther: boolean;
   otherReadId?: number;
+  avatarAssetId?: string | null;
 };
 export type ChatMessage = {
   id: number;
@@ -65,4 +66,5 @@ export type ThreadSummary = {
   last_body: string | null;
   updated_at: string;
   unread_count: number;
+  avatar_asset_id?: string | null;
 };

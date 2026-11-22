@@ -63,7 +63,7 @@ export default async function Contact({
     );
   const profile = await publicClient()
     .from("published_profiles")
-    .select("slug,display_name")
+    .select("slug,display_name,avatar_asset_id")
     .eq("slug", slug.data)
     .maybeSingle();
   if (profile.error) throw new Error("Profile unavailable");
@@ -75,6 +75,7 @@ export default async function Contact({
       locale={locale}
       slug={slug.data}
       label={profile.data.display_name}
+      avatarAssetId={profile.data.avatar_asset_id}
       nonce={randomUUID()}
       product={product}
       userId={user.id}

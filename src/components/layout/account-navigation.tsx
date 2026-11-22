@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { profileMessages } from "@/features/profiles/messages";
 import { authMessages } from "@/features/auth/messages";
 import { MessagesLink } from "@/features/messages/client";
+import { SettingsLink } from "@/features/settings/link";
 
 export function AccountLinks({
   locale,
@@ -80,7 +81,7 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
   return (
     <nav
       aria-label={locale === "ru" ? "Разделы кабинета" : "ניווט באזור האישי"}
-      className="flex gap-2 lg:flex-col"
+      className="flex flex-wrap gap-2 lg:flex-col"
     >
       <Link
         href={`/${locale}/dashboard`}
@@ -103,6 +104,10 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
         {profileMessages[locale].title}
       </Link>
       <MessagesLink locale={locale} variant="account" />
+      <SettingsLink
+        locale={locale}
+        className="flex min-h-11 w-full items-center rounded-2xl px-4 py-3 text-sm font-medium text-foreground/75 hover:bg-primary/5"
+      />
     </nav>
   );
 }

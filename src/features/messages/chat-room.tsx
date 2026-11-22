@@ -15,8 +15,7 @@ import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { AttachedProduct } from "@/features/products/attachment";
 import type { ProductAttachment } from "@/features/products/schema";
 import { productMessages } from "@/features/products/messages";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SettingsLink } from "@/features/settings/link";
 import { chatMessages } from "./messages";
 import type { ChatMessage, ChatThread } from "./schema";
 import { announce, jsonFetch } from "./transport";
@@ -303,7 +302,7 @@ export function ChatRoom({
         >
           <ChatIcon name="back" />
         </Link>
-        <ChatAvatar label={thread.label} />
+        <ChatAvatar label={thread.label} assetId={thread.avatarAssetId} />
         <div className={styles.roomIdentity}>
           <h1 dir="auto">{thread.label}</h1>
           <p>
@@ -373,8 +372,7 @@ export function ChatRoom({
               {thread.blockedByMe ? t.unblock : t.block}
             </button>
             <div className={styles.chatSettings}>
-              <LanguageSwitcher locale={locale} />
-              <ThemeToggle locale={locale} />
+              <SettingsLink locale={locale} />
             </div>
           </div>
         </details>

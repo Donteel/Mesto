@@ -1,4 +1,4 @@
-import { openHeaderMenu } from "./header-helpers";
+import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
@@ -266,8 +266,7 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
   await page.getByRole("link", { name: "Сбросить фильтры" }).click();
   await expect(page).toHaveURL(/\/ru\?view=catalog#catalog$/);
   await page.goto(`/ru?q=${token}&city=tel-aviv&category=beauty&page=2`);
-  await openHeaderMenu(page);
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(page, "עברית");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
     page.locator('#catalog-category option[value="legal-services"]'),

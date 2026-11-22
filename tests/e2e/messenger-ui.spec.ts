@@ -9,7 +9,14 @@ import {
   startMessengerFixture,
   threadId,
   secondId,
+  avatarId,
 } from "../fixtures/messenger-server";
+import { chatMessages } from "../../src/features/messages/messages";
+import {
+  openHeaderMenu,
+  openSettingsPage,
+  returnFromSettings,
+} from "./header-helpers";
 
 let server: Server;
 const evidence = join(tmpdir(), "mesto-messenger-qa");
@@ -27,6 +34,163 @@ test.beforeEach(async ({ context }) => {
     fixtureCookie(),
     { name: "mesto-city", value: "tel-aviv", url: "http://127.0.0.1:3105" },
   ]);
+});
+
+test("settings hide language, theme and palettes behind a dedicated section", async ({
+  page,
+}) => {
+  await page.goto("/ru?view=catalog&city=il-7700&q=repair");
+  await openHeaderMenu(page);
+  const menu = page.getByRole("dialog", { name: "Меню", exact: true });
+  await expect(
+    menu.getByRole("link", { name: "Настройки", exact: true }),
+  ).toBeVisible();
+  await expect(menu.getByRole("button", { name: /тему|Графит/ })).toHaveCount(
+    0,
+  );
+  await expect(
+    menu.getByRole("link", { name: "עברית", exact: true }),
+  ).toHaveCount(0);
+  await openSettingsPage(page);
+  await page.getByRole("button", { name: "Графит", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Включить тёмную тему", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-palette",
+    "graphite",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await returnFromSettings(page);
+  await expect(page).toHaveURL(/\/he\?view=catalog&city=il-7700&q=repair$/);
+});
+
+test("peer avatars appear in the list and chat header with initials on image failure", async ({
+  page,
+}) => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP1sAAAAASUVORK5CYII=",
+    "base64",
+  );
+  await page.route(`**/api/public-images/${avatarId}`, (route) =>
+    route.fulfill({ contentType: "image/png", body: png }),
+  );
+  await page.goto(`/ru/messages/${threadId}`);
+  const avatar = page.locator("header [data-chat-avatar] img");
+  await expect(avatar).toHaveAttribute(
+    "src",
+    new RegExp(`/api/public-images/${avatarId}$`),
+  );
+  await expect
+    .poll(() =>
+      avatar.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(
+    page.locator(
+      `aside [data-chat-avatar] img[src$="/api/public-images/${avatarId}"]`,
+    ),
+  ).toBeVisible();
+  await page.unroute(`**/api/public-images/${avatarId}`);
+  await page.route(`**/api/public-images/${avatarId}`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.reload();
+  await expect(page.locator("header [data-chat-avatar]")).toHaveText("АЛ");
+  await expect(page.locator("header [data-chat-avatar] img")).toHaveCount(0);
+});
+
+test("attached products open read-only dialogs and release chat controls after closing on desktop/mobile and RTL", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  fixture.messages[0].product = {
+    id: "b7000000-0000-4000-8000-000000000001",
+    asset_id: "b7000000-0000-4000-8000-000000000002",
+    profile_slug: "anna-fixture",
+    name: "Ваза из переписки",
+    description: "Описание сохранённого товара",
+    price_agorot: 18000,
+  };
+  await page.route("**/api/product-images/**", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  for (const width of [1440, 390])
+    for (const locale of ["ru", "he"] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/${locale}/messages/${threadId}`);
+      const input = page.getByRole("textbox", {
+        name: chatMessages[locale].text,
+        exact: true,
+      });
+      await input.fill("Сохранённый черновик");
+      const trigger = page
+        .getByRole("log")
+        .locator("[data-product-attachment]")
+        .first();
+      await trigger.click();
+      const modal = page.getByRole("dialog", {
+        name: "Ваза из переписки",
+        exact: true,
+      });
+      await expect(modal).toBeVisible();
+      await expect(modal).toContainText("Описание сохранённого товара");
+      await expect(modal).toContainText("180");
+      await expect(modal.getByRole("button")).toHaveCount(1);
+      await expect(modal.getByRole("link")).toHaveCount(0);
+      await expect(page).toHaveURL(
+        new RegExp(`/${locale}/messages/${threadId}$`),
+      );
+      if (
+        (width === 1440 && locale === "ru") ||
+        (width === 390 && locale === "he")
+      )
+        await page.screenshot({
+          path: test
+            .info()
+            .outputPath(`attached-product-${width}-${locale}.png`),
+          fullPage: false,
+        });
+      await modal.getByRole("button").click();
+      await expect(modal).toHaveCount(0);
+      await expect(input).toHaveValue("Сохранённый черновик");
+      await trigger.click();
+      await expect(modal).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(modal).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await input.fill(`После закрытия ${width} ${locale}`);
+      await page
+        .getByRole("button", { name: chatMessages[locale].send, exact: true })
+        .click();
+      await expect(page.getByRole("log")).toContainText(
+        `После закрытия ${width} ${locale}`,
+      );
+    }
+  expect(errors).toEqual([]);
+});
+
+test("legacy attachment reads a public description without changing its saved name or price", async ({
+  page,
+}) => {
+  fixture.messages[0].product = {
+    id: "b7000000-0000-4000-8000-000000000001",
+    asset_id: "b7000000-0000-4000-8000-000000000002",
+    profile_slug: "anna-fixture",
+    name: "Сохранённая ваза",
+    price_agorot: 12345,
+  };
+  await page.goto(`/ru/messages/${threadId}`);
+  await page.getByRole("log").locator("[data-product-attachment]").click();
+  const modal = page.getByRole("dialog", {
+    name: "Сохранённая ваза",
+    exact: true,
+  });
+  await expect(modal).toContainText("Керамическая ваза ручной работы");
+  await expect(modal).toContainText("123,45");
 });
 
 test("desktop shows both panels, filters chats and preserves drafts between conversations", async ({

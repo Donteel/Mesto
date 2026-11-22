@@ -94,29 +94,6 @@ test("keyboard menu closes with Escape and restores focus without motion", async
   await expect(trigger).toBeFocused();
 });
 
-test("menu preserves search and city across language changes and appearance remains available", async ({
-  page,
-}) => {
-  await page.goto("/ru?view=catalog&city=il-7700&q=repair");
-  await openHeaderMenu(page);
-  await page.getByRole("button", { name: "Графит", exact: true }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Меню", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Включить тёмную тему", exact: true })
-    .click();
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
-  await expect(page).toHaveURL(/\/he\?.*city=il-7700.*q=repair/);
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-palette",
-    "graphite",
-  );
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
-});
-
 test("opening city dismisses the menu and gives the city dialog focus", async ({
   page,
 }) => {

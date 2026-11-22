@@ -1,4 +1,9 @@
-import { openHeaderMenu } from "./header-helpers";
+import {
+  openHeaderMenu,
+  setSiteTheme,
+  setSitePalette,
+  switchSiteLanguage,
+} from "./header-helpers";
 import { textContrast } from "./contrast";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
@@ -69,10 +74,7 @@ test("site default, manual switch, reload, language and RTL preserve theme", asy
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить тёмную тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить тёмную тему");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(233, 240, 231)");
@@ -84,21 +86,14 @@ test("site default, manual switch, reload, language and RTL preserve theme", asy
     path: test.info().outputPath("dark-catalog.png"),
     fullPage: true,
   });
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить светлую тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить светлую тему");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить тёмную тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить тёмную тему");
   await page.emulateMedia({ colorScheme: "light" });
   for (const language of ["עברית", "Русский", "עברית"]) {
-    await openHeaderMenu(page);
-    await page.getByRole("link", { name: language, exact: true }).click();
+    await switchSiteLanguage(page, language);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await page.evaluate(() => localStorage.getItem("mesto-theme"))).toBe(
       "dark",
@@ -131,10 +126,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru/login");
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить тёмную тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить тёмную тему");
   await page.keyboard.press("Escape");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
@@ -173,10 +165,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
     "background-color",
     "rgb(36, 49, 41)",
   );
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить светлую тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить светлую тему");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
@@ -275,17 +264,13 @@ test("profile editor order, reverted edits and saved palette publication", async
     )
     .toBe("#7C3AED");
   await page.goto("/ru/p/" + slug);
-  await openHeaderMenu(page);
-  await page.getByRole("button", { name: "Песочный", exact: true }).click();
+  await setSitePalette(page, "Песочный");
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("article[data-palette]")).toHaveAttribute(
     "data-palette",
     "lavender",
   );
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить тёмную тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить тёмную тему");
   await expect(page.locator("article .surface-card").first()).toHaveCSS(
     "background-color",
     "rgb(48, 41, 56)",
@@ -295,10 +280,7 @@ test("profile editor order, reverted edits and saved palette publication", async
     animations: "disabled",
     fullPage: true,
   });
-  await openHeaderMenu(page);
-  await page
-    .getByRole("button", { name: "Включить светлую тему", exact: true })
-    .click();
+  await setSiteTheme(page, "Включить светлую тему");
   await page.screenshot({
     path: test.info().outputPath("profile-lavender-light.png"),
     animations: "disabled",

@@ -32,6 +32,7 @@ it("covers private route families with noindex headers without blocking public p
     for (const path of [
       "dashboard",
       "messages",
+      "settings",
       "admin",
       "login",
       "register",

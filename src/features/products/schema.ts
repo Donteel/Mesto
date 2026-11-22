@@ -32,6 +32,7 @@ export const productAttachmentSchema = z.object({
   id: z.uuid(),
   asset_id: z.uuid(),
   name: z.string().min(1).max(120),
+  description: z.string().max(2000).optional(),
   price_agorot: z.number().int().min(0).max(99999999),
   profile_slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
 });

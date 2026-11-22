@@ -907,6 +907,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      chat_peer_avatars: {
+        Args: { target_threads: string[] };
+        Returns: { thread_id: string; asset_id: string | null }[];
+      };
       claim_chat_email: {
         Args: Record<PropertyKey, never>;
         Returns: {

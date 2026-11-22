@@ -1,4 +1,4 @@
-import { openHeaderMenu } from "./header-helpers";
+import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -114,8 +114,7 @@ test("manual city persists for guests across reload, language and filter reset",
   expect(cookie?.httpOnly).toBe(true);
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
-  await openHeaderMenu(page);
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(page, "עברית");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.locator("[data-visitor-city-toggle]").click();

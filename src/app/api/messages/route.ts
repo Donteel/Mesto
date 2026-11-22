@@ -23,8 +23,21 @@ export async function GET(request: Request) {
       page_number: page.data,
     });
     if (list.error) return chatFailure(list.error.code);
+    const items = list.data.slice(0, 20);
+    const avatars = items.length
+      ? await client.rpc("chat_peer_avatars", {
+          target_threads: items.map((item) => item.id),
+        })
+      : { data: [], error: null };
+    if (avatars.error) return chatFailure(avatars.error.code);
+    const pictures = new Map(
+      avatars.data?.map((item) => [item.thread_id, item.asset_id]),
+    );
     return chatJson({
-      threads: list.data.slice(0, 20),
+      threads: items.map((item) => ({
+        ...item,
+        avatar_asset_id: pictures.get(item.id) ?? null,
+      })),
       hasMore: list.data.length > 20,
     });
   } catch {

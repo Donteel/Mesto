@@ -1,4 +1,4 @@
-import { openHeaderMenu } from "./header-helpers";
+import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -34,8 +34,7 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
       .getByRole("link", { name: "Создать профиль", exact: true })
       .click();
     await expect(page).toHaveURL(/\/ru\/register\?intent=specialist$/);
-    await openHeaderMenu(page);
-    await page.getByRole("link", { name: "עברית", exact: true }).click();
+    await switchSiteLanguage(page, "עברית");
     await expect(page).toHaveURL(/\/he\/register\?intent=specialist$/);
     await page.goto("/ru/login");
     await page.locator("#email").fill(email);
@@ -224,8 +223,7 @@ test("Hebrew forms validate confirmation and preserve the route when switching l
   await page.reload();
   await expect(page.locator("#email")).toHaveValue("validation@mesto.test");
   await expect(page.locator("#password")).toHaveValue("");
-  await openHeaderMenu(page);
-  await page.getByRole("link", { name: "Русский", exact: true }).click();
+  await switchSiteLanguage(page, "Русский");
   await expect(page).toHaveURL(/\/ru\/register$/);
   expect(
     await page.evaluate(

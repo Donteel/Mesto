@@ -1,3 +1,4 @@
+import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
@@ -137,8 +138,7 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
   await expect(
     publicPage.getByRole("link", { name: "Управление новостями", exact: true }),
   ).toHaveCount(0);
-  await publicPage.getByRole("button", { name: "Меню", exact: true }).click();
-  await publicPage.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(publicPage, "עברית");
   await expect(publicPage).toHaveURL(new RegExp("/he/news/" + id + "$"));
   await expect(
     publicPage.getByRole("heading", { name: "חדשות " + prefix, exact: true }),

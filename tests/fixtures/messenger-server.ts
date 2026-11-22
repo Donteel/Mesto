@@ -1,8 +1,10 @@
 import { createServer, type Server } from "node:http";
 import { createHmac } from "node:crypto";
+import type { ProductAttachment } from "../../src/features/products/schema";
 
 export const threadId = "b5000000-0000-4000-8000-000000000001";
 export const secondId = "b5000000-0000-4000-8000-000000000002";
+export const avatarId = "b8000000-0000-4000-8000-000000000001";
 export const userId = "b6000000-0000-4000-8000-000000000001";
 const ownerId = "b6000000-0000-4000-8000-000000000002";
 const productId = "b7000000-0000-4000-8000-000000000001";
@@ -20,7 +22,7 @@ type Row = {
   body: string;
   sender_id: string;
   created_at: string;
-  product: null;
+  product: ProductAttachment | null;
 };
 export const fixture = {
   blocked: false,
@@ -134,6 +136,11 @@ export async function startMessengerFixture(): Promise<Server> {
       data = [...rows]
         .sort((a, b) => (cursor?.startsWith("gt.") ? a.id - b.id : b.id - a.id))
         .slice(0, 41);
+    } else if (url.pathname.endsWith("/rpc/chat_peer_avatars")) {
+      data = (body.target_threads ?? []).map((id: string) => ({
+        thread_id: id,
+        asset_id: id === threadId ? avatarId : null,
+      }));
     } else if (url.pathname.endsWith("/rpc/list_chat_threads")) {
       data =
         body.page_number === 1
@@ -198,16 +205,23 @@ export async function startMessengerFixture(): Promise<Server> {
       fixture.requests.push(body);
       data = threadId;
     } else if (url.pathname.endsWith("/published_profiles"))
-      data = { slug: "anna-fixture", display_name: "Анна Леви" };
-    else if (url.pathname.endsWith("/profiles")) data = null;
-    else if (url.pathname.endsWith("/published_products"))
       data = {
+        slug: "anna-fixture",
+        display_name: "Анна Леви",
+        avatar_asset_id: avatarId,
+      };
+    else if (url.pathname.endsWith("/profiles")) data = null;
+    else if (url.pathname.endsWith("/published_products")) {
+      const item = {
         id: productId,
         asset_id: "b7000000-0000-4000-8000-000000000002",
         name: "Керамическая ваза",
+        description: "Керамическая ваза ручной работы",
         price_agorot: 18000,
         profile_slug: "anna-fixture",
       };
+      data = url.searchParams.get("id")?.startsWith("in.") ? [item] : item;
+    }
     response.writeHead(status, {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",

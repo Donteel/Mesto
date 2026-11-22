@@ -9,8 +9,7 @@ import type { Locale } from "@/i18n/config";
 import type { ProductAttachment } from "@/features/products/schema";
 import { AttachedProduct } from "@/features/products/attachment";
 import { productMessages } from "@/features/products/messages";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SettingsLink } from "@/features/settings/link";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
 import { announce, jsonFetch } from "./transport";
 import { chatMessages } from "./messages";
@@ -31,6 +30,7 @@ export function NewMessage({
   nonce,
   product,
   userId,
+  avatarAssetId,
 }: {
   locale: Locale;
   slug: string;
@@ -38,6 +38,7 @@ export function NewMessage({
   nonce: string;
   product?: ProductAttachment | null;
   userId: string;
+  avatarAssetId?: string | null;
 }) {
   const t = chatMessages[locale];
   const router = useRouter();
@@ -75,7 +76,7 @@ export function NewMessage({
         >
           <ChatIcon name="back" />
         </Link>
-        <ChatAvatar label={label} />
+        <ChatAvatar label={label} assetId={avatarAssetId} />
         <div className={styles.roomIdentity}>
           <h1 dir="auto">{label}</h1>
           <p>{t.new}</p>
@@ -95,8 +96,7 @@ export function NewMessage({
           <div className={styles.actionPanel}>
             <Link href={`/${locale}/p/${slug}`}>{t.profile}</Link>
             <div className={styles.chatSettings}>
-              <LanguageSwitcher locale={locale} />
-              <ThemeToggle locale={locale} />
+              <SettingsLink locale={locale} />
             </div>
           </div>
         </details>

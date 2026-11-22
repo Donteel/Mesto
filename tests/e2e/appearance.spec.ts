@@ -1,4 +1,4 @@
-import { openHeaderMenu } from "./header-helpers";
+import { openHeaderMenu, openSettingsPage } from "./header-helpers";
 import { test, expect } from "@playwright/test";
 const ids = ["sky", "tea", "lavender", "autumn", "graphite", "cream"];
 const names = [
@@ -35,7 +35,7 @@ test("visitors without a manual choice get light sage regardless of system theme
   expect(
     await page.evaluate(() => localStorage.getItem("mesto-theme")),
   ).toBeNull();
-  await openHeaderMenu(page);
+  await openSettingsPage(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -45,7 +45,7 @@ test("visitors without a manual choice get light sage regardless of system theme
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await openHeaderMenu(page);
+  await openSettingsPage(page);
   await page
     .getByRole("button", { name: "מעבר למצב כהה", exact: true })
     .click();
@@ -67,7 +67,7 @@ test("blocked storage uses the site standard and preserves a manual choice durin
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
-  await openHeaderMenu(page);
+  await openSettingsPage(page);
   await page
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
@@ -84,7 +84,7 @@ test("six site palettes have readable light/dark surfaces and survive reload and
   page,
 }) => {
   await page.goto("/ru");
-  await openHeaderMenu(page);
+  await openSettingsPage(page);
   const backgrounds = new Set<string>();
   for (const mode of ["light", "dark"]) {
     await page.evaluate((mode) => {
@@ -122,57 +122,11 @@ test("six site palettes have readable light/dark surfaces and survive reload and
   expect(backgrounds.size).toBe(12);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
-  await openHeaderMenu(page);
+  await openSettingsPage(page);
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-palette", "cream");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-});
-
-test("mobile language and appearance settings stay inside the viewport", async ({
-  page,
-}) => {
-  for (const width of [320, 375, 390, 430]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const locale of ["ru", "he"]) {
-      await page.goto("/" + locale);
-      await page.evaluate(() => scrollTo(0, 600));
-      await page.evaluate(() => scrollTo(0, 0));
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      await openHeaderMenu(page);
-      const dialog = page.getByRole("dialog", {
-        name: locale === "ru" ? "Меню" : "תפריט",
-        exact: true,
-      });
-      const links = dialog
-        .getByRole("group", {
-          name: locale === "ru" ? "Язык сайта" : "שפת האתר",
-          exact: true,
-        })
-        .getByRole("link");
-      const a = await links.nth(0).boundingBox(),
-        b = await links.nth(1).boundingBox();
-      expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-      expect(b!.height).toBeGreaterThanOrEqual(44);
-      const popup = await dialog.boundingBox();
-      expect(popup!.x).toBeGreaterThanOrEqual(15);
-      expect(popup!.x + popup!.width).toBeLessThanOrEqual(width - 15);
-      await expect(
-        dialog
-          .getByRole("group", {
-            name: locale === "ru" ? "Стиль сайта" : "סגנון האתר",
-            exact: true,
-          })
-          .getByRole("button"),
-      ).toHaveCount(6);
-      await page.keyboard.press("Escape");
-      await expect(dialog).toHaveCount(0);
-    }
-  }
 });
 
 test("guests see neutral copy without a messages link or unread polling", async ({
@@ -200,9 +154,9 @@ test("guests see neutral copy without a messages link or unread polling", async 
   ).toHaveCount(0);
   await expect(
     page
-      .getByRole("group", { name: "Стиль сайта", exact: true })
-      .getByRole("button"),
-  ).toHaveCount(6);
+      .getByRole("dialog")
+      .getByRole("link", { name: "Настройки", exact: true }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("dialog", { name: "Меню", exact: true }),

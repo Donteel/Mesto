@@ -18,8 +18,11 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
       {locales.map((language) => {
         const query = new URLSearchParams(search);
         const next = query.get("next");
-        if (next?.startsWith(`/${locale}/`))
-          query.set("next", next.replace(`/${locale}/`, `/${language}/`));
+        if (next && new RegExp(`^/${locale}(?=[/?#]|$)`).test(next))
+          query.set(
+            "next",
+            next.replace(new RegExp(`^/${locale}(?=[/?#]|$)`), `/${language}`),
+          );
         const parameters = query.toString();
         return (
           <Link

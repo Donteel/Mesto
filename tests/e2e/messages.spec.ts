@@ -1,4 +1,4 @@
-import { openHeaderMenu } from "./header-helpers";
+import { switchSiteLanguage, returnFromSettings } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -94,14 +94,12 @@ test("profile contact returns after login, keeps phone/WhatsApp and starts one p
   ).toBeVisible();
   await page.getByRole("link", { name: "Написать", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/login\?next=/);
-  await openHeaderMenu(page);
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(page, "עברית");
   await expect(page).toHaveURL(/\/he\/login\?next=/);
   expect(new URL(page.url()).searchParams.get("next")).toBe(
     `/he/messages/new?profile=${slug}`,
   );
-  await openHeaderMenu(page);
-  await page.getByRole("link", { name: "Русский", exact: true }).click();
+  await switchSiteLanguage(page, "Русский");
   await expect(page).toHaveURL(/\/ru\/login\?next=/);
   await page.locator("#email").fill(emails[1]);
   await page.locator("#password").fill(password);
@@ -185,7 +183,9 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await login(page, emails[1], `/ru/messages/${threadId}`);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByLabel("Действия с диалогом", { exact: true }).click();
+    await page.getByRole("link", { name: "Настройки", exact: true }).click();
     await page.getByRole("link", { name: "עברית", exact: true }).click();
+    await returnFromSettings(page);
     await page.bringToFront();
     await expect(page.getByRole("log")).toContainText(
       "Да, могу помочь завтра.",

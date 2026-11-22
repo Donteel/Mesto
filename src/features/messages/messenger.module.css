@@ -127,6 +127,8 @@
   background: color-mix(in srgb, var(--primary) 12%, var(--surface));
 }
 .avatar {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -418,6 +420,20 @@
 }
 .mobileSettings {
   display: none;
+}
+.settingsLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--muted);
+  font-size: 14px;
+}
+.settingsLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 .history {
   position: relative;

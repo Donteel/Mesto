@@ -10,7 +10,7 @@ export async function readContactProduct(slug: string, id: string | undefined) {
   if (!z.uuid().safeParse(id).success) notFound();
   const result = await publicClient()
     .from("published_products")
-    .select("id,asset_id,name,price_agorot,profile_slug")
+    .select("id,asset_id,name,description,price_agorot,profile_slug")
     .eq("profile_slug", slug)
     .eq("id", id)
     .maybeSingle();

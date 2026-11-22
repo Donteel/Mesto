@@ -143,7 +143,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
                   path === `/${locale}/messages/${item.id}` ? "page" : undefined
                 }
               >
-                <ChatAvatar label={item.label} />
+                <ChatAvatar label={item.label} assetId={item.avatar_asset_id} />
                 <div className={styles.threadCopy}>
                   <div className={styles.threadTop}>
                     <h2 dir="auto">{item.label}</h2>

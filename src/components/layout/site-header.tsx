@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, type ReactNode, Suspense } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Popover } from "@base-ui/react/popover";
 import type { Locale } from "@/i18n/config";
-import { LanguageSwitcher } from "./language-switcher";
-import { ThemeToggle, ThemeSync } from "./theme-toggle";
-import { PaletteSelect, PaletteSync } from "./palette-select";
+import { ThemeSync } from "./theme-toggle";
+import { PaletteSync } from "./palette-select";
+import { SettingsLink } from "@/features/settings/link";
+import { settingsMessages } from "@/features/settings/messages";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -16,10 +17,6 @@ const labels = {
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
     news: "Новости",
-    language: "Язык сайта",
-    appearance: "Оформление",
-    theme: "Светлая / тёмная тема",
-    palette: "Палитра сайта",
   },
   he: {
     menu: "תפריט",
@@ -27,10 +24,6 @@ const labels = {
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
     news: "חדשות",
-    language: "שפת האתר",
-    appearance: "מראה האתר",
-    theme: "מצב בהיר / כהה",
-    palette: "צבעי האתר",
   },
 };
 
@@ -164,23 +157,24 @@ export function SiteHeader({
                       </svg>
                     </Link>
                     {messages}
+                    <SettingsLink
+                      locale={locale}
+                      className={styles.catalogLink}
+                    >
+                      <span>{settingsMessages[locale].title}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M4 7h16M4 17h16" />
+                        <circle cx="9" cy="7" r="3" fill="var(--surface)" />
+                        <circle cx="15" cy="17" r="3" fill="var(--surface)" />
+                      </svg>
+                    </SettingsLink>
                   </nav>
-                  <div className={styles.settingsGroup}>
-                    <p className={styles.settingLabel}>{t.language}</p>
-                    <div className={styles.language}>
-                      <Suspense>
-                        <LanguageSwitcher locale={locale} />
-                      </Suspense>
-                    </div>
-                  </div>
-                  <div className={styles.settingsGroup}>
-                    <div className={styles.preferenceRow}>
-                      <p className={styles.settingLabel}>{t.theme}</p>
-                      <ThemeToggle locale={locale} />
-                    </div>
-                    <p className={styles.settingLabel + " mb-3"}>{t.palette}</p>
-                    <PaletteSelect locale={locale} inline />
-                  </div>
                 </Popover.Popup>
               </Popover.Positioner>
             </Popover.Portal>
