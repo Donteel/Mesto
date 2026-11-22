@@ -25,6 +25,7 @@
 
 **Files:** features/messages/presentation.ts, messenger.tsx, messenger.module.css, thread-list.tsx; messages/layout.tsx and page.tsx.
 **Interfaces:** Messenger({locale,children}); ThreadList({locale}); presentation helpers take timestamps/labels and return deterministic display values.
+
 - [x] Test date boundaries and initials with literal fixtures; run Vitest RED.
 - [x] Implement helpers and persistent responsive workspace, list/search/load-more.
 - [x] Verify unit tests GREEN.
@@ -33,6 +34,7 @@
 
 **Files:** features/messages/chat-room.tsx, client.tsx, messages.ts, schema.ts, server.ts; messages/[id]/page.tsx and new/page.tsx.
 **Interfaces:** ChatRoom retains initial thread/nonce/product, adds account-scoped draft key; server supplies otherReadId without identities.
+
 - [x] Add browser scenarios for layout, composer Enter/Shift+Enter, error/retry, draft switching and RTL.
 - [x] Implement compact conversation, menu, date groups, read states, scrolling and composer; retain API behavior.
 - [x] Adapt new-contact page into the same workspace.
