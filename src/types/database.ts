@@ -9,6 +9,46 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_identities: {
+        Row: {
+          user_id: string;
+          display_name: string;
+          avatar_asset_id: string | null;
+          revision: number;
+        };
+        Insert: {
+          user_id: string;
+          display_name?: string;
+          avatar_asset_id?: string | null;
+          revision?: number;
+        };
+        Update: {
+          display_name?: string;
+          avatar_asset_id?: string | null;
+          revision?: number;
+        };
+        Relationships: [];
+      };
+      account_avatar_assets: {
+        Row: {
+          id: string;
+          owner_id: string;
+          byte_size: number;
+          width: number;
+          height: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          byte_size: number;
+          width: number;
+          height: number;
+          created_at?: string;
+        };
+        Update: { byte_size?: number; width?: number; height?: number };
+        Relationships: [];
+      };
       chat_email_notifications: {
         Row: {
           id: string;
@@ -969,6 +1009,23 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      save_account_identity: {
+        Args: {
+          expected_revision: number;
+          new_display_name?: string;
+          target_avatar?: string | null;
+          change_avatar?: boolean;
+        };
+        Returns: number;
+      };
+      chat_peer_identities: {
+        Args: { target_threads: string[] };
+        Returns: {
+          thread_id: string;
+          label: string;
+          avatar_url: string | null;
+        }[];
+      };
       admin_save_news_document: {
         Args: {
           target_news_id: string;

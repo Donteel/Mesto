@@ -10,6 +10,7 @@ import { NewMessage } from "@/features/messages/client";
 import { chatMessages } from "@/features/messages/messages";
 import { readContactProduct } from "@/features/products/data";
 import { z } from "zod";
+import { readAccountIdentity } from "@/features/account/data";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Contact({
   params,
@@ -69,6 +70,7 @@ export default async function Contact({
   if (profile.error) throw new Error("Profile unavailable");
   if (!profile.data) notFound();
   const product = await readContactProduct(slug.data, query.product);
+  const identity = await readAccountIdentity(client, user.id);
   return (
     <NewMessage
       key={product?.id ?? "plain"}
@@ -79,6 +81,7 @@ export default async function Contact({
       nonce={randomUUID()}
       product={product}
       userId={user.id}
+      initialName={identity.displayName}
     />
   );
 }

@@ -3,6 +3,8 @@
 
 :root {
   --brand-ink: #27272a;
+  --profile-radius: 2rem;
+  --display-font: "Segoe UI", Arial, sans-serif;
   color-scheme: light;
   --surface: #ffffff;
   --muted: #e7ede1;
@@ -182,8 +184,6 @@ body {
   --hero-end: #d8eaf5;
   --ring: #376b94;
   --danger: #b91c1c;
-  --profile-radius: 1.5rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: repeating-linear-gradient(
     125deg,
     transparent 0 36px,
@@ -204,8 +204,6 @@ body {
   --hero-end: #203448;
   --ring: #a6cbe5;
   --danger: #ffb4ab;
-  --profile-radius: 1.5rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: repeating-linear-gradient(
     125deg,
     transparent 0 36px,
@@ -225,8 +223,6 @@ body {
   --hero-end: #dde8d7;
   --ring: #4e6d55;
   --danger: #b91c1c;
-  --profile-radius: 2rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: radial-gradient(
     ellipse at 100% 0%,
     color-mix(in srgb, var(--primary) 10%, transparent),
@@ -247,8 +243,6 @@ body {
   --hero-end: #253b2d;
   --ring: #b6cfad;
   --danger: #ffb4ab;
-  --profile-radius: 2rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: radial-gradient(
     ellipse at 100% 0%,
     color-mix(in srgb, var(--primary) 10%, transparent),
@@ -268,8 +262,6 @@ body {
   --hero-end: #e5daed;
   --ring: #79618e;
   --danger: #b91c1c;
-  --profile-radius: 2.25rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: radial-gradient(
     circle at 15% 90%,
     color-mix(in srgb, var(--primary) 11%, transparent),
@@ -290,8 +282,6 @@ body {
   --hero-end: #322a40;
   --ring: #cebbdf;
   --danger: #ffb4ab;
-  --profile-radius: 2.25rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: radial-gradient(
     circle at 15% 90%,
     color-mix(in srgb, var(--primary) 11%, transparent),
@@ -311,8 +301,6 @@ body {
   --hero-end: #edd4c2;
   --ring: #a35f45;
   --danger: #b91c1c;
-  --profile-radius: 1.25rem;
-  --display-font: Georgia, "Segoe UI", Arial, serif;
   --pattern: radial-gradient(
     ellipse at 95% 10%,
     color-mix(in srgb, var(--primary) 13%, transparent),
@@ -333,8 +321,6 @@ body {
   --hero-end: #382a21;
   --ring: #e5b69b;
   --danger: #ffb4ab;
-  --profile-radius: 1.25rem;
-  --display-font: Georgia, "Segoe UI", Arial, serif;
   --pattern: radial-gradient(
     ellipse at 95% 10%,
     color-mix(in srgb, var(--primary) 13%, transparent),
@@ -354,8 +340,6 @@ body {
   --hero-end: #dedede;
   --ring: #535353;
   --danger: #b91c1c;
-  --profile-radius: 1rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: repeating-linear-gradient(
     90deg,
     transparent 0 39px,
@@ -376,8 +360,6 @@ body {
   --hero-end: #2b2b2b;
   --ring: #cccccc;
   --danger: #ffb4ab;
-  --profile-radius: 1rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
   --pattern: repeating-linear-gradient(
     90deg,
     transparent 0 39px,
@@ -397,8 +379,6 @@ body {
   --hero-end: #ebdcc2;
   --ring: #896641;
   --danger: #b91c1c;
-  --profile-radius: 1.75rem;
-  --display-font: Georgia, "Segoe UI", Arial, serif;
   --pattern: radial-gradient(
     color-mix(in srgb, var(--primary) 10%, transparent) 0.7px,
     transparent 0.7px
@@ -418,8 +398,6 @@ body {
   --hero-end: #332d22;
   --ring: #dcc6a2;
   --danger: #ffb4ab;
-  --profile-radius: 1.75rem;
-  --display-font: Georgia, "Segoe UI", Arial, serif;
   --pattern: radial-gradient(
     color-mix(in srgb, var(--primary) 10%, transparent) 0.7px,
     transparent 0.7px

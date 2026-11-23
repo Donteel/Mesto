@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+vi.mock("server-only", () => ({}));
 
 const fixture = vi.hoisted(() => ({
   requireUser: vi.fn(),

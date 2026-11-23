@@ -9,6 +9,66 @@ import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+
+test("profile typography and geometry stay identical across palettes", async ({
+  page,
+}) => {
+  const palettes = ["tea", "sky", "lavender", "autumn", "graphite", "cream"];
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const locale of ["ru", "he"]) {
+      await page.goto(`/${locale}/p/${slug}`);
+      const profile = page.locator("article[data-palette]");
+      await expect(profile.locator("h1")).toBeVisible();
+      const measure = () =>
+        profile.evaluate((article) => {
+          const properties = [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "width",
+            "height",
+            "padding",
+            "margin",
+            "border-radius",
+            "gap",
+          ];
+          return [article, ...article.querySelectorAll("*")].map((element) => {
+            const style = getComputedStyle(element);
+            return Object.fromEntries(
+              properties.map((name) => [name, style.getPropertyValue(name)]),
+            );
+          });
+        });
+      let baseline: Awaited<ReturnType<typeof measure>> | undefined;
+      for (const theme of ["light", "dark"]) {
+        for (const site of palettes) {
+          for (const local of palettes) {
+            await page.evaluate(
+              ({ theme, site, local }) => {
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.dataset.palette = site;
+                document.querySelector<HTMLElement>(
+                  "article[data-palette]",
+                )!.dataset.palette = local;
+              },
+              { theme, site, local },
+            );
+            const geometry = await measure();
+            baseline ??= geometry;
+            expect(
+              geometry,
+              `${width}px ${locale} ${theme} ${site}/${local}`,
+            ).toEqual(baseline);
+          }
+        }
+      }
+    }
+  }
+});
+
 const slug = "theme-" + randomUUID().slice(0, 8),
   email = slug + "@mesto.test",
   password = "Local-Theme-12345!";
@@ -77,10 +137,10 @@ test("site default, manual switch, reload, language and RTL preserve theme", asy
   await setSiteTheme(page, "Включить тёмную тему");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(233, 240, 231)");
+  await expect(page.locator("body")).toHaveCSS("color", "rgb(229, 238, 245)");
   await expect(page.locator(".catalog-filter")).toHaveCSS(
     "background-color",
-    "rgb(36, 49, 41)",
+    "rgb(32, 45, 59)",
   );
   await page.screenshot({
     path: test.info().outputPath("dark-catalog.png"),
@@ -145,11 +205,11 @@ test("dark account, editor and messages retain readable surfaces and preference"
     .click();
   await expect(page.locator("#displayName")).toHaveCSS(
     "background-color",
-    "rgb(36, 49, 41)",
+    "rgb(32, 45, 59)",
   );
   await expect(page.locator("#description")).toHaveCSS(
     "color",
-    "rgb(233, 240, 231)",
+    "rgb(229, 238, 245)",
   );
   await page
     .locator("#working-hours")
@@ -163,7 +223,7 @@ test("dark account, editor and messages retain readable surfaces and preference"
   ).toBeVisible();
   await expect(page.locator(".surface-card").last()).toHaveCSS(
     "background-color",
-    "rgb(36, 49, 41)",
+    "rgb(32, 45, 59)",
   );
   await setSiteTheme(page, "Включить светлую тему");
   await page.reload();

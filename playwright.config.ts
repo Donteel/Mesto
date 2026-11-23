@@ -6,6 +6,7 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 export default defineConfig({
   testDir: "./tests/e2e",
   testIgnore: [
+    "**/account-identity.spec.ts",
     "**/messenger-ui.spec.ts",
     "**/auth.spec.ts",
     "**/profiles.spec.ts",

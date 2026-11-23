@@ -302,7 +302,11 @@ export function ChatRoom({
         >
           <ChatIcon name="back" />
         </Link>
-        <ChatAvatar label={thread.label} assetId={thread.avatarAssetId} />
+        <ChatAvatar
+          label={thread.label}
+          assetId={thread.avatarAssetId}
+          src={thread.avatarUrl}
+        />
         <div className={styles.roomIdentity}>
           <h1 dir="auto">{thread.label}</h1>
           <p>

@@ -6,6 +6,7 @@ import { profileMessages } from "@/features/profiles/messages";
 import { authMessages } from "@/features/auth/messages";
 import { MessagesLink } from "@/features/messages/client";
 import { SettingsLink } from "@/features/settings/link";
+import { accountMessages } from "@/features/account/messages";
 
 export function AccountLinks({
   locale,
@@ -86,7 +87,10 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
       <Link
         href={`/${locale}/dashboard`}
         aria-current={
-          pathname.startsWith(`/${locale}/dashboard`) ? "page" : undefined
+          pathname === `/${locale}/dashboard` ||
+          pathname.startsWith(`/${locale}/dashboard/profile`)
+            ? "page"
+            : undefined
         }
         className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-medium text-foreground/75 transition-colors hover:bg-primary/5 aria-[current=page]:border-primary/10 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
       >
@@ -102,6 +106,15 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
           <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
         </svg>
         {profileMessages[locale].title}
+      </Link>
+      <Link
+        href={`/${locale}/dashboard/personal`}
+        aria-current={
+          pathname === `/${locale}/dashboard/personal` ? "page" : undefined
+        }
+        className="flex min-h-11 items-center rounded-2xl px-4 py-3 text-sm font-medium text-foreground/75 hover:bg-primary/5 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+      >
+        {accountMessages[locale].title}
       </Link>
       <MessagesLink locale={locale} variant="account" />
       <SettingsLink

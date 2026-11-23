@@ -31,6 +31,7 @@ export function NewMessage({
   product,
   userId,
   avatarAssetId,
+  initialName = "",
 }: {
   locale: Locale;
   slug: string;
@@ -39,12 +40,13 @@ export function NewMessage({
   product?: ProductAttachment | null;
   userId: string;
   avatarAssetId?: string | null;
+  initialName?: string;
 }) {
   const t = chatMessages[locale];
   const router = useRouter();
   const draft = useTabDraft(
     `chat-new:${userId}:${slug}`,
-    empty,
+    { ...empty, name: initialName },
     schema,
     "chat-new-v1",
   );

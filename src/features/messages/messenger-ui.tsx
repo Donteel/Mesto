@@ -5,13 +5,13 @@ import { useState, type ReactNode } from "react";
 import { chatInitials } from "./presentation";
 import styles from "./messenger.module.css";
 
-function AvatarPicture({ assetId, label }: { assetId: string; label: string }) {
+function AvatarPicture({ src, label }: { src: string; label: string }) {
   const [failed, setFailed] = useState(false);
   return failed ? (
     chatInitials(label)
   ) : (
     <Image
-      src={`/api/public-images/${assetId}`}
+      src={src}
       alt=""
       fill
       sizes="48px"
@@ -25,14 +25,20 @@ function AvatarPicture({ assetId, label }: { assetId: string; label: string }) {
 export function ChatAvatar({
   label,
   assetId,
+  src,
 }: {
   label: string;
   assetId?: string | null;
+  src?: string | null;
 }) {
   return (
     <span className={styles.avatar} aria-hidden="true" data-chat-avatar="">
-      {assetId ? (
-        <AvatarPicture key={assetId} assetId={assetId} label={label} />
+      {src || assetId ? (
+        <AvatarPicture
+          key={src ?? assetId}
+          src={src ?? `/api/public-images/${assetId}`}
+          label={label}
+        />
       ) : (
         chatInitials(label)
       )}

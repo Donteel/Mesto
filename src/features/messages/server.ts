@@ -80,16 +80,18 @@ export async function readThread(
   if (error) throw new Error("Chat unavailable");
   if (!data) return null;
   const professional = data.professional_id === userId;
-  const avatars = await client.rpc("chat_peer_avatars", {
+  const identities = await client.rpc("chat_peer_identities", {
     target_threads: [id],
   });
-  if (avatars.error) throw new Error("Chat avatar unavailable");
+  if (identities.error) throw new Error("Chat identity unavailable");
   return {
     id: data.id,
-    label: professional ? data.customer_name : data.professional_name,
+    label:
+      identities.data?.[0]?.label ??
+      (professional ? data.customer_name : data.professional_name),
     profileSlug: data.profile_slug,
     isProfessional: professional,
-    avatarAssetId: avatars.data?.[0]?.asset_id ?? null,
+    avatarUrl: identities.data?.[0]?.avatar_url ?? null,
     blockedByMe: professional
       ? data.professional_blocked
       : data.customer_blocked,

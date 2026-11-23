@@ -79,9 +79,9 @@ export function ProfileHome({
   if (!profile)
     return (
       <section>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {p.title}
-        </h1>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {locale === "ru" ? "Профиль специалиста" : "פרופיל מקצועי"}
+        </h2>
         <div className="surface-card mt-6 overflow-hidden rounded-[1.75rem] border border-border bg-surface">
           <div aria-hidden="true" className="profile-cover h-24 sm:h-32" />
           <div className="px-6 pb-9 sm:px-9">

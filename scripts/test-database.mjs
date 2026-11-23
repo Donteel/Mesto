@@ -68,6 +68,12 @@ try {
   }
 
   await db[integration ? "query" : "exec"](
+    await read("tests/database/account-identity.sql"),
+  );
+  console.log(
+    "Account identity ownership, revisions, avatars and chat privacy: PASS",
+  );
+  await db[integration ? "query" : "exec"](
     await read("tests/database/profile-setup.sql"),
   );
   console.log(

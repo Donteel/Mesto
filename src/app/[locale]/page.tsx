@@ -6,14 +6,13 @@ import type { Metadata } from "next";
 import { Catalog } from "@/features/catalog/view";
 import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
 import { siteOrigin } from "@/lib/site";
+import { publicMetadata } from "@/features/seo/metadata";
+import { websiteStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NeighborhoodArt } from "@/components/layout/neighborhood-art";
 import { authenticated } from "@/features/auth/authenticated";
-import { authMessages } from "@/features/auth/messages";
-import { publicMetadata } from "@/features/seo/metadata";
-import { websiteStructuredData } from "@/features/seo/structured-data";
-import { JsonLd } from "@/components/seo/json-ld";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -54,6 +53,7 @@ export default async function Home({ params, searchParams }: Props) {
   const t = dictionaries[locale];
   const query = await searchParams;
   const signedIn = await authenticated();
+  const CatalogHeading = signedIn ? "h1" : "h2";
   return (
     <>
       <JsonLd
@@ -64,54 +64,44 @@ export default async function Home({ params, searchParams }: Props) {
           t.description,
         )}
       />
-      <section className="hero-panel home-intro">
-        <div className="intro-copy">
-          <h1 className="intro-title">{signedIn ? t.accountTitle : t.title}</h1>
-          <p className="intro-description">
-            {signedIn ? t.accountDescription : t.description}
-          </p>
-          {!signedIn && (
+      {!signedIn && (
+        <section className="hero-panel home-intro">
+          <div className="intro-copy">
+            <h1 className="intro-title">{t.title}</h1>
+            <p className="intro-description">{t.description}</p>
             <ol className="intro-steps" aria-label={t.profileStepsLabel}>
               {t.profileSteps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
-          )}
-          <div className="intro-actions">
-            <Button asChild size="lg">
-              <Link
-                href={
-                  signedIn
-                    ? `/${locale}/dashboard`
-                    : `/${locale}/register?intent=specialist`
-                }
-              >
-                {signedIn ? authMessages[locale].dashboard : t.createProfile}
-              </Link>
-            </Button>
-          </div>
-          <div className="intro-meta">
-            <span>{t.eyebrow}</span>
-            {!signedIn && (
+            <div className="intro-actions">
+              <Button asChild size="lg">
+                <Link href={`/${locale}/register?intent=specialist`}>
+                  {t.createProfile}
+                </Link>
+              </Button>
+            </div>
+            <div className="intro-meta">
+              <span>{t.eyebrow}</span>
               <Link href={`/${locale}/login`}>
                 {locale === "ru"
                   ? "Уже есть аккаунт? Войти"
                   : "כבר יש חשבון? התחברו"}
               </Link>
-            )}
+            </div>
           </div>
-        </div>
-        <div aria-hidden="true" className="hero-art intro-art">
-          <NeighborhoodArt />
-        </div>
-      </section>
+          <div aria-hidden="true" className="hero-art intro-art">
+            <NeighborhoodArt />
+          </div>
+        </section>
+      )}
       <section
         id="catalog"
         aria-labelledby="catalog-title"
         className="catalog-section scroll-mt-8"
       >
         <div className="catalog-heading">
-          <h2 id="catalog-title">{t.catalog}</h2>
+          <CatalogHeading id="catalog-title">{t.catalog}</CatalogHeading>
           <p>
             {locale === "ru"
               ? "Знакомьтесь. Выбирайте. Связывайтесь."

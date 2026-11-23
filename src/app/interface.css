@@ -138,6 +138,7 @@
   gap: 12px 24px;
   margin-bottom: 24px;
 }
+.catalog-heading h1,
 .catalog-heading h2 {
   font-size: clamp(26px, 3vw, 36px);
   line-height: 1.15;

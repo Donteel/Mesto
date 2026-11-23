@@ -24,19 +24,20 @@ export async function GET(request: Request) {
     });
     if (list.error) return chatFailure(list.error.code);
     const items = list.data.slice(0, 20);
-    const avatars = items.length
-      ? await client.rpc("chat_peer_avatars", {
+    const identities = items.length
+      ? await client.rpc("chat_peer_identities", {
           target_threads: items.map((item) => item.id),
         })
       : { data: [], error: null };
-    if (avatars.error) return chatFailure(avatars.error.code);
-    const pictures = new Map(
-      avatars.data?.map((item) => [item.thread_id, item.asset_id]),
+    if (identities.error) return chatFailure(identities.error.code);
+    const peers = new Map(
+      identities.data?.map((item) => [item.thread_id, item]),
     );
     return chatJson({
       threads: items.map((item) => ({
         ...item,
-        avatar_asset_id: pictures.get(item.id) ?? null,
+        label: peers.get(item.id)?.label ?? item.label,
+        avatar_url: peers.get(item.id)?.avatar_url ?? null,
       })),
       hasMore: list.data.length > 20,
     });

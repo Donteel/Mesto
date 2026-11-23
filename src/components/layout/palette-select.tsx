@@ -13,9 +13,9 @@ import {
   palettes,
   type PaletteId,
 } from "@/features/appearance/palettes";
-let choice: PaletteId = "tea";
+let choice: PaletteId = "sky";
 function read() {
-  return document.documentElement.dataset.palette || "tea";
+  return document.documentElement.dataset.palette || "sky";
 }
 function restore() {
   try {
@@ -46,7 +46,7 @@ function subscribe(callback: () => void) {
 }
 export function PaletteSync() {
   const pathname = usePathname();
-  useSyncExternalStore(subscribe, read, () => "tea");
+  useSyncExternalStore(subscribe, read, () => "sky");
   useLayoutEffect(() => {
     restore();
     window.dispatchEvent(new Event("mesto-palette"));
@@ -74,8 +74,8 @@ export function PaletteSelect({
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, []);
-  const value = useSyncExternalStore(subscribe, read, () => "tea");
-  const selected = palettes.find((p) => p.id === value) ?? palettes[1];
+  const value = useSyncExternalStore(subscribe, read, () => "sky");
+  const selected = palettes.find((p) => p.id === value) ?? palettes[0];
   const label = locale === "ru" ? "Стиль сайта" : "סגנון האתר";
   const fitMenu = () => {
     const popup = menu.current?.querySelector<HTMLDivElement>(

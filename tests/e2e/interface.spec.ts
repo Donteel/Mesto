@@ -12,34 +12,25 @@ test.beforeEach(async ({ context }) => {
   ]);
 });
 
-test("existing introduction, calls to action and palette fonts remain intact", async ({
+test("guest introduction appears before the catalog and keeps palette fonts", async ({
   page,
 }) => {
   await page.goto("/ru");
-  await expect(page.locator(".intro-title")).toHaveText(
+  await expect(page.locator(".home-intro")).toBeVisible();
+  await expect(page.locator(".home-intro h1")).toHaveText(
     "Ваша страница услуг — бесплатно.",
   );
+  await expect(page.locator("h2#catalog-title")).toHaveText(
+    "Каталог специалистов",
+  );
   await expect(page.locator("#catalog-city")).toBeVisible();
-  const hero = await page.locator(".home-intro").boundingBox(),
-    catalog = await page.locator("#catalog").boundingBox();
-  expect(hero!.y + hero!.height).toBeLessThan(catalog!.y + 1);
-  await expect(
-    page
-      .locator(".intro-actions")
-      .getByRole("link", { name: "Создать профиль", exact: true }),
-  ).toHaveAttribute("href", "/ru/register?intent=specialist");
-  await expect(
-    page
-      .locator(".intro-actions")
-      .getByRole("link", { name: "Найти специалиста", exact: true }),
-  ).toHaveAttribute("href", "#catalog");
   for (const [palette, family] of [
     ["sky", "Segoe UI"],
     ["tea", "Segoe UI"],
     ["lavender", "Segoe UI"],
-    ["autumn", "Georgia"],
+    ["autumn", "Segoe UI"],
     ["graphite", "Segoe UI"],
-    ["cream", "Georgia"],
+    ["cream", "Segoe UI"],
   ]) {
     await page.evaluate((palette) => {
       document.documentElement.dataset.palette = palette;

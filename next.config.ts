@@ -57,7 +57,12 @@ const nextConfig: NextConfig = {
   // Resolve profile metadata before streaming, including notFound(), so missing
   // and unpublished profiles return a real 404 for browsers as well as crawlers.
   htmlLimitedBots: /.*/,
-  experimental: { globalNotFound: true },
+  experimental: {
+    globalNotFound: true,
+    ...(process.env.MESTO_UI_TEST === "1"
+      ? { cpus: 2, workerThreads: true }
+      : {}),
+  },
   outputFileTracingIncludes: {
     "/api/products": [
       "./scripts/process-heic.mjs",

@@ -31,12 +31,20 @@ export const fixture = {
   failAfterCommit: false,
   requests: [] as Record<string, unknown>[],
   messages: [] as Row[],
+  identity: null as {
+    display_name: string;
+    avatar_asset_id: string | null;
+    revision: number;
+  } | null,
+  accountPhotos: new Map<string, Buffer>(),
   reset() {
     this.blocked = false;
     this.older = false;
     this.failSend = false;
     this.failAfterCommit = false;
     this.requests = [];
+    this.identity = null;
+    this.accountPhotos.clear();
     this.messages = [
       {
         id: 1,
@@ -89,13 +97,53 @@ export async function startMessengerFixture(): Promise<Server> {
     const url = new URL(request.url!, "http://127.0.0.1:54329");
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(Buffer.from(chunk));
-    const body = chunks.length
-      ? JSON.parse(Buffer.concat(chunks).toString())
-      : {};
+    const rawBody = Buffer.concat(chunks);
+    const body =
+      chunks.length &&
+      request.headers["content-type"]?.includes("application/json")
+        ? JSON.parse(Buffer.concat(chunks).toString())
+        : {};
     let data: unknown = [];
     let status = 200;
     if (url.pathname === "/auth/v1/user") data = user;
-    else if (url.pathname.endsWith("/chat_threads")) {
+    else if (url.pathname.endsWith("/account_identities"))
+      data = fixture.identity;
+    else if (url.pathname.endsWith("/rpc/save_account_identity")) {
+      const current = fixture.identity ?? {
+        display_name: "",
+        avatar_asset_id: null,
+        revision: 0,
+      };
+      if (body.expected_revision !== current.revision) {
+        status = 409;
+        data = { code: "40001", message: "Stale identity" };
+      } else {
+        fixture.identity = {
+          display_name: body.new_display_name ?? current.display_name,
+          avatar_asset_id: body.change_avatar
+            ? body.target_avatar
+            : current.avatar_asset_id,
+          revision: current.revision + 1,
+        };
+        data = fixture.identity.revision;
+      }
+    } else if (url.pathname.endsWith("/account_avatar_assets")) {
+      data =
+        request.method === "DELETE"
+          ? [{ id: url.searchParams.get("id")?.slice(3) }]
+          : null;
+    } else if (url.pathname.includes("/account-avatars/")) {
+      const object = url.pathname.split("/account-avatars/")[1];
+      if (request.method === "POST") {
+        fixture.accountPhotos.set(object, rawBody);
+        data = { Key: object };
+      } else {
+        const image = fixture.accountPhotos.get(object);
+        response.writeHead(image ? 200 : 404, { "Content-Type": "image/webp" });
+        response.end(image ?? "");
+        return;
+      }
+    } else if (url.pathname.endsWith("/chat_threads")) {
       const id = url.searchParams.get("id")?.replace("eq.", "");
       // A new profile contact has no existing thread.
       data = id
@@ -136,6 +184,12 @@ export async function startMessengerFixture(): Promise<Server> {
       data = [...rows]
         .sort((a, b) => (cursor?.startsWith("gt.") ? a.id - b.id : b.id - a.id))
         .slice(0, 41);
+    } else if (url.pathname.endsWith("/rpc/chat_peer_identities")) {
+      data = (body.target_threads ?? []).map((id: string) => ({
+        thread_id: id,
+        label: id === secondId ? "Давид Коэн" : "Анна Леви",
+        avatar_url: id === threadId ? `/api/public-images/${avatarId}` : null,
+      }));
     } else if (url.pathname.endsWith("/rpc/chat_peer_avatars")) {
       data = (body.target_threads ?? []).map((id: string) => ({
         thread_id: id,

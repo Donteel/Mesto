@@ -26,18 +26,18 @@ function bootstrap(saved: Record<string, string> = {}, blocked = false) {
 }
 
 describe("site appearance before first paint", () => {
-  it("uses the standard light sage appearance even on a dark system", () => {
-    expect(bootstrap()).toMatchObject({ theme: "light", palette: "tea" });
+  it("uses the standard light sky appearance even on a dark system", () => {
+    expect(bootstrap()).toMatchObject({ theme: "light", palette: "sky" });
   });
   it("falls back to the site standard for invalid preferences", () => {
     expect(
       bootstrap({ "mesto-theme": "invalid", "mesto-palette": "invalid" }),
-    ).toMatchObject({ theme: "light", palette: "tea" });
+    ).toMatchObject({ theme: "light", palette: "sky" });
   });
   it("uses the site standard when storage is blocked", () => {
     expect(bootstrap({}, true)).toMatchObject({
       theme: "light",
-      palette: "tea",
+      palette: "sky",
     });
   });
   it("honors an existing manual theme and palette", () => {

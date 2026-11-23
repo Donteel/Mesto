@@ -24,11 +24,10 @@
   place-items: center;
   width: 36px;
   height: 44px;
-  color: var(--primary);
 }
-.icon svg {
-  width: 26px;
-  height: 26px;
+.icon img {
+  width: 36px;
+  height: 36px;
 }
 .copy {
   min-width: 0;

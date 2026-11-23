@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/config";
 import {
@@ -76,15 +77,13 @@ export function InstallBanner({ locale }: { locale: Locale }) {
     >
       <div className={styles.summary}>
         <span className={styles.icon} aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          >
-            <rect x="6" y="2" width="12" height="20" rx="3" />
-            <path d="M10 18h4M12 6v7m-3-3 3 3 3-3" />
-          </svg>
+          <Image
+            src="/icons/favicon-light.svg?v=2"
+            alt=""
+            width={36}
+            height={36}
+            unoptimized
+          />
         </span>
         <div className={styles.copy}>
           <h2 id={`${id}-title`}>{t.title}</h2>

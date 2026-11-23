@@ -37,6 +37,7 @@
     "test:products": "playwright test --config playwright.products.config.ts",
     "test:messages": "playwright test --config playwright.messages.config.ts",
     "test:account": "playwright test --config playwright.account.config.ts",
+    "test:identity": "playwright test --config playwright.identity.config.ts",
     "test:locations": "playwright test --config playwright.locations.config.ts",
     "test:hours": "playwright test --config playwright.hours.config.ts",
     "test:theme": "playwright test --config playwright.theme.config.ts",

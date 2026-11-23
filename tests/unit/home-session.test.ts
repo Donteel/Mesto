@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 it.each(["ru", "he"])(
-  "sends signed-in visitors to their account without signup prompts (%s)",
+  "shows the catalog without the intro panel for signed-in visitors (%s)",
   async (locale) => {
     getUser.mockResolvedValue({
       data: { user: { id: "existing-user", is_anonymous: false } },
@@ -28,7 +28,8 @@ it.each(["ru", "he"])(
         searchParams: Promise.resolve({}),
       }),
     );
-    expect(html).toContain(`href="/${locale}/dashboard"`);
+    expect(html).not.toContain("home-intro");
+    expect(html).not.toContain(`href="/${locale}/dashboard"`);
     expect(html).not.toContain(`href="/${locale}/register`);
     expect(html).not.toContain(`href="/${locale}/login"`);
     expect(html).not.toContain("intro-steps");
@@ -36,18 +37,29 @@ it.each(["ru", "he"])(
   },
 );
 
-it.each([null, { id: "anonymous-user", is_anonymous: true }])(
-  "keeps signup available for guests (%j)",
-  async (user) => {
+it.each([
+  ["ru", null],
+  ["he", null],
+  ["ru", { id: "anonymous-user", is_anonymous: true }],
+  ["he", { id: "anonymous-user", is_anonymous: true }],
+])(
+  "shows the free profile introduction before the catalog for guests (%s, %j)",
+  async (locale, user) => {
     getUser.mockResolvedValue({ data: { user } });
     const html = renderToStaticMarkup(
       await Home({
-        params: Promise.resolve({ locale: "ru" }),
+        params: Promise.resolve({ locale }),
         searchParams: Promise.resolve({}),
       }),
     );
-    expect(html).toContain('href="/ru/register?intent=specialist"');
-    expect(html).toContain('href="/ru/login"');
+    expect(html).toContain(`href="/${locale}/register?intent=specialist"`);
+    expect(html).toContain(`href="/${locale}/login"`);
+    expect(html).toContain("home-intro");
     expect(html).toContain("intro-steps");
+    expect(html).toContain('<h2 id="catalog-title">');
+    expect(html.indexOf('class="hero-panel home-intro"')).toBeLessThan(
+      html.indexOf('id="catalog"'),
+    );
+    expect(html).toContain('id="catalog-fixture"');
   },
 );
