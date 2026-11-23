@@ -106,7 +106,7 @@ it("rejects forged ownership, invalid image bytes and stale revisions without st
   expect(fixture.upload).not.toHaveBeenCalled();
 });
 it("discards an uploaded asset if the atomic attachment loses a race", async () => {
-  fixture.rpc.mockResolvedValue({ error: { code: "40001" }, data: null });
+  fixture.rpc.mockResolvedValue({ error: { code: "PT409" }, data: null });
   expect((await POST(await photoRequest())).status).toBe(409);
   expect(fixture.deleteAsset).toHaveBeenCalled();
   expect(fixture.remove).toHaveBeenCalled();

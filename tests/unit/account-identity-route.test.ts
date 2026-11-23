@@ -83,7 +83,7 @@ it("rejects guests and anonymous auth sessions", async () => {
   expect(fixture.rpc).not.toHaveBeenCalled();
 });
 it("returns a conflict for a stale tab instead of overwriting newer data", async () => {
-  fixture.rpc.mockResolvedValue({ data: null, error: { code: "40001" } });
+  fixture.rpc.mockResolvedValue({ data: null, error: { code: "PT409" } });
   const response = await POST(request({ revision: 0, displayName: "Old" }));
   expect(response.status).toBe(409);
   expect(await response.json()).toEqual({ error: "conflict" });

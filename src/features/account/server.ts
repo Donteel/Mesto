@@ -13,7 +13,7 @@ export function accountReply(body: unknown, status = 200) {
   });
 }
 export function accountFailure(code?: string) {
-  return code === "40001"
+  return code === "PT409" || code === "40001"
     ? accountReply({ error: "conflict" }, 409)
     : code === "23514"
       ? accountReply({ error: "invalid" }, 400)

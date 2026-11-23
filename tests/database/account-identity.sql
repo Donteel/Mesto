@@ -9,7 +9,7 @@ select public.save_account_identity(0,'  Анна Леви  ');
 do $$begin
  if not exists(select 1 from public.account_identities where display_name='Анна Леви' and revision=1) then raise exception 'Name not saved';end if;
  if exists(select 1 from public.profiles) then raise exception 'Identity must not require a professional profile';end if;
- begin perform public.save_account_identity(0,'Stale');raise exception 'Stale save accepted';exception when serialization_failure then null;end;
+ begin perform public.save_account_identity(0,'Stale');raise exception 'Stale save accepted';exception when sqlstate 'PT409' then null;end;
  begin perform public.save_account_identity(1,repeat('a',81));raise exception 'Long name accepted';exception when check_violation then null;end;
  begin perform public.save_account_identity(1,E'A\nB');raise exception 'Control character accepted';exception when check_violation then null;end;
 end$$;
