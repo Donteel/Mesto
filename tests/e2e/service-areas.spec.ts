@@ -71,9 +71,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await area.locator("#service-city-search").fill("Эйлат");
   await area.getByLabel("Эйлат", { exact: true }).check();
   await area.screenshot({ path: test.info().outputPath("areas-desktop.png") });
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
@@ -122,9 +120,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
     area.getByRole("button", { name: "Убрать: Эйлат", exact: true }),
   ).toBeVisible();
   await area.getByLabel("Вся страна", { exact: true }).check();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",

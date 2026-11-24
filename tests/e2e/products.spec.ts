@@ -16,9 +16,7 @@ let profileId: string;
 // Product edits are staged; saving the catalog section applies them.
 async function saveCatalogSection(page: Page, editor: Locator) {
   await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(page.getByText(/^Изменения сохранены/).first()).toBeVisible();
 }
 

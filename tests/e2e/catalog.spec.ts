@@ -77,9 +77,7 @@ test("profile category search saves the selected reference and restores it on re
     .locator("#categoryCode-results")
     .getByRole("option", { name: "Удаление татуировок", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
       exact: true,
