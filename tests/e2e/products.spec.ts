@@ -87,7 +87,8 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
-  await page.goto("/ru/dashboard/profile");
+  // Products live in the catalog settings section.
+  await page.goto("/ru/dashboard/profile#catalog");
   const editor = page.locator("#profile-products");
   await editor
     .getByRole("button", { name: "Добавить товар", exact: true })
