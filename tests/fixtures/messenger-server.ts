@@ -121,7 +121,7 @@ export async function startMessengerFixture(): Promise<Server> {
         fixture.identity = {
           display_name: body.new_display_name ?? current.display_name,
           avatar_asset_id: body.change_avatar
-            ? body.target_avatar
+            ? (body.target_avatar ?? null)
             : current.avatar_asset_id,
           revision: current.revision + 1,
         };

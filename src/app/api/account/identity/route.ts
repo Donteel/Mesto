@@ -52,7 +52,8 @@ export async function POST(request: Request) {
         ? { new_display_name: parsed.data.displayName }
         : {}),
       ...(parsed.data.removeAvatar
-        ? { change_avatar: true, target_avatar: null }
+        ? // target_avatar defaults to null in SQL, which clears the avatar.
+          { change_avatar: true }
         : {}),
     });
     if (saved.error) return accountFailure(saved.error.code);
