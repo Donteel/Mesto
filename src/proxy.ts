@@ -1,7 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
+import { localeCookie, preferredLocale } from "@/i18n/preference";
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/p/")) {
+    const locale = preferredLocale(
+      request.cookies.get(localeCookie)?.value,
+      request.headers.get("accept-language"),
+    );
+    const target = request.nextUrl.clone();
+    target.pathname = `/${locale}${request.nextUrl.pathname}`;
+    const response = NextResponse.redirect(target, 307);
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Vary", "Accept-Language, Cookie");
+    return response;
+  }
   if (request.nextUrl.pathname === "/")
     return NextResponse.redirect(
       new URL(`/ru${request.nextUrl.search}`, request.url),
@@ -9,4 +22,6 @@ export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
-export const config = { matcher: ["/", "/ru/:path*", "/he/:path*"] };
+export const config = {
+  matcher: ["/", "/p/:path*", "/ru/:path*", "/he/:path*"],
+};

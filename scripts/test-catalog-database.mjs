@@ -17,10 +17,10 @@ try {
   await db.exec(`
     insert into auth.users(id) select md5('catalog-' || n)::uuid from generate_series(1,5000) n;
     insert into public.profiles(owner_id,slug) select md5('catalog-' || n)::uuid, 'catalog-' || n from generate_series(1,5000) n;
-    insert into public.published_profiles(slug,display_name,description,city_code,category_code,theme_color)
+    insert into public.published_profiles(slug,display_name,description,service_city_codes,category_code,theme_color)
     select 'catalog-' || n, 'Мастер ' || n,
       case when n = 1 then 'שלום needlecatalog 100% _literal' else 'Ремонт и обслуживание' end,
-      case when n <= 10 then 'haifa' else 'tel-aviv' end, 'beauty', '#245C46'
+      array[case when n <= 10 then 'haifa' else 'tel-aviv' end], 'beauty', '#245C46'
     from generate_series(1,4999) n;
   `);
   await db.exec("vacuum analyze public.published_profiles");
@@ -89,7 +89,7 @@ try {
     ],
     [
       "select slug from public.search_catalog('', 'haifa', 'beauty')",
-      "published_profiles_city_category_idx",
+      "published_service_cities_idx",
     ],
     [
       "select slug from public.search_catalog('', null, null) limit 12",

@@ -7,22 +7,27 @@ export function HoursEditor({
   value,
   onChange,
   invalid,
+  showTitle = true,
 }: {
   locale: Locale;
   value: WorkingHours;
   onChange: (hours: WorkingHours) => void;
   invalid: boolean;
+  showTitle?: boolean;
 }) {
   const t = hoursMessages[locale];
   return (
     <section
       id="working-hours"
-      aria-labelledby="hours-title"
+      aria-labelledby={showTitle ? "hours-title" : undefined}
+      aria-label={showTitle ? undefined : t.title}
       className="space-y-4 rounded-2xl border border-border bg-background/60 p-4"
     >
-      <h2 id="hours-title" className="text-lg font-semibold">
-        {t.title}
-      </h2>
+      {showTitle && (
+        <h2 id="hours-title" className="text-lg font-semibold">
+          {t.title}
+        </h2>
+      )}
       <p className="text-sm leading-relaxed text-foreground/70">{t.hint}</p>
       <input type="hidden" name="workingHours" value={JSON.stringify(value)} />
       <label className="flex items-center gap-3 text-sm font-medium">

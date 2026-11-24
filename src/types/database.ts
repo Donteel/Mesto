@@ -9,6 +9,64 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_avatar_assets: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          height: number;
+          id: string;
+          owner_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          height: number;
+          id?: string;
+          owner_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          owner_id?: string;
+          width?: number;
+        };
+        Relationships: [];
+      };
+      account_identities: {
+        Row: {
+          avatar_asset_id: string | null;
+          display_name: string;
+          revision: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_asset_id?: string | null;
+          display_name?: string;
+          revision?: number;
+          user_id: string;
+        };
+        Update: {
+          avatar_asset_id?: string | null;
+          display_name?: string;
+          revision?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_identities_avatar_asset_id_fkey";
+            columns: ["avatar_asset_id"];
+            isOneToOne: false;
+            referencedRelation: "account_avatar_assets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       account_roles: {
         Row: {
           role: string;
@@ -25,12 +83,44 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_daily: {
+        Row: {
+          count: number;
+          day: string;
+          event: string;
+          has_category: boolean;
+          has_city: boolean;
+          has_query: boolean;
+          locale: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count: number;
+          day?: string;
+          event: string;
+          has_category?: boolean;
+          has_city?: boolean;
+          has_query?: boolean;
+          locale: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          event?: string;
+          has_category?: boolean;
+          has_city?: boolean;
+          has_query?: boolean;
+          locale?: string;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           active: boolean;
           code: string;
           name_he: string;
           name_ru: string;
+          revision: number;
         };
         ComputedFields: never;
         Insert: {
@@ -38,14 +128,76 @@ export type Database = {
           code: string;
           name_he: string;
           name_ru: string;
+          revision?: number;
         };
         Update: {
           active?: boolean;
           code?: string;
           name_he?: string;
           name_ru?: string;
+          revision?: number;
         };
         Relationships: [];
+      };
+      chat_email_notifications: {
+        Row: {
+          attempts: number;
+          closed_at: string | null;
+          delivered_at: string | null;
+          due_at: string;
+          first_attempt_at: string | null;
+          first_message_id: number;
+          id: string;
+          last_attempt_at: string | null;
+          last_message_id: number;
+          lease_token: string | null;
+          lease_until: string | null;
+          payload: Json | null;
+          provider_payload: Json | null;
+          thread_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          closed_at?: string | null;
+          delivered_at?: string | null;
+          due_at: string;
+          first_attempt_at?: string | null;
+          first_message_id: number;
+          id?: string;
+          last_attempt_at?: string | null;
+          last_message_id: number;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          payload?: Json | null;
+          provider_payload?: Json | null;
+          thread_id: string;
+        };
+        Update: {
+          attempts?: number;
+          closed_at?: string | null;
+          delivered_at?: string | null;
+          due_at?: string;
+          first_attempt_at?: string | null;
+          first_message_id?: number;
+          id?: string;
+          last_attempt_at?: string | null;
+          last_message_id?: number;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          payload?: Json | null;
+          provider_payload?: Json | null;
+          thread_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_email_notifications_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_threads";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       chat_messages: {
         Row: {
@@ -53,6 +205,7 @@ export type Database = {
           created_at: string;
           id: number;
           nonce: string;
+          product: Json | null;
           sender_id: string;
           thread_id: string;
         };
@@ -62,6 +215,7 @@ export type Database = {
           created_at?: string;
           id?: never;
           nonce: string;
+          product?: Json | null;
           sender_id: string;
           thread_id: string;
         };
@@ -70,6 +224,7 @@ export type Database = {
           created_at?: string;
           id?: never;
           nonce?: string;
+          product?: Json | null;
           sender_id?: string;
           thread_id?: string;
         };
@@ -182,6 +337,164 @@ export type Database = {
           },
         ];
       };
+      news_asset_refs: {
+        Row: {
+          asset_id: string;
+          news_id: string;
+          snapshot: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          news_id: string;
+          snapshot: boolean;
+        };
+        Update: {
+          asset_id?: string;
+          news_id?: string;
+          snapshot?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "news_asset_refs_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: false;
+            referencedRelation: "news_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "news_asset_refs_news_id_fkey";
+            columns: ["news_id"];
+            isOneToOne: false;
+            referencedRelation: "news_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      news_assets: {
+        Row: {
+          byte_size: number | null;
+          created_at: string;
+          height: number | null;
+          id: string;
+          news_id: string | null;
+          object_path: string;
+          status: string;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size?: number | null;
+          created_at?: string;
+          height?: number | null;
+          id: string;
+          news_id?: string | null;
+          object_path: string;
+          status?: string;
+          width?: number | null;
+        };
+        Update: {
+          byte_size?: number | null;
+          created_at?: string;
+          height?: number | null;
+          id?: string;
+          news_id?: string | null;
+          object_path?: string;
+          status?: string;
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "news_assets_news_id_fkey";
+            columns: ["news_id"];
+            isOneToOne: false;
+            referencedRelation: "news_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      news_posts: {
+        Row: {
+          body: string;
+          body_he: string;
+          created_at: string;
+          document_he: Json | null;
+          document_ru: Json | null;
+          id: string;
+          is_placeholder: boolean;
+          revision: number;
+          title: string;
+          title_he: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          body_he?: string;
+          created_at?: string;
+          document_he?: Json | null;
+          document_ru?: Json | null;
+          id: string;
+          is_placeholder?: boolean;
+          revision?: number;
+          title: string;
+          title_he?: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          body_he?: string;
+          created_at?: string;
+          document_he?: Json | null;
+          document_ru?: Json | null;
+          id?: string;
+          is_placeholder?: boolean;
+          revision?: number;
+          title?: string;
+          title_he?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      product_assets: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          height: number;
+          id: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          height: number;
+          id: string;
+          object_path: string;
+          profile_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          object_path?: string;
+          profile_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_assets: {
         Row: {
           byte_size: number;
@@ -220,6 +533,52 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profile_assets_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_products: {
+        Row: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          description?: string;
+          id?: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_id: string;
+        };
+        Update: {
+          asset_id?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          price_agorot?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_products_asset_id_profile_id_fkey";
+            columns: ["asset_id", "profile_id"];
+            isOneToOne: false;
+            referencedRelation: "product_assets";
+            referencedColumns: ["id", "profile_id"];
+          },
+          {
+            foreignKeyName: "profile_products_profile_id_fkey";
             columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -315,8 +674,10 @@ export type Database = {
           display_name: string;
           first_published_at: string | null;
           id: string;
+          onboarding_step: number;
           owner_id: string;
           phone: string | null;
+          products_revision: number;
           revision: number;
           service_city_codes: string[];
           service_country: boolean;
@@ -339,8 +700,10 @@ export type Database = {
           display_name?: string;
           first_published_at?: string | null;
           id?: string;
+          onboarding_step?: number;
           owner_id?: string;
           phone?: string | null;
+          products_revision?: number;
           revision?: number;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -362,8 +725,10 @@ export type Database = {
           display_name?: string;
           first_published_at?: string | null;
           id?: string;
+          onboarding_step?: number;
           owner_id?: string;
           phone?: string | null;
+          products_revision?: number;
           revision?: number;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -406,11 +771,102 @@ export type Database = {
           },
         ];
       };
+      published_news: {
+        Row: {
+          body: string;
+          body_he: string;
+          document_he: Json | null;
+          document_ru: Json | null;
+          id: string;
+          published_at: string;
+          title: string;
+          title_he: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          body_he?: string;
+          document_he?: Json | null;
+          document_ru?: Json | null;
+          id: string;
+          published_at?: string;
+          title: string;
+          title_he?: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          body_he?: string;
+          document_he?: Json | null;
+          document_ru?: Json | null;
+          id?: string;
+          published_at?: string;
+          title?: string;
+          title_he?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_news_id_fkey";
+            columns: ["id"];
+            isOneToOne: true;
+            referencedRelation: "news_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      published_products: {
+        Row: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          description: string;
+          id: string;
+          name: string;
+          position: number;
+          price_agorot: number;
+          profile_slug: string;
+        };
+        Update: {
+          asset_id?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          price_agorot?: number;
+          profile_slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_products_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: false;
+            referencedRelation: "product_assets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_products_profile_slug_fkey";
+            columns: ["profile_slug"];
+            isOneToOne: false;
+            referencedRelation: "published_profiles";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       published_profiles: {
         Row: {
           avatar_asset_id: string | null;
           category_code: string;
-          city_code: string;
+          city_code: string | null;
           cover_asset_id: string | null;
           description: string;
           display_name: string;
@@ -428,7 +884,7 @@ export type Database = {
         Insert: {
           avatar_asset_id?: string | null;
           category_code: string;
-          city_code: string;
+          city_code?: string | null;
           cover_asset_id?: string | null;
           description: string;
           display_name: string;
@@ -445,7 +901,7 @@ export type Database = {
         Update: {
           avatar_asset_id?: string | null;
           category_code?: string;
-          city_code?: string;
+          city_code?: string | null;
           cover_asset_id?: string | null;
           description?: string;
           display_name?: string;
@@ -619,6 +1075,75 @@ export type Database = {
         Args: { target_profile_id: string };
         Returns: undefined;
       };
+      admin_begin_news_upload: {
+        Args: {
+          asset_id: string;
+          expected_revision: number;
+          target_news_id: string;
+        };
+        Returns: number;
+      };
+      admin_finish_news_upload: {
+        Args: {
+          asset_id: string;
+          image_bytes: number;
+          image_height: number;
+          image_width: number;
+        };
+        Returns: undefined;
+      };
+      admin_manage_news: {
+        Args: {
+          expected_revision: number;
+          operation: string;
+          target_news_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_save_category: {
+        Args: {
+          category_active: boolean;
+          category_name_he: string;
+          category_name_ru: string;
+          expected_revision: number;
+          target_code: string;
+        };
+        Returns: number;
+      };
+      admin_save_news: {
+        Args: {
+          expected_revision: number;
+          news_body: string;
+          news_title: string;
+          publish_now?: boolean;
+          target_news_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_news_bilingual: {
+        Args: {
+          expected_revision: number;
+          news_body_he: string;
+          news_body_ru: string;
+          news_title_he: string;
+          news_title_ru: string;
+          publish_now?: boolean;
+          target_news_id: string;
+        };
+        Returns: number;
+      };
+      admin_save_news_document: {
+        Args: {
+          expected_revision: number;
+          news_document_he: Json;
+          news_document_ru: Json;
+          news_title_he: string;
+          news_title_ru: string;
+          publish_now?: boolean;
+          target_news_id: string;
+        };
+        Returns: number;
+      };
       admin_search_profiles: {
         Args: { list_status?: string; search_text?: string };
         Returns: {
@@ -646,7 +1171,61 @@ export type Database = {
         };
         Returns: number;
       };
+      chat_email_is_current: {
+        Args: { claim_token: string; job_id: string };
+        Returns: boolean;
+      };
+      chat_peer_avatars: {
+        Args: { target_threads: string[] };
+        Returns: {
+          asset_id: string;
+          thread_id: string;
+        }[];
+      };
+      chat_peer_identities: {
+        Args: { target_threads: string[] };
+        Returns: {
+          avatar_url: string;
+          label: string;
+          thread_id: string;
+        }[];
+      };
       chat_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
+      claim_chat_email: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          claim_token: string;
+          customer_name: string;
+          job_id: string;
+          locale: string;
+          provider_payload: Json;
+          recipient_email: string;
+          thread_id: string;
+        }[];
+      };
+      claim_news_asset_cleanup: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          byte_size: number | null;
+          created_at: string;
+          height: number | null;
+          id: string;
+          news_id: string | null;
+          object_path: string;
+          status: string;
+          width: number | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "news_assets";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      finish_chat_email: {
+        Args: { claim_token: string; delivered: boolean; job_id: string };
+        Returns: undefined;
+      };
       list_chat_threads: {
         Args: { page_number?: number };
         Returns: {
@@ -664,16 +1243,62 @@ export type Database = {
         Args: { message_id: number; target_thread: string };
         Returns: undefined;
       };
+      prepare_chat_email: {
+        Args: { claim_token: string; frozen_payload: Json; job_id: string };
+        Returns: Json;
+      };
+      profile_pending_sections: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       publish_profile: {
         Args: { expected_revision: number };
         Returns: undefined;
+      };
+      record_browser_event: {
+        Args: {
+          action: string;
+          category_used?: boolean;
+          city_used?: boolean;
+          language: string;
+          query_used?: boolean;
+        };
+        Returns: undefined;
+      };
+      remove_product: {
+        Args: { expected_revision: number; target_product_id: string };
+        Returns: number;
+      };
+      save_account_identity: {
+        Args: {
+          change_avatar?: boolean;
+          expected_revision: number;
+          new_display_name?: string;
+          target_avatar?: string;
+        };
+        Returns: number;
+      };
+      save_product: {
+        Args: {
+          expected_revision: number;
+          product_description: string;
+          product_name: string;
+          product_price: number;
+          target_asset_id: string;
+          target_product_id: string;
+        };
+        Returns: number;
+      };
+      save_profile_section: {
+        Args: { changes: Json; expected_revision: number; section: string };
+        Returns: number;
       };
       search_catalog: {
         Args: { category?: string; city?: string; search_text?: string };
         Returns: {
           avatar_asset_id: string | null;
           category_code: string;
-          city_code: string;
+          city_code: string | null;
           cover_asset_id: string | null;
           description: string;
           display_name: string;
@@ -698,6 +1323,7 @@ export type Database = {
         Args: {
           message_body: string;
           request_nonce: string;
+          target_product?: string;
           target_thread: string;
         };
         Returns: number;
@@ -712,6 +1338,7 @@ export type Database = {
           message_body: string;
           profile_slug: string;
           request_nonce: string;
+          target_product?: string;
         };
         Returns: string;
       };

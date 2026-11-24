@@ -3,9 +3,10 @@ import { useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { locationMessages } from "./messages";
 import { regionCodes, type LocationOption } from "./schema";
+import { locationOptions, matchesLocation } from "./search";
 
-// Suggestions select a city explicitly; exact localized names select it while
-// typing. The native select retains zones and the no-JavaScript fallback.
+// Typing only searches; choosing a suggestion or native option changes the city.
+// The native select retains zones and the no-JavaScript fallback.
 export function LocationSelect({
   locale,
   options,
@@ -32,60 +33,59 @@ export function LocationSelect({
   const [query, setQuery] = useState("");
   const [current, setCurrent] = useState(defaultValue ?? value ?? "");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
   const selected = value ?? current;
   const t = locationMessages[locale];
   const needle = query.trim().toLocaleLowerCase();
-  const filtered = options.filter(
-    (o) =>
-      !needle ||
-      `${o.label} ${o.search ?? ""}`.toLocaleLowerCase().includes(needle),
-  );
-  const suggestions = filtered.slice(0, 8);
+  const ordered = locationOptions(options, locale, includeRegions);
+  const filtered = ordered.filter((o) => matchesLocation(o, query));
+  const suggestions = filtered.slice(0, 20);
   const change = (code: string) => {
     setCurrent(code);
     onChange?.(code);
   };
   const choose = (code: string) => {
     change(code);
-    setQuery(options.find((o) => o.code === code)?.label ?? "");
+    setQuery(ordered.find((o) => o.code === code)?.label ?? "");
     setOpen(false);
     input.current?.setCustomValidity("");
   };
-  // Keep the selected option present when a different search is being typed.
-  const selectOptions = options.filter(
-    (o) => o.code === selected || filtered.includes(o),
-  );
+  // The native dropdown always exposes the full alphabetical city list.
+  const selectOptions = ordered.filter((o) => !o.code.startsWith("zone-"));
   return (
     <div className="relative mt-2 min-w-0 space-y-2">
       <input
+        id={`${id}-search`}
         ref={input}
         type="search"
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded={open && Boolean(needle)}
+        aria-expanded={open}
         aria-controls={`${id}-results`}
         aria-activedescendant={
-          open && needle && suggestions[active]
-            ? `${id}-result-${active}`
-            : undefined
+          open && suggestions[active] ? `${id}-result-${active}` : undefined
         }
         autoComplete="off"
+        maxLength={120}
         value={query}
         onChange={(e) => {
           const text = e.target.value;
           setQuery(text);
           setOpen(true);
-          setActive(0);
-          const exact = options.find(
+          setActive(-1);
+          const exact = ordered.find(
             (o) =>
               o.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase(),
           );
-          change(exact?.code ?? "");
-          e.target.setCustomValidity(text.trim() && !exact ? t.choose : "");
+          e.target.setCustomValidity(
+            text.trim() && exact?.code !== selected ? t.choose : "",
+          );
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          setActive(-1);
+        }}
         onBlur={(e) => {
           if (!e.currentTarget.parentElement?.contains(e.relatedTarget))
             setOpen(false);
@@ -108,21 +108,29 @@ export function LocationSelect({
               ),
             );
           }
-          if (e.key === "Enter" && open && needle && suggestions[active]) {
-            e.preventDefault();
-            choose(suggestions[active].code);
+          if (e.key === "Enter" && open && (needle || active >= 0)) {
+            const candidate =
+              active >= 0
+                ? suggestions[active]
+                : (filtered.find(
+                    (option) => option.label.toLocaleLowerCase() === needle,
+                  ) ?? suggestions[0]);
+            if (candidate) {
+              e.preventDefault();
+              choose(candidate.code);
+            }
           }
         }}
-        aria-label={t.search}
-        placeholder={t.search}
+        aria-label={includeRegions ? t.cityOrRegion : t.search}
+        placeholder={includeRegions ? t.cityOrRegion : t.search}
         dir="auto"
         className="w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2 text-sm"
       />
       <div
         id={`${id}-results`}
         role="listbox"
-        aria-label={t.cityGroup}
-        hidden={!open || !needle}
+        aria-label={includeRegions ? t.cityOrRegion : t.cityGroup}
+        hidden={!open}
         className="absolute inset-x-0 top-10 z-30 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-lg"
       >
         {suggestions.length ? (

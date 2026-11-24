@@ -1,21 +1,38 @@
 "use client";
+import { palettes, paletteForColor } from "@/features/appearance/palettes";
 
 import { useActionState, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { saveDraft } from "./actions";
+import { saveProfileSection } from "./section-actions";
+import {
+  mergeProfileSection,
+  sectionPayload,
+  createSettingsNavigationStore,
+  settingsSections,
+  type SettingsSection,
+} from "./settings-sections";
+import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
 import { WorksEditor } from "@/features/works/editor";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaEditor } from "@/features/locations/editor";
-import { LocationSelect } from "@/features/locations/select";
+import { CategorySelect } from "@/features/categories/select";
 import type { ServiceArea } from "@/features/locations/schema";
 import { HoursEditor } from "@/features/hours/editor";
 import type { WorkingHours } from "@/features/hours/schema";
+import { ProductsEditor } from "@/features/products/editor";
+import type { ProductItem } from "@/features/products/schema";
+import { useTabDraft } from "@/components/forms/use-tab-draft";
+import { RecoveryNotice } from "@/components/forms/recovery-notice";
+import { profileRecoverySchema } from "./recovery-schema";
+import { profileCompleteness } from "./onboarding";
+import { setupMessages } from "./setup-messages";
+import { AvatarPicker } from "./avatar-picker";
+import type { AvatarCrop } from "./avatar-crop";
 
 type Fields = Pick<
   Draft,
@@ -23,7 +40,6 @@ type Fields = Pick<
   | "displayName"
   | "description"
   | "categoryCode"
-  | "cityCode"
   | "phone"
   | "whatsapp"
   | "themeColor"
@@ -42,88 +58,188 @@ type ImageMessage = (typeof uploadCodes)[number] | "imageSaved";
 const subscribeReady = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
+const subscribeSection = (listener: () => void) => {
+  window.addEventListener("hashchange", listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    window.removeEventListener("hashchange", listener);
+    window.removeEventListener("popstate", listener);
+  };
+};
+const readSectionHash = () => window.location.hash;
+const initialSection = () => "appearance" as const;
 
 export function ProfileEditor({
+  ownerId,
   locale,
   draft,
   cities,
   categories,
   works,
+  products,
 }: {
+  ownerId: string;
   locale: Locale;
   draft: Draft | null;
   cities: ReferenceOption[];
   categories: ReferenceOption[];
   works: WorkItem[];
+  products: ProductItem[];
 }) {
   const t = profileMessages[locale];
+  const [navigation] = useState(() =>
+    createSettingsNavigationStore(readSectionHash, subscribeSection),
+  );
+  const section = useSyncExternalStore(
+    navigation.subscribe,
+    navigation.getSnapshot,
+    initialSection,
+  );
+  const [resultSection, setResultSection] = useState<SettingsSection | null>(
+    null,
+  );
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
-  const [fields, setFields] = useState<Fields>({
-    slug: draft?.slug ?? "",
-    displayName: draft?.displayName ?? "",
-    description: draft?.description ?? "",
-    categoryCode: draft?.categoryCode ?? "",
-    cityCode: draft?.cityCode ?? "",
-    phone: draft?.phone ?? "",
-    whatsapp: draft?.whatsapp ?? "",
-    themeColor: draft?.themeColor ?? "#245C46",
-  });
+  const [savedValues, setSavedValues] = useState(() => ({
+    fields: {
+      slug: draft?.slug ?? "",
+      displayName: draft?.displayName ?? "",
+      description: draft?.description ?? "",
+      categoryCode: draft?.categoryCode ?? "",
+      phone: draft?.phone ?? "",
+      whatsapp: draft?.whatsapp ?? "",
+      themeColor: draft?.themeColor ?? "#245C46",
+    } satisfies Fields,
+    hours: draft?.workingHours ?? (null as WorkingHours),
+    area: {
+      serviceCountry: draft?.serviceCountry ?? false,
+      serviceCities: draft?.serviceCities ?? [],
+      serviceRegions: draft?.serviceRegions ?? [],
+    } satisfies ServiceArea,
+  }));
+  const recoveryKey = `mesto:profile-draft:${ownerId}`;
+  const recovery = useTabDraft(recoveryKey, savedValues, profileRecoverySchema);
+  const { hours, area } = recovery.value;
   const [revision, setRevision] = useState(draft?.revision ?? 0);
-  const [hours, setHours] = useState<WorkingHours>(draft?.workingHours ?? null);
-  const [area, setArea] = useState<ServiceArea>({
-    serviceCountry: draft?.serviceCountry ?? false,
-    serviceCities: draft?.serviceCities ?? [],
-    serviceRegions: draft?.serviceRegions ?? [],
-  });
   const [slugLocked, setSlugLocked] = useState(draft?.slugLocked ?? false);
+  // Another tab can publish while local text is unsaved. Keep the newly locked
+  // server address while recovering every other field.
+  const fields = {
+    ...recovery.value.fields,
+    slug: slugLocked ? savedValues.fields.slug : recovery.value.fields.slug,
+  };
   const [publishedSlug, setPublishedSlug] = useState(
     draft?.publishedSlug ?? null,
   );
-  const [publishedRevision, setPublishedRevision] = useState(
-    draft?.publishedRevision ?? null,
+  const sectionChanged = (name: SettingsSection) =>
+    JSON.stringify(
+      mergeProfileSection(savedValues, { fields, hours, area }, name),
+    ) !== JSON.stringify(savedValues);
+  const dirty = recovery.conflict || settingsSections.some(sectionChanged);
+  const [mediaStaged, setMediaStaged] = useState(
+    draft?.pendingSections
+      ? draft.pendingSections.includes("appearance")
+      : Boolean(
+          draft?.publishedSlug && draft.publishedRevision !== draft.revision,
+        ),
   );
-  const [dirty, setDirty] = useState(false);
+  const [catalogStaged, setCatalogStaged] = useState(
+    draft?.pendingSections
+      ? draft.pendingSections.includes("catalog")
+      : Boolean(
+          draft?.publishedSlug && draft.publishedRevision !== draft.revision,
+        ),
+  );
+  const activeDirty =
+    recovery.conflict ||
+    sectionChanged(section) ||
+    (section === "appearance" && mediaStaged) ||
+    (section === "catalog" && catalogStaged);
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
   const [worksDirty, setWorksDirty] = useState(false);
+  const [productBusy, setProductBusy] = useState(false);
+  const [productDirty, setProductDirty] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
   const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
   const [state, action, pending] = useActionState(
     async (previous: DraftState, data: FormData) => {
-      const result = await saveDraft(locale, previous, data);
+      let result: DraftState;
+      try {
+        setResultSection(section);
+        result = await saveProfileSection(
+          locale,
+          previous,
+          sectionPayload(data, section),
+        );
+      } catch (error) {
+        return profileSaveError(error);
+      }
       if (result.revision) setRevision(result.revision);
-      if (result.status === "saved") setDirty(false);
+      if (result.status === "saved" && result.saved) {
+        const nextSaved = mergeProfileSection(
+          savedValues,
+          result.saved,
+          section,
+        );
+        const nextLocal = mergeProfileSection(
+          { fields, hours, area },
+          result.saved,
+          section,
+        );
+        setSavedValues(nextSaved);
+        recovery.setValue(nextLocal, JSON.stringify(nextSaved));
+        if (section === "appearance") setMediaStaged(false);
+        if (section === "catalog") setCatalogStaged(false);
+      }
       return result;
     },
     { status: "idle" } satisfies DraftState,
   );
+  const completeness = profileCompleteness({
+    ...fields,
+    ...area,
+    avatarUrl,
+    coverUrl,
+  });
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
-    setFields((current) => ({ ...current, [name]: value }));
-    setDirty(true);
+    recovery.setValue({
+      ...recovery.value,
+      fields: { ...fields, [name]: value },
+    });
   };
   const errorFor = (name: keyof Fields) =>
-    state.fields?.[name] ? (
+    resultSection === section && state.fields?.[name] ? (
       <p id={`${name}-error`} className="mt-2 text-sm text-danger">
         {name === "slug"
-          ? slugLocked
-            ? t.slugLocked
-            : t.slugInvalid
-          : t.fieldError}
+          ? state.error === "slugTaken"
+            ? t.slugTaken
+            : slugLocked
+              ? t.slugLocked
+              : t.slugInvalid
+          : name === "phone" || name === "whatsapp"
+            ? t.phoneInvalid
+            : name === "categoryCode"
+              ? t.categoryInvalid
+              : t.fieldError}
       </p>
     ) : null;
 
-  async function upload(kind: "avatar" | "cover", file?: File) {
-    if (!file) return;
+  async function upload(
+    kind: "avatar" | "cover",
+    file?: File,
+    crop?: AvatarCrop,
+  ) {
+    if (!file) return false;
     if (file.size > 5 * 1024 * 1024) {
       setImageMessage("tooLarge");
-      return;
+      return false;
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setImageMessage("invalidFile");
-      return;
+      return false;
     }
     setUploading(true);
     setImageMessage(null);
@@ -132,6 +248,7 @@ export function ProfileEditor({
       body.set("file", file);
       body.set("kind", kind);
       body.set("revision", String(revision));
+      if (crop) body.set("crop", JSON.stringify(crop));
       const response = await fetch("/api/images", { method: "POST", body });
       const data: { error?: string; revision?: number; url?: string | null } =
         await response.json();
@@ -139,21 +256,24 @@ export function ProfileEditor({
         setImageMessage(
           uploadCodes.find((code) => code === data.error) ?? "unavailable",
         );
-        return;
+        return false;
       }
       setRevision(data.revision);
       if (kind === "avatar") setAvatarUrl(data.url ?? null);
       else setCoverUrl(data.url ?? null);
+      setMediaStaged(true);
       setImageMessage("imageSaved");
+      return true;
     } catch {
       setImageMessage("unavailable");
+      return false;
     } finally {
       setUploading(false);
     }
   }
 
   return (
-    <section className="pb-8">
+    <section className="profile-editor pb-8">
       <Link
         href={`/${locale}/dashboard`}
         className="text-sm underline underline-offset-4"
@@ -166,353 +286,460 @@ export function ProfileEditor({
       <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
         {t.intro}
       </p>
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-        <form
-          action={action}
-          className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
+      {completeness.percent < 100 && (
+        <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
+          <p className="text-sm font-medium">
+            {t.completion}: {completeness.percent}%
+          </p>
+          <progress
+            className="profile-completion block h-2 w-full"
+            aria-label={t.completion}
+            max={100}
+            value={completeness.percent}
+          />
+          <p className="text-sm text-foreground/70">
+            {`${t.remaining} ${completeness.missing.map((key) => setupMessages[locale].sections[key]).join(", ")}.`}
+          </p>
+          {dirty && !recovery.unavailable && (
+            <p className="text-xs text-foreground/70">{t.tabDraft}</p>
+          )}
+        </div>
+      )}
+      <RecoveryNotice locale={locale} recovery={recovery} />
+      <div className="editor-layout mt-8 grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav
+          aria-label={t.settingsNavigation}
+          className="grid grid-cols-2 gap-2 lg:sticky lg:top-6 lg:grid-cols-1"
         >
-          <fieldset
-            disabled={!ready || pending || uploading || workBusy}
-            className="min-w-0 space-y-5"
+          {settingsSections.map((name) => (
+            <a
+              key={name}
+              href={`#${name}`}
+              aria-current={section === name ? "page" : undefined}
+              className={`flex min-h-11 items-center rounded-xl px-4 py-3 text-sm ${section === name ? "bg-primary/10 font-semibold text-primary" : "text-foreground/70 hover:bg-surface"}`}
+            >
+              {t.sections[name]}
+            </a>
+          ))}
+        </nav>
+        <div className="min-w-0 space-y-6">
+          <form
+            id="profile-section-form"
+            action={action}
+            className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
           >
-            <input type="hidden" name="revision" value={revision} />
-            {(
-              [
-                { name: "displayName", max: 100 },
-                { name: "slug", max: 60 },
-              ] as const
-            ).map(({ name, max }) => (
-              <div key={name}>
-                <label htmlFor={name} className="font-medium">
-                  {t[name]}
-                </label>
-                <input
-                  id={name}
-                  name={name}
-                  value={fields[name]}
-                  onChange={(event) => update(name, event.target.value)}
-                  maxLength={max}
-                  required={name === "slug"}
-                  minLength={name === "slug" ? 3 : undefined}
-                  readOnly={name === "slug" && slugLocked}
-                  dir={name === "slug" ? "ltr" : "auto"}
-                  autoComplete={name === "displayName" ? "name" : "off"}
-                  placeholder={name === "slug" ? "donteel" : undefined}
-                  autoCapitalize={name === "slug" ? "none" : undefined}
-                  spellCheck={name === "slug" ? false : undefined}
-                  className={inputClass}
-                  aria-invalid={Boolean(state.fields?.[name])}
-                  aria-describedby={
-                    state.fields?.[name]
-                      ? `${name}-error`
-                      : name === "slug"
-                        ? "slug-hint"
-                        : undefined
-                  }
-                />
-                {name === "slug" && (
-                  <p
-                    id="slug-hint"
-                    className="mt-2 text-xs leading-relaxed text-foreground/70"
-                  >
-                    {slugLocked ? t.slugLocked : t.slugHint}
-                  </p>
-                )}
-                {errorFor(name)}
-              </div>
-            ))}
-            <div>
-              <label htmlFor="description" className="font-medium">
-                {t.description}
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                value={fields.description}
-                onChange={(event) => update("description", event.target.value)}
-                rows={6}
-                maxLength={3000}
-                dir="auto"
-                className={inputClass}
-                aria-invalid={Boolean(state.fields?.description)}
-                aria-describedby={
-                  state.fields?.description ? "description-error" : undefined
-                }
-              />
-              {errorFor("description")}
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {(
-                [
-                  { name: "cityCode", options: cities },
-                  { name: "categoryCode", options: categories },
-                ] as const
-              ).map(({ name, options }) => (
-                <div key={name}>
-                  <label htmlFor={name} className="font-medium">
-                    {t[name]}
-                  </label>
-                  {name === "cityCode" ? (
-                    <LocationSelect
-                      locale={locale}
-                      options={cities}
-                      id={name}
-                      name={name}
-                      value={fields[name]}
-                      onChange={(value) => update(name, value)}
-                      emptyLabel={t.choose}
-                      invalid={Boolean(state.fields?.[name])}
-                    />
-                  ) : (
-                    <select
+            <fieldset
+              disabled={
+                !ready ||
+                recovery.conflict ||
+                pending ||
+                uploading ||
+                workBusy ||
+                productBusy ||
+                (section === "catalog" && (productDirty || worksDirty))
+              }
+              className="min-w-0 space-y-5"
+            >
+              <input type="hidden" name="revision" value={revision} />
+              <h2 id="settings-heading" className="editor-section-title">
+                {t.sections[section]}
+              </h2>
+              <fieldset
+                id="appearance"
+                data-settings-panel="appearance"
+                hidden={section !== "appearance"}
+                disabled={section !== "appearance"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                {(
+                  [
+                    { name: "displayName", max: 100 },
+                    { name: "slug", max: 60 },
+                  ] as const
+                ).map(({ name, max }) => (
+                  <div key={name}>
+                    <label htmlFor={name} className="font-medium">
+                      {t[name]}
+                    </label>
+                    <input
                       id={name}
                       name={name}
                       value={fields[name]}
                       onChange={(event) => update(name, event.target.value)}
+                      maxLength={max}
+                      minLength={name === "slug" ? 3 : undefined}
+                      readOnly={name === "slug" && slugLocked}
+                      dir={name === "slug" ? "ltr" : "auto"}
+                      autoComplete={name === "displayName" ? "name" : "off"}
+                      placeholder={name === "slug" ? "my-profile" : undefined}
+                      autoCapitalize={name === "slug" ? "none" : undefined}
+                      spellCheck={name === "slug" ? false : undefined}
                       className={inputClass}
                       aria-invalid={Boolean(state.fields?.[name])}
                       aria-describedby={
-                        state.fields?.[name] ? `${name}-error` : undefined
+                        state.fields?.[name]
+                          ? `${name}-error`
+                          : name === "slug"
+                            ? "slug-hint"
+                            : undefined
                       }
-                    >
-                      <option value="">{t.choose}</option>
-                      {options.map((option) => (
-                        <option key={option.code} value={option.code}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {errorFor(name)}
-                </div>
-              ))}
-            </div>
-            <HoursEditor
-              locale={locale}
-              value={hours}
-              onChange={(next) => {
-                setHours(next);
-                setDirty(true);
-              }}
-              invalid={Boolean(state.fields?.workingHours)}
-            />
-            <ServiceAreaEditor
-              locale={locale}
-              cities={cities}
-              area={area}
-              onChange={(next) => {
-                setArea(next);
-                setDirty(true);
-              }}
-              invalid={Boolean(
-                state.fields?.serviceCities ||
-                state.fields?.serviceRegions ||
-                state.fields?.serviceCountry,
-              )}
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              {(["phone", "whatsapp"] as const).map((name) => (
-                <div key={name}>
-                  <label htmlFor={name} className="font-medium">
-                    {t[name]}
+                    />
+                    {name === "slug" && (
+                      <p
+                        id="slug-hint"
+                        className="mt-2 text-xs leading-relaxed text-foreground/70"
+                      >
+                        {slugLocked
+                          ? t.slugLocked
+                          : `${t.slugOptional} ${t.slugHint}`}
+                      </p>
+                    )}
+                    {errorFor(name)}
+                  </div>
+                ))}
+                <div>
+                  <label htmlFor="description" className="font-medium">
+                    {t.description}
                   </label>
-                  <input
-                    id={name}
-                    name={name}
-                    type="tel"
-                    autoComplete={name === "phone" ? "tel" : "off"}
-                    value={fields[name]}
-                    onChange={(event) => update(name, event.target.value)}
-                    maxLength={40}
-                    dir="ltr"
+                  <textarea
+                    id="description"
+                    name="description"
+                    value={fields.description}
+                    onChange={(event) =>
+                      update("description", event.target.value)
+                    }
+                    rows={6}
+                    maxLength={3000}
+                    dir="auto"
                     className={inputClass}
-                    aria-invalid={Boolean(state.fields?.[name])}
+                    aria-invalid={Boolean(state.fields?.description)}
                     aria-describedby={
-                      state.fields?.[name] ? `${name}-error` : "contact-hint"
+                      state.fields?.description
+                        ? "description-error"
+                        : undefined
                     }
                   />
-                  {errorFor(name)}
+                  {errorFor("description")}
                 </div>
-              ))}
-            </div>
-            <p
-              id="contact-hint"
-              className="text-xs leading-relaxed text-foreground/70"
-            >
-              {t.contactHint}
-            </p>
-            <div>
-              <label htmlFor="themeColor" className="font-medium">
-                {t.themeColor}
-              </label>
-              <div className="mt-2 flex items-center gap-3">
-                <input
-                  id="themeColor"
-                  name="themeColor"
-                  type="color"
-                  value={fields.themeColor}
-                  onChange={(event) => update("themeColor", event.target.value)}
-                  className="h-11 w-16 cursor-pointer rounded border border-border bg-surface p-1"
+                <div className="editor-media space-y-5">
+                  <h2 className="editor-section-title">
+                    {locale === "ru" ? "Фото и обложка" : "תמונות הפרופיל"}
+                  </h2>
+                  {!revision && (
+                    <p className="text-sm text-foreground/70">{t.saveFirst}</p>
+                  )}
+                  {(["avatar", "cover"] as const).map((kind) => (
+                    <div key={kind}>
+                      <label htmlFor={`${kind}-file`} className="font-medium">
+                        {t[kind]}
+                      </label>
+                      <AvatarPicker
+                        kind={kind}
+                        currentUrl={kind === "avatar" ? avatarUrl : coverUrl}
+                        locale={locale}
+                        disabled={
+                          !ready ||
+                          !revision ||
+                          pending ||
+                          uploading ||
+                          workBusy ||
+                          productBusy ||
+                          productDirty
+                        }
+                        busy={uploading}
+                        error={
+                          imageMessage && imageMessage !== "imageSaved"
+                            ? t[imageMessage]
+                            : null
+                        }
+                        describedBy={`${kind}-hint image-hint`}
+                        onSelect={() => setImageMessage(null)}
+                        onSave={(file, crop) => upload(kind, file, crop)}
+                      />
+                      <p
+                        id={`${kind}-hint`}
+                        className="mt-2 text-sm leading-relaxed text-foreground/70"
+                      >
+                        {kind === "avatar" ? t.avatarHint : t.coverHint}
+                      </p>
+                    </div>
+                  ))}
+                  <p
+                    id="image-hint"
+                    className="text-xs leading-relaxed text-foreground/70"
+                  >
+                    {t.imageHint}
+                  </p>
+                  <div role="status" aria-live="polite">
+                    {uploading && <p className="text-sm">{t.uploading}</p>}
+                    {imageMessage && (
+                      <p
+                        className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
+                      >
+                        {t[imageMessage]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <fieldset id="themeColor">
+                    <legend className="font-medium">
+                      {locale === "ru" ? "Стиль профиля" : "סגנון הפרופיל"}
+                    </legend>
+                    <p className="mt-1 text-sm text-foreground/70">
+                      {locale === "ru"
+                        ? "Фон, карточки и оформление профиля. Светлый и тёмный режим подстраиваются под выбор посетителя."
+                        : "הרקע, הכרטיסים ועיצוב הפרופיל. מצב בהיר או כהה לפי בחירת המבקר."}
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {palettes.map((p) => (
+                        <label
+                          key={p.id}
+                          data-palette={p.id}
+                          className="palette-choice flex cursor-pointer items-center gap-2 p-4 text-sm"
+                        >
+                          <input
+                            type="radio"
+                            name="themeColor"
+                            value={p.color}
+                            checked={
+                              paletteForColor(fields.themeColor).id === p.id
+                            }
+                            onChange={() => update("themeColor", p.color)}
+                          />
+                          <span>{p.name[locale]}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {errorFor("themeColor")}
+                </div>
+              </fieldset>
+              <fieldset
+                id="contacts"
+                data-settings-panel="contacts"
+                hidden={section !== "contacts"}
+                disabled={section !== "contacts"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <ServiceAreaEditor
+                  locale={locale}
+                  cities={cities}
+                  area={area}
+                  onChange={(next) => {
+                    recovery.setValue({ ...recovery.value, area: next });
+                  }}
+                  invalid={Boolean(
+                    state.fields?.serviceCities ||
+                    state.fields?.serviceRegions ||
+                    state.fields?.serviceCountry,
+                  )}
                 />
-                <span dir="ltr" className="text-sm text-foreground/70">
-                  {fields.themeColor.toUpperCase()}
-                </span>
-              </div>
-              {errorFor("themeColor")}
-            </div>
-            <div role="status" aria-live="polite">
-              {state.status === "saved" && !dirty && (
-                <p className="text-sm text-primary">
-                  {publishedSlug ? t.savedPublished : t.saved}
+                <h2 className="editor-section-title">
+                  {locale === "ru" ? "Контакты" : "פרטי קשר"}
+                </h2>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {(["phone", "whatsapp"] as const).map((name) => (
+                    <div key={name}>
+                      <label htmlFor={name} className="font-medium">
+                        {t[name]}
+                      </label>
+                      <input
+                        id={name}
+                        name={name}
+                        type="tel"
+                        autoComplete={name === "phone" ? "tel" : "off"}
+                        value={fields[name]}
+                        onChange={(event) => update(name, event.target.value)}
+                        maxLength={40}
+                        dir="ltr"
+                        className={inputClass}
+                        aria-invalid={Boolean(state.fields?.[name])}
+                        aria-describedby={
+                          state.fields?.[name]
+                            ? `${name}-error`
+                            : "contact-hint"
+                        }
+                      />
+                      {errorFor(name)}
+                    </div>
+                  ))}
+                </div>
+                <p
+                  id="contact-hint"
+                  className="text-xs leading-relaxed text-foreground/70"
+                >
+                  {t.contactHint}
+                </p>
+              </fieldset>
+              <fieldset
+                id="hours"
+                data-settings-panel="hours"
+                hidden={section !== "hours"}
+                disabled={section !== "hours"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <HoursEditor
+                  locale={locale}
+                  value={hours}
+                  onChange={(next) => {
+                    recovery.setValue({ ...recovery.value, hours: next });
+                  }}
+                  invalid={Boolean(state.fields?.workingHours)}
+                />
+              </fieldset>
+              <fieldset
+                id="catalog"
+                data-settings-panel="catalog"
+                hidden={section !== "catalog"}
+                disabled={section !== "catalog"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <div>
+                  <label htmlFor="categoryCode" className="font-medium">
+                    {t.categoryCode}
+                  </label>
+                  <CategorySelect
+                    locale={locale}
+                    options={categories}
+                    id="categoryCode"
+                    name="categoryCode"
+                    value={fields.categoryCode}
+                    onChange={(value) => update("categoryCode", value)}
+                    emptyLabel={t.choose}
+                    invalid={Boolean(state.fields?.categoryCode)}
+                  />
+                  {errorFor("categoryCode")}
+                </div>
+              </fieldset>
+            </fieldset>
+          </form>
+          <div hidden={section !== "catalog"} className="space-y-6">
+            <WorksEditor
+              recoveryKey={`${recoveryKey}:works`}
+              locale={locale}
+              initial={works}
+              revision={revision}
+              disabled={
+                !ready || pending || uploading || productBusy || productDirty
+              }
+              dirty={false}
+              onChange={(next) => {
+                setRevision(next);
+                setCatalogStaged(true);
+              }}
+              onBusy={setWorkBusy}
+              onDirty={setWorksDirty}
+            />
+            <ProductsEditor
+              recoveryKey={`${recoveryKey}:products`}
+              locale={locale}
+              initial={products}
+              revision={revision}
+              disabled={!ready || pending || uploading || workBusy}
+              dirty={worksDirty}
+              onChange={(next) => {
+                setRevision(next);
+                setCatalogStaged(true);
+              }}
+              onBusy={setProductBusy}
+              onDirty={setProductDirty}
+            />
+          </div>
+          <div
+            className="space-y-4 border-t border-border pt-5"
+            aria-label={t.sections[section]}
+          >
+            {!pending &&
+              !(resultSection === section && state.status === "error") &&
+              (activeDirty ||
+                resultSection !== section ||
+                state.status !== "saved") && (
+                <p className="text-sm text-foreground/70" role="status">
+                  {activeDirty ? t.unsavedSection : t.noChanges}
                 </p>
               )}
-              {state.status === "error" && state.error && (
-                <p className="text-sm text-danger">{t[state.error]}</p>
-              )}
-            </div>
-            <Button
-              type="submit"
-              disabled={pending || uploading || workBusy}
-              className="w-full sm:w-auto"
-            >
-              {pending ? t.saving : t.save}
-            </Button>
-          </fieldset>
-        </form>
-        <aside className="space-y-6">
-          <PublicationPanel
-            locale={locale}
-            revision={revision}
-            publishedRevision={publishedRevision}
-            publishedSlug={publishedSlug}
-            blocked={draft?.moderationBlocked ?? false}
-            dirty={dirty || worksDirty}
-            busy={!ready || pending || uploading || workBusy}
-            onResult={(result) => {
-              setPublishedSlug(result.publishedSlug ?? null);
-              setPublishedRevision(result.publishedRevision ?? null);
-              setSlugLocked(Boolean(result.slugLocked));
-            }}
-          />
-          <div
-            className="overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface"
-            aria-label={t.preview}
-          >
-            <div
-              className="relative h-36"
-              style={{ backgroundColor: fields.themeColor }}
-            >
-              {coverUrl && (
-                <Image
-                  src={coverUrl}
-                  alt={t.cover}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <div className="relative px-6 pb-7">
-              <div className="relative -mt-10 mb-5 size-20 overflow-hidden rounded-full border-4 border-surface bg-background">
-                {avatarUrl && (
-                  <Image
-                    src={avatarUrl}
-                    alt={t.avatar}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
-                )}
-              </div>
-              <p className="text-xs font-medium text-foreground/70">
-                {t.preview}
-              </p>
-              <h2
-                dir="auto"
-                className="mt-2 text-2xl font-semibold break-words"
-              >
-                {fields.displayName || t.placeholderName}
-              </h2>
-              <p className="mt-2 text-sm text-foreground/70">
-                {[
-                  cities.find((city) => city.code === fields.cityCode)?.label,
-                  categories.find(
-                    (category) => category.code === fields.categoryCode,
-                  )?.label,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <p
-                dir="auto"
-                className="mt-5 whitespace-pre-wrap break-words text-foreground/80"
-              >
-                {fields.description || t.placeholderDescription}
-              </p>
-              {(fields.phone || fields.whatsapp) && (
-                <div className="mt-5 space-y-2 text-sm">
-                  <p dir="ltr">{fields.phone}</p>
-                  <p dir="ltr">
-                    {fields.whatsapp && `WhatsApp: ${fields.whatsapp}`}
+            <div role="status" aria-live="polite">
+              {resultSection === section &&
+                state.status === "saved" &&
+                !activeDirty && (
+                  <p className="text-sm text-primary">
+                    {publishedSlug ? t.savedPublished : t.saved}
                   </p>
-                </div>
-              )}
+                )}
+              {resultSection === section &&
+                state.status === "error" &&
+                state.error && (
+                  <p className="text-sm text-danger">{t[state.error]}</p>
+                )}
+              {resultSection === section &&
+                state.error === "outdated" &&
+                (recovery.unavailable ? (
+                  <p className="text-sm text-danger">{t.copyBeforeReload}</p>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                  >
+                    {t.reloadEditor}
+                  </Button>
+                ))}
             </div>
-          </div>
-          <div className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-6">
-            {!revision && (
-              <p className="text-sm text-foreground/70">{t.saveFirst}</p>
-            )}
-            {(["avatar", "cover"] as const).map((kind) => (
-              <div key={kind}>
-                <label htmlFor={`${kind}-file`} className="font-medium">
-                  {t[kind]}
-                </label>
-                <input
-                  id={`${kind}-file`}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
+            {settingsSections.map((name) => (
+              <div key={name} hidden={section !== name}>
+                <Button
+                  form="profile-section-form"
+                  type="submit"
+                  aria-label={t.save + ": " + t.sections[name]}
                   disabled={
-                    !ready || !revision || pending || uploading || workBusy
+                    !ready ||
+                    recovery.conflict ||
+                    section !== name ||
+                    pending ||
+                    uploading ||
+                    workBusy ||
+                    productBusy ||
+                    (section === "catalog" && (productDirty || worksDirty)) ||
+                    (revision > 0 && !activeDirty)
                   }
-                  onChange={(event) => {
-                    void upload(kind, event.target.files?.[0]);
-                    event.target.value = "";
-                  }}
-                  className="mt-2 block w-full text-sm file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 disabled:opacity-50"
-                  aria-describedby="image-hint"
-                />
+                  className="w-full sm:w-auto"
+                >
+                  {pending ? t.saving : t.save}
+                </Button>
               </div>
             ))}
-            <p
-              id="image-hint"
-              className="text-xs leading-relaxed text-foreground/70"
-            >
-              {t.imageHint}
-            </p>
-            <div role="status" aria-live="polite">
-              {uploading && <p className="text-sm">{t.uploading}</p>}
-              {imageMessage && (
-                <p
-                  className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
-                >
-                  {t[imageMessage]}
-                </p>
-              )}
-            </div>
           </div>
-        </aside>
+          <div className="mt-8">
+            <PublicationPanel
+              locale={locale}
+              revision={revision}
+              publishedSlug={publishedSlug}
+              section={section}
+              blocked={draft?.moderationBlocked ?? false}
+              dirty={
+                dirty ||
+                worksDirty ||
+                productDirty ||
+                mediaStaged ||
+                catalogStaged
+              }
+              busy={!ready || pending || uploading || workBusy || productBusy}
+              onResult={(result) => {
+                setPublishedSlug(result.publishedSlug ?? null);
+                setSlugLocked(Boolean(result.slugLocked));
+                if (result.status === "published") {
+                  setMediaStaged(false);
+                  setCatalogStaged(false);
+                }
+              }}
+            />
+          </div>
+        </div>
       </div>
-      <WorksEditor
-        locale={locale}
-        initial={works}
-        revision={revision}
-        disabled={!ready || pending || uploading}
-        dirty={dirty}
-        onChange={setRevision}
-        onBusy={setWorkBusy}
-        onDirty={setWorksDirty}
-      />
     </section>
   );
 }

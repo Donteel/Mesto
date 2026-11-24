@@ -20,6 +20,7 @@ export const startMessageSchema = z
       ),
     text: z.string().trim().min(1).max(2000),
     nonce: z.uuid(),
+    productId: z.uuid().optional(),
   })
   .strict();
 export const chatActionSchema = z.discriminatedUnion("intent", [
@@ -28,6 +29,7 @@ export const chatActionSchema = z.discriminatedUnion("intent", [
       intent: z.literal("send"),
       text: z.string().trim().min(1).max(2000),
       nonce: z.uuid(),
+      productId: z.uuid().optional(),
     })
     .strict(),
   z
@@ -45,12 +47,16 @@ export type ChatThread = {
   isProfessional: boolean;
   blockedByMe: boolean;
   blockedByOther: boolean;
+  otherReadId?: number;
+  avatarAssetId?: string | null;
+  avatarUrl?: string | null;
 };
 export type ChatMessage = {
   id: number;
   text: string;
   mine: boolean;
   createdAt: string;
+  product?: import("@/features/products/schema").ProductAttachment | null;
 };
 export type ThreadSummary = {
   id: string;
@@ -61,4 +67,6 @@ export type ThreadSummary = {
   last_body: string | null;
   updated_at: string;
   unread_count: number;
+  avatar_asset_id?: string | null;
+  avatar_url?: string | null;
 };

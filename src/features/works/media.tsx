@@ -1,5 +1,4 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import { workMediaPath, type WorkItem } from "./schema";
 
@@ -40,44 +39,5 @@ export function WorkMedia({
         className="aspect-[4/3] w-full object-cover"
       />
     </a>
-  );
-}
-export function WorkGallery({
-  items,
-  locale,
-  action,
-}: {
-  items: WorkItem[];
-  locale: Locale;
-  action?: ReactNode;
-}) {
-  if (!items.length) return null;
-  return (
-    <section
-      className="mt-10 border-t border-border pt-8"
-      aria-labelledby="works-title"
-    >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="works-title" className="text-2xl font-semibold">
-          {locale === "ru" ? "Мои работы" : "העבודות שלי"}
-        </h2>
-        {action}
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {items.map((item) => (
-          <figure key={item.assetId} className="min-w-0">
-            <WorkMedia item={item} locale={locale} />
-            {item.caption && (
-              <figcaption
-                dir="auto"
-                className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/75"
-              >
-                {item.caption}
-              </figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
-    </section>
   );
 }

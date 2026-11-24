@@ -1,0 +1,137 @@
+.page {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-block: 28px 56px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--foreground);
+  font-size: 14px;
+}
+.heading {
+  margin-block: 16px 32px;
+}
+.heading h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.heading p,
+.sectionHeading p,
+.note {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+  font-size: 14px;
+  line-height: 1.6;
+}
+.heading p {
+  margin-top: 8px;
+}
+.layout {
+  display: grid;
+  gap: 24px;
+}
+.navigation {
+  display: flex;
+  gap: 8px;
+  align-self: start;
+}
+.navigation a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.content {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.section {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  scroll-margin-top: 24px;
+}
+.sectionHeading {
+  margin-bottom: 24px;
+}
+.sectionHeading h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.row + .palette {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.row :global(button) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.language :global([role="group"]) {
+  border-radius: 12px;
+  background: var(--muted);
+}
+.language :global(a) {
+  min-height: 44px;
+  border-radius: 9px;
+}
+.palette h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.note {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.back:focus-visible,
+.navigation a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .back:hover,
+  .navigation a:hover {
+    color: var(--primary);
+  }
+}
+@media (min-width: 768px) {
+  .page {
+    padding-block: 40px 72px;
+  }
+  .layout {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 40px;
+  }
+  .navigation {
+    flex-direction: column;
+    position: sticky;
+    top: 24px;
+  }
+  .section {
+    padding: 28px;
+  }
+}
+@media (max-width: 374px) {
+  .section {
+    padding: 20px 16px;
+  }
+}

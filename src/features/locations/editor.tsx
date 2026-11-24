@@ -20,13 +20,11 @@ export function ServiceAreaEditor({
   const t = locationMessages[locale];
   const [query, setQuery] = useState("");
   const needle = query.trim().toLocaleLowerCase();
-  const matches = cities
-    .filter(
-      (c) =>
-        !needle ||
-        `${c.label} ${c.search ?? ""}`.toLocaleLowerCase().includes(needle),
-    )
-    .slice(0, 40);
+  const matches = cities.filter(
+    (c) =>
+      !needle ||
+      `${c.label} ${c.search ?? ""}`.toLocaleLowerCase().includes(needle),
+  );
   const toggle = (key: "serviceCities" | "serviceRegions", code: string) =>
     onChange({
       ...area,

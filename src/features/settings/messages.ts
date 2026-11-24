@@ -1,0 +1,31 @@
+export const settingsMessages = {
+  ru: {
+    title: "Настройки",
+    description: "Настройте Mesto так, как удобно вам.",
+    back: "Назад",
+    navigation: "Разделы настроек",
+    language: "Язык",
+    languageLabel: "Язык сайта",
+    languageHint: "Язык интерфейса и направление текста.",
+    appearance: "Оформление",
+    appearanceHint: "Выберите тему и цветовую палитру сайта.",
+    theme: "Светлая / тёмная тема",
+    palette: "Палитра сайта",
+    saved:
+      "Изменения применяются сразу. Тема и палитра сохраняются в этом браузере.",
+  },
+  he: {
+    title: "הגדרות",
+    description: "התאימו את Mesto להעדפות שלכם.",
+    back: "חזרה",
+    navigation: "קטגוריות הגדרות",
+    language: "שפה",
+    languageLabel: "שפת האתר",
+    languageHint: "שפת הממשק וכיוון הטקסט.",
+    appearance: "מראה",
+    appearanceHint: "בחרו מצב תצוגה וצבעים לאתר.",
+    theme: "מצב בהיר / כהה",
+    palette: "צבעי האתר",
+    saved: "השינויים מוחלים מיד. מצב התצוגה והצבעים נשמרים בדפדפן הזה.",
+  },
+};

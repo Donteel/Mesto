@@ -43,6 +43,7 @@ export async function moderateProfile(
       for (const route of [
         "",
         "/admin",
+        "/admin/profiles",
         "/dashboard",
         "/dashboard/profile",
         `/p/${profile.data.slug}`,

@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { useTabDraft } from "@/components/forms/use-tab-draft";
+import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import {
@@ -15,7 +18,12 @@ import {
   workFileType,
 } from "./photo-limits";
 
+const captionsSchema = z.record(z.string().max(100), z.string().max(200));
+const captionValues = (items: WorkItem[]) =>
+  Object.fromEntries(items.map((item) => [item.assetId, item.caption]));
+
 export function WorksEditor({
+  recoveryKey,
   locale,
   initial,
   revision,
@@ -25,6 +33,7 @@ export function WorksEditor({
   onBusy,
   onDirty,
 }: {
+  recoveryKey: string;
   locale: Locale;
   initial: WorkItem[];
   revision: number;
@@ -35,7 +44,12 @@ export function WorksEditor({
   onDirty: (dirty: boolean) => void;
 }) {
   const [items, setItems] = useState(initial);
-  const [captions, setCaptions] = useState<Record<string, string>>({});
+  const recovery = useTabDraft(
+    recoveryKey,
+    captionValues(items),
+    captionsSchema,
+  );
+  const captions = recovery.value;
   const [pending, setPending] = useState(false);
   const busyRef = useRef(false);
   const [progress, setProgress] = useState<{
@@ -49,7 +63,7 @@ export function WorksEditor({
           title: "Мои работы",
           hint: "Выберите сразу несколько фото или видео. Всего до 12 материалов, из них до 3 видео. Фото JPEG, HEIC/HEIF, PNG, WebP — до 25 МБ и 50 Мп, в том числе с iPhone. Мы сами уменьшим фото и уберём метаданные. Видео MP4, MOV, WebM — до 25 МБ и 60 секунд.",
           publication:
-            "Материалы сохраняются в редакторе. Чтобы показать их посетителям, нажмите «Обновить профиль» или «Сделать профиль видимым». Подписи сохраняйте кнопкой под материалом.",
+            "Материалы готовятся в редакторе. Подписи сохраняйте кнопкой под материалом, затем сохраните раздел «Каталог», чтобы применить изменения.",
           saveFirst: "Сначала сохраните профиль.",
           saveChanges: "Сначала сохраните изменения профиля.",
           add: "Добавить фото или видео",
@@ -75,7 +89,7 @@ export function WorksEditor({
           title: "העבודות שלי",
           hint: "אפשר לבחור כמה תמונות או סרטונים יחד. עד 12 חומרים, מתוכם עד 3 סרטונים. תמונות JPEG, HEIC/HEIF, PNG, WebP עד 25MB ו־50 מגה־פיקסל, גם מ־iPhone. התמונות מוקטנות ונתוני המטא מוסרים אוטומטית. סרטוני MP4, MOV, WebM עד 25MB ו־60 שניות.",
           publication:
-            "החומרים נשמרים בעורך. כדי להציג אותם למבקרים לחצו על «עדכון הפרופיל» או «הפיכת הפרופיל לגלוי». שמרו כיתובים בעזרת הכפתור שמתחת לחומר.",
+            "החומרים מוכנים בעורך. שמרו כיתובים בעזרת הכפתור שמתחת לחומר, ואז שמרו את אזור הקטלוג כדי להחיל את השינויים.",
           saveFirst: "שמרו קודם את הפרופיל.",
           saveChanges: "שמרו קודם את השינויים בפרופיל.",
           add: "הוספת תמונה או סרטון",
@@ -98,13 +112,27 @@ export function WorksEditor({
         };
   useEffect(() => {
     onDirty(
-      items.some(
-        (item) =>
-          captions[item.assetId] !== undefined &&
-          captions[item.assetId] !== item.caption,
-      ),
+      recovery.conflict ||
+        items.some(
+          (item) =>
+            captions[item.assetId] !== undefined &&
+            captions[item.assetId] !== item.caption,
+        ),
     );
-  }, [captions, items, onDirty]);
+  }, [captions, items, onDirty, recovery.conflict]);
+  function acceptWorks(next: WorkItem[], changedId?: string) {
+    const baseline = captionValues(next);
+    const values = Object.fromEntries(
+      next.map((item) => [
+        item.assetId,
+        item.assetId === changedId
+          ? item.caption
+          : (captions[item.assetId] ?? item.caption),
+      ]),
+    );
+    setItems(next);
+    recovery.setValue(values, JSON.stringify(baseline));
+  }
   async function mutate(
     form: FormData,
     method: "POST" | "PATCH",
@@ -128,14 +156,8 @@ export function WorksEditor({
         );
         return;
       }
-      setItems(data.works);
+      acceptWorks(data.works, changedId);
       onChange(data.revision);
-      if (changedId)
-        setCaptions((current) => {
-          const next = { ...current };
-          delete next[changedId];
-          return next;
-        });
       setMessage(t.saved);
     } catch {
       setMessage(t.unavailable);
@@ -195,7 +217,7 @@ export function WorksEditor({
           continue;
         }
         nextRevision = data.revision;
-        setItems(data.works);
+        acceptWorks(data.works);
         onChange(nextRevision);
         added++;
       }
@@ -213,7 +235,8 @@ export function WorksEditor({
       onBusy(false);
     }
   }
-  const blocked = disabled || dirty || pending || revision < 1;
+  const blocked =
+    disabled || dirty || pending || revision < 1 || recovery.conflict;
   return (
     <section
       id="profile-works"
@@ -223,7 +246,26 @@ export function WorksEditor({
       <h2 id="works-editor-title" className="text-2xl font-semibold">
         {t.title}
       </h2>
-      <p className="text-sm leading-relaxed text-foreground/70">{t.hint}</p>
+      <RecoveryNotice
+        locale={locale}
+        recovery={{
+          ...recovery,
+          unavailable:
+            recovery.unavailable &&
+            items.some((item) => captions[item.assetId] !== item.caption),
+        }}
+      />
+      <p className="text-sm leading-relaxed text-foreground/70">
+        {locale === "ru"
+          ? "Соберите отдельный альбом: фотографии и видео откроются в удобном просмотре внутри анкеты."
+          : "בנו אלבום נפרד: התמונות והסרטונים ייפתחו לצפייה בתוך הפרופיל."}
+      </p>
+      <details className="text-sm leading-relaxed text-foreground/70">
+        <summary className="min-h-11 cursor-pointer py-3 font-medium">
+          {locale === "ru" ? "Форматы и ограничения" : "פורמטים ומגבלות"}
+        </summary>
+        <p className="pb-3">{t.hint}</p>
+      </details>
       <p className="text-sm leading-relaxed text-foreground/70">
         {t.publication}
       </p>
@@ -285,10 +327,10 @@ export function WorksEditor({
               dir="auto"
               value={captions[item.assetId] ?? item.caption}
               onChange={(event) =>
-                setCaptions((current) => ({
-                  ...current,
+                recovery.setValue({
+                  ...captions,
                   [item.assetId]: event.target.value,
-                }))
+                })
               }
               className="mt-2 min-h-20 w-full rounded-lg border border-border p-3"
             />

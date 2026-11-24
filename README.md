@@ -45,8 +45,10 @@ pnpm test:db
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm exec playwright test header.spec.ts appearance.spec.ts interface.spec.ts
 pnpm test:auth
 pnpm test:profiles
+pnpm test:setup
 pnpm test:publication
 pnpm test:catalog
 pnpm test:catalog:db
@@ -57,10 +59,22 @@ pnpm test:account
 pnpm test:locations
 pnpm test:hours
 pnpm test:theme
+pnpm test:visitor-city
+pnpm test:container
 ```
 
-E2E запускает production-сервер после сборки и проверяет ru/he, RTL,
-мобильный размер и 404. CI выполняет эти же проверки на Linux.
+E2E самостоятельно собирает отдельное приложение в `.next/e2e` и запускает его
+на `127.0.0.1:3000`. Старый сервер или обычная production-сборка не используются.
+Адреса приложения и Supabase проверяются до запуска тестов: удалённая база,
+включая рабочую, запрещена. Для интеграционных тестов сначала запустите локальный
+Supabase и выполните `pnpm db:env --uploads`; для UI без базы используются
+нерабочие локальные ключи. Исходящая почта Resend в тестовом приложении отключена.
+CI выполняет эти же проверки на Linux.
+
+Рабочий сайт проверяется только чтением: `pnpm test:production:read-only`.
+Команда выполняет GET без JavaScript, cookies, ключей Auth и событий аналитики.
+Не запускайте старые скрипты из кэша выпусков: они создавали проверочные аккаунты
+в рабочей базе и загрязняли счётчики даже после удаления аккаунтов.
 Команда `pnpm format` форматирует исходники.
 
 ESLint 9 и TypeScript 5.9 закреплены из-за peer-ограничений плагинов Next.js;
@@ -68,16 +82,19 @@ ESLint 9 уже помечен upstream как неподдерживаемый.
 совместимых версий плагинов. Для глобального 404 при корневом `[locale]` layout
 включён экспериментальный `globalNotFound`; его поведение покрыто E2E.
 
+- [Перенос разработки на другой ПК: инструкция для Codex](docs/codex-handoff.md)
 - [Архитектура и структура каталогов](docs/architecture.md)
 - [Схема данных и модель доступа](docs/database.md)
 - [Этапы разработки и критерии готовности](docs/implementation-plan.md)
 - [Порядок подготовки постоянного запуска](docs/release-runbook.md)
+- [Сборка контейнера и постоянное размещение](docs/deployment.md)
 - [Результат технического аудита MVP](docs/release-audit-2026-10-29.md)
 - [Миграции и проверка безопасности БД](docs/database-testing.md)
 - [Авторизация, почта и особенности локальной среды](docs/authentication.md)
 - [Редактор черновика и обработка изображений](docs/profile-editor.md)
 - [Портфолио: фото и видео работ](docs/portfolio.md)
 - [Личный кабинет и отдельная переписка](docs/account.md)
+- [Настройки сайта и расширение раздела](docs/settings.md)
 - [Сообщения клиентам и мастерам](docs/messaging.md)
 - [Публикация и публичные страницы](docs/publication.md)
 - [Каталог, поиск и пагинация](docs/catalog.md)

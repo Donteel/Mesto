@@ -1,0 +1,91 @@
+import { afterEach, expect, it, vi } from "vitest";
+import robots from "../../src/app/robots";
+import nextConfig from "../../next.config";
+
+const backend = vi.hoisted(() => ({ from: vi.fn() }));
+vi.mock("@/lib/supabase/public", () => ({ publicClient: () => backend }));
+import sitemap from "../../src/app/sitemap";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  backend.from.mockReset();
+});
+
+it("allows crawlers to read HTML noindex and published media", () => {
+  const rule = robots().rules;
+  expect(rule).toMatchObject({ disallow: ["/auth/", "/api/"] });
+  expect(rule).toMatchObject({
+    allow: expect.arrayContaining([
+      "/api/public-images/",
+      "/api/product-images/",
+      "/api/work-media/",
+    ]),
+  });
+});
+
+it("covers private route families with noindex headers without blocking public profiles", async () => {
+  const rules = await nextConfig.headers!();
+  const privateRules = rules.filter((rule) =>
+    rule.headers.some((header) => header.key === "X-Robots-Tag"),
+  );
+  for (const locale of ["ru", "he"])
+    for (const path of [
+      "dashboard",
+      "messages",
+      "settings",
+      "admin",
+      "login",
+      "register",
+      "forgot-password",
+      "reset-password",
+    ])
+      expect(privateRules).toContainEqual({
+        source: `/${locale}/${path}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      });
+  expect(
+    privateRules.some(
+      (rule) =>
+        rule.source.includes("/p/") || rule.source.includes("public-images"),
+    ),
+  ).toBe(false);
+});
+
+it("builds reciprocal sitemap entries only from published views", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://mesto-dev.com");
+  backend.from.mockImplementation((table: string) => ({
+    select: () => ({
+      order: () => ({
+        range: async () => ({
+          error: null,
+          data:
+            table === "published_profiles"
+              ? [{ slug: "anna", published_at: "2026-11-17T00:00:00Z" }]
+              : [{ id: "news-id", updated_at: "2026-11-17T00:00:00Z" }],
+        }),
+      }),
+    }),
+  }));
+  const entries = await sitemap();
+  expect(backend.from.mock.calls.map((call) => call[0])).toEqual([
+    "published_profiles",
+    "published_news",
+  ]);
+  expect(entries).toHaveLength(8);
+  for (const entry of entries) {
+    expect(entry.alternates?.languages).toHaveProperty("ru");
+    expect(entry.alternates?.languages).toHaveProperty("he");
+    expect(entry.alternates?.languages).toHaveProperty("x-default");
+  }
+});
+
+it("does not publish a silently incomplete sitemap on a provider error", async () => {
+  backend.from.mockReturnValue({
+    select: () => ({
+      order: () => ({
+        range: async () => ({ error: { message: "unavailable" }, data: null }),
+      }),
+    }),
+  });
+  await expect(sitemap()).rejects.toThrow("Unable to generate sitemap");
+});

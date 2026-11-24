@@ -1,3 +1,4 @@
+import { paletteForColor } from "@/features/appearance/palettes";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,14 +9,26 @@ import {
   publicImagePath,
   readPublishedProfile,
 } from "@/features/profiles/public-data";
-import { accentText, summary } from "@/features/profiles/presentation";
-import { WorkGallery } from "@/features/works/media";
+import { summary } from "@/features/profiles/presentation";
+import { WorkGallery } from "@/features/works/gallery";
 import { chatMessages } from "@/features/messages/messages";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
+import { ProductGallery } from "@/features/products/gallery";
+import { ProfileShare } from "@/features/profiles/share";
+import { profileStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { ProfileTracker } from "@/features/analytics/profile-tracker";
+import {
+  settingsSections,
+  type SettingsSection,
+} from "@/features/profiles/settings-sections";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -67,11 +80,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicProfile({ params }: Props) {
+export default async function PublicProfile({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const profile = await readPublishedProfile(slug);
   if (!profile) notFound();
+  const query = await searchParams;
+  const preview = query.preview === "1";
+  const returnSection =
+    typeof query.section === "string" &&
+    settingsSections.includes(query.section as SettingsSection)
+      ? `#${query.section}`
+      : "";
   const labels =
     locale === "he"
       ? {
@@ -80,6 +100,8 @@ export default async function PublicProfile({ params }: Props) {
           whatsapp: "כתבו ב־WhatsApp",
           avatar: "תמונת פרופיל",
           cover: "תמונת נושא",
+          about: "על איש המקצוע והשירותים",
+          contacts: "יצירת קשר",
         }
       : {
           catalog: "В каталог",
@@ -87,28 +109,47 @@ export default async function PublicProfile({ params }: Props) {
           whatsapp: "Написать в WhatsApp",
           avatar: "Аватар",
           cover: "Обложка",
+          about: "О специалисте и услугах",
+          contacts: "Связаться",
         };
-  const city =
-    locale === "he" ? profile.cities?.name_he : profile.cities?.name_ru;
   const category =
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
-  const buttonStyle = {
-    backgroundColor: profile.theme_color,
-    color: accentText(profile.theme_color),
-  };
+
   return (
-    <article className="mx-auto max-w-3xl py-8 sm:py-14">
+    <article
+      data-palette={paletteForColor(profile.theme_color).id}
+      className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
+    >
+      <ProfileTracker key={`${locale}:${profile.slug}`} locale={locale} />
+      <JsonLd
+        data={profileStructuredData(siteOrigin(), locale, {
+          slug: profile.slug,
+          display_name: profile.display_name,
+          description: profile.description,
+          category,
+          serviceCountry: profile.service_country,
+          image:
+            profile.cover_asset_id || profile.avatar_asset_id
+              ? `${siteOrigin()}${publicImagePath((profile.cover_asset_id || profile.avatar_asset_id)!)}`
+              : undefined,
+        })}
+      />
       <Link
-        href={`/${locale}`}
+        href={
+          preview
+            ? `/${locale}/dashboard/profile${returnSection}`
+            : `/${locale}?view=catalog#catalog`
+        }
         className="text-sm underline underline-offset-4"
       >
-        {labels.catalog}
+        {preview
+          ? locale === "ru"
+            ? "Вернуться к настройкам профиля"
+            : "חזרה להגדרות הפרופיל"
+          : labels.catalog}
       </Link>
-      <div className="mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
-        <div
-          className="relative h-44 sm:h-64"
-          style={{ backgroundColor: profile.theme_color }}
-        >
+      <div className="public-profile-body mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
+        <div className="profile-cover relative h-44 sm:h-64">
           {profile.cover_asset_id && (
             <Image
               src={publicImagePath(profile.cover_asset_id)}
@@ -137,30 +178,37 @@ export default async function PublicProfile({ params }: Props) {
           <h1 dir="auto" className="text-3xl font-bold break-words sm:text-4xl">
             {profile.display_name}
           </h1>
-          {(city || category) && (
-            <p className="mt-3 text-foreground/70">
-              {[city, category].filter(Boolean).join(" · ")}
-            </p>
+          {category?.trim() && (
+            <p className="mt-3 text-foreground/70">{category}</p>
           )}
-          <p
-            dir="auto"
-            className="mt-7 whitespace-pre-wrap break-words text-lg leading-relaxed"
-          >
-            {profile.description}
-          </p>
+          {profile.description.trim() && (
+            <section className="mt-7" aria-labelledby="profile-about-title">
+              <h2 id="profile-about-title" className="text-lg font-semibold">
+                {labels.about}
+              </h2>
+              <p
+                dir="auto"
+                className="mt-3 whitespace-pre-wrap break-words leading-relaxed"
+              >
+                {profile.description}
+              </p>
+            </section>
+          )}
           <WorkingHoursBlock locale={locale} value={profile.working_hours} />
           <ServiceAreaSummary
             locale={locale}
             country={profile.service_country}
             cities={profile.service_city_codes}
             regions={profile.service_region_codes}
-            mainCity={profile.city_code}
           />
-          {
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <section className="mt-8" aria-labelledby="profile-contacts-title">
+            <h2 id="profile-contacts-title" className="text-lg font-semibold">
+              {labels.contacts}
+            </h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
-                style={buttonStyle}
+                data-profile-contact=""
                 className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {chatMessages[locale].write}
@@ -168,7 +216,8 @@ export default async function PublicProfile({ params }: Props) {
               {profile.phone && (
                 <a
                   href={`tel:${profile.phone}`}
-                  style={buttonStyle}
+                  data-analytics-event="phone_clicked"
+                  data-profile-contact=""
                   className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {labels.call}
@@ -180,17 +229,38 @@ export default async function PublicProfile({ params }: Props) {
               {profile.whatsapp && (
                 <a
                   href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+                  data-analytics-event="whatsapp_clicked"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={buttonStyle}
+                  data-profile-contact=""
                   className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {labels.whatsapp}
                 </a>
               )}
             </div>
-          }
-          <WorkGallery items={profile.works} locale={locale} />
+          </section>
+          <ProfileShare
+            compact
+            locale={locale}
+            name={profile.display_name}
+            url={`${siteOrigin()}/${locale}/p/${profile.slug}`}
+          />
+          <ProductGallery
+            palette={paletteForColor(profile.theme_color).id}
+            items={profile.products}
+            locale={locale}
+            contact={{
+              slug: profile.slug,
+              phone: profile.phone,
+              whatsapp: profile.whatsapp,
+            }}
+          />
+          <WorkGallery
+            items={profile.works}
+            locale={locale}
+            palette={paletteForColor(profile.theme_color).id}
+          />
         </div>
       </div>
     </article>

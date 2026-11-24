@@ -9,7 +9,6 @@ const draft = {
   displayName: "",
   description: "",
   categoryCode: "",
-  cityCode: "",
   phone: "",
   whatsapp: "",
   themeColor: "#245c46",

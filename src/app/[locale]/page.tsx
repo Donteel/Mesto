@@ -6,9 +6,13 @@ import type { Metadata } from "next";
 import { Catalog } from "@/features/catalog/view";
 import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
 import { siteOrigin } from "@/lib/site";
+import { publicMetadata } from "@/features/seo/metadata";
+import { websiteStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NeighborhoodArt } from "@/components/layout/neighborhood-art";
+import { authenticated } from "@/features/auth/authenticated";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -30,15 +34,15 @@ export async function generateMetadata({
       filters.data.page > 1,
     );
   return {
-    title:
+    ...publicMetadata(
+      siteOrigin(),
+      locale,
+      "",
       locale === "ru"
-        ? "Mesto — профиль специалиста и связь с клиентами"
-        : "Mesto — פרופיל מקצועי וקשר עם לקוחות",
-    description: dictionaries[locale].description,
-    alternates: {
-      canonical: `${siteOrigin()}/${locale}`,
-      languages: { ru: `${siteOrigin()}/ru`, he: `${siteOrigin()}/he` },
-    },
+        ? "Mesto — специалисты и услуги в Израиле"
+        : "Mesto — אנשי מקצוע ושירותים בישראל",
+      dictionaries[locale].description,
+    ),
     robots: { index: !filtered, follow: true },
   };
 }
@@ -48,105 +52,61 @@ export default async function Home({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const t = dictionaries[locale];
   const query = await searchParams;
+  const signedIn = await authenticated();
+  const CatalogHeading = signedIn ? "h1" : "h2";
   return (
     <>
-      <section className="hero-panel relative my-6 grid items-center gap-5 overflow-hidden rounded-[2rem] px-6 py-10 sm:my-8 sm:px-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:px-14 lg:py-16">
-        <div className="relative z-10">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-surface/65 px-3 py-2 text-xs font-semibold text-primary">
-            <span
-              className="size-1.5 rounded-full bg-primary"
-              aria-hidden="true"
-            />
-            {t.eyebrow}
-          </p>
-          <h1 className="max-w-2xl text-[2.65rem] leading-[1.08] font-semibold tracking-[-0.045em] sm:text-6xl xl:text-7xl">
-            {t.title}
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/70 sm:text-lg">
-            {t.description}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg">
-              <Link href={`/${locale}/register?intent=specialist`}>
-                {t.createProfile}
+      <JsonLd
+        data={websiteStructuredData(
+          siteOrigin(),
+          locale,
+          t.catalog,
+          t.description,
+        )}
+      />
+      {!signedIn && (
+        <section className="hero-panel home-intro">
+          <div className="intro-copy">
+            <h1 className="intro-title">{t.title}</h1>
+            <p className="intro-description">{t.description}</p>
+            <ol className="intro-steps" aria-label={t.profileStepsLabel}>
+              {t.profileSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <div className="intro-actions">
+              <Button asChild size="lg">
+                <Link href={`/${locale}/register?intent=specialist`}>
+                  {t.createProfile}
+                </Link>
+              </Button>
+            </div>
+            <div className="intro-meta">
+              <span>{t.eyebrow}</span>
+              <Link href={`/${locale}/login`}>
+                {locale === "ru"
+                  ? "Уже есть аккаунт? Войти"
+                  : "כבר יש חשבון? התחברו"}
               </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-primary/20 bg-surface/70"
-            >
-              <a href="#catalog">{t.findSpecialist}</a>
-            </Button>
+            </div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-foreground/70">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="text-primary">
-                ✦
-              </span>
-              {t.free}
-            </span>
-            <Link
-              href={`/${locale}/login`}
-              className="decoration-primary/30 underline underline-offset-4 hover:text-primary"
-            >
-              {locale === "ru"
-                ? "Уже есть аккаунт? Войти"
-                : "כבר יש חשבון? התחברו"}
-            </Link>
+          <div aria-hidden="true" className="hero-art intro-art">
+            <NeighborhoodArt />
           </div>
-        </div>
-        <div className="hero-art relative mx-auto hidden w-full max-w-sm sm:block lg:max-w-none">
-          <NeighborhoodArt />
-          <div className="absolute start-0 top-[40%] rounded-2xl border border-surface/80 bg-surface/90 px-4 py-3 shadow-[0_12px_40px_-14px_#34544355]">
-            <span className="block text-xs text-foreground/70">
-              {locale === "ru"
-                ? "Ваши услуги и работы"
-                : "השירותים והעבודות שלכם"}
-            </span>
-            <span className="mt-1 block text-sm font-semibold">
-              {locale === "ru" ? "По одной ссылке" : "בקישור אחד"}{" "}
-              <span aria-hidden="true">↗</span>
-            </span>
-          </div>
-          <div className="absolute end-0 bottom-[15%] flex items-center gap-3 rounded-2xl border border-surface/80 bg-surface/90 px-4 py-3 shadow-[0_12px_40px_-14px_#34544355]">
-            <span
-              aria-hidden="true"
-              className="flex size-9 items-center justify-center rounded-full bg-muted text-primary"
-            >
-              ⌁
-            </span>
-            <span className="text-xs font-medium">
-              {locale === "ru"
-                ? "Профиль, которым удобно делиться"
-                : "פרופיל שקל לשתף"}
-            </span>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
       <section
         id="catalog"
         aria-labelledby="catalog-title"
-        className="scroll-mt-8 pt-8 pb-20 sm:pt-10"
+        className="catalog-section scroll-mt-8"
       >
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-              {locale === "ru" ? "Ищете специалиста?" : "מחפשים איש מקצוע?"}
-            </p>
-            <h2
-              id="catalog-title"
-              className="text-3xl font-semibold tracking-tight sm:text-4xl"
-            >
-              {t.catalog}
-            </h2>
-          </div>
-          <span className="text-sm text-foreground/70">
+        <div className="catalog-heading">
+          <CatalogHeading id="catalog-title">{t.catalog}</CatalogHeading>
+          <p>
             {locale === "ru"
               ? "Знакомьтесь. Выбирайте. Связывайтесь."
               : "מכירים. בוחרים. יוצרים קשר."}
-          </span>
+          </p>
         </div>
         <Suspense
           key={JSON.stringify(query)}

@@ -23,8 +23,22 @@ export async function GET(request: Request) {
       page_number: page.data,
     });
     if (list.error) return chatFailure(list.error.code);
+    const items = list.data.slice(0, 20);
+    const identities = items.length
+      ? await client.rpc("chat_peer_identities", {
+          target_threads: items.map((item) => item.id),
+        })
+      : { data: [], error: null };
+    if (identities.error) return chatFailure(identities.error.code);
+    const peers = new Map(
+      identities.data?.map((item) => [item.thread_id, item]),
+    );
     return chatJson({
-      threads: list.data.slice(0, 20),
+      threads: items.map((item) => ({
+        ...item,
+        label: peers.get(item.id)?.label ?? item.label,
+        avatar_url: peers.get(item.id)?.avatar_url ?? null,
+      })),
       hasMore: list.data.length > 20,
     });
   } catch {
@@ -45,6 +59,7 @@ export async function POST(request: Request) {
       customer_name: data.data.name,
       message_body: data.data.text,
       request_nonce: data.data.nonce,
+      ...(data.data.productId ? { target_product: data.data.productId } : {}),
     });
     return result.error
       ? chatFailure(result.error.code)

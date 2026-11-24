@@ -78,7 +78,7 @@ export async function submitAuth(
       const { error } = await client.auth.signUp({
         email: email!,
         password: password!,
-        options: { emailRedirectTo: callback.toString() },
+        options: { emailRedirectTo: callback.toString(), data: { locale } },
       });
       if (error)
         return {

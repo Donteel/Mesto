@@ -1,3 +1,4 @@
+import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
@@ -8,6 +9,103 @@ const token = `catalog-${randomUUID().slice(0, 8)}`;
 const ids: string[] = [];
 let admin: SupabaseClient<Database>;
 let anon: SupabaseClient<Database>;
+
+test("category search supports aliases, keyboard, RTL and preserves catalog filters", async ({
+  page,
+}) => {
+  for (const locale of ["ru", "he"]) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/${locale}?view=catalog`);
+    const search = page.locator("#catalog-category-search");
+    await search.fill("тату мастер");
+    await search.press("Enter");
+    await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
+    await search.fill("no-such-category-zzzz");
+    await expect(page.locator("#catalog-category-results")).toContainText(
+      locale === "ru" ? "Категории не найдены" : "לא נמצאו תחומים",
+    );
+    await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
+    await search.press("Escape");
+    await expect(page.locator("#catalog-category-results")).toBeHidden();
+    await search.fill("הסרת קעקועים");
+    await page.locator("#catalog-category-results").getByRole("option").click();
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "tattoo-removal",
+    );
+    await page.locator("form.catalog-filter button[type=submit]").click();
+    await expect(page).toHaveURL(/category=tattoo-removal/);
+    await page.reload();
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "tattoo-removal",
+    );
+    await search.fill("мануальный терапевт");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await search.press("Enter");
+    await expect(page.locator("#catalog-category")).toHaveValue(
+      "manual-therapy",
+    );
+    await page.locator("form.catalog-filter").getByRole("link").click();
+    await expect(page.locator("#catalog-category")).toHaveValue("");
+  }
+});
+
+test("profile category search saves the selected reference and restores it on reload", async ({
+  page,
+}) => {
+  const email = `category-search-${token}@mesto.test`;
+  const user = await admin.auth.admin.createUser({
+    email,
+    password: "Local-Catalog-123!",
+    email_confirm: true,
+  });
+  if (!user.data.user)
+    throw new Error("Unable to create local category fixture");
+  ids.push(user.data.user.id);
+  await page.goto("/ru/login?intent=specialist");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill("Local-Catalog-123!");
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page.locator("#slug")).toBeEnabled();
+  await page.locator("#slug").fill(`category-search-${token}`);
+  await page.locator("#displayName").fill("Local category search test");
+  await page.locator("#categoryCode-search").fill("сведение тату");
+  await page
+    .locator("#categoryCode-results")
+    .getByRole("option", { name: "Удаление татуировок", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Сохранить изменения", exact: true })
+    .click();
+  await expect(
+    page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/he/dashboard/profile");
+  await page.locator("#categoryCode-search").fill("мануальный терапевт");
+  await page.locator("#categoryCode-search").press("Enter");
+  await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.locator("button[type=submit]").click();
+  await expect(
+    page.getByText("השינויים נשמרו. הפרופיל גלוי כרגע רק לכם.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
+});
 test.beforeAll(async () => {
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
@@ -38,7 +136,7 @@ test.beforeAll(async () => {
       display_name: `${token} Мастер ${i}`,
       description:
         i === 0 ? "שירות בעברית 100% _literal" : "Ремонт и обслуживание",
-      city_code: i === 0 ? "haifa" : "tel-aviv",
+      service_city_codes: [i === 0 ? "haifa" : "tel-aviv"],
       category_code: "beauty",
       theme_color: "#245C46",
     };
@@ -70,7 +168,7 @@ test.afterAll(async () => {
 test("city typing selects exact names and offers clickable and keyboard suggestions", async ({
   page,
 }) => {
-  await page.goto(`/ru?q=${token}`);
+  await page.goto(`/ru?q=${token}&city=`);
   const search = page.getByRole("combobox", {
     name: "Поиск города",
     exact: true,
@@ -105,7 +203,8 @@ test("city typing selects exact names and offers clickable and keyboard suggesti
 test("catalog searches snapshots, combines filters and paginates without duplicate cards", async ({
   page,
 }) => {
-  await page.goto(`/ru?q=${token}`);
+  // This scenario deliberately tests nationwide pagination, not the visitor default.
+  await page.goto(`/ru?q=${token}&city=`);
   const categoryCount = await anon
     .from("categories")
     .select("code", { count: "exact", head: true })
@@ -165,9 +264,9 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
   ).toBeVisible();
   await expect(page.locator("article")).toHaveCount(0);
   await page.getByRole("link", { name: "Сбросить фильтры" }).click();
-  await expect(page).toHaveURL(/\/ru$/);
+  await expect(page).toHaveURL(/\/ru\?view=catalog#catalog$/);
   await page.goto(`/ru?q=${token}&city=tel-aviv&category=beauty&page=2`);
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(page, "עברית");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
     page.locator('#catalog-category option[value="legal-services"]'),

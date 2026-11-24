@@ -119,7 +119,11 @@ test("only a protected admin can read the panel, search snapshots and access mod
   await login(page, moderatorEmail);
   await page.goto("/ru/dashboard");
   await page
-    .getByRole("link", { name: "Модерация профилей", exact: true })
+    .getByRole("link", { name: "Управление сайтом", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Профили", exact: true })
+    .first()
     .click();
   await page.locator('input[name="q"]').fill(slug);
   await page.getByRole("button", { name: "Найти", exact: true }).click();
@@ -131,19 +135,19 @@ test("only a protected admin can read the panel, search snapshots and access mod
   await expect(
     page.getByRole("heading", { name: `Мастер ${slug}`, exact: true }),
   ).toBeVisible();
-  await page.goto(`/ru/admin?q=${encodeURIComponent(slug + "%")}`);
+  await page.goto(`/ru/admin/profiles?q=${encodeURIComponent(slug + "%")}`);
   await expect(
     page.getByText("Профили не найдены", { exact: true }),
   ).toBeVisible();
-  await page.goto(`/ru/admin?q=${slug}&page=10000`);
+  await page.goto(`/ru/admin/profiles?q=${slug}&page=10000`);
   await expect(
     page.getByText("Профили не найдены", { exact: true }),
   ).toBeVisible();
-  await page.goto(`/ru/admin?q=${slug}&status=blocked`);
+  await page.goto(`/ru/admin/profiles?q=${slug}&status=blocked`);
   await expect(
     page.getByText("Профили не найдены", { exact: true }),
   ).toBeVisible();
-  await page.goto("/ru/admin?page=0");
+  await page.goto("/ru/admin/profiles?page=0");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Проверьте",
   );
@@ -155,7 +159,7 @@ test("block removes public access, direct actions recheck rights and allow requi
   request,
 }) => {
   await login(page, moderatorEmail);
-  await page.goto(`/ru/admin?q=${slug}`);
+  await page.goto(`/ru/admin/profiles?q=${slug}`);
   const posted = page.waitForRequest(
     (r) => r.method() === "POST" && Boolean(r.headers()["next-action"]),
   );
@@ -214,7 +218,7 @@ test("block removes public access, direct actions recheck rights and allow requi
           .single()
       ).data?.moderation_blocked,
     ).toBe(true);
-    await page.goto(`/ru/admin?status=blocked&q=${slug}`);
+    await page.goto(`/ru/admin/profiles?status=blocked&q=${slug}`);
     await service.from("account_roles").delete().eq("user_id", ids[1]);
     await page
       .getByRole("button", { name: "Разрешить видимость", exact: true })
@@ -234,7 +238,7 @@ test("block removes public access, direct actions recheck rights and allow requi
     await service
       .from("account_roles")
       .insert({ user_id: ids[1], role: "admin" });
-    await page.goto(`/he/admin?status=blocked&q=${slug}`);
+    await page.goto(`/he/admin/profiles?status=blocked&q=${slug}`);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect(

@@ -1,25 +1,34 @@
+import { paletteForColor } from "@/features/appearance/palettes";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { profileMessages } from "./messages";
 import type { Draft } from "./schema";
-import { WorkGallery } from "@/features/works/media";
+import { WorkGallery } from "@/features/works/gallery";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaSummary } from "@/features/locations/summary";
 import { WorkingHoursBlock } from "@/features/hours/view";
+import { siteOrigin } from "@/lib/site";
+import { ProfileShare } from "./share";
+import { profileShareUrl } from "./sharing";
+import { ProductGallery } from "@/features/products/gallery";
+import type { ProductItem } from "@/features/products/schema";
+import { ProfileCompletionCard } from "./completion-card";
+import { needsProfileSetup } from "./onboarding";
+import { setupMessages } from "./setup-messages";
 
 export function ProfileHome({
   locale,
   profile,
   works,
-  city,
+  products,
   category,
 }: {
   locale: Locale;
   profile: Draft | null;
   works: WorkItem[];
-  city: string;
+  products: ProductItem[];
   category: string;
 }) {
   const p = profileMessages[locale];
@@ -35,8 +44,6 @@ export function ProfileHome({
           public: "Как видят клиенты",
           visibility: "Настроить видимость",
           blocked: "Видимость ограничена модератором",
-          pending:
-            "Вы видите последние сохранённые изменения. Чтобы показать их клиентам, обновите профиль в редакторе.",
           addWorks: "Добавить работы",
           works: "Мои работы",
           emptyWorks:
@@ -56,8 +63,6 @@ export function ProfileHome({
           public: "איך הלקוחות רואים",
           visibility: "הגדרות נראות",
           blocked: "נראות הפרופיל הוגבלה על ידי מנהל",
-          pending:
-            "אתם רואים את השינויים האחרונים שנשמרו. כדי להציג אותם ללקוחות עדכנו את הפרופיל בעורך.",
           addWorks: "הוספת עבודות",
           works: "העבודות שלי",
           emptyWorks: "הציגו דוגמאות לעבודות שלכם — הוסיפו תמונה או סרטון קצר.",
@@ -70,14 +75,11 @@ export function ProfileHome({
   if (!profile)
     return (
       <section>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {p.title}
-        </h1>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {locale === "ru" ? "Профиль специалиста" : "פרופיל מקצועי"}
+        </h2>
         <div className="surface-card mt-6 overflow-hidden rounded-[1.75rem] border border-border bg-surface">
-          <div
-            aria-hidden="true"
-            className="h-32 bg-gradient-to-br from-muted via-background to-surface sm:h-44"
-          />
+          <div aria-hidden="true" className="profile-cover h-24 sm:h-32" />
           <div className="px-6 pb-9 sm:px-9">
             <div
               aria-hidden="true"
@@ -96,9 +98,6 @@ export function ProfileHome({
         </div>
       </section>
     );
-  const pending = Boolean(
-    profile.publishedSlug && profile.publishedRevision !== profile.revision,
-  );
   const state = profile.moderationBlocked
     ? t.blocked
     : profile.publishedSlug
@@ -111,14 +110,28 @@ export function ProfileHome({
           {p.title}
         </h1>
         <Button asChild>
-          <Link href={edit}>{p.edit}</Link>
+          <Link href={edit}>
+            {needsProfileSetup(profile)
+              ? setupMessages[locale].continue
+              : p.edit}
+          </Link>
         </Button>
       </div>
-      <article className="surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface">
-        <div
-          className="relative h-52 sm:h-64"
-          style={{ backgroundColor: profile.themeColor }}
-        >
+      <ProfileCompletionCard locale={locale} profile={profile} />
+      <ProfileShare
+        locale={locale}
+        name={profile.displayName}
+        url={profileShareUrl(
+          siteOrigin(),
+          profile.publishedSlug,
+          profile.moderationBlocked,
+        )}
+      />
+      <article
+        data-palette={paletteForColor(profile.themeColor).id}
+        className="profile-skin profile-panel surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface"
+      >
+        <div className="profile-cover relative h-52 sm:h-64">
           {profile.coverUrl ? (
             <Image
               src={profile.coverUrl}
@@ -195,16 +208,14 @@ export function ProfileHome({
               >
                 {profile.displayName || p.placeholderName}
               </h2>
-              {(city || category) && (
-                <p className="mt-3 text-sm text-foreground/70">
-                  {[city, category].filter(Boolean).join(" · ")}
-                </p>
+              {category && (
+                <p className="mt-3 text-sm text-foreground/70">{category}</p>
               )}
             </div>
             {profile.publishedSlug && (
               <Button asChild variant="outline">
                 <Link
-                  href={`/${locale}/p/${profile.publishedSlug}`}
+                  href={`/${locale}/p/${profile.publishedSlug}?preview=1`}
                   target="_blank"
                   rel="noopener noreferrer"
                   prefetch={false}
@@ -226,11 +237,6 @@ export function ProfileHome({
             >
               {t.visibility}
             </Link>
-            {pending && (
-              <p className="w-full text-sm leading-relaxed text-foreground/70">
-                {t.pending}
-              </p>
-            )}
           </div>
           <div className="mt-8">
             <h3 className="text-sm font-semibold text-foreground/70">
@@ -248,7 +254,6 @@ export function ProfileHome({
               country={profile.serviceCountry}
               cities={profile.serviceCities}
               regions={profile.serviceRegions}
-              mainCity={profile.cityCode}
             />
           </div>
           {(profile.phone || profile.whatsapp) && (
@@ -276,31 +281,34 @@ export function ProfileHome({
               </dl>
             </div>
           )}
-          {works.length ? (
+          <ProductGallery items={products} locale={locale} />
+          {products.length > 0 && (
+            <Button asChild variant="outline" className="mt-6">
+              <Link href={`${edit}#catalog`}>
+                {locale === "ru"
+                  ? products.length
+                    ? "Изменить каталог товаров"
+                    : "Добавить товары (необязательно)"
+                  : products.length
+                    ? "עריכת קטלוג המוצרים"
+                    : "הוספת מוצרים (לא חובה)"}
+              </Link>
+            </Button>
+          )}
+          {works.length > 0 && (
             <WorkGallery
               items={works}
+              palette={paletteForColor(profile.themeColor).id}
               locale={locale}
               action={
                 <Link
-                  href={`${edit}#profile-works`}
+                  href={`${edit}#catalog`}
                   className="text-sm font-medium text-primary underline underline-offset-4"
                 >
                   {t.addWorks}
                 </Link>
               }
             />
-          ) : (
-            <section className="mt-9 border-t border-border pt-7">
-              <h2 className="text-2xl font-semibold">{t.works}</h2>
-              <div className="mt-5 rounded-2xl border border-dashed border-border bg-background/40 p-6 text-center">
-                <p className="text-sm leading-relaxed text-foreground/70">
-                  {t.emptyWorks}
-                </p>
-                <Button asChild variant="outline" className="mt-4">
-                  <Link href={`${edit}#profile-works`}>{t.addWorks}</Link>
-                </Button>
-              </div>
-            </section>
           )}
         </div>
       </article>

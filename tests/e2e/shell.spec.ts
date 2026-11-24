@@ -1,3 +1,4 @@
+import { switchSiteLanguage } from "./header-helpers";
 import { test, expect } from "@playwright/test";
 
 test("root redirects to Russian", async ({ page }) => {
@@ -10,19 +11,28 @@ test("root redirects to Russian", async ({ page }) => {
   await expect(page).toHaveURL(/\/ru$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Покажите клиентам, что вы умеете.",
+    "Ваша страница услуг — бесплатно.",
   );
+});
+
+test("liveness endpoint returns no configuration or account details", async ({
+  request,
+}) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(await response.json()).toEqual({ status: "ok" });
 });
 
 test("Hebrew switches language and uses RTL without horizontal overflow", async ({
   page,
 }) => {
   await page.goto("/ru");
-  await page.getByRole("link", { name: "עברית", exact: true }).click();
+  await switchSiteLanguage(page, "עברית");
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "הראו ללקוחות מה אתם יודעים לעשות.",
+    "עמוד לשירותים שלכם — בחינם.",
   );
   expect(
     await page.evaluate(

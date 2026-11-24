@@ -73,21 +73,31 @@ export async function readThread(
   const { data, error } = await client
     .from("chat_threads")
     .select(
-      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked",
+      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id",
     )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Chat unavailable");
   if (!data) return null;
   const professional = data.professional_id === userId;
+  const identities = await client.rpc("chat_peer_identities", {
+    target_threads: [id],
+  });
+  if (identities.error) throw new Error("Chat identity unavailable");
   return {
     id: data.id,
-    label: professional ? data.customer_name : data.professional_name,
+    label:
+      identities.data?.[0]?.label ??
+      (professional ? data.customer_name : data.professional_name),
     profileSlug: data.profile_slug,
     isProfessional: professional,
+    avatarUrl: identities.data?.[0]?.avatar_url ?? null,
     blockedByMe: professional
       ? data.professional_blocked
       : data.customer_blocked,
+    otherReadId: professional
+      ? data.customer_read_id
+      : data.professional_read_id,
     blockedByOther: professional
       ? data.customer_blocked
       : data.professional_blocked,

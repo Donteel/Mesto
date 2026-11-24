@@ -5,6 +5,8 @@ import { requireUser } from "@/features/auth/session";
 import { readOwnProfile } from "@/features/profiles/data";
 import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
+import { readAccountIdentity } from "@/features/account/data";
+import { AccountIdentityForm } from "@/features/account/form";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Dashboard({
@@ -15,17 +17,27 @@ export default async function Dashboard({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { user, client } = await requireUser(locale);
-  const { draft, works, city, category } = await readOwnProfile(
+  const { draft, works, products, category } = await readOwnProfile(
     client,
     user.id,
   );
+  const identity = !draft ? await readAccountIdentity(client, user.id) : null;
   return (
     <AccountShell locale={locale} user={user}>
+      {identity && (
+        <div className="mb-10">
+          <AccountIdentityForm
+            key={user.id}
+            locale={locale}
+            initial={identity}
+          />
+        </div>
+      )}
       <ProfileHome
         locale={locale}
         profile={draft}
         works={works}
-        city={(locale === "ru" ? city?.name_ru : city?.name_he) ?? ""}
+        products={products}
         category={
           (locale === "ru" ? category?.name_ru : category?.name_he) ?? ""
         }

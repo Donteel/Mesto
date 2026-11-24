@@ -3,6 +3,11 @@ import { publicClient } from "@/lib/supabase/public";
 import type { Locale } from "@/i18n/config";
 import { PAGE_SIZE, type CatalogFilters } from "./schema";
 import { readReferences } from "@/features/references/data";
+import { readPublicCities } from "@/features/locations/public-data";
+import { regionCodes } from "@/features/locations/schema";
+
+const profileColumns =
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code";
 
 export async function readCatalog(filters: CatalogFilters, locale: Locale) {
   const client = publicClient();
@@ -17,11 +22,9 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
         },
         { count: "exact" },
       )
-      .select(
-        "slug,display_name,description,theme_color,avatar_asset_id,city_code,category_code",
-      )
+      .select(profileColumns)
       .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
-    readReferences(client, "cities", locale),
+    readPublicCities(locale),
     readReferences(client, "categories", locale),
   ]);
   // PostgREST returns 416 for an offset beyond the last row. Treat this as an
@@ -42,10 +45,61 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
     count = total.count ?? 0;
   }
   if (profiles.error && !outOfRange) throw new Error("Unable to load catalog");
+  const selectedCity = cities.find((row) => row.code === filters.city);
+  const region = regionCodes.find((code) => code === selectedCity?.region_code);
+  let recommendations: {
+    region: (typeof regionCodes)[number];
+    profiles: NonNullable<typeof profiles.data>;
+    count: number;
+    unavailable: boolean;
+  } | null = null;
+  if (
+    count === 0 &&
+    region &&
+    (!filters.category ||
+      categories.some((row) => row.code === filters.category))
+  ) {
+    const regional = await client
+      .rpc(
+        "search_catalog",
+        {
+          search_text: filters.q,
+          city: `zone-${region}`,
+          category: filters.category || undefined,
+        },
+        { count: "exact" },
+      )
+      .select(profileColumns)
+      .range(0, PAGE_SIZE - 1);
+    if (regional.error || regional.data?.length) {
+      recommendations = {
+        region,
+        profiles: regional.data ?? [],
+        count: regional.count ?? 0,
+        unavailable: Boolean(regional.error),
+      };
+    }
+  }
+  const missingCodes = [
+    ...new Set(
+      [...(profiles.data ?? []), ...(recommendations?.profiles ?? [])].map(
+        (profile) => profile.category_code,
+      ),
+    ),
+  ].filter((code) => !categories.some((row) => row.code === code));
+  const inactiveLabels = missingCodes.length
+    ? await client
+        .from("categories")
+        .select("code,name_ru,name_he")
+        .in("code", missingCodes)
+    : null;
+  if (inactiveLabels?.error) throw new Error("Unable to load category labels");
   return {
     profiles: profiles.data ?? [],
     count,
+    recommendations,
     cities,
     categories,
+    categoryLabels: [...categories, ...(inactiveLabels?.data ?? [])],
   };
 }

@@ -15,7 +15,7 @@ export const catalogSchema = z.object({
   city: z.preprocess(scalar, z.string().regex(/^(?:[a-z][a-z0-9-]{0,59})?$/)),
   category: z.preprocess(
     scalar,
-    z.string().regex(/^(?:[a-z][a-z0-9-]{0,59})?$/),
+    z.string().regex(/^(?:[a-z0-9][a-z0-9-]{0,59})?$/),
   ),
   page: z.preprocess(
     (v) => (v === undefined || v === "" ? "1" : v),
@@ -32,7 +32,8 @@ export function catalogHref(
   filters: CatalogFilters,
   page = filters.page,
 ) {
-  const query = new URLSearchParams();
+  const query = new URLSearchParams({ view: "catalog" });
+  query.set("city", filters.city);
   for (const key of ["q", "city", "category"] as const)
     if (filters[key]) query.set(key, filters[key]);
   if (page > 1) query.set("page", String(page));

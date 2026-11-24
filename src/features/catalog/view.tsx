@@ -9,6 +9,10 @@ import { catalogMessages } from "./messages";
 import { LocationSelect } from "@/features/locations/select";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
+import { CategorySelect } from "@/features/categories/select";
+import { readVisitorCity } from "@/features/locations/public-data";
+import { DEFAULT_VISITOR_CITY } from "@/features/locations/visitor";
+import { CatalogFilterForm } from "./filter-form";
 import {
   catalogSchema,
   catalogHref,
@@ -25,9 +29,21 @@ export async function Catalog({
 }) {
   const t = catalogMessages[locale];
   const parsed = catalogSchema.safeParse(searchParams);
-  const filters = parsed.success
+  const baseFilters = parsed.success
     ? parsed.data
     : { q: "", city: "", category: "", page: 1 };
+  let preferredCity = DEFAULT_VISITOR_CITY;
+  try {
+    preferredCity = (await readVisitorCity(locale)).code;
+  } catch {
+    /* Public shell handles unavailable reference data below. */
+  }
+  const filters = {
+    ...baseFilters,
+    city: Object.hasOwn(searchParams, "city")
+      ? baseFilters.city
+      : preferredCity,
+  };
   let result: Awaited<ReturnType<typeof readCatalog>>;
   try {
     result = await readCatalog(filters, locale);
@@ -47,7 +63,14 @@ export async function Catalog({
       </div>
     );
   }
-  const { profiles, count, cities, categories } = result;
+  const {
+    profiles,
+    count,
+    cities,
+    categories,
+    categoryLabels,
+    recommendations,
+  } = result;
   const invalid =
     !parsed.success ||
     Boolean(
@@ -60,6 +83,10 @@ export async function Catalog({
     );
   const name = (row: { name_ru: string; name_he: string }) =>
     locale === "ru" ? row.name_ru : row.name_he;
+  const selectedCity = cities.find((row) => row.code === filters.city);
+  const displayedProfiles = profiles.length
+    ? profiles
+    : (recommendations?.profiles ?? []);
   const inputClass =
     "mt-2 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base";
   return (
@@ -72,12 +99,15 @@ export async function Catalog({
           {t.invalid}
         </p>
       )}
-      <form
-        action={`/${locale}`}
-        method="get"
+      <CatalogFilterForm
+        locale={locale}
         className="catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_auto] sm:p-6"
       >
-        <label className="min-w-0 text-sm font-medium" htmlFor="catalog-q">
+        <input type="hidden" name="view" value="catalog" />
+        <label
+          className="catalog-query min-w-0 text-sm font-medium"
+          htmlFor="catalog-q"
+        >
           {t.search}
           <input
             id="catalog-q"
@@ -109,127 +139,168 @@ export async function Catalog({
             }))}
           />
         </div>
-        <label
-          className="min-w-0 text-sm font-medium"
-          htmlFor="catalog-category"
-        >
-          {t.category}
-          <select
+        <div className="min-w-0 text-sm font-medium">
+          <label htmlFor="catalog-category">{t.category}</label>
+          <CategorySelect
+            key={`${locale}-${filters.category}`}
+            locale={locale}
             id="catalog-category"
             name="category"
             defaultValue={filters.category}
-            className={inputClass}
-          >
-            <option value="">{t.allCategories}</option>
-            {categories.map((row) => (
-              <option key={row.code} value={row.code}>
-                {name(row)}
-              </option>
-            ))}
-          </select>
-        </label>
+            emptyLabel={t.allCategories}
+            options={categories.map((row) => ({
+              code: row.code,
+              label: name(row),
+              search: `${row.name_ru} ${row.name_he}`,
+            }))}
+          />
+        </div>
         <Button type="submit" className="h-12">
           {t.apply}
         </Button>
-        <Link
-          href={`/${locale}`}
+        <a
+          href={`/${locale}?view=catalog#catalog`}
           className="text-sm underline underline-offset-4"
         >
           {t.reset}
-        </Link>
-      </form>
+        </a>
+      </CatalogFilterForm>
       {!invalid && (
         <>
-          <p role="status" className="text-sm text-foreground/70">
+          <p
+            role="status"
+            className="catalog-status text-sm text-foreground/70"
+          >
             {t.count}: {count}
           </p>
-          {profiles.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {profiles.map((profile) => (
-                <article
-                  key={profile.slug}
-                  className="catalog-card relative min-w-0 overflow-hidden rounded-[1.5rem] border border-border bg-surface"
-                >
-                  <div
-                    className="h-20 opacity-15"
-                    style={{ backgroundColor: profile.theme_color }}
-                  />
-                  <div className="relative -mt-9 p-6 pt-0">
-                    <div
-                      className="relative mb-4 flex size-18 items-center justify-center overflow-hidden rounded-2xl border-4 border-surface bg-muted text-2xl font-semibold shadow-sm"
-                      aria-hidden="true"
-                    >
-                      {profile.avatar_asset_id ? (
-                        <Image
-                          src={publicImagePath(profile.avatar_asset_id)}
-                          alt=""
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                      ) : (
-                        [...profile.display_name][0]
-                      )}
-                    </div>
-                    <h3
-                      dir="auto"
-                      className="text-xl font-semibold break-words"
-                    >
-                      <Link
-                        href={`/${locale}/p/${profile.slug}`}
-                        prefetch={false}
-                        className="underline-offset-4 hover:underline"
+          {!profiles.length && (
+            <div className="catalog-empty">
+              <h3 className="text-xl font-semibold">
+                {count === 0 && selectedCity
+                  ? t.cityEmpty.replace("{city}", name(selectedCity))
+                  : t.empty}
+              </h3>
+              {!recommendations && (
+                <p className="mt-3 max-w-xl text-foreground/80">
+                  {t.emptyHint}
+                </p>
+              )}
+            </div>
+          )}
+          {recommendations && (
+            <div className="space-y-3 border-t border-border pt-6">
+              <h3
+                id="catalog-recommendations-title"
+                className="text-xl font-semibold"
+              >
+                {t.recommendations.replace(
+                  "{region}",
+                  locationMessages[locale][recommendations.region],
+                )}
+              </h3>
+              <p className="max-w-2xl text-sm text-foreground/80">
+                {recommendations.unavailable
+                  ? t.recommendationsUnavailable
+                  : t.recommendationsHint}
+              </p>
+              {!recommendations.unavailable && (
+                <p className="text-sm text-foreground/70">
+                  {t.count}: {recommendations.count}
+                </p>
+              )}
+              <Link
+                href={catalogHref(locale, {
+                  ...filters,
+                  city: `zone-${recommendations.region}`,
+                  page: 1,
+                })}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                {t.allRegional}
+              </Link>
+            </div>
+          )}
+          {displayedProfiles.length > 0 && (
+            <div
+              aria-labelledby={
+                recommendations ? "catalog-recommendations-title" : undefined
+              }
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            >
+              {displayedProfiles.map((profile) => {
+                const category = categoryLabels.find(
+                  (row) => row.code === profile.category_code,
+                );
+                return (
+                  <article
+                    key={profile.slug}
+                    className="catalog-card group relative min-w-0 overflow-hidden border border-border bg-surface p-3.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-lg font-semibold text-foreground"
+                        aria-hidden="true"
+                        style={{ borderColor: profile.theme_color }}
                       >
-                        {profile.display_name}
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-sm text-foreground/70">
-                      {[
-                        cities.find((c) => c.code === profile.city_code),
-                        categories.find(
-                          (c) => c.code === profile.category_code,
-                        ),
-                      ]
-                        .filter((r): r is NonNullable<typeof r> => Boolean(r))
-                        .map(name)
-                        .join(" · ")}
-                    </p>
+                        {profile.avatar_asset_id ? (
+                          <Image
+                            src={publicImagePath(profile.avatar_asset_id)}
+                            alt=""
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        ) : (
+                          [...profile.display_name][0]
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          dir="auto"
+                          className="truncate text-sm leading-5 font-semibold sm:text-base"
+                        >
+                          <Link
+                            href={`/${locale}/p/${profile.slug}`}
+                            prefetch={false}
+                            aria-label={`${t.open}: ${profile.display_name}`}
+                            title={profile.display_name}
+                            className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-inset"
+                          >
+                            {profile.display_name}
+                          </Link>
+                        </h3>
+                        <p
+                          className="mt-0.5 truncate text-xs leading-5 text-foreground/80"
+                          title={category ? name(category) : undefined}
+                        >
+                          {category ? name(category) : ""}
+                        </p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/5 text-sm text-primary transition-colors group-hover:bg-primary/10 rtl:-scale-x-100"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          className="size-4"
+                        >
+                          <path d="M6 18 18 6M6 6h12v12" />
+                        </svg>
+                      </span>
+                    </div>
                     <p
                       dir="auto"
-                      className="mt-4 line-clamp-3 min-h-16 break-words text-sm leading-relaxed text-foreground/70"
+                      className="mt-3 line-clamp-2 min-h-9 break-words text-xs leading-[1.125rem] text-foreground/70"
                     >
                       {summary(profile.description)}
                     </p>
-                    <Link
-                      href={`/${locale}/p/${profile.slug}`}
-                      prefetch={false}
-                      aria-label={`${t.open}: ${profile.display_name}`}
-                      className="mt-5 flex items-center justify-between border-t border-border pt-4 text-primary"
-                    >
-                      <span className="text-xs">{t.open}</span>
-                      <span
-                        aria-hidden="true"
-                        className="flex size-7 items-center justify-center rounded-full bg-primary/5 rtl:-scale-x-100"
-                      >
-                        ↗
-                      </span>
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-[1.5rem] border border-dashed border-border bg-muted/60 p-10 text-center sm:p-14">
-              <div
-                aria-hidden="true"
-                className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl border border-border bg-surface text-3xl text-primary"
-              >
-                ⌕
-              </div>
-              <h3 className="text-xl font-semibold">{t.empty}</h3>
-              <p className="mx-auto mt-3 max-w-xl text-foreground/70">
-                {t.emptyHint}
-              </p>
+                  </article>
+                );
+              })}
             </div>
           )}
           {(count > PAGE_SIZE || filters.page > 1) && (

@@ -1,32 +1,52 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 const snapshot = () => document.documentElement.dataset.theme === "dark";
 const serverSnapshot = () => false;
+let tabChoice: "light" | "dark" | null = null;
+function syncFavicon() {
+  const mode =
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  document
+    .querySelectorAll<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]')
+    .forEach((link) => {
+      link.href = `/icons/favicon-${mode}.svg?v=2`;
+    });
+}
+function restoreTheme() {
+  let selected: string | null = tabChoice;
+  try {
+    selected = localStorage.getItem("mesto-theme");
+  } catch {
+    // Keep a manual choice in memory when storage is blocked.
+  }
+  document.documentElement.dataset.theme =
+    selected === "light" || selected === "dark" ? selected : "light";
+  syncFavicon();
+}
 function subscribe(notify: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
   const sync = () => {
-    try {
-      const saved = localStorage.getItem("mesto-theme");
-      document.documentElement.dataset.theme =
-        saved === "light" || saved === "dark"
-          ? saved
-          : media.matches
-            ? "dark"
-            : "light";
-    } catch {
-      /* Retain the current tab's choice when storage is blocked. */
-    }
+    restoreTheme();
     notify();
   };
   window.addEventListener("storage", sync);
   window.addEventListener("mesto-theme", notify);
-  media.addEventListener("change", sync);
   return () => {
     window.removeEventListener("storage", sync);
     window.removeEventListener("mesto-theme", notify);
-    media.removeEventListener("change", sync);
   };
+}
+export function ThemeSync() {
+  const pathname = usePathname();
+  useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  // A locale navigation can reconcile <html> without rerunning its head script.
+  // Restore the persisted choice before paint after each client-side navigation.
+  useLayoutEffect(() => {
+    restoreTheme();
+    window.dispatchEvent(new Event("mesto-theme"));
+  }, [pathname]);
+  return null;
 }
 export function ThemeToggle({ locale }: { locale: Locale }) {
   const dark = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
@@ -45,7 +65,9 @@ export function ThemeToggle({ locale }: { locale: Locale }) {
       title={label}
       onClick={() => {
         const next = dark ? "light" : "dark";
+        tabChoice = next;
         document.documentElement.dataset.theme = next;
+        syncFavicon();
         try {
           localStorage.setItem("mesto-theme", next);
         } catch {

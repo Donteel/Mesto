@@ -2,10 +2,13 @@ name: Database
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   supabase:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,6 +34,9 @@ jobs:
       - run: pnpm db:env --uploads
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:products
+      - run: pnpm exec playwright test header.spec.ts appearance.spec.ts interface.spec.ts
+      - run: pnpm test:visitor-city
       - run: pnpm test:auth
       - run: pnpm test:profiles
       - run: pnpm test:publication
@@ -44,5 +50,36 @@ jobs:
       - run: pnpm test:locations
       - run: pnpm test:hours
       - run: pnpm test:theme
+      - name: Build the Linux deployment image
+        run: |
+          set -a
+          source .env.local
+          set +a
+          docker build --tag mesto:ci \
+            --build-arg NEXT_PUBLIC_SITE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY .
+      - name: Start deployment image against disposable Supabase
+        run: |
+          docker run --detach --name mesto-ci --network host --init \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            --env-file .env.local mesto:ci
+          for attempt in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' mesto-ci)" = healthy ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs mesto-ci
+          exit 1
+      - run: pnpm test:container
+        env:
+          MESTO_CONTAINER_URL: http://127.0.0.1:3000
+      - name: Remove the disposable app container
+        if: always()
+        run: docker rm --force mesto-ci 2>/dev/null || true
+      - name: Stop disposable Supabase
+        if: always()
+        run: pnpm db:stop
       - if: always()
         run: pnpm db:stop

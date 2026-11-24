@@ -38,7 +38,7 @@ test.beforeAll(async () => {
         slug: token,
         display_name: token,
         description: "Выездные услуги",
-        city_code: "haifa",
+        service_city_codes: ["il-7600"],
         category_code: "beauty",
       })
     ).error,
@@ -65,6 +65,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
     .click();
+  await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   const area = page.locator("#service-areas");
   await area.getByLabel("Север", { exact: true }).check();
   await area.locator("#service-city-search").fill("Эйлат");
@@ -146,10 +147,12 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
     .click();
+  await expect(page).toHaveURL(/city=il-9100/);
   await expect(page.locator("article")).toHaveCount(1);
   await signIn();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/he/dashboard/profile");
+  await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   await expect(
     page.locator("#service-areas").getByLabel("כל הארץ", { exact: true }),
   ).toBeChecked();

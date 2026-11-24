@@ -1,11 +1,13 @@
 import sharp from "sharp";
+import { avatarCropSchema, type AvatarCrop } from "../profiles/avatar-crop";
 import {
   MAX_WORK_PHOTO_BYTES,
   MAX_WORK_PHOTO_PIXELS,
 } from "../works/photo-limits";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export type ImageKind = "avatar" | "cover" | "work";
+export const MAX_NEWS_IMAGE_BYTES = 10 * 1024 * 1024;
+export type ImageKind = "avatar" | "cover" | "work" | "news";
 
 export class UploadError extends Error {
   constructor(
@@ -59,11 +61,23 @@ export async function processImage(
   bytes: Buffer,
   mime: string,
   kind: ImageKind,
+  crop?: AvatarCrop,
 ) {
+  if (
+    crop &&
+    ((kind !== "avatar" && kind !== "cover") ||
+      !avatarCropSchema.safeParse(crop).success)
+  )
+    throw new UploadError("invalidFile", 400);
   const maxPixels = kind === "work" ? MAX_WORK_PHOTO_PIXELS : 20_000_000;
   if (
     !bytes.length ||
-    bytes.length > (kind === "work" ? MAX_WORK_PHOTO_BYTES : MAX_IMAGE_BYTES)
+    bytes.length >
+      (kind === "work"
+        ? MAX_WORK_PHOTO_BYTES
+        : kind === "news"
+          ? MAX_NEWS_IMAGE_BYTES
+          : MAX_IMAGE_BYTES)
   )
     throw new UploadError("tooLarge", 413);
   const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -102,15 +116,43 @@ export async function processImage(
     const [width, height] =
       kind === "avatar"
         ? [512, 512]
-        : kind === "work"
+        : kind === "work" || kind === "news"
           ? [1600, 1600]
           : [1600, 900];
-    const output = await image
-      .rotate()
+    let oriented = image.autoOrient();
+    if (crop) {
+      const swapped = [5, 6, 7, 8].includes(metadata.orientation ?? 1);
+      const sourceWidth = swapped ? metadata.height : metadata.width;
+      const sourceHeight = swapped ? metadata.width : metadata.height;
+      const cropWidth = Math.round(crop.width * sourceWidth);
+      const cropHeight = Math.round(crop.height * sourceHeight);
+      const aspect = kind === "cover" ? 16 / 9 : 1;
+      if (
+        Math.abs(cropWidth - cropHeight * aspect) > Math.max(1, aspect) ||
+        cropWidth < 1 ||
+        cropHeight < 1
+      )
+        throw new UploadError("invalidFile", 400);
+      const left = Math.min(
+        Math.round(crop.x * sourceWidth),
+        sourceWidth - cropWidth,
+      );
+      const top = Math.min(
+        Math.round(crop.y * sourceHeight),
+        sourceHeight - cropHeight,
+      );
+      oriented = oriented.extract({
+        left,
+        top,
+        width: cropWidth,
+        height: cropHeight,
+      });
+    }
+    const output = await oriented
       .resize(
         width,
         height,
-        kind === "work"
+        kind === "work" || kind === "news"
           ? { fit: "inside", withoutEnlargement: true }
           : { fit: "cover" },
       )

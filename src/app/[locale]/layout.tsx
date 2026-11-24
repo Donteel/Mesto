@@ -1,18 +1,47 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { direction, isLocale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { AccountLinks } from "@/components/layout/account-navigation";
+import { HeaderAccountLinks } from "@/components/layout/header-account-links";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { ThemeScript } from "@/components/layout/theme-script";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SiteHeader } from "@/components/layout/site-header";
+import { VisitorCityHeader } from "@/features/locations/visitor-header";
+import { InstallBanner } from "@/components/install/install-banner";
+import { siteOrigin } from "@/lib/site";
 import "../globals.css";
+import "../interface.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin()),
   title: "Mesto",
   description: "Специалисты в Израиле · אנשי מקצוע בישראל",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Mesto", statusBarStyle: "default" },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      {
+        url: "/icons/favicon-light.svg?v=2",
+        sizes: "any",
+        type: "image/svg+xml",
+      },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png?v=2",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default async function LocaleLayout({
@@ -30,42 +59,31 @@ export default async function LocaleLayout({
       <head>
         <ThemeScript />
       </head>
-      <body>
+      <body className="mesto-interface">
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
-          <header className="flex flex-wrap items-center justify-between gap-3 py-5 sm:py-6">
-            <Link
-              href={`/${locale}`}
-              className="flex items-center gap-2.5 text-[2rem] font-bold tracking-[-0.06em]"
-              aria-label="Mesto"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-8 grid-cols-2 gap-1 rounded-xl bg-primary p-1.5"
-              >
-                <span className="rounded-t-full bg-[#dce9bb]" />
-                <span className="rounded-full bg-[#d89b7a]" />
-                <span className="rounded-sm bg-[#aac6b5]" />
-                <span className="rounded-t-full bg-[#f5eddb]" />
-              </span>
-              <span dir="ltr">
-                mesto<span className="text-primary">.</span>
-              </span>
-            </Link>
-            <nav
-              aria-label={t.language}
-              className="flex flex-wrap items-center gap-1 text-xs sm:gap-2 sm:text-sm"
-            >
-              <AccountLinks locale={locale} />
-              <ThemeToggle locale={locale} />
+          <SiteHeader
+            locale={locale}
+            city={
               <Suspense>
-                <LanguageSwitcher locale={locale} />
+                <VisitorCityHeader locale={locale} />
               </Suspense>
-            </nav>
-          </header>
+            }
+            account={
+              <Suspense>
+                <HeaderAccountLinks locale={locale} />
+              </Suspense>
+            }
+            accountMenu={
+              <Suspense>
+                <AccountMenu locale={locale} />
+              </Suspense>
+            }
+          />
+          <InstallBanner locale={locale} />
           <main className="flex-1">{children}</main>
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
+          <footer className="site-footer flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
             <span
-              className="text-xl font-bold tracking-tight text-primary"
+              className="text-xl font-bold tracking-tight text-[var(--brand-ink)]"
               dir="ltr"
             >
               mesto.

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { serviceAreaSchema, type ServiceArea } from "../locations/schema";
 import { workingHoursSchema, type WorkingHours } from "../hours/schema";
+import type { ProfileValues } from "./recovery-schema";
 
 const reservedSlugs = new Set([
   "admin",
@@ -39,7 +40,7 @@ const contact = z
 const reference = z
   .string()
   .max(60)
-  .refine((value) => value === "" || /^[a-z][a-z0-9-]{1,59}$/.test(value));
+  .refine((value) => value === "" || /^[a-z0-9][a-z0-9-]{1,59}$/.test(value));
 
 export const draftSchema = z
   .object({
@@ -53,7 +54,6 @@ export const draftSchema = z
     displayName: z.string().trim().max(100),
     description: z.string().trim().max(3000),
     categoryCode: reference,
-    cityCode: reference,
     phone: contact,
     whatsapp: contact,
     themeColor: z
@@ -68,18 +68,20 @@ export const draftSchema = z
 export type ProfileField = keyof z.input<typeof draftSchema>;
 export type DraftState = {
   status: "idle" | "saved" | "error";
-  error?: "invalid" | "conflict" | "slugTaken" | "unavailable";
+  error?: "invalid" | "conflict" | "slugTaken" | "unavailable" | "outdated";
   fields?: Partial<Record<ProfileField, boolean>>;
   revision?: number;
+  saved?: ProfileValues;
 };
 
 export type Draft = ServiceArea & {
+  pendingSections?: string[];
+  onboardingStep?: number;
   workingHours: WorkingHours;
   slug: string;
   displayName: string;
   description: string;
   categoryCode: string;
-  cityCode: string;
   phone: string;
   whatsapp: string;
   themeColor: string;

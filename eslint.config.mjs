@@ -7,6 +7,7 @@ export default defineConfig([
   ...nextTypescript,
   globalIgnores([
     ".next/**",
+    "generated/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

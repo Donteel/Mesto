@@ -38,7 +38,12 @@ export async function updateSession(request: NextRequest) {
   );
   try {
     const home = request.nextUrl.pathname.match(/^\/(ru|he)\/?$/);
-    if (home) {
+    const browsingCatalog =
+      request.nextUrl.searchParams.get("view") === "catalog" ||
+      ["q", "city", "category", "page"].some((key) =>
+        request.nextUrl.searchParams.has(key),
+      );
+    if (home && !browsingCatalog) {
       const {
         data: { user },
       } = await supabase.auth.getUser();

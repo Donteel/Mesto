@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { draftSchema, type DraftState, type ProfileField } from "./schema";
+import { draftSlug, setupStepSchema } from "./onboarding";
 
 export async function saveDraft(
   locale: Locale,
@@ -12,6 +13,10 @@ export async function saveDraft(
 ): Promise<DraftState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
   const { client, user } = await requireUser(locale);
+  const step = form.has("onboardingStep")
+    ? setupStepSchema.safeParse(form.get("onboardingStep"))
+    : null;
+  if (step && !step.success) return { status: "error", error: "invalid" };
   let workingHours: unknown = null;
   try {
     const raw = form.get("workingHours");
@@ -29,6 +34,7 @@ export async function saveDraft(
   }
   const parsed = draftSchema.safeParse({
     ...Object.fromEntries(form),
+    slug: draftSlug(form.get("slug")),
     serviceCountry:
       form.get("serviceCountry") === "true"
         ? true
@@ -46,10 +52,12 @@ export async function saveDraft(
     return { status: "error", error: "invalid", fields };
   }
   const input = parsed.data;
+  if (step && [...input.displayName].length < 2)
+    return { status: "error", error: "invalid", fields: { displayName: true } };
   try {
     const current = await client
       .from("profiles")
-      .select("id,revision,slug,first_published_at")
+      .select("id,revision,slug,first_published_at,category_code")
       .eq("owner_id", user.id)
       .maybeSingle();
     if (current.error) return { status: "error", error: "unavailable" };
@@ -71,15 +79,14 @@ export async function saveDraft(
       if (result.error) throw new Error("Reference lookup failed");
       return Boolean(result.data);
     };
-    const [cityValid, categoryValid] = await Promise.all([
-      referenceExists("cities", input.cityCode),
-      referenceExists("categories", input.categoryCode),
-    ]);
-    if (!cityValid || !categoryValid)
+    const categoryValid =
+      input.categoryCode === current.data?.category_code ||
+      (await referenceExists("categories", input.categoryCode));
+    if (!categoryValid)
       return {
         status: "error",
         error: "invalid",
-        fields: { cityCode: !cityValid, categoryCode: !categoryValid },
+        fields: { categoryCode: true },
       };
     // Validate every selected locality server-side; DB triggers independently
     // enforce these references for direct API writes as well.
@@ -102,11 +109,11 @@ export async function saveDraft(
         };
     }
     const values = {
+      ...(step?.success ? { onboarding_step: step.data } : {}),
       slug: input.slug,
       display_name: input.displayName,
       description: input.description,
       category_code: input.categoryCode || null,
-      city_code: input.cityCode || null,
       phone: input.phone,
       whatsapp: input.whatsapp,
       theme_color: input.themeColor,
@@ -133,11 +140,32 @@ export async function saveDraft(
       return {
         status: "error",
         error: saved.error.code === "23505" ? "slugTaken" : "unavailable",
+        fields: saved.error.code === "23505" ? { slug: true } : undefined,
       };
     if (!saved.data) return { status: "error", error: "conflict" };
     revalidatePath(`/${locale}/dashboard`);
     revalidatePath(`/${locale}/dashboard/profile`);
-    return { status: "saved", revision: saved.data.revision };
+    return {
+      status: "saved",
+      revision: saved.data.revision,
+      saved: {
+        fields: {
+          slug: input.slug,
+          displayName: input.displayName,
+          description: input.description,
+          categoryCode: input.categoryCode,
+          phone: input.phone ?? "",
+          whatsapp: input.whatsapp ?? "",
+          themeColor: input.themeColor,
+        },
+        hours: input.workingHours,
+        area: {
+          serviceCountry: input.serviceCountry,
+          serviceCities: input.serviceCities,
+          serviceRegions: input.serviceRegions,
+        },
+      },
+    };
   } catch {
     return { status: "error", error: "unavailable" };
   }

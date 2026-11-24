@@ -1,0 +1,56 @@
+import { expect, type Page } from "@playwright/test";
+
+export async function openHeaderMenu(page: Page) {
+  const trigger = page.locator("[data-header-menu-trigger]");
+  if ((await trigger.getAttribute("aria-expanded")) !== "true")
+    await trigger.click();
+  await expect(
+    page.getByRole("dialog", { name: /^(Меню|תפריט)$/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^(Меню|תפריט)$/ })).toHaveCSS(
+    "opacity",
+    "1",
+  );
+}
+
+export async function openSettingsPage(page: Page) {
+  if (/\/(ru|he)\/settings(?:[?#]|$)/.test(page.url())) return;
+  await openHeaderMenu(page);
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: /^(Настройки|הגדרות)$/ })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    /^(Настройки|הגדרות)$/,
+  );
+}
+
+export async function returnFromSettings(page: Page) {
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^(Назад|חזרה)$/ })
+    .click();
+  await expect(page).not.toHaveURL(/\/(ru|he)\/settings(?:[?#]|$)/);
+}
+
+export async function switchSiteLanguage(page: Page, language: string) {
+  await openSettingsPage(page);
+  await page.getByRole("link", { name: language, exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "lang",
+    language === "עברית" ? "he" : "ru",
+  );
+  await returnFromSettings(page);
+}
+
+export async function setSiteTheme(page: Page, label: string) {
+  await openSettingsPage(page);
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await returnFromSettings(page);
+}
+
+export async function setSitePalette(page: Page, label: string) {
+  await openSettingsPage(page);
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await returnFromSettings(page);
+}
