@@ -25,13 +25,13 @@ function contrast(a: string, b: string) {
   return (values[1] + 0.05) / (values[0] + 0.05);
 }
 
-test("visitors without a manual choice get light sage regardless of system theme", async ({
+test("visitors without a manual choice get light sky regardless of system theme", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "sky");
   expect(
     await page.evaluate(() => localStorage.getItem("mesto-theme")),
   ).toBeNull();
@@ -39,7 +39,7 @@ test("visitors without a manual choice get light sage regardless of system theme
   await page.getByRole("link", { name: "עברית", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "sky");
   await page.emulateMedia({ colorScheme: "light" });
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -66,7 +66,7 @@ test("blocked storage uses the site standard and preserves a manual choice durin
   });
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "tea");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "sky");
   await openSettingsPage(page);
   await page
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
