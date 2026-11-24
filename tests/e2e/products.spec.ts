@@ -174,19 +174,8 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Сохранить товар", exact: true })
       .click();
+    // Saving the catalog section of a visible profile publishes it at once.
     await saveCatalogSection(page, editor);
-    expect(
-      (
-        await owner
-          .from("published_products")
-          .select("price_agorot")
-          .eq("id", row.data!.id)
-          .single()
-      ).data!.price_agorot,
-    ).toBe(12345);
-    await page
-      .getByRole("button", { name: "Обновить профиль", exact: true })
-      .click();
     await expect(
       page.getByRole("button", { name: "Обновить профиль", exact: true }),
     ).toHaveCount(0);
@@ -224,15 +213,6 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
       .getByRole("button", { name: "Удалить товар", exact: true })
       .click();
     await saveCatalogSection(page, editor);
-    expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
-      200,
-    );
-    await page
-      .getByRole("button", { name: "Обновить профиль", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Обновить профиль", exact: true }),
-    ).toHaveCount(0);
     await publicPage.reload();
     await expect(publicPage.locator("#products")).toHaveCount(0);
     expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
