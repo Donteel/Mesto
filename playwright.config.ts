@@ -1,7 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
+import { isolatedTestEnvironment } from "./scripts/test-environment";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+// Fail during config loading, before any test hook can create an account.
+const testEnvironment = isolatedTestEnvironment(process.env);
+Object.assign(process.env, testEnvironment);
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -39,8 +44,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm start --hostname 127.0.0.1",
+    command: "node scripts/e2e-server.mjs",
     url: "http://127.0.0.1:3000/ru",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
+    timeout: 300_000,
+    env: testEnvironment,
   },
 });

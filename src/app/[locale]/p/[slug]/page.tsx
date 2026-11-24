@@ -19,9 +19,16 @@ import { ProfileShare } from "@/features/profiles/share";
 import { profileStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
+import {
+  settingsSections,
+  type SettingsSection,
+} from "@/features/profiles/settings-sections";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -73,11 +80,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicProfile({ params }: Props) {
+export default async function PublicProfile({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const profile = await readPublishedProfile(slug);
   if (!profile) notFound();
+  const query = await searchParams;
+  const preview = query.preview === "1";
+  const returnSection =
+    typeof query.section === "string" &&
+    settingsSections.includes(query.section as SettingsSection)
+      ? `#${query.section}`
+      : "";
   const labels =
     locale === "he"
       ? {
@@ -121,10 +135,18 @@ export default async function PublicProfile({ params }: Props) {
         })}
       />
       <Link
-        href={`/${locale}?view=catalog#catalog`}
+        href={
+          preview
+            ? `/${locale}/dashboard/profile${returnSection}`
+            : `/${locale}?view=catalog#catalog`
+        }
         className="text-sm underline underline-offset-4"
       >
-        {labels.catalog}
+        {preview
+          ? locale === "ru"
+            ? "Вернуться к настройкам профиля"
+            : "חזרה להגדרות הפרופיל"
+          : labels.catalog}
       </Link>
       <div className="public-profile-body mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
         <div className="profile-cover relative h-44 sm:h-64">

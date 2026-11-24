@@ -1190,6 +1190,14 @@ export type Database = {
         Args: { expected_revision: number };
         Returns: undefined;
       };
+      save_profile_section: {
+        Args: { expected_revision: number; section: string; changes: Json };
+        Returns: number;
+      };
+      profile_pending_sections: {
+        Args: Record<string, never>;
+        Returns: string[];
+      };
       remove_product: {
         Args: { expected_revision: number; target_product_id: string };
         Returns: number;

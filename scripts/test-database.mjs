@@ -68,6 +68,10 @@ try {
   }
 
   await db[integration ? "query" : "exec"](
+    await read("tests/database/profile-sections.sql"),
+  );
+  console.log("Independent profile section saves and public snapshots: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(

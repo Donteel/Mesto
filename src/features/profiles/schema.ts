@@ -75,6 +75,7 @@ export type DraftState = {
 };
 
 export type Draft = ServiceArea & {
+  pendingSections?: string[];
   onboardingStep?: number;
   workingHours: WorkingHours;
   slug: string;

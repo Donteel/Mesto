@@ -2,11 +2,17 @@
 import { palettes, paletteForColor } from "@/features/appearance/palettes";
 
 import { useActionState, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { saveDraft } from "./actions";
+import { saveProfileSection } from "./section-actions";
+import {
+  mergeProfileSection,
+  sectionPayload,
+  createSettingsNavigationStore,
+  settingsSections,
+  type SettingsSection,
+} from "./settings-sections";
 import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
@@ -23,7 +29,8 @@ import type { ProductItem } from "@/features/products/schema";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { profileRecoverySchema } from "./recovery-schema";
-import { profileCompletion } from "./onboarding";
+import { profileCompleteness } from "./onboarding";
+import { setupMessages } from "./setup-messages";
 import { AvatarPicker } from "./avatar-picker";
 import type { AvatarCrop } from "./avatar-crop";
 
@@ -51,6 +58,16 @@ type ImageMessage = (typeof uploadCodes)[number] | "imageSaved";
 const subscribeReady = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
+const subscribeSection = (listener: () => void) => {
+  window.addEventListener("hashchange", listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    window.removeEventListener("hashchange", listener);
+    window.removeEventListener("popstate", listener);
+  };
+};
+const readSectionHash = () => window.location.hash;
+const initialSection = () => "appearance" as const;
 
 export function ProfileEditor({
   ownerId,
@@ -70,6 +87,17 @@ export function ProfileEditor({
   products: ProductItem[];
 }) {
   const t = profileMessages[locale];
+  const [navigation] = useState(() =>
+    createSettingsNavigationStore(readSectionHash, subscribeSection),
+  );
+  const section = useSyncExternalStore(
+    navigation.subscribe,
+    navigation.getSnapshot,
+    initialSection,
+  );
+  const [resultSection, setResultSection] = useState<SettingsSection | null>(
+    null,
+  );
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const [savedValues, setSavedValues] = useState(() => ({
     fields: {
@@ -102,29 +130,30 @@ export function ProfileEditor({
   const [publishedSlug, setPublishedSlug] = useState(
     draft?.publishedSlug ?? null,
   );
-  const [publishedRevision, setPublishedRevision] = useState(
-    draft?.publishedRevision ?? null,
+  const sectionChanged = (name: SettingsSection) =>
+    JSON.stringify(
+      mergeProfileSection(savedValues, { fields, hours, area }, name),
+    ) !== JSON.stringify(savedValues);
+  const dirty = recovery.conflict || settingsSections.some(sectionChanged);
+  const [mediaStaged, setMediaStaged] = useState(
+    draft?.pendingSections
+      ? draft.pendingSections.includes("appearance")
+      : Boolean(
+          draft?.publishedSlug && draft.publishedRevision !== draft.revision,
+        ),
   );
-  const fingerprint = JSON.stringify({
-    fields,
-    hours,
-    area: {
-      ...area,
-      serviceCities: [...area.serviceCities].sort(),
-      serviceRegions: [...area.serviceRegions].sort(),
-    },
-  });
-  const dirty =
+  const [catalogStaged, setCatalogStaged] = useState(
+    draft?.pendingSections
+      ? draft.pendingSections.includes("catalog")
+      : Boolean(
+          draft?.publishedSlug && draft.publishedRevision !== draft.revision,
+        ),
+  );
+  const activeDirty =
     recovery.conflict ||
-    fingerprint !==
-      JSON.stringify({
-        ...savedValues,
-        area: {
-          ...savedValues.area,
-          serviceCities: [...savedValues.area.serviceCities].sort(),
-          serviceRegions: [...savedValues.area.serviceRegions].sort(),
-        },
-      });
+    sectionChanged(section) ||
+    (section === "appearance" && mediaStaged) ||
+    (section === "catalog" && catalogStaged);
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
   const [worksDirty, setWorksDirty] = useState(false);
@@ -137,21 +166,37 @@ export function ProfileEditor({
     async (previous: DraftState, data: FormData) => {
       let result: DraftState;
       try {
-        result = await saveDraft(locale, previous, data);
+        setResultSection(section);
+        result = await saveProfileSection(
+          locale,
+          previous,
+          sectionPayload(data, section),
+        );
       } catch (error) {
         return profileSaveError(error);
       }
       if (result.revision) setRevision(result.revision);
       if (result.status === "saved" && result.saved) {
-        setSavedValues(result.saved);
-        recovery.clear();
+        const nextSaved = mergeProfileSection(
+          savedValues,
+          result.saved,
+          section,
+        );
+        const nextLocal = mergeProfileSection(
+          { fields, hours, area },
+          result.saved,
+          section,
+        );
+        setSavedValues(nextSaved);
+        recovery.setValue(nextLocal, JSON.stringify(nextSaved));
+        if (section === "appearance") setMediaStaged(false);
+        if (section === "catalog") setCatalogStaged(false);
       }
       return result;
     },
     { status: "idle" } satisfies DraftState,
   );
-  const completed = profileCompletion({ ...fields, ...area });
-  const completedCount = completed.filter(Boolean).length;
+  const completeness = profileCompleteness({ ...fields, ...area, avatarUrl, coverUrl });
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
@@ -161,7 +206,7 @@ export function ProfileEditor({
     });
   };
   const errorFor = (name: keyof Fields) =>
-    state.fields?.[name] ? (
+    resultSection === section && state.fields?.[name] ? (
       <p id={`${name}-error`} className="mt-2 text-sm text-danger">
         {name === "slug"
           ? state.error === "slugTaken"
@@ -211,6 +256,7 @@ export function ProfileEditor({
       setRevision(data.revision);
       if (kind === "avatar") setAvatarUrl(data.url ?? null);
       else setCoverUrl(data.url ?? null);
+      setMediaStaged(true);
       setImageMessage("imageSaved");
       return true;
     } catch {
@@ -235,290 +281,396 @@ export function ProfileEditor({
       <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
         {t.intro}
       </p>
-      <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
+      {completeness.percent < 100 && <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
         <p className="text-sm font-medium">
-          {t.completion}: {completedCount} / 4
+          {t.completion}: {completeness.percent}%
         </p>
         <progress
           className="profile-completion block h-2 w-full"
           aria-label={t.completion}
-          max={4}
-          value={completedCount}
+          max={100}
+          value={completeness.percent}
         />
         <p className="text-sm text-foreground/70">
-          {completed.every(Boolean)
-            ? t.readyToPublish
-            : `${t.remaining} ${[t.displayName, t.description, t.categoryCode, t.serviceArea].filter((_, i) => !completed[i]).join(", ")}.`}
+          {`${t.remaining} ${completeness.missing.map((key) => setupMessages[locale].sections[key]).join(", ")}.`}
         </p>
         {dirty && !recovery.unavailable && (
           <p className="text-xs text-foreground/70">{t.tabDraft}</p>
         )}
-      </div>
+      </div>}
       <RecoveryNotice locale={locale} recovery={recovery} />
-      <div className="editor-layout mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-        <form
-          action={action}
-          className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
+      <div className="editor-layout mt-8 grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav
+          aria-label={t.settingsNavigation}
+          className="grid grid-cols-2 gap-2 lg:sticky lg:top-6 lg:grid-cols-1"
         >
-          <fieldset
-            disabled={
-              !ready ||
-              recovery.conflict ||
-              pending ||
-              uploading ||
-              workBusy ||
-              productBusy ||
-              productDirty
-            }
-            className="min-w-0 space-y-5"
-          >
-            <input type="hidden" name="revision" value={revision} />
-            <h2 className="editor-section-title">
-              {locale === "ru" ? "Основная информация" : "פרטים בסיסיים"}
-            </h2>
-            {(
-              [
-                { name: "displayName", max: 100 },
-                { name: "slug", max: 60 },
-              ] as const
-            ).map(({ name, max }) => (
-              <div key={name}>
-                <label htmlFor={name} className="font-medium">
-                  {t[name]}
-                </label>
-                <input
-                  id={name}
-                  name={name}
-                  value={fields[name]}
-                  onChange={(event) => update(name, event.target.value)}
-                  maxLength={max}
-                  minLength={name === "slug" ? 3 : undefined}
-                  readOnly={name === "slug" && slugLocked}
-                  dir={name === "slug" ? "ltr" : "auto"}
-                  autoComplete={name === "displayName" ? "name" : "off"}
-                  placeholder={name === "slug" ? "my-profile" : undefined}
-                  autoCapitalize={name === "slug" ? "none" : undefined}
-                  spellCheck={name === "slug" ? false : undefined}
-                  className={inputClass}
-                  aria-invalid={Boolean(state.fields?.[name])}
-                  aria-describedby={
-                    state.fields?.[name]
-                      ? `${name}-error`
-                      : name === "slug"
-                        ? "slug-hint"
-                        : undefined
-                  }
-                />
-                {name === "slug" && (
-                  <p
-                    id="slug-hint"
-                    className="mt-2 text-xs leading-relaxed text-foreground/70"
-                  >
-                    {slugLocked
-                      ? t.slugLocked
-                      : `${t.slugOptional} ${t.slugHint}`}
-                  </p>
-                )}
-                {errorFor(name)}
-              </div>
-            ))}
-            <div>
-              <label htmlFor="description" className="font-medium">
-                {t.description}
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                value={fields.description}
-                onChange={(event) => update("description", event.target.value)}
-                rows={6}
-                maxLength={3000}
-                dir="auto"
-                className={inputClass}
-                aria-invalid={Boolean(state.fields?.description)}
-                aria-describedby={
-                  state.fields?.description ? "description-error" : undefined
-                }
-              />
-              {errorFor("description")}
-            </div>
-            <div className="editor-media space-y-5">
-              <h2 className="editor-section-title">
-                {locale === "ru" ? "Фото и обложка" : "תמונות הפרופיל"}
-              </h2>
-              {!revision && (
-                <p className="text-sm text-foreground/70">{t.saveFirst}</p>
-              )}
-              {(["avatar", "cover"] as const).map((kind) => (
-                <div key={kind}>
-                  <label htmlFor={`${kind}-file`} className="font-medium">
-                    {t[kind]}
-                  </label>
-                  <AvatarPicker
-                    kind={kind}
-                    currentUrl={kind === "avatar" ? avatarUrl : coverUrl}
-                    locale={locale}
-                    disabled={
-                      !ready ||
-                      !revision ||
-                      pending ||
-                      uploading ||
-                      workBusy ||
-                      productBusy ||
-                      productDirty
-                    }
-                    busy={uploading}
-                    error={
-                      imageMessage && imageMessage !== "imageSaved"
-                        ? t[imageMessage]
-                        : null
-                    }
-                    describedBy={`${kind}-hint image-hint`}
-                    onSelect={() => setImageMessage(null)}
-                    onSave={(file, crop) => upload(kind, file, crop)}
-                  />
-                  <p
-                    id={`${kind}-hint`}
-                    className="mt-2 text-sm leading-relaxed text-foreground/70"
-                  >
-                    {kind === "avatar" ? t.avatarHint : t.coverHint}
-                  </p>
-                </div>
-              ))}
-              <p
-                id="image-hint"
-                className="text-xs leading-relaxed text-foreground/70"
-              >
-                {t.imageHint}
-              </p>
-              <div role="status" aria-live="polite">
-                {uploading && <p className="text-sm">{t.uploading}</p>}
-                {imageMessage && (
-                  <p
-                    className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
-                  >
-                    {t[imageMessage]}
-                  </p>
-                )}
-              </div>
-            </div>
-            <h2 className="editor-section-title">
-              {locale === "ru"
-                ? "Услуги и территория работы"
-                : "שירותים ואזורי שירות"}
-            </h2>
-            <div>
-              <label htmlFor="categoryCode" className="font-medium">
-                {t.categoryCode}
-              </label>
-              <CategorySelect
-                locale={locale}
-                options={categories}
-                id="categoryCode"
-                name="categoryCode"
-                value={fields.categoryCode}
-                onChange={(value) => update("categoryCode", value)}
-                emptyLabel={t.choose}
-                invalid={Boolean(state.fields?.categoryCode)}
-              />
-              {errorFor("categoryCode")}
-            </div>
-            <HoursEditor
-              locale={locale}
-              value={hours}
-              onChange={(next) => {
-                recovery.setValue({ ...recovery.value, hours: next });
-              }}
-              invalid={Boolean(state.fields?.workingHours)}
-            />
-            <ServiceAreaEditor
-              locale={locale}
-              cities={cities}
-              area={area}
-              onChange={(next) => {
-                recovery.setValue({ ...recovery.value, area: next });
-              }}
-              invalid={Boolean(
-                state.fields?.serviceCities ||
-                state.fields?.serviceRegions ||
-                state.fields?.serviceCountry,
-              )}
-            />
-            <h2 className="editor-section-title">
-              {locale === "ru" ? "Контакты" : "פרטי קשר"}
-            </h2>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {(["phone", "whatsapp"] as const).map((name) => (
-                <div key={name}>
-                  <label htmlFor={name} className="font-medium">
-                    {t[name]}
-                  </label>
-                  <input
-                    id={name}
-                    name={name}
-                    type="tel"
-                    autoComplete={name === "phone" ? "tel" : "off"}
-                    value={fields[name]}
-                    onChange={(event) => update(name, event.target.value)}
-                    maxLength={40}
-                    dir="ltr"
-                    className={inputClass}
-                    aria-invalid={Boolean(state.fields?.[name])}
-                    aria-describedby={
-                      state.fields?.[name] ? `${name}-error` : "contact-hint"
-                    }
-                  />
-                  {errorFor(name)}
-                </div>
-              ))}
-            </div>
-            <p
-              id="contact-hint"
-              className="text-xs leading-relaxed text-foreground/70"
+          {settingsSections.map((name) => (
+            <a
+              key={name}
+              href={`#${name}`}
+              aria-current={section === name ? "page" : undefined}
+              className={`flex min-h-11 items-center rounded-xl px-4 py-3 text-sm ${section === name ? "bg-primary/10 font-semibold text-primary" : "text-foreground/70 hover:bg-surface"}`}
             >
-              {t.contactHint}
-            </p>
-            <div>
-              <fieldset id="themeColor">
-                <legend className="font-medium">
-                  {locale === "ru" ? "Стиль профиля" : "סגנון הפרופיל"}
-                </legend>
-                <p className="mt-1 text-sm text-foreground/70">
-                  {locale === "ru"
-                    ? "Фон, карточки и оформление профиля. Светлый и тёмный режим подстраиваются под выбор посетителя."
-                    : "הרקע, הכרטיסים ועיצוב הפרופיל. מצב בהיר או כהה לפי בחירת המבקר."}
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {palettes.map((p) => (
-                    <label
-                      key={p.id}
-                      data-palette={p.id}
-                      className="palette-choice flex cursor-pointer items-center gap-2 p-4 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="themeColor"
-                        value={p.color}
-                        checked={paletteForColor(fields.themeColor).id === p.id}
-                        onChange={() => update("themeColor", p.color)}
-                      />
-                      <span>{p.name[locale]}</span>
+              {t.sections[name]}
+            </a>
+          ))}
+        </nav>
+        <div className="min-w-0 space-y-6">
+          <form
+            id="profile-section-form"
+            action={action}
+            className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
+          >
+            <fieldset
+              disabled={
+                !ready ||
+                recovery.conflict ||
+                pending ||
+                uploading ||
+                workBusy ||
+                productBusy ||
+                (section === "catalog" && (productDirty || worksDirty))
+              }
+              className="min-w-0 space-y-5"
+            >
+              <input type="hidden" name="revision" value={revision} />
+              <h2 id="settings-heading" className="editor-section-title">
+                {t.sections[section]}
+              </h2>
+              <fieldset
+                id="appearance"
+                data-settings-panel="appearance"
+                hidden={section !== "appearance"}
+                disabled={section !== "appearance"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                {(
+                  [
+                    { name: "displayName", max: 100 },
+                    { name: "slug", max: 60 },
+                  ] as const
+                ).map(({ name, max }) => (
+                  <div key={name}>
+                    <label htmlFor={name} className="font-medium">
+                      {t[name]}
                     </label>
+                    <input
+                      id={name}
+                      name={name}
+                      value={fields[name]}
+                      onChange={(event) => update(name, event.target.value)}
+                      maxLength={max}
+                      minLength={name === "slug" ? 3 : undefined}
+                      readOnly={name === "slug" && slugLocked}
+                      dir={name === "slug" ? "ltr" : "auto"}
+                      autoComplete={name === "displayName" ? "name" : "off"}
+                      placeholder={name === "slug" ? "my-profile" : undefined}
+                      autoCapitalize={name === "slug" ? "none" : undefined}
+                      spellCheck={name === "slug" ? false : undefined}
+                      className={inputClass}
+                      aria-invalid={Boolean(state.fields?.[name])}
+                      aria-describedby={
+                        state.fields?.[name]
+                          ? `${name}-error`
+                          : name === "slug"
+                            ? "slug-hint"
+                            : undefined
+                      }
+                    />
+                    {name === "slug" && (
+                      <p
+                        id="slug-hint"
+                        className="mt-2 text-xs leading-relaxed text-foreground/70"
+                      >
+                        {slugLocked
+                          ? t.slugLocked
+                          : `${t.slugOptional} ${t.slugHint}`}
+                      </p>
+                    )}
+                    {errorFor(name)}
+                  </div>
+                ))}
+                <div>
+                  <label htmlFor="description" className="font-medium">
+                    {t.description}
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    value={fields.description}
+                    onChange={(event) =>
+                      update("description", event.target.value)
+                    }
+                    rows={6}
+                    maxLength={3000}
+                    dir="auto"
+                    className={inputClass}
+                    aria-invalid={Boolean(state.fields?.description)}
+                    aria-describedby={
+                      state.fields?.description
+                        ? "description-error"
+                        : undefined
+                    }
+                  />
+                  {errorFor("description")}
+                </div>
+                <div className="editor-media space-y-5">
+                  <h2 className="editor-section-title">
+                    {locale === "ru" ? "Фото и обложка" : "תמונות הפרופיל"}
+                  </h2>
+                  {!revision && (
+                    <p className="text-sm text-foreground/70">{t.saveFirst}</p>
+                  )}
+                  {(["avatar", "cover"] as const).map((kind) => (
+                    <div key={kind}>
+                      <label htmlFor={`${kind}-file`} className="font-medium">
+                        {t[kind]}
+                      </label>
+                      <AvatarPicker
+                        kind={kind}
+                        currentUrl={kind === "avatar" ? avatarUrl : coverUrl}
+                        locale={locale}
+                        disabled={
+                          !ready ||
+                          !revision ||
+                          pending ||
+                          uploading ||
+                          workBusy ||
+                          productBusy ||
+                          productDirty
+                        }
+                        busy={uploading}
+                        error={
+                          imageMessage && imageMessage !== "imageSaved"
+                            ? t[imageMessage]
+                            : null
+                        }
+                        describedBy={`${kind}-hint image-hint`}
+                        onSelect={() => setImageMessage(null)}
+                        onSave={(file, crop) => upload(kind, file, crop)}
+                      />
+                      <p
+                        id={`${kind}-hint`}
+                        className="mt-2 text-sm leading-relaxed text-foreground/70"
+                      >
+                        {kind === "avatar" ? t.avatarHint : t.coverHint}
+                      </p>
+                    </div>
                   ))}
+                  <p
+                    id="image-hint"
+                    className="text-xs leading-relaxed text-foreground/70"
+                  >
+                    {t.imageHint}
+                  </p>
+                  <div role="status" aria-live="polite">
+                    {uploading && <p className="text-sm">{t.uploading}</p>}
+                    {imageMessage && (
+                      <p
+                        className={`text-sm ${imageMessage === "imageSaved" ? "text-primary" : "text-danger"}`}
+                      >
+                        {t[imageMessage]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <fieldset id="themeColor">
+                    <legend className="font-medium">
+                      {locale === "ru" ? "Стиль профиля" : "סגנון הפרופיל"}
+                    </legend>
+                    <p className="mt-1 text-sm text-foreground/70">
+                      {locale === "ru"
+                        ? "Фон, карточки и оформление профиля. Светлый и тёмный режим подстраиваются под выбор посетителя."
+                        : "הרקע, הכרטיסים ועיצוב הפרופיל. מצב בהיר או כהה לפי בחירת המבקר."}
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {palettes.map((p) => (
+                        <label
+                          key={p.id}
+                          data-palette={p.id}
+                          className="palette-choice flex cursor-pointer items-center gap-2 p-4 text-sm"
+                        >
+                          <input
+                            type="radio"
+                            name="themeColor"
+                            value={p.color}
+                            checked={
+                              paletteForColor(fields.themeColor).id === p.id
+                            }
+                            onChange={() => update("themeColor", p.color)}
+                          />
+                          <span>{p.name[locale]}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {errorFor("themeColor")}
                 </div>
               </fieldset>
-              {errorFor("themeColor")}
-            </div>
-            <div role="status" aria-live="polite">
-              {state.status === "saved" && !dirty && (
-                <p className="text-sm text-primary">
-                  {publishedSlug ? t.savedPublished : t.saved}
+              <fieldset
+                id="contacts"
+                data-settings-panel="contacts"
+                hidden={section !== "contacts"}
+                disabled={section !== "contacts"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <ServiceAreaEditor
+                  locale={locale}
+                  cities={cities}
+                  area={area}
+                  onChange={(next) => {
+                    recovery.setValue({ ...recovery.value, area: next });
+                  }}
+                  invalid={Boolean(
+                    state.fields?.serviceCities ||
+                    state.fields?.serviceRegions ||
+                    state.fields?.serviceCountry,
+                  )}
+                />
+                <h2 className="editor-section-title">
+                  {locale === "ru" ? "Контакты" : "פרטי קשר"}
+                </h2>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {(["phone", "whatsapp"] as const).map((name) => (
+                    <div key={name}>
+                      <label htmlFor={name} className="font-medium">
+                        {t[name]}
+                      </label>
+                      <input
+                        id={name}
+                        name={name}
+                        type="tel"
+                        autoComplete={name === "phone" ? "tel" : "off"}
+                        value={fields[name]}
+                        onChange={(event) => update(name, event.target.value)}
+                        maxLength={40}
+                        dir="ltr"
+                        className={inputClass}
+                        aria-invalid={Boolean(state.fields?.[name])}
+                        aria-describedby={
+                          state.fields?.[name]
+                            ? `${name}-error`
+                            : "contact-hint"
+                        }
+                      />
+                      {errorFor(name)}
+                    </div>
+                  ))}
+                </div>
+                <p
+                  id="contact-hint"
+                  className="text-xs leading-relaxed text-foreground/70"
+                >
+                  {t.contactHint}
+                </p>
+              </fieldset>
+              <fieldset
+                id="hours"
+                data-settings-panel="hours"
+                hidden={section !== "hours"}
+                disabled={section !== "hours"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <HoursEditor
+                  locale={locale}
+                  value={hours}
+                  onChange={(next) => {
+                    recovery.setValue({ ...recovery.value, hours: next });
+                  }}
+                  invalid={Boolean(state.fields?.workingHours)}
+                />
+              </fieldset>
+              <fieldset
+                id="catalog"
+                data-settings-panel="catalog"
+                hidden={section !== "catalog"}
+                disabled={section !== "catalog"}
+                aria-labelledby="settings-heading"
+                className="min-w-0 space-y-5"
+              >
+                <div>
+                  <label htmlFor="categoryCode" className="font-medium">
+                    {t.categoryCode}
+                  </label>
+                  <CategorySelect
+                    locale={locale}
+                    options={categories}
+                    id="categoryCode"
+                    name="categoryCode"
+                    value={fields.categoryCode}
+                    onChange={(value) => update("categoryCode", value)}
+                    emptyLabel={t.choose}
+                    invalid={Boolean(state.fields?.categoryCode)}
+                  />
+                  {errorFor("categoryCode")}
+                </div>
+              </fieldset>
+            </fieldset>
+          </form>
+          <div hidden={section !== "catalog"} className="space-y-6">
+            <WorksEditor
+              recoveryKey={`${recoveryKey}:works`}
+              locale={locale}
+              initial={works}
+              revision={revision}
+              disabled={
+                !ready || pending || uploading || productBusy || productDirty
+              }
+              dirty={false}
+              onChange={(next) => {
+                setRevision(next);
+                setCatalogStaged(true);
+              }}
+              onBusy={setWorkBusy}
+              onDirty={setWorksDirty}
+            />
+            <ProductsEditor
+              recoveryKey={`${recoveryKey}:products`}
+              locale={locale}
+              initial={products}
+              revision={revision}
+              disabled={!ready || pending || uploading || workBusy}
+              dirty={worksDirty}
+              onChange={(next) => {
+                setRevision(next);
+                setCatalogStaged(true);
+              }}
+              onBusy={setProductBusy}
+              onDirty={setProductDirty}
+            />
+          </div>
+          <div
+            className="space-y-4 border-t border-border pt-5"
+            aria-label={t.sections[section]}
+          >
+            {!pending &&
+              !(resultSection === section && state.status === "error") &&
+              (activeDirty ||
+                resultSection !== section ||
+                state.status !== "saved") && (
+                <p className="text-sm text-foreground/70" role="status">
+                  {activeDirty ? t.unsavedSection : t.noChanges}
                 </p>
               )}
-              {state.status === "error" && state.error && (
-                <p className="text-sm text-danger">{t[state.error]}</p>
-              )}
-              {state.error === "outdated" &&
+            <div role="status" aria-live="polite">
+              {resultSection === section &&
+                state.status === "saved" &&
+                !activeDirty && (
+                  <p className="text-sm text-primary">
+                    {publishedSlug ? t.savedPublished : t.saved}
+                  </p>
+                )}
+              {resultSection === section &&
+                state.status === "error" &&
+                state.error && (
+                  <p className="text-sm text-danger">{t[state.error]}</p>
+                )}
+              {resultSection === section &&
+                state.error === "outdated" &&
                 (recovery.unavailable ? (
                   <p className="text-sm text-danger">{t.copyBeforeReload}</p>
                 ) : (
@@ -530,124 +682,56 @@ export function ProfileEditor({
                   </Button>
                 ))}
             </div>
-            <Button
-              type="submit"
-              disabled={
-                pending ||
-                uploading ||
-                workBusy ||
-                productBusy ||
-                productDirty ||
-                (revision > 0 && !dirty)
-              }
-              className="w-full sm:w-auto"
-            >
-              {pending ? t.saving : t.save}
-            </Button>
-          </fieldset>
-        </form>
-        <aside className="space-y-6">
-          <div
-            className="profile-skin profile-panel overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface"
-            data-palette={paletteForColor(fields.themeColor).id}
-            aria-label={t.preview}
-          >
-            <div className="profile-cover relative h-36">
-              {coverUrl && (
-                <Image
-                  src={coverUrl}
-                  alt={t.cover}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <div className="relative px-6 pb-7">
-              <div className="relative -mt-10 mb-5 size-20 overflow-hidden rounded-full border-4 border-surface bg-background">
-                {avatarUrl && (
-                  <Image
-                    src={avatarUrl}
-                    alt={t.avatar}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
-                )}
+            {settingsSections.map((name) => (
+              <div key={name} hidden={section !== name}>
+                <Button
+                  form="profile-section-form"
+                  type="submit"
+                  aria-label={t.save + ": " + t.sections[name]}
+                  disabled={
+                    !ready ||
+                    recovery.conflict ||
+                    section !== name ||
+                    pending ||
+                    uploading ||
+                    workBusy ||
+                    productBusy ||
+                    (section === "catalog" && (productDirty || worksDirty)) ||
+                    (revision > 0 && !activeDirty)
+                  }
+                  className="w-full sm:w-auto"
+                >
+                  {pending ? t.saving : t.save}
+                </Button>
               </div>
-              <p className="text-xs font-medium text-foreground/70">
-                {t.preview}
-              </p>
-              <h2
-                dir="auto"
-                className="mt-2 text-2xl font-semibold break-words"
-              >
-                {fields.displayName || t.placeholderName}
-              </h2>
-              <p className="mt-2 text-sm text-foreground/70">
-                {[
-                  categories.find(
-                    (category) => category.code === fields.categoryCode,
-                  )?.label,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <p
-                dir="auto"
-                className="mt-5 whitespace-pre-wrap break-words text-foreground/80"
-              >
-                {fields.description || t.placeholderDescription}
-              </p>
-              {(fields.phone || fields.whatsapp) && (
-                <div className="mt-5 space-y-2 text-sm">
-                  <p dir="ltr">{fields.phone}</p>
-                  <p dir="ltr">
-                    {fields.whatsapp && `WhatsApp: ${fields.whatsapp}`}
-                  </p>
-                </div>
-              )}
-            </div>
+            ))}
           </div>
-        </aside>
-      </div>
-      <WorksEditor
-        recoveryKey={`${recoveryKey}:works`}
-        locale={locale}
-        initial={works}
-        revision={revision}
-        disabled={!ready || pending || uploading || productBusy || productDirty}
-        dirty={dirty}
-        onChange={setRevision}
-        onBusy={setWorkBusy}
-        onDirty={setWorksDirty}
-      />
-      <ProductsEditor
-        recoveryKey={`${recoveryKey}:products`}
-        locale={locale}
-        initial={products}
-        revision={revision}
-        disabled={!ready || pending || uploading || workBusy}
-        dirty={dirty || worksDirty}
-        onChange={setRevision}
-        onBusy={setProductBusy}
-        onDirty={setProductDirty}
-      />
-      <div className="mt-8">
-        <PublicationPanel
-          locale={locale}
-          revision={revision}
-          publishedRevision={publishedRevision}
-          publishedSlug={publishedSlug}
-          blocked={draft?.moderationBlocked ?? false}
-          dirty={dirty || worksDirty || productDirty}
-          busy={!ready || pending || uploading || workBusy || productBusy}
-          onResult={(result) => {
-            setPublishedSlug(result.publishedSlug ?? null);
-            setPublishedRevision(result.publishedRevision ?? null);
-            setSlugLocked(Boolean(result.slugLocked));
-          }}
-        />
+          <div className="mt-8">
+            <PublicationPanel
+              locale={locale}
+              revision={revision}
+              publishedSlug={publishedSlug}
+              section={section}
+              blocked={draft?.moderationBlocked ?? false}
+              dirty={
+                dirty ||
+                worksDirty ||
+                productDirty ||
+                mediaStaged ||
+                catalogStaged
+              }
+              busy={!ready || pending || uploading || workBusy || productBusy}
+              onResult={(result) => {
+                setPublishedSlug(result.publishedSlug ?? null);
+                setSlugLocked(Boolean(result.slugLocked));
+                if (result.status === "published") {
+                  setMediaStaged(false);
+                  setCatalogStaged(false);
+                }
+              }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );

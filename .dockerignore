@@ -14,3 +14,4 @@
 scripts/*
 !scripts/process-heic.mjs
 !scripts/chat-email-worker.mjs
+!scripts/test-environment.ts

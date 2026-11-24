@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:production:read-only": "node scripts/smoke-production.mjs",
     "test:auth": "playwright test --config playwright.auth.config.ts",
     "test:profiles": "playwright test --config playwright.profiles.config.ts",
     "test:setup": "playwright test --config playwright.setup.config.ts",

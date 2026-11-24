@@ -6,31 +6,25 @@ import { setupMessages } from "./setup-messages";
 import { Button } from "@/components/ui/button";
 
 const anchors = {
-  displayName: "displayName",
-  avatar: "avatar-file",
-  cover: "cover-file",
-  description: "description",
-  categoryCode: "categoryCode",
-  serviceArea: "service-areas",
-  workingHours: "working-hours",
-  contacts: "phone",
-  products: "profile-products",
-  works: "profile-works",
+  displayName: "appearance",
+  avatar: "appearance",
+  cover: "appearance",
+  description: "appearance",
+  categoryCode: "catalog",
+  serviceArea: "contacts",
+  contacts: "contacts",
 };
 
 export function ProfileCompletionCard({
   locale,
   profile,
-  products,
-  works,
 }: {
   locale: Locale;
   profile: Draft;
-  products: number;
-  works: number;
 }) {
   const t = setupMessages[locale];
-  const { percent, missing } = profileCompleteness(profile, products, works);
+  const { percent, missing } = profileCompleteness(profile);
+  if (percent === 100) return null;
   const edit = `/${locale}/dashboard/profile`;
   const incomplete = needsProfileSetup(profile);
   return (

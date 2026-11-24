@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { isolatedTestEnvironment } from "./scripts/test-environment";
+
+if (process.env.MESTO_E2E_TEST === "1") {
+  Object.assign(process.env, isolatedTestEnvironment(process.env));
+}
 
 // Fail before Next.js can inline a mistakenly configured secret into a browser bundle.
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -9,7 +14,12 @@ if (publishableKey && !publishableKey.trim().startsWith("sb_publishable_")) {
 }
 
 const nextConfig: NextConfig = {
-  distDir: process.env.MESTO_UI_TEST === "1" ? ".next/messenger-ui" : ".next",
+  distDir:
+    process.env.MESTO_E2E_TEST === "1"
+      ? ".next/e2e"
+      : process.env.MESTO_UI_TEST === "1"
+        ? ".next/messenger-ui"
+        : ".next",
   // Docker uses Next's self-contained server; local next start stays unchanged.
   output: process.env.MESTO_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,

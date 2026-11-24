@@ -36,18 +36,15 @@ describe("profile onboarding", () => {
       phone: "",
       whatsapp: "",
     };
-    const result = profileCompleteness(basic, 0, 0);
-    expect(result.percent).toBe(10);
+    const result = profileCompleteness(basic);
+    expect(result.percent).toBe(14);
     expect(result.missing).toEqual([
       "avatar",
       "cover",
       "description",
       "categoryCode",
       "serviceArea",
-      "workingHours",
       "contacts",
-      "products",
-      "works",
     ]);
     expect(
       profileCompleteness(
@@ -57,10 +54,8 @@ describe("profile onboarding", () => {
           categoryCode: "beauty",
           serviceCountry: true,
         },
-        0,
-        0,
       ).percent,
-    ).toBe(40);
+    ).toBe(57);
     expect(
       profileCompleteness(
         {
@@ -70,11 +65,8 @@ describe("profile onboarding", () => {
           serviceCountry: true,
           avatarUrl: "/avatar",
           coverUrl: "/cover",
-          workingHours: [],
           whatsapp: "+972501234567",
         },
-        1,
-        1,
       ).percent,
     ).toBe(100);
   });

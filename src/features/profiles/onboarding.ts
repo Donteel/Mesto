@@ -17,12 +17,9 @@ export function profileCompleteness(
     categoryCode: string;
     avatarUrl: string | null;
     coverUrl: string | null;
-    workingHours: unknown;
     phone: string;
     whatsapp: string;
   },
-  productCount: number,
-  workCount: number,
 ) {
   const requirements = profileCompletion(profile);
   const sections = {
@@ -32,10 +29,7 @@ export function profileCompleteness(
     description: requirements[1],
     categoryCode: requirements[2],
     serviceArea: requirements[3],
-    workingHours: profile.workingHours !== null,
     contacts: Boolean(profile.phone || profile.whatsapp),
-    products: productCount > 0,
-    works: workCount > 0,
   };
   const keys = Object.keys(sections) as (keyof typeof sections)[];
   const missing = keys.filter((key) => !sections[key]);

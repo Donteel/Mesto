@@ -44,8 +44,6 @@ export function ProfileHome({
           public: "Как видят клиенты",
           visibility: "Настроить видимость",
           blocked: "Видимость ограничена модератором",
-          pending:
-            "Вы видите последние сохранённые изменения. Чтобы показать их клиентам, обновите профиль в редакторе.",
           addWorks: "Добавить работы",
           works: "Мои работы",
           emptyWorks:
@@ -65,8 +63,6 @@ export function ProfileHome({
           public: "איך הלקוחות רואים",
           visibility: "הגדרות נראות",
           blocked: "נראות הפרופיל הוגבלה על ידי מנהל",
-          pending:
-            "אתם רואים את השינויים האחרונים שנשמרו. כדי להציג אותם ללקוחות עדכנו את הפרופיל בעורך.",
           addWorks: "הוספת עבודות",
           works: "העבודות שלי",
           emptyWorks: "הציגו דוגמאות לעבודות שלכם — הוסיפו תמונה או סרטון קצר.",
@@ -102,9 +98,6 @@ export function ProfileHome({
         </div>
       </section>
     );
-  const pending = Boolean(
-    profile.publishedSlug && profile.publishedRevision !== profile.revision,
-  );
   const state = profile.moderationBlocked
     ? t.blocked
     : profile.publishedSlug
@@ -127,8 +120,6 @@ export function ProfileHome({
       <ProfileCompletionCard
         locale={locale}
         profile={profile}
-        products={products.length}
-        works={works.length}
       />
       <ProfileShare
         locale={locale}
@@ -227,7 +218,7 @@ export function ProfileHome({
             {profile.publishedSlug && (
               <Button asChild variant="outline">
                 <Link
-                  href={`/${locale}/p/${profile.publishedSlug}`}
+                  href={`/${locale}/p/${profile.publishedSlug}?preview=1`}
                   target="_blank"
                   rel="noopener noreferrer"
                   prefetch={false}
@@ -249,11 +240,6 @@ export function ProfileHome({
             >
               {t.visibility}
             </Link>
-            {pending && (
-              <p className="w-full text-sm leading-relaxed text-foreground/70">
-                {t.pending}
-              </p>
-            )}
           </div>
           <div className="mt-8">
             <h3 className="text-sm font-semibold text-foreground/70">
@@ -301,7 +287,7 @@ export function ProfileHome({
           <ProductGallery items={products} locale={locale} />
           {products.length > 0 && (
             <Button asChild variant="outline" className="mt-6">
-              <Link href={`${edit}#profile-products`}>
+              <Link href={`${edit}#catalog`}>
                 {locale === "ru"
                   ? products.length
                     ? "Изменить каталог товаров"
@@ -319,7 +305,7 @@ export function ProfileHome({
               locale={locale}
               action={
                 <Link
-                  href={`${edit}#profile-works`}
+                  href={`${edit}#catalog`}
                   className="text-sm font-medium text-primary underline underline-offset-4"
                 >
                   {t.addWorks}

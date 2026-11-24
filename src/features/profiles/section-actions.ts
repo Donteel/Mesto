@@ -1,0 +1,164 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isLocale, type Locale } from "@/i18n/config";
+import { requireUser } from "@/features/auth/session";
+import { cleanupProfileAssets } from "@/features/uploads/storage.server";
+import { cleanupWorkAssets } from "@/features/works/storage.server";
+import { cleanupProductAssets } from "@/features/products/storage.server";
+import { draftSchema, type DraftState, type ProfileField } from "./schema";
+
+export async function saveProfileSection(
+  locale: Locale,
+  _previous: DraftState,
+  form: FormData,
+): Promise<DraftState> {
+  const section = form.get("section");
+  if (
+    !isLocale(locale) ||
+    typeof section !== "string" ||
+    !["appearance", "contacts", "hours", "catalog"].includes(section)
+  )
+    return { status: "error", error: "invalid" };
+  const { client, user } = await requireUser(locale);
+  try {
+    const current = await client
+      .from("profiles")
+      .select(
+        "id,revision,slug,display_name,description,category_code,phone,whatsapp,theme_color,working_hours,service_country,service_city_codes,service_region_codes",
+      )
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (current.error || !current.data)
+      return { status: "error", error: "unavailable" };
+    const p = current.data;
+    // Validate the chosen section against saved server values, never against
+    // unsaved (possibly invalid) fields from other panels in the browser.
+    const values = {
+      revision: form.get("revision"),
+      slug: p.slug,
+      displayName: p.display_name,
+      description: p.description,
+      categoryCode: p.category_code ?? "",
+      phone: p.phone ?? "",
+      whatsapp: p.whatsapp ?? "",
+      themeColor: p.theme_color,
+      workingHours: p.working_hours,
+      serviceCountry: p.service_country,
+      serviceCities: p.service_city_codes,
+      serviceRegions: p.service_region_codes,
+    };
+    const input: Record<string, unknown> = { ...values };
+    if (section === "appearance") {
+      for (const key of ["slug", "displayName", "description", "themeColor"])
+        input[key] = form.get(key);
+    } else if (section === "contacts") {
+      input.phone = form.get("phone");
+      input.whatsapp = form.get("whatsapp");
+      input.serviceCountry = form.get("serviceCountry") === "true";
+      input.serviceCities = form.getAll("serviceCities");
+      input.serviceRegions = form.getAll("serviceRegions");
+    } else if (section === "catalog")
+      input.categoryCode = form.get("categoryCode");
+    else {
+      const raw = form.get("workingHours");
+      try {
+        if (typeof raw !== "string" || raw.length > 1000)
+          throw new Error("Invalid hours");
+        input.workingHours = JSON.parse(raw);
+      } catch {
+        return {
+          status: "error",
+          error: "invalid",
+          fields: { workingHours: true },
+        };
+      }
+    }
+    const parsed = draftSchema.safeParse(input);
+    if (!parsed.success) {
+      const fields: DraftState["fields"] = {};
+      for (const issue of parsed.error.issues)
+        fields[issue.path[0] as ProfileField] = true;
+      return { status: "error", error: "invalid", fields };
+    }
+    const v = parsed.data;
+    const changes =
+      section === "appearance"
+        ? {
+            slug: v.slug,
+            display_name: v.displayName,
+            description: v.description,
+            theme_color: v.themeColor,
+          }
+        : section === "contacts"
+          ? {
+              phone: v.phone,
+              whatsapp: v.whatsapp,
+              service_country: v.serviceCountry,
+              service_city_codes: v.serviceCities,
+              service_region_codes: v.serviceRegions,
+            }
+          : section === "hours"
+            ? { working_hours: v.workingHours }
+            : { category_code: v.categoryCode || null };
+    const saved = await client.rpc("save_profile_section", {
+      expected_revision: v.revision,
+      section,
+      changes,
+    });
+    if (saved.error)
+      return {
+        status: "error",
+        error:
+          ["40001", "PT409"].includes(saved.error.code)
+            ? "conflict"
+            : saved.error.code === "23505"
+              ? "slugTaken"
+              : ["23514", "23502", "23503", "22023"].includes(saved.error.code)
+                ? "invalid"
+                : "unavailable",
+      };
+    if (saved.data === null) return { status: "error", error: "unavailable" };
+    // Cleanup is best effort after the transaction: cleanup failure must never
+    // turn a committed section Save into a misleading failure response.
+    const cleanup =
+      section === "appearance"
+        ? [cleanupProfileAssets(p.id)]
+        : section === "catalog"
+          ? [cleanupWorkAssets(p.id), cleanupProductAssets(p.id)]
+          : [];
+    const cleaned = await Promise.allSettled(cleanup);
+    if (cleaned.some((r) => r.status === "rejected"))
+      console.error("Profile section asset cleanup deferred");
+    for (const language of ["ru", "he"]) {
+      revalidatePath(`/${language}`);
+      revalidatePath(`/${language}/dashboard`);
+      revalidatePath(`/${language}/dashboard/profile`);
+      revalidatePath(`/${language}/p/${v.slug}`);
+    }
+    revalidatePath("/sitemap.xml");
+    return {
+      status: "saved",
+      revision: saved.data,
+      saved: {
+        fields: {
+          slug: v.slug,
+          displayName: v.displayName,
+          description: v.description,
+          categoryCode: v.categoryCode,
+          phone: v.phone ?? "",
+          whatsapp: v.whatsapp ?? "",
+          themeColor: v.themeColor,
+        },
+        hours: v.workingHours,
+        area: {
+          serviceCountry: v.serviceCountry,
+          serviceCities: v.serviceCities,
+          serviceRegions: v.serviceRegions,
+        },
+      },
+    };
+  } catch {
+    return { status: "error", error: "unavailable" };
+  }
+}

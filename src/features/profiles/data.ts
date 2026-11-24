@@ -43,6 +43,7 @@ export async function readOwnProfile(
     published_revision: number | null;
     moderation_blocked: boolean;
   } | null = null;
+  let pendingSections: string[] = [];
   if (p) {
     const result = await client
       .from("profile_publications")
@@ -51,6 +52,12 @@ export async function readOwnProfile(
       .single();
     if (result.error) throw new Error("Unable to load publication status");
     publication = result.data;
+    if (publication.published_slug) {
+      const pending = await client.rpc("profile_pending_sections");
+      if (pending.error)
+        throw new Error("Unable to load pending profile sections");
+      pendingSections = pending.data ?? [];
+    }
     avatarUrl = p.avatar_asset_id
       ? privateProfileImagePath(p.avatar_asset_id)
       : null;
@@ -65,6 +72,7 @@ export async function readOwnProfile(
     draft: p
       ? {
           slug: p.slug,
+          pendingSections,
           onboardingStep: p.onboarding_step,
           workingHours: workingHoursSchema.parse(p.working_hours),
           serviceCountry: p.service_country,
