@@ -114,9 +114,7 @@ test("unsaved profile input survives reload, validation errors and locale change
   await expect(page.locator("#displayName")).toHaveValue("Новый специалист");
   await expect(page.locator("#description")).toHaveValue("טיוטה שלא נשמרה");
   await expect(page.locator("progress")).toHaveAttribute("value", "2");
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(page.locator("#phone-error")).toBeVisible();
   await expect(page.locator("#phone")).toHaveValue("invalid-phone");
   await page.goto("/he/dashboard/profile");

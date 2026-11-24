@@ -296,9 +296,7 @@ test("profile editor order, reverted edits and saved palette publication", async
     page.getByRole("button", { name: "Обновить профиль", exact: true }),
   ).toHaveCount(0);
   await page.locator('input[name="themeColor"][value="#7C3AED"]').check();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByRole("button", { name: "Обновить профиль", exact: true }),
   ).toBeEnabled();

@@ -77,9 +77,7 @@ test("profile category search saves the selected reference and restores it on re
     .locator("#categoryCode-results")
     .getByRole("option", { name: "Удаление татуировок", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
       exact: true,
@@ -88,7 +86,7 @@ test("profile category search saves the selected reference and restores it on re
   await page.reload();
   await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/he/dashboard/profile");
+  await page.goto("/he/dashboard/profile#catalog");
   await page.locator("#categoryCode-search").fill("мануальный терапевт");
   await page.locator("#categoryCode-search").press("Enter");
   await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");

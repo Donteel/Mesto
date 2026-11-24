@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
 
 const api = "http://127.0.0.1:54321";
@@ -12,6 +12,13 @@ let service: SupabaseClient<Database>;
 let owner: SupabaseClient<Database>;
 let userId: string;
 let profileId: string;
+
+// Product edits are staged; saving the catalog section applies them.
+async function saveCatalogSection(page: Page, editor: Locator) {
+  await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(page.getByText(/^Изменения сохранены/).first()).toBeVisible();
+}
 
 test.beforeAll(async () => {
   if (
@@ -87,7 +94,8 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
-  await page.goto("/ru/dashboard/profile");
+  // Products live in the catalog settings section.
+  await page.goto("/ru/dashboard/profile#catalog");
   const editor = page.locator("#profile-products");
   await editor
     .getByRole("button", { name: "Добавить товар", exact: true })
@@ -107,7 +115,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
   await editor
     .getByRole("button", { name: "Сохранить товар", exact: true })
     .click();
-  await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+  await saveCatalogSection(page, editor);
   const row = await owner
     .from("profile_products")
     .select("id,asset_id,price_agorot")
@@ -166,19 +174,8 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Сохранить товар", exact: true })
       .click();
-    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
-    expect(
-      (
-        await owner
-          .from("published_products")
-          .select("price_agorot")
-          .eq("id", row.data!.id)
-          .single()
-      ).data!.price_agorot,
-    ).toBe(12345);
-    await page
-      .getByRole("button", { name: "Обновить профиль", exact: true })
-      .click();
+    // Saving the catalog section of a visible profile publishes it at once.
+    await saveCatalogSection(page, editor);
     await expect(
       page.getByRole("button", { name: "Обновить профиль", exact: true }),
     ).toHaveCount(0);
@@ -215,16 +212,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Удалить товар", exact: true })
       .click();
-    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
-    expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
-      200,
-    );
-    await page
-      .getByRole("button", { name: "Обновить профиль", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Обновить профиль", exact: true }),
-    ).toHaveCount(0);
+    await saveCatalogSection(page, editor);
     await publicPage.reload();
     await expect(publicPage.locator("#products")).toHaveCount(0);
     expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(

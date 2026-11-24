@@ -71,9 +71,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await area.locator("#service-city-search").fill("Эйлат");
   await area.getByLabel("Эйлат", { exact: true }).check();
   await area.screenshot({ path: test.info().outputPath("areas-desktop.png") });
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
@@ -116,15 +114,13 @@ test("service territory saves privately, publishes, filters by city/zone/country
   ).toBeVisible();
   await expect(page.getByText("Север · Эйлат", { exact: true })).toBeVisible();
   await signIn();
-  await page.goto("/ru/dashboard/profile");
+  await page.goto("/ru/dashboard/profile#contacts");
   await expect(area.getByLabel("Север", { exact: true })).toBeChecked();
   await expect(
     area.getByRole("button", { name: "Убрать: Эйлат", exact: true }),
   ).toBeVisible();
   await area.getByLabel("Вся страна", { exact: true }).check();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
@@ -151,7 +147,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await expect(page.locator("article")).toHaveCount(1);
   await signIn();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/he/dashboard/profile");
+  await page.goto("/he/dashboard/profile#contacts");
   await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   await expect(
     page.locator("#service-areas").getByLabel("כל הארץ", { exact: true }),

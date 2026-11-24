@@ -508,7 +508,7 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
     .locator("#profile-works")
     .screenshot({ path: ".impeccable/review/album/editor-1440-ru.png" });
   await editorPage.setViewportSize({ width: 390, height: 900 });
-  await editorPage.goto("/he/dashboard/profile");
+  await editorPage.goto("/he/dashboard/profile#catalog");
   await editorPage
     .locator("#profile-works")
     .screenshot({ path: ".impeccable/review/album/editor-390-he.png" });

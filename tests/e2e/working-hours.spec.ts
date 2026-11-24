@@ -70,17 +70,13 @@ test("hours validate, save privately, publish with days off, render RTL and can 
   await hours.getByLabel("Указать график работы", { exact: true }).check();
   await hours.getByLabel("Воскресенье: С", { exact: true }).fill("10:00");
   await hours.getByLabel("Воскресенье: До", { exact: true }).fill("09:00");
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(hours.getByRole("alert")).toContainText(
     "Окончание должно быть позже",
   );
   await hours.getByLabel("Воскресенье: До", { exact: true }).fill("16:30");
   await hours.getByLabel("Понедельник", { exact: true }).uncheck();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
@@ -127,14 +123,12 @@ test("hours validate, save privately, publish with days off, render RTL and can 
     path: test.info().outputPath("hours-mobile-he.png"),
     fullPage: true,
   });
-  await page.goto("/ru/dashboard/profile");
+  await page.goto("/ru/dashboard/profile#hours");
   await expect(
     hours.getByLabel("Воскресенье: До", { exact: true }),
   ).toHaveValue("16:30");
   await hours.getByLabel("Указать график работы", { exact: true }).uncheck();
-  await page
-    .getByRole("button", { name: "Сохранить изменения", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText(
       "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
