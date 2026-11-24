@@ -127,7 +127,7 @@ test("hours validate, save privately, publish with days off, render RTL and can 
     path: test.info().outputPath("hours-mobile-he.png"),
     fullPage: true,
   });
-  await page.goto("/ru/dashboard/profile");
+  await page.goto("/ru/dashboard/profile#hours");
   await expect(
     hours.getByLabel("Воскресенье: До", { exact: true }),
   ).toHaveValue("16:30");

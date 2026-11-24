@@ -88,7 +88,7 @@ test("profile category search saves the selected reference and restores it on re
   await page.reload();
   await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/he/dashboard/profile");
+  await page.goto("/he/dashboard/profile#catalog");
   await page.locator("#categoryCode-search").fill("мануальный терапевт");
   await page.locator("#categoryCode-search").press("Enter");
   await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
