@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
 
 const api = "http://127.0.0.1:54321";
@@ -12,6 +12,15 @@ let service: SupabaseClient<Database>;
 let owner: SupabaseClient<Database>;
 let userId: string;
 let profileId: string;
+
+// Product edits are staged; saving the catalog section applies them.
+async function saveCatalogSection(page: Page, editor: Locator) {
+  await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
+  await page
+    .getByRole("button", { name: "Сохранить изменения", exact: true })
+    .click();
+  await expect(page.getByText(/^Изменения сохранены/).first()).toBeVisible();
+}
 
 test.beforeAll(async () => {
   if (
@@ -108,7 +117,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
   await editor
     .getByRole("button", { name: "Сохранить товар", exact: true })
     .click();
-  await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+  await saveCatalogSection(page, editor);
   const row = await owner
     .from("profile_products")
     .select("id,asset_id,price_agorot")
@@ -167,7 +176,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Сохранить товар", exact: true })
       .click();
-    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+    await saveCatalogSection(page, editor);
     expect(
       (
         await owner
@@ -216,7 +225,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Удалить товар", exact: true })
       .click();
-    await expect(editor.getByRole("status")).toContainText("Каталог сохранён");
+    await saveCatalogSection(page, editor);
     expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
       200,
     );
