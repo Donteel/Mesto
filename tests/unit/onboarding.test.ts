@@ -47,27 +47,23 @@ describe("profile onboarding", () => {
       "contacts",
     ]);
     expect(
-      profileCompleteness(
-        {
-          ...basic,
-          description: "Услуги",
-          categoryCode: "beauty",
-          serviceCountry: true,
-        },
-      ).percent,
+      profileCompleteness({
+        ...basic,
+        description: "Услуги",
+        categoryCode: "beauty",
+        serviceCountry: true,
+      }).percent,
     ).toBe(57);
     expect(
-      profileCompleteness(
-        {
-          ...basic,
-          description: "Услуги",
-          categoryCode: "beauty",
-          serviceCountry: true,
-          avatarUrl: "/avatar",
-          coverUrl: "/cover",
-          whatsapp: "+972501234567",
-        },
-      ).percent,
+      profileCompleteness({
+        ...basic,
+        description: "Услуги",
+        categoryCode: "beauty",
+        serviceCountry: true,
+        avatarUrl: "/avatar",
+        coverUrl: "/cover",
+        whatsapp: "+972501234567",
+      }).percent,
     ).toBe(100);
   });
   it("generates an address only when omitted and leaves invalid explicit addresses for validation", () => {

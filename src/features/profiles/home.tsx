@@ -117,10 +117,7 @@ export function ProfileHome({
           </Link>
         </Button>
       </div>
-      <ProfileCompletionCard
-        locale={locale}
-        profile={profile}
-      />
+      <ProfileCompletionCard locale={locale} profile={profile} />
       <ProfileShare
         locale={locale}
         name={profile.displayName}

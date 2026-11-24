@@ -88,17 +88,20 @@ it("rejects an invalid section before accessing the database", async () => {
   expect(fixtures.user).not.toHaveBeenCalled();
 });
 
-it.each(["40001", "PT409"])("reports a database conflict (%s) without claiming the save succeeded", async (code) => {
-  fixtures.rpc.mockResolvedValue({ data: null, error: { code } });
-  const form = new FormData();
-  form.set("section", "catalog");
-  form.set("revision", "7");
-  form.set("categoryCode", "beauty");
-  expect(await saveProfileSection("he", { status: "idle" }, form)).toEqual({
-    status: "error",
-    error: "conflict",
-  });
-});
+it.each(["40001", "PT409"])(
+  "reports a database conflict (%s) without claiming the save succeeded",
+  async (code) => {
+    fixtures.rpc.mockResolvedValue({ data: null, error: { code } });
+    const form = new FormData();
+    form.set("section", "catalog");
+    form.set("revision", "7");
+    form.set("categoryCode", "beauty");
+    expect(await saveProfileSection("he", { status: "idle" }, form)).toEqual({
+      status: "error",
+      error: "conflict",
+    });
+  },
+);
 
 it("rejects malformed hours rather than erasing the saved schedule", async () => {
   const form = new FormData();

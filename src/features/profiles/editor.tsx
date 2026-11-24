@@ -196,7 +196,12 @@ export function ProfileEditor({
     },
     { status: "idle" } satisfies DraftState,
   );
-  const completeness = profileCompleteness({ ...fields, ...area, avatarUrl, coverUrl });
+  const completeness = profileCompleteness({
+    ...fields,
+    ...area,
+    avatarUrl,
+    coverUrl,
+  });
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
@@ -281,23 +286,25 @@ export function ProfileEditor({
       <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
         {t.intro}
       </p>
-      {completeness.percent < 100 && <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
-        <p className="text-sm font-medium">
-          {t.completion}: {completeness.percent}%
-        </p>
-        <progress
-          className="profile-completion block h-2 w-full"
-          aria-label={t.completion}
-          max={100}
-          value={completeness.percent}
-        />
-        <p className="text-sm text-foreground/70">
-          {`${t.remaining} ${completeness.missing.map((key) => setupMessages[locale].sections[key]).join(", ")}.`}
-        </p>
-        {dirty && !recovery.unavailable && (
-          <p className="text-xs text-foreground/70">{t.tabDraft}</p>
-        )}
-      </div>}
+      {completeness.percent < 100 && (
+        <div className="mt-5 max-w-2xl space-y-2" aria-label={t.completion}>
+          <p className="text-sm font-medium">
+            {t.completion}: {completeness.percent}%
+          </p>
+          <progress
+            className="profile-completion block h-2 w-full"
+            aria-label={t.completion}
+            max={100}
+            value={completeness.percent}
+          />
+          <p className="text-sm text-foreground/70">
+            {`${t.remaining} ${completeness.missing.map((key) => setupMessages[locale].sections[key]).join(", ")}.`}
+          </p>
+          {dirty && !recovery.unavailable && (
+            <p className="text-xs text-foreground/70">{t.tabDraft}</p>
+          )}
+        </div>
+      )}
       <RecoveryNotice locale={locale} recovery={recovery} />
       <div className="editor-layout mt-8 grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav

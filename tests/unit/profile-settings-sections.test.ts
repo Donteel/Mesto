@@ -11,10 +11,15 @@ import type { ProfileValues } from "@/features/profiles/recovery-schema";
 it("retains the selected panel when a server action replaces the URL without navigation", () => {
   let hash = "#appearance";
   const listeners = new Set<() => void>();
-  const navigation = createSettingsNavigationStore(() => hash, (listener) => {
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
-  });
+  const navigation = createSettingsNavigationStore(
+    () => hash,
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  );
   expect(navigation.getSnapshot()).toBe("appearance");
   const unsubscribe = navigation.subscribe(() => {});
   hash = "#contacts";
@@ -38,7 +43,10 @@ it("retains the selected panel when a server action replaces the URL without nav
 });
 
 it("loads the initial panel from its deep link", () => {
-  const navigation = createSettingsNavigationStore(() => "#hours", () => () => {});
+  const navigation = createSettingsNavigationStore(
+    () => "#hours",
+    () => () => {},
+  );
   expect(navigation.getSnapshot()).toBe("hours");
 });
 

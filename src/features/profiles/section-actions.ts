@@ -109,14 +109,13 @@ export async function saveProfileSection(
     if (saved.error)
       return {
         status: "error",
-        error:
-          ["40001", "PT409"].includes(saved.error.code)
-            ? "conflict"
-            : saved.error.code === "23505"
-              ? "slugTaken"
-              : ["23514", "23502", "23503", "22023"].includes(saved.error.code)
-                ? "invalid"
-                : "unavailable",
+        error: ["40001", "PT409"].includes(saved.error.code)
+          ? "conflict"
+          : saved.error.code === "23505"
+            ? "slugTaken"
+            : ["23514", "23502", "23503", "22023"].includes(saved.error.code)
+              ? "invalid"
+              : "unavailable",
       };
     if (saved.data === null) return { status: "error", error: "unavailable" };
     // Cleanup is best effort after the transaction: cleanup failure must never
