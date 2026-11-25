@@ -560,7 +560,8 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
         name: locale === "ru" ? "Открыть альбом" : "פתיחת האלבום",
         exact: true,
       });
-      await expect(album.locator("img")).toHaveCount(3);
+      // The cover grid shows every work up to its limit: all four here.
+      await expect(album.locator("img")).toHaveCount(4);
       await expect(page.locator("video")).toHaveCount(0);
       await album.screenshot({
         path: `.impeccable/review/album/cover-${width}-${locale}.png`,
@@ -691,7 +692,7 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
           path: ".impeccable/review/album/failure-1440-ru.png",
         });
         await close.click();
-        await expect(album.locator("[data-preview-failed]")).toHaveCount(2);
+        await expect(album.locator("[data-preview-failed]")).toHaveCount(3);
         await album.screenshot({
           path: ".impeccable/review/album/failure-cover-1440-ru.png",
         });
