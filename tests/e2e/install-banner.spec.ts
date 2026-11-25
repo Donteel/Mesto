@@ -117,6 +117,16 @@ test.describe("mobile home screen installation", () => {
       "href",
       "/icons/apple-touch-icon.png?v=2",
     );
+    const favicon = await request.get("/favicon.ico");
+    expect(favicon.ok()).toBe(true);
+    for (const size of ["48x48", "96x96", "192x192"]) {
+      const link = page.locator(`link[rel="icon"][sizes="${size}"]`);
+      await expect(link).toHaveCount(1);
+      const href = await link.getAttribute("href");
+      const image = await request.get(href ?? "");
+      expect(image.ok()).toBe(true);
+      expect(image.headers()["content-type"]).toContain("image/png");
+    }
   });
 });
 
