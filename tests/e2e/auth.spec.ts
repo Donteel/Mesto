@@ -1,4 +1,8 @@
-import { switchSiteLanguage } from "./header-helpers";
+import {
+  expectMenuEmail,
+  signOutFromMenu,
+  switchSiteLanguage,
+} from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -44,13 +48,22 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
     await expect(page.locator("#catalog-q")).toBeVisible();
     await page.goto("/he");
     await expect(page).toHaveURL(/\/he$/);
+    // Signed-in clients see the catalog without the guest intro; profile
+    // creation starts from the dashboard.
+    await expect(page.locator(".home-intro")).toHaveCount(0);
+    await page.goto("/he/dashboard");
     await page.getByRole("link", { name: "יצירת פרופיל", exact: true }).click();
     await expect(page).toHaveURL(/\/he\/dashboard\/profile$/);
     const draft = await admin
       .from("profiles")
       .insert({ owner_id: ownerId, slug });
     expect(draft.error).toBeNull();
-    const response = await page.request.get("/ru?q=ignored", {
+    // Catalog searches stay on the home page; the bare home redirects owners.
+    const search = await page.request.get("/ru?q=ignored", {
+      maxRedirects: 0,
+    });
+    expect(search.status()).toBe(200);
+    const response = await page.request.get("/ru", {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(307);
@@ -253,7 +266,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.goto(verifyLink);
   await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
   await page.goto("/ru/dashboard");
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expectMenuEmail(page, email);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
@@ -286,7 +299,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
     })),
   );
   await page.goto("/ru/dashboard");
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expectMenuEmail(page, email);
   const refreshedValue = (await context.cookies())
     .filter((cookie) => /^sb-.*-auth-token(?:\.\d+)?$/.test(cookie.name))
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -297,7 +310,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
       Buffer.from(refreshedValue.slice(7), "base64url").toString("utf8"),
     ).expires_at,
   ).toBeGreaterThan(1);
-  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await signOutFromMenu(page);
   await expect(page).toHaveURL(/\/ru\/login$/);
   await page.goto("/ru/dashboard");
   await expect(page).toHaveURL(/\/ru\/login$/);
@@ -313,7 +326,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.getByRole("button", { name: "Продолжить" }).click();
   await expect(page).toHaveURL(/\/ru$/);
   await page.goto("/ru/dashboard");
-  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await signOutFromMenu(page);
 
   await page.goto("/ru/forgot-password");
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -339,7 +352,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.getByRole("button", { name: "Продолжить" }).click();
   await expect(page).toHaveURL(/\/ru$/);
   await page.goto("/ru/dashboard");
-  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await signOutFromMenu(page);
 
   // Already-used links cannot be exchanged for another session.
   await page.goto(recoveryLink);
@@ -395,7 +408,7 @@ test("confirmation in another browser offers password login without claiming the
       .click();
     await expect(second).toHaveURL(/\/ru\/dashboard\/profile$/);
     // The consumed provider link must still fail, without opening a session.
-    await second.getByRole("button", { name: "Выйти", exact: true }).click();
+    await signOutFromMenu(second);
     await second.goto(link);
     await expect(second).toHaveURL(/notice=invalid-link/);
     const recovery = await second.request.get(

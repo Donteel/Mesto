@@ -1,4 +1,4 @@
-import { switchSiteLanguage } from "./header-helpers";
+import { signOutFromMenu, switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -286,7 +286,8 @@ test("city remains independent from specialist home city and survives logout", a
   );
   await chooseCity(page, "haifa");
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
-  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await signOutFromMenu(page);
+  await expect(page).toHaveURL(/\/ru\/login$/);
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
 });
@@ -305,12 +306,18 @@ test("city dialog traps keyboard focus, closes on Escape and returns focus to it
   ]);
   await page.goto("/ru?view=catalog");
   const trigger = page.locator("[data-visitor-city-toggle]");
-  await trigger.focus();
-  await trigger.press("Enter");
   const dialog = page.getByRole("dialog", {
     name: "Выберите город",
     exact: true,
   });
+  // A key press before hydration does nothing; repeat until React handles it.
+  await expect(async () => {
+    if (!(await dialog.isVisible())) {
+      await trigger.focus();
+      await trigger.press("Enter");
+    }
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(dialog).toBeFocused();
   for (let index = 0; index < 8; index++) {
     await page.keyboard.press("Tab");

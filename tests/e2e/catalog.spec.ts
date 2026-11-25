@@ -65,13 +65,27 @@ test("profile category search saves the selected reference and restores it on re
   if (!user.data.user)
     throw new Error("Unable to create local category fixture");
   ids.push(user.data.user.id);
+  // Skip the setup wizard (profile-setup.spec.ts) and open the settings editor.
+  expect(
+    (
+      await admin.from("profiles").insert({
+        owner_id: user.data.user.id,
+        slug: `category-search-${token}`,
+        display_name: "Local category search test",
+      })
+    ).error,
+  ).toBeNull();
   await page.goto("/ru/login?intent=specialist");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill("Local-Catalog-123!");
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
-  await expect(page.locator("#slug")).toBeEnabled();
-  await page.locator("#slug").fill(`category-search-${token}`);
-  await page.locator("#displayName").fill("Local category search test");
+  await expect(page).toHaveURL(/\/ru\/dashboard/);
+  await page.goto("/ru/dashboard/profile");
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "Каталог", exact: true })
+    .click();
+  await expect(page.locator("#categoryCode")).toBeEnabled();
   await page.locator("#categoryCode-search").fill("сведение тату");
   await page
     .locator("#categoryCode-results")
@@ -95,7 +109,7 @@ test("profile category search saves the selected reference and restores it on re
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.locator("button[type=submit]").click();
+  await page.locator("button[type=submit]:visible").click();
   await expect(
     page.getByText("השינויים נשמרו. הפרופיל גלוי כרגע רק לכם.", {
       exact: true,
@@ -163,15 +177,15 @@ test.afterAll(async () => {
       throw new Error("Unable to remove catalog fixture");
 });
 
-test("city typing selects exact names and offers clickable and keyboard suggestions", async ({
+test("city search picks exact names and offers clickable and keyboard suggestions", async ({
   page,
 }) => {
   await page.goto(`/ru?q=${token}&city=`);
-  const search = page.getByRole("combobox", {
-    name: "Поиск города",
-    exact: true,
-  });
+  const search = page.locator("#catalog-city-search");
+  // Typing only filters suggestions; Enter picks the exact name.
   await search.fill("Хайфа");
+  await expect(page.locator("#catalog-city")).toHaveValue("");
+  await search.press("Enter");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
@@ -190,11 +204,16 @@ test("city typing selects exact names and offers clickable and keyboard suggesti
     .getByRole("button", { name: "Найти специалиста", exact: true })
     .click();
   await expect(page).toHaveURL(/city=il-9100/);
+  // Without an exact Russian label, Enter takes the first suggestion: the zone.
   await search.fill("חיפה");
   await search.press("Enter");
-  await expect(page.locator("#catalog-city")).toHaveValue("haifa");
+  await expect(page.locator("#catalog-city")).toHaveValue("zone-haifa");
+  // Clearing the text keeps the choice; the list's "all" option resets it.
   await search.fill("");
+  await expect(page.locator("#catalog-city")).toHaveValue("zone-haifa");
+  await page.locator("#catalog-city").selectOption("");
   await expect(page.locator("#catalog-city")).toHaveValue("");
+  await expect(search).toHaveValue("");
   await expect(search).not.toHaveAttribute("aria-activedescendant", /.+/);
 });
 
@@ -233,9 +252,13 @@ test("catalog searches snapshots, combines filters and paginates without duplica
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
   await page.locator("#catalog-q").fill("שירות בעברית");
   await page.getByRole("button", { name: "Найти специалиста" }).click();
+  // Wait for the search navigation; the previous results also have one card.
+  await page.waitForURL((url) => url.searchParams.get("q") === "שירות בעברית");
   await expect(page.locator("article")).toHaveCount(1);
   await page.locator("#catalog-q").fill("100% _literal");
   await page.getByRole("button", { name: "Найти специалиста" }).click();
+  // Wait for the search navigation; the previous results also have one card.
+  await page.waitForURL((url) => url.searchParams.get("q") === "100% _literal");
   await expect(page.locator("article")).toHaveCount(1);
   const wildcard = await anon.rpc("search_catalog", { search_text: "%" });
   expect(wildcard.error).toBeNull();
@@ -248,8 +271,11 @@ test("catalog searches snapshots, combines filters and paginates without duplica
   expect(hidden.data).toHaveLength(0);
   await admin.from("published_profiles").delete().eq("slug", `${token}-00`);
   await page.reload();
+  // With a city selected, the empty state names that city.
   await expect(
-    page.getByRole("heading", { name: "Специалисты не найдены" }),
+    page.getByRole("heading", {
+      name: "В городе «Хайфа» специалисты по вашему запросу не найдены",
+    }),
   ).toBeVisible();
 });
 

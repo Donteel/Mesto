@@ -200,8 +200,12 @@ test("account opens the owner's latest profile and offers cover editing without 
   await expect(
     page.getByText("Private saved description", { exact: true }),
   ).toBeVisible();
+  // The dashboard album shows captions through its open buttons.
   await expect(
-    page.getByText("Private portfolio example", { exact: true }),
+    page.getByRole("button", {
+      name: "Открыть альбом: Работа 1: Private portfolio example",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.locator("main .account-sidebar")).toHaveCount(0);
   await expect(
@@ -239,7 +243,12 @@ test("account opens the owner's latest profile and offers cover editing without 
     page.getByRole("img", { name: "Аватар", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("img", { name: "Private portfolio example", exact: true }),
+    page
+      .getByRole("button", {
+        name: "Открыть альбом: Работа 1: Private portfolio example",
+        exact: true,
+      })
+      .locator("img"),
   ).toHaveJSProperty("naturalWidth", 400);
   await page.screenshot({
     path: test.info().outputPath("account-desktop.png"),
@@ -269,7 +278,9 @@ test("account opens the owner's latest profile and offers cover editing without 
     .getByRole("button", { name: "Сохранить обложку", exact: true })
     .click();
   await expect(
-    page.getByText("Изображение сохранено.", { exact: true }),
+    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
+      exact: true,
+    }),
   ).toBeVisible();
   const image = (
     await owner

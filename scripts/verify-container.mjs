@@ -47,6 +47,7 @@ try {
         display_name: "Container verification",
         description: "Temporary deployment test",
         city_code: "haifa",
+        service_city_codes: ["haifa"],
         category_code: "beauty",
       })
     ).error,
@@ -62,6 +63,11 @@ try {
   await page.waitForURL(origin + "/ru/dashboard");
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
+    .click();
+  // Works live in the catalog section of the settings editor.
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "Каталог", exact: true })
     .click();
   const photo = await sharp({
     create: { width: 1200, height: 900, channels: 3, background: "#235c48" },
@@ -103,6 +109,13 @@ try {
       (await fetch(origin + "/api/work-media/" + work.asset_id)).status,
       404,
     );
+  // Work uploads are staged; saving the catalog section applies them.
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await page
+    .getByText("Изменения сохранены. Профиль пока виден только вам.", {
+      exact: true,
+    })
+    .waitFor();
   await page
     .getByRole("button", { name: "Сделать профиль видимым", exact: true })
     .click();
@@ -123,7 +136,18 @@ try {
   await page
     .getByRole("heading", { name: "העבודות שלי", exact: true })
     .waitFor();
-  assert.equal(await page.locator("video").count(), 1);
+  // Videos play inside the album dialog, not inline on the profile.
+  assert.equal(await page.locator("video").count(), 0);
+  await page.getByRole("button", { name: "פתיחת האלבום", exact: true }).click();
+  const album = page.getByRole("dialog");
+  for (let step = 0; step < 3; step++) {
+    if (await album.locator("video").count()) break;
+    await album
+      .getByRole("button", { name: "העבודה הבאה", exact: true })
+      .click();
+  }
+  assert.equal(await album.locator("video[controls]").count(), 1);
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await page.evaluate(

@@ -115,6 +115,24 @@ async function edit(page: Page) {
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
   await page.goto("/ru/dashboard/profile");
   await expect(page.locator("#displayName")).toBeEnabled();
+  // Works live in the catalog section of the settings editor.
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "Каталог", exact: true })
+    .click();
+  await expect(page.locator("#settings-heading")).toHaveText("Каталог");
+}
+// Work changes are staged; saving the catalog section applies them.
+async function saveCatalog(page: Page, published = false) {
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(
+    page.getByText(
+      published
+        ? "Изменения сохранены и видны посетителям."
+        : "Изменения сохранены. Профиль пока виден только вам.",
+      { exact: true },
+    ),
+  ).toBeVisible();
 }
 async function currentRevision() {
   return (
@@ -160,6 +178,10 @@ test("photos remain private until publication; captions and removals preserve th
   await area
     .getByRole("button", { name: "Сохранить подпись", exact: true })
     .click();
+  await expect(
+    page.getByRole("button", { name: "Сделать профиль видимым", exact: true }),
+  ).toBeDisabled();
+  await saveCatalog(page);
   await expect(
     page.getByRole("button", { name: "Сделать профиль видимым", exact: true }),
   ).toBeEnabled();
@@ -218,12 +240,7 @@ test("photos remain private until publication; captions and removals preserve th
     .click();
   await expect(area.locator("textarea")).toHaveCount(0);
   expect((await request.get(`/api/work-media/${asset}`)).status()).toBe(200);
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
-  ).toBeVisible();
+  await saveCatalog(page, true);
   expect((await request.get(`/api/work-media/${asset}`)).status()).toBe(404);
   expect(
     (await service.from("work_assets").select("id").eq("id", asset)).data,
@@ -260,12 +277,7 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
       .single()
   ).data!.asset_id;
   expect((await request.get(`/api/work-media/${videoId}`)).status()).toBe(404);
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
-  ).toBeVisible();
+  await saveCatalog(page, true);
   const range = await request.get(`/api/work-media/${videoId}`, {
     headers: { range: "bytes=0-31" },
   });

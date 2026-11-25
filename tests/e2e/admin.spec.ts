@@ -1,3 +1,4 @@
+import { openHeaderMenu } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
@@ -118,7 +119,10 @@ test("only a protected admin can read the panel, search snapshots and access mod
   await page.context().clearCookies();
   await login(page, moderatorEmail);
   await page.goto("/ru/dashboard");
+  // The admin entry lives in the header menu.
+  await openHeaderMenu(page);
   await page
+    .getByRole("dialog", { name: "Меню", exact: true })
     .getByRole("link", { name: "Управление сайтом", exact: true })
     .click();
   await page
