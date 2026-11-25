@@ -11,7 +11,7 @@ import { websiteStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { NeighborhoodArt } from "@/components/layout/neighborhood-art";
+import { IsraelArt } from "@/components/layout/israel-art";
 import { authenticated } from "@/features/auth/authenticated";
 
 type Props = {
@@ -91,7 +91,7 @@ export default async function Home({ params, searchParams }: Props) {
             </div>
           </div>
           <div aria-hidden="true" className="hero-art intro-art">
-            <NeighborhoodArt />
+            <IsraelArt />
           </div>
         </section>
       )}
