@@ -28,24 +28,27 @@ it.each([
 
 function run(ua: string, side: number) {
   const meta = { content: "width=device-width, initial-scale=1" };
+  const second = { content: "width=device-width, initial-scale=1" };
   const dataset: Record<string, string> = {};
   runInNewContext(desktopModeBootstrapSource(), {
     navigator: { userAgent: ua, maxTouchPoints: 5 },
     screen: { width: side, height: 800 },
     document: {
       documentElement: { dataset },
-      querySelector: () => ({
-        getAttribute: () => meta.content,
-        setAttribute: (_: string, value: string) => (meta.content = value),
-      }),
+      querySelectorAll: () =>
+        [meta, second].map((tag) => ({
+          getAttribute: () => tag.content,
+          setAttribute: (_: string, value: string) => (tag.content = value),
+        })),
     },
   });
-  return { content: meta.content, dataset };
+  return { content: meta.content, second: second.content, dataset };
 }
 
 it("widens the viewport when a phone requests the desktop site", () => {
   expect(run(linuxChrome, 412)).toEqual({
     content: "width=1280",
+    second: "width=1280",
     dataset: { desktopMode: "" },
   });
 });
