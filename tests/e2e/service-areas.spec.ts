@@ -51,7 +51,7 @@ test.afterAll(async () => {
   if (userId)
     expect((await service.auth.admin.deleteUser(userId)).error).toBeNull();
 });
-test("service territory saves privately, publishes, filters by city/zone/country and works in RTL", async ({
+test("service territory saves and publishes, filters by city/zone/country and works in RTL", async ({
   page,
 }) => {
   async function signIn() {
@@ -65,6 +65,10 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
     .click();
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "Контактные данные", exact: true })
+    .click();
   await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   const area = page.locator("#service-areas");
   await area.getByLabel("Север", { exact: true }).check();
@@ -72,11 +76,11 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await area.getByLabel("Эйлат", { exact: true }).check();
   await area.screenshot({ path: test.info().outputPath("areas-desktop.png") });
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  // Saving a section of a visible profile publishes it immediately.
   await expect(
-    page.getByText(
-      "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
-      { exact: true },
-    ),
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
   ).toBeVisible();
   expect(
     (
@@ -86,13 +90,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
         .eq("slug", token)
         .single()
     ).data?.service_region_codes,
-  ).toEqual([]);
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
-  ).toBeVisible();
+  ).toEqual(["north"]);
   // Professionals enter their dashboard from the home URL. Search as a visitor.
   await page.context().clearCookies();
   for (const [city, count] of [
@@ -106,7 +104,10 @@ test("service territory saves privately, publishes, filters by city/zone/country
     expect(rpc.error).toBeNull();
     expect(rpc.data, `RPC ${city}`).toHaveLength(count);
     await page.goto(`/ru?q=${token}&city=${city}`);
-    await expect(page.locator("article"), `UI ${city}`).toHaveCount(count);
+    // Count matches only; an empty city may still list regional recommendations.
+    await expect(page.locator(".catalog-status"), `UI ${city}`).toHaveText(
+      `Найдено специалистов: ${count}`,
+    );
   }
   await page.goto(`/ru/p/${token}`);
   await expect(
@@ -121,17 +122,11 @@ test("service territory saves privately, publishes, filters by city/zone/country
   ).toBeVisible();
   await area.getByLabel("Вся страна", { exact: true }).check();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  // Saving a section of a visible profile publishes it immediately.
   await expect(
-    page.getByText(
-      "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.context().clearCookies();
   await page.goto(`/ru?q=${token}&city=jerusalem`);
