@@ -65,7 +65,19 @@ test.beforeAll(async () => {
     (await clientB.auth.signInWithPassword({ email: emailB, password })).error
   )
     throw new Error("Unable to authenticate test accounts");
+  // These specs cover the settings editor; new accounts start in the setup
+  // wizard (profile-setup.spec.ts), so give account A a finished-setup draft.
+  if ((await clientA.from("profiles").insert({ slug: `${slug}-draft` })).error)
+    throw new Error("Unable to create the editor draft");
 });
+
+async function openSection(page: Page, name: string) {
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name, exact: true })
+    .click();
+  await expect(page.locator("#settings-heading")).toHaveText(name);
+}
 
 test.afterAll(async () => {
   if (!admin) return;
@@ -109,11 +121,13 @@ test("unsaved profile input survives reload, validation errors and locale change
   await login(page, emailA);
   await page.locator("#displayName").fill("Новый специалист");
   await page.locator("#description").fill("טיוטה שלא נשמרה");
+  await openSection(page, "Контактные данные");
   await page.locator("#phone").fill("invalid-phone");
   await page.reload();
   await expect(page.locator("#displayName")).toHaveValue("Новый специалист");
   await expect(page.locator("#description")).toHaveValue("טיוטה שלא נשמרה");
-  await expect(page.locator("progress")).toHaveAttribute("value", "2");
+  // Name, description and a (still invalid) phone fill 3 of 7 completion steps.
+  await expect(page.locator("progress")).toHaveAttribute("value", "43");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(page.locator("#phone-error")).toBeVisible();
   await expect(page.locator("#phone")).toHaveValue("invalid-phone");
@@ -134,8 +148,10 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
     .eq("active", true);
   expect(categoryCount.error).toBeNull();
   expect(categoryCount.count).toBeGreaterThanOrEqual(230);
-  await expect(page.locator('select[name="categoryCode"] option')).toHaveCount(
-    categoryCount.count! + 1,
+  // Each settings section saves on its own.
+  const saved = page.getByText(
+    "Изменения сохранены. Профиль пока виден только вам.",
+    { exact: true },
   );
   await page
     .getByLabel("Имя или название", { exact: true })
@@ -146,19 +162,26 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await page
     .getByLabel("О себе и услугах", { exact: true })
     .fill("Ремонт и помощь по дому");
-  await page.getByLabel("Город", { exact: true }).selectOption("haifa");
+  await page.getByLabel("Лаванда", { exact: true }).check();
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(saved).toBeVisible();
+  await openSection(page, "Контактные данные");
+  const area = page.locator("#service-areas");
+  await area.locator("#service-city-search").fill("Хайфа");
+  await area.getByLabel("Хайфа", { exact: true }).check();
+  await page.getByLabel("Телефон", { exact: true }).fill("050-123-4567");
+  await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(saved).toBeVisible();
+  await openSection(page, "Каталог");
+  await expect(page.locator('select[name="categoryCode"] option')).toHaveCount(
+    categoryCount.count! + 1,
+  );
   await page
     .getByLabel("Категория", { exact: true })
     .selectOption("window-repair");
-  await page.getByLabel("Телефон", { exact: true }).fill("050-123-4567");
-  await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
-  await page.getByLabel("Цвет оформления", { exact: true }).fill("#336699");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
-  await expect(
-    page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(saved).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Категория", { exact: true })).toHaveValue(
     "window-repair",
@@ -169,6 +192,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await expect(
     page.getByLabel("Имя или название", { exact: true }),
   ).toHaveValue("Анна · תיקונים");
+  await openSection(page, "Оформление");
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
   await page
@@ -231,7 +255,9 @@ test("images are processed, private and protected against malformed and stale re
     .getByRole("button", { name: "Сохранить аватар", exact: true })
     .click();
   await expect(
-    page.getByText("Изображение сохранено.", { exact: true }),
+    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByLabel("О себе и услугах", { exact: true }),
@@ -375,7 +401,9 @@ test("images are processed, private and protected against malformed and stale re
       })
     ).error,
   ).toBeNull();
-  const filteredCatalog = await request.get("/ru?category=window-repair");
+  const filteredCatalog = await request.get(
+    "/ru?category=window-repair&city=haifa",
+  );
   expect(filteredCatalog.status()).toBe(200);
   expect(await filteredCatalog.text()).toContain(`href="/ru/p/${slug}"`);
   const replacementResponse = page.waitForResponse(
@@ -394,7 +422,9 @@ test("images are processed, private and protected against malformed and stale re
     .click();
   expect((await replacementResponse).status()).toBe(200);
   await expect(
-    page.getByText("Изображение сохранено.", { exact: true }),
+    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
+      exact: true,
+    }),
   ).toBeVisible();
   const replacement = (
     await clientA.from("profiles").select("avatar_asset_id").single()
