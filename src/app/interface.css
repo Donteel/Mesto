@@ -449,44 +449,46 @@
   }
 }
 
-/* Home illustration: cartoon sketches of places in Israel, cross-fading. */
-.israel-art {
-  display: grid;
-}
-.israel-art-scene {
-  grid-area: 1 / 1;
+/* Home illustration: line drawing of Tel Aviv-Yafo over offset colour shapes. */
+.line-art {
+  --art-line: var(--foreground);
+  --art-mint: color-mix(in srgb, var(--primary) 14%, var(--background));
+  --art-leaf: color-mix(in srgb, var(--primary) 32%, var(--background));
+  --art-peach: color-mix(in srgb, #edb88a 78%, var(--background));
+  --art-sand: color-mix(in srgb, #edb88a 34%, var(--background));
+  --art-sea: color-mix(in srgb, #7fb3c4 48%, var(--background));
+  --art-coral: color-mix(in srgb, #d89b7a 85%, var(--background));
+  display: block;
   width: 100%;
   height: auto;
-  opacity: 0;
-  animation: israel-art-cycle 24s infinite;
 }
-.israel-art-scene:nth-child(2) {
-  animation-delay: 6s;
+.line-art .la-line {
+  stroke: var(--art-line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.israel-art-scene:nth-child(3) {
-  animation-delay: 12s;
+.line-art .la-thin {
+  stroke-width: 1.6;
 }
-.israel-art-scene:nth-child(4) {
-  animation-delay: 18s;
+.line-art .la-mint {
+  fill: var(--art-mint);
 }
-@keyframes israel-art-cycle {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  3%,
-  25% {
-    opacity: 1;
-  }
-  28% {
-    opacity: 0;
-  }
+.line-art .la-leaf {
+  fill: var(--art-leaf);
 }
-@media (prefers-reduced-motion: reduce) {
-  .israel-art-scene {
-    animation: none;
-  }
-  .israel-art-scene:first-child {
-    opacity: 1;
-  }
+.line-art .la-peach {
+  fill: var(--art-peach);
+}
+.line-art .la-sand {
+  fill: var(--art-sand);
+}
+.line-art .la-sea {
+  fill: var(--art-sea);
+}
+.line-art .la-coral {
+  fill: var(--art-coral);
+}
+.line-art .la-dot {
+  fill: var(--art-line);
 }

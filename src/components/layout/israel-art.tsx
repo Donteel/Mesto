@@ -1,429 +1,107 @@
-import type { ReactNode } from "react";
-
-// Decorative, code-native cartoon sketches of places in Israel.
-// Scenes cross-fade in CSS; with reduced motion only the first one is shown.
-
-function Scene({ children }: { children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 480 440" fill="none" className="israel-art-scene">
-      {children}
-    </svg>
-  );
-}
-
-function Jaffa() {
-  return (
-    <Scene>
-      <circle cx="246" cy="211" r="173" fill="#DAE9E1" />
-      <circle cx="120" cy="104" r="32" fill="#EDB88A" />
-      <path
-        d="M300 367V150C300 141 316 135 316 135C316 135 332 141 332 150V367Z"
-        fill="#C0D5C5"
-      />
-      <path d="M340 367V128L362 112V367Z" fill="#C0D5C5" />
-      <path d="M370 367V146H396V367Z" fill="#C0D5C5" />
-      <path
-        d="M307 170H325M307 200H325M307 230H325M346 150H356M346 180H356M346 210H356M376 168H390M376 198H390M376 228H390"
-        stroke="#DAE9E1"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M60 367V318C80 310 96 326 116 318C136 310 152 326 172 318V367Z"
-        fill="#9FC4BC"
-      />
-      <path
-        d="M74 340C84 334 94 346 104 340M126 352C136 346 146 358 156 352"
-        stroke="#F6F1DF"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path d="M86 322H134L126 334H94Z" fill="#D89B7A" />
-      <path d="M110 322V286L130 318Z" fill="#F6F1DF" />
-      <path d="M110 322V284" stroke="#264F40" strokeWidth="2" />
-      <path
-        d="M160 367C176 318 206 298 250 298C298 298 326 322 342 367Z"
-        fill="#A0B4AA"
-      />
-      <path d="M178 367V316C178 308 184 302 192 302H222V367Z" fill="#F6E6D7" />
-      <path
-        d="M190 324C190 318 194 315 198 315C202 315 206 318 206 324V334H190Z"
-        fill="#537F6C"
-      />
-      <path d="M276 367V310H318V367Z" fill="#D89B7A" />
-      <path
-        d="M286 330C286 324 290 321 294 321C298 321 302 324 302 330V344H286Z"
-        fill="#F6E6D7"
-      />
-      <path d="M222 367V214H270V367Z" fill="#F6F1DF" />
-      <path d="M216 214H276V202H216Z" fill="#DBD6C6" />
-      <path d="M228 202V168H264V202Z" fill="#F6F1DF" />
-      <path d="M224 168H268V160H224Z" fill="#DBD6C6" />
-      <path
-        d="M232 160C232 146 238 138 246 132C254 138 260 146 260 160Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M246 132V120"
-        stroke="#537F6C"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="246"
-        cy="185"
-        r="11"
-        fill="#FFFFFF"
-        stroke="#537F6C"
-        strokeWidth="3"
-      />
-      <path
-        d="M246 185V178M246 185L251 188"
-        stroke="#264F40"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M236 248C236 241 240 237 246 237C252 237 256 241 256 248V270H236Z"
-        fill="#C0D5C5"
-      />
-      <path
-        d="M234 367V322C234 313 239 308 246 308C253 308 258 313 258 322V367Z"
-        fill="#264F40"
-      />
-      <path d="M222 290H270" stroke="#DBD6C6" strokeWidth="2" />
-      <path
-        d="M384 367C386 334 380 300 368 276"
-        stroke="#8E6A52"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M368 276C350 262 330 266 318 280C338 274 352 276 368 276ZM368 276C362 254 346 244 328 246C344 256 356 264 368 276ZM368 276C376 254 392 246 410 250C392 258 380 266 368 276ZM368 276C388 266 406 270 418 286C400 280 384 278 368 276Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M178 150L182 140L186 150L196 154L186 158L182 168L178 158L168 154Z"
-        fill="#D89B7A"
-      />
-      <path
-        d="M60 368H426"
-        stroke="#8BA99A"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M142 393C182 383 333 383 372 393"
-        stroke="#CDDCD2"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-    </Scene>
-  );
-}
-
-function Jerusalem() {
-  return (
-    <Scene>
-      <circle cx="246" cy="211" r="173" fill="#DAE9E1" />
-      <circle cx="360" cy="96" r="34" fill="#EDB88A" />
-      <path
-        d="M80 300C130 262 190 258 240 280C290 254 360 256 412 296V367H80Z"
-        fill="#C0D5C5"
-      />
-      <path d="M282 367V156H318V367Z" fill="#F6F1DF" />
-      <path d="M276 156H324V146H276Z" fill="#DBD6C6" />
-      <path d="M288 146V116H312V146Z" fill="#F6F1DF" />
-      <path d="M284 116H316V109H284Z" fill="#DBD6C6" />
-      <path
-        d="M292 109C292 98 296 90 300 84C304 90 308 98 308 109Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M300 84V72"
-        stroke="#537F6C"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M294 186C294 181 297 178 300 178C303 178 306 181 306 186V200H294Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M294 222C294 217 297 214 300 214C303 214 306 217 306 222V236H294Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M282 172H318M282 208H318M282 246H318"
-        stroke="#DBD6C6"
-        strokeWidth="2"
-      />
-      <path
-        d="M96 367V262H108V252H120V262H132V252H144V262H156V252H168V262H180V252H192V262H204V252H216V262H228V252H240V262H252V252H264V262H276V252H288V262H300V252H312V262H324V252H336V262H348V252H360V262H372V252H384V262H396V367Z"
-        fill="#E9DCC0"
-      />
-      <path d="M96 290H396M96 322H396" stroke="#DBD6C6" strokeWidth="2" />
-      <path
-        d="M130 262V290M180 290V322M230 262V290M280 290V322M330 262V290M370 290V322M150 322V367M340 322V367"
-        stroke="#DBD6C6"
-        strokeWidth="2"
-      />
-      <path d="M176 367V226H252V367Z" fill="#F6F1DF" />
-      <path d="M170 226H258V216H170Z" fill="#DBD6C6" />
-      <path
-        d="M176 216V206H188V216M196 216V206H208V216M220 216V206H232V216M240 216V206H252V216"
-        fill="#F6F1DF"
-      />
-      <path
-        d="M190 367V296C190 280 200 268 214 268C228 268 238 280 238 296V367Z"
-        fill="#264F40"
-      />
-      <path
-        d="M190 296C190 280 200 268 214 268C228 268 238 280 238 296"
-        stroke="#D89B7A"
-        strokeWidth="5"
-      />
-      <path d="M120 367V340" stroke="#416C52" strokeWidth="3" />
-      <path
-        d="M120 342C108 342 104 320 108 296C112 274 118 256 120 248C122 256 128 274 132 296C136 320 132 342 120 342Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M376 367V330C376 322 372 316 366 312M376 336C380 326 386 320 394 318"
-        stroke="#8E6A52"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M346 316C334 310 338 290 354 290C358 276 380 276 384 288C400 284 412 298 404 310C410 322 394 330 384 322C376 330 356 328 346 316Z"
-        fill="#85A789"
-      />
-      <circle cx="362" cy="304" r="3" fill="#264F40" />
-      <circle cx="386" cy="300" r="3" fill="#264F40" />
-      <circle cx="396" cy="312" r="3" fill="#264F40" />
-      <path
-        d="M140 120L145 107L150 120L163 125L150 130L145 143L140 130L127 125Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M60 368H426"
-        stroke="#8BA99A"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M142 393C182 383 333 383 372 393"
-        stroke="#CDDCD2"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-    </Scene>
-  );
-}
-
-function Haifa() {
-  return (
-    <Scene>
-      <circle cx="246" cy="211" r="173" fill="#DAE9E1" />
-      <circle cx="126" cy="100" r="30" fill="#EDB88A" />
-      <path
-        d="M74 367C120 330 150 250 220 196C270 158 340 140 412 150V367Z"
-        fill="#85A789"
-      />
-      <path
-        d="M150 330H330M168 306H322M186 282H314M204 258H306M222 234H298"
-        stroke="#C0D5C5"
-        strokeWidth="10"
-        strokeLinecap="round"
-      />
-      <path
-        d="M240 340V216"
-        stroke="#F6F1DF"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <path d="M226 214V178H286V214Z" fill="#F6F1DF" />
-      <path d="M232 178V160H280V178Z" fill="#F6F1DF" />
-      <path
-        d="M232 186V204M244 186V204M256 186V204M268 186V204M280 186V204"
-        stroke="#DBD6C6"
-        strokeWidth="3"
-      />
-      <path
-        d="M238 160C238 140 246 128 256 128C266 128 274 140 274 160Z"
-        fill="#EDB88A"
-      />
-      <path
-        d="M248 140C250 135 253 133 256 133"
-        stroke="#F6E6D7"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M256 128V118"
-        stroke="#D89B7A"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M206 214C200 214 198 200 202 188C204 182 206 176 206 176C206 176 208 182 210 188C214 200 212 214 206 214Z"
-        fill="#264F40"
-      />
-      <path
-        d="M306 214C300 214 298 200 302 188C304 182 306 176 306 176C306 176 308 182 310 188C314 200 312 214 306 214Z"
-        fill="#264F40"
-      />
-      <path d="M340 186V160H364V186Z" fill="#F6E6D7" />
-      <path d="M374 182V150H398V182Z" fill="#D89B7A" />
-      <path d="M346 168H358M380 160H392" stroke="#A0B4AA" strokeWidth="4" />
-      <path
-        d="M60 367V340C86 332 104 348 130 340C156 332 174 348 200 340C226 332 244 348 270 340C296 332 314 348 340 340C366 332 384 348 426 338V367Z"
-        fill="#9FC4BC"
-      />
-      <path
-        d="M90 356C100 350 110 362 120 356M220 358C230 352 240 364 250 358"
-        stroke="#F6F1DF"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path d="M330 342H400L392 356H338Z" fill="#537F6C" />
-      <path d="M346 342V326H372V342Z" fill="#F6F1DF" />
-      <path d="M378 342V318H386V342Z" fill="#D89B7A" />
-      <path d="M352 334H366" stroke="#A0B4AA" strokeWidth="3" />
-      <path
-        d="M380 238L384 228L388 238L398 242L388 246L384 256L380 246L370 242Z"
-        fill="#F6F1DF"
-      />
-      <path
-        d="M60 368H426"
-        stroke="#8BA99A"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M142 393C182 383 333 383 372 393"
-        stroke="#CDDCD2"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-    </Scene>
-  );
-}
-
-function DeadSea() {
-  return (
-    <Scene>
-      <circle cx="246" cy="211" r="173" fill="#DAE9E1" />
-      <circle cx="342" cy="104" r="40" fill="#EDB88A" />
-      <path
-        d="M342 46V36M342 172V162M284 104H274M410 104H400M301 63L294 56M390 152L383 145M383 63L390 56M301 145L294 152"
-        stroke="#EDB88A"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M84 300L124 214C128 206 134 202 142 202H258C266 202 272 206 276 214L322 300Z"
-        fill="#D89B7A"
-      />
-      <path
-        d="M140 202H260"
-        stroke="#F6E6D7"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M118 240L160 248M246 236L292 252M140 272L190 280M238 270L300 282"
-        stroke="#C98868"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path d="M156 202V190H176V202M196 202V184H226V202" fill="#F6E6D7" />
-      <path
-        d="M260 214C280 232 290 260 300 288"
-        stroke="#F6E6D7"
-        strokeWidth="3"
-        strokeDasharray="6 6"
-        strokeLinecap="round"
-      />
-      <path d="M300 300C330 270 370 262 412 280V300Z" fill="#E9C9AE" />
-      <path d="M60 367V300H426V367Z" fill="#9FC4BC" />
-      <path d="M60 300H426" stroke="#F6F1DF" strokeWidth="5" />
-      <path
-        d="M96 336C106 330 116 342 126 336M318 346C328 340 338 352 348 346M370 322C380 316 390 328 400 322"
-        stroke="#F6F1DF"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M180 328C196 318 262 318 290 326C292 334 284 340 270 340H196C186 340 180 336 180 328Z"
-        fill="#264F40"
-      />
-      <circle cx="292" cy="318" r="12" fill="#E9B894" />
-      <path
-        d="M282 312C286 304 298 304 302 312"
-        stroke="#264F40"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M240 322L232 296H272L276 320Z"
-        fill="#FFFFFF"
-        stroke="#A0B4AA"
-        strokeWidth="2"
-      />
-      <path
-        d="M240 304H264M241 310H266"
-        stroke="#A0B4AA"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M176 330L166 318M186 332L180 318"
-        stroke="#E9B894"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M352 367C352 352 360 344 368 344C376 344 380 352 382 360C386 356 394 356 396 367Z"
-        fill="#F6F1DF"
-      />
-      <path
-        d="M100 367C102 346 98 330 92 316"
-        stroke="#8E6A52"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M92 316C78 306 64 310 56 320C70 316 80 316 92 316ZM92 316C88 300 76 294 64 296C76 302 84 308 92 316ZM92 316C98 300 110 294 122 298C110 304 100 308 92 316ZM92 316C106 310 118 314 126 324C114 318 104 318 92 316Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M140 140L145 127L150 140L163 145L150 150L145 163L140 150L127 145Z"
-        fill="#537F6C"
-      />
-      <path
-        d="M60 368H426"
-        stroke="#8BA99A"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M142 393C182 383 333 383 372 393"
-        stroke="#CDDCD2"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-    </Scene>
-  );
-}
-
+// Decorative line drawing of Tel Aviv-Yafo: palm, Bauhaus house, Jaffa clock
+// tower, Azrieli towers and the Dizengoff fountain. Colours come from CSS
+// (.line-art in interface.css), so it follows the theme and palette.
 export function IsraelArt() {
   return (
-    <div className="israel-art">
-      <Jaffa />
-      <Jerusalem />
-      <Haifa />
-      <DeadSea />
-    </div>
+    <svg
+      aria-hidden="true"
+      className="line-art"
+      viewBox="0 0 480 440"
+      fill="none"
+    >
+      <path
+        className="la-mint"
+        d="M70 268C58 178 128 104 226 104C292 104 318 136 356 128C424 114 452 196 430 262C412 318 360 348 250 348H120C88 348 74 310 70 268Z"
+      />
+      <circle className="la-peach" cx="372" cy="112" r="46" />
+      <path
+        className="la-sand"
+        d="M112 348V234H182C198 234 212 248 212 264V348Z"
+      />
+      <rect
+        className="la-coral"
+        x="222"
+        y="198"
+        width="26"
+        height="150"
+        rx="3"
+      />
+      <path
+        className="la-leaf"
+        d="M262 348V180C262 172 270 166 276 166C284 166 290 172 290 180V348Z"
+      />
+      <path
+        className="la-sea"
+        d="M40 362C70 352 96 370 128 360C160 350 186 370 218 360C250 350 276 370 308 360C340 350 366 370 398 360C414 355 428 358 440 362V392C410 404 370 398 330 402C260 408 160 408 92 400C64 397 48 392 40 386Z"
+      />
+      <path className="la-sand" d="M330 348V166H354V348Z" />
+      <ellipse className="la-coral" cx="385" cy="319" rx="24" ry="5" />
+      <ellipse className="la-sea" cx="385" cy="308" rx="18" ry="4" />
+      <ellipse className="la-peach" cx="385" cy="298" rx="12" ry="3.5" />
+      <path
+        className="la-leaf"
+        d="M412 330C404 330 402 312 406 298C408 290 412 280 412 280C412 280 416 290 418 298C422 312 420 330 412 330Z"
+        transform="translate(6 4)"
+      />
+      <path
+        className="la-leaf"
+        d="M84 236C70 222 52 222 42 236C58 230 72 232 84 236Z M84 236C96 222 114 222 124 234C108 230 96 232 84 236Z"
+      />
+      <g className="la-line">
+        <path d="M332 96C340 74 360 62 382 64" />
+        <path d="M152 140C156 135 160 135 164 140C168 135 172 135 176 140M190 116C193 112 196 112 199 116C202 112 205 112 208 116" />
+        <path d="M90 342C94 308 90 270 78 240" />
+        <path
+          d="M88 300L95 298M86 280L93 278M83 262L90 260"
+          className="la-line la-thin"
+        />
+        <path d="M78 240C64 226 44 226 34 242C50 234 64 236 78 240Z" />
+        <path d="M78 240C72 222 56 212 40 216C54 222 66 230 78 240Z" />
+        <path d="M78 240C88 222 106 216 122 222C106 226 92 232 78 240Z" />
+        <path d="M78 240C96 232 114 238 122 252C108 246 94 244 78 240Z" />
+        <path d="M104 342V226H174C192 226 206 240 206 258V342" />
+        <path d="M104 254H206M104 282H206M104 310H206" />
+        <path
+          d="M116 238H130M144 238H158M172 238H190M116 266H130M144 266H158M172 266H194M116 294H130M144 294H158M172 294H194"
+          className="la-line la-thin"
+        />
+        <path d="M120 342V324H136V342" />
+        <path d="M216 342V196H244V342" />
+        <path d="M212 196H248M218 196V172H242V196M215 172H245" />
+        <path d="M221 172C221 158 226 150 230 146C234 150 239 158 239 172M230 146V134" />
+        <circle cx="230" cy="184" r="6" />
+        <path d="M230 184V180M230 184L233 186" className="la-line la-thin" />
+        <path d="M224 236C224 230 227 227 230 227C233 227 236 230 236 236V252H224Z" />
+        <path d="M223 342V316C223 310 226 306 230 306C234 306 237 310 237 316V342" />
+        <path d="M256 342V176C256 168 262 162 270 162C278 162 284 168 284 176V342" />
+        <path d="M292 342V150L316 138V342" />
+        <path d="M324 342V160H348V342" />
+        <path
+          d="M263 192H277M263 214H277M263 236H277M263 258H277M298 166H310M298 190H310M298 214H310M298 238H310M330 178H342M330 200H342M330 222H342M330 244H342"
+          className="la-line la-thin"
+        />
+        <path d="M380 342V312" />
+        <ellipse cx="380" cy="316" rx="26" ry="5" />
+        <ellipse cx="380" cy="305" rx="20" ry="4" />
+        <ellipse cx="380" cy="295" rx="14" ry="3.5" />
+        <ellipse cx="380" cy="286" rx="8" ry="2.5" />
+        <path d="M380 283C380 270 374 262 366 258M380 283C380 270 386 262 394 258" />
+        <path d="M350 342C350 336 362 332 380 332C398 332 410 336 410 342" />
+        <path d="M418 342V328M418 328C410 328 408 310 412 296C414 288 418 278 418 278C418 278 422 288 424 296C428 310 426 328 418 328Z" />
+        <path d="M40 342H440" />
+        <path
+          d="M64 366C72 360 80 372 88 366C96 360 104 372 112 366M196 378C204 372 212 384 220 378C228 372 236 384 244 378M300 368C308 362 316 374 324 368C332 362 340 374 348 368"
+          className="la-line la-thin"
+        />
+        <path d="M140 372H178L172 382H146Z" />
+        <path d="M159 372V346L174 368Z" />
+      </g>
+      <circle className="la-dot" cx="420" cy="176" r="3" />
+      <circle className="la-dot" cx="126" cy="182" r="2.5" />
+      <path
+        className="la-coral"
+        d="M440 214L443 206L446 214L454 217L446 220L443 228L440 220L432 217Z"
+      />
+    </svg>
   );
 }
