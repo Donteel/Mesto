@@ -21,6 +21,9 @@ export function ProductGallery({
   const money = new Intl.NumberFormat(locale === "he" ? "he-IL" : "ru-RU", {
     style: "currency",
     currency: "ILS",
+    minimumFractionDigits: items.every((item) => item.price_agorot % 100 === 0)
+      ? 0
+      : 2,
   });
   return (
     <section
@@ -29,43 +32,59 @@ export function ProductGallery({
       className="mt-9 border-t border-border pt-7"
     >
       <h2 className="text-2xl font-semibold">{t.title}</h2>
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
         {items.map((item) => (
           <article key={item.id} id={"product-" + item.id} className="min-w-0">
             <Dialog.Root>
               <Dialog.Trigger
-                className="grid w-full min-w-0 grid-cols-[80px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-background/50 text-start transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:block"
+                className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-2 text-start transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 aria-label={t.open + ": " + item.name}
               >
-                <span className="relative block aspect-square bg-background">
+                <span className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-[72px]">
                   <Image
                     src={productImagePath(item.asset_id)}
                     alt=""
                     fill
-                    sizes="(max-width: 639px) 80px, 360px"
+                    sizes="72px"
                     unoptimized
-                    className="object-contain"
+                    className="object-cover"
                   />
                 </span>
-                <span className="block min-w-0 p-3 sm:p-5">
+                <span className="block min-w-0 flex-1">
                   <span
                     dir="auto"
-                    className="block break-words text-lg font-semibold"
+                    className="line-clamp-2 break-words text-[15px] font-semibold leading-snug"
                   >
                     {item.name}
-                  </span>
-                  <span className="mt-2 block text-xl font-semibold">
-                    <bdi>{money.format(item.price_agorot / 100)}</bdi>
                   </span>
                   {item.description.trim() && (
                     <span
                       dir="auto"
                       data-product-description=""
-                      className="mt-3 hidden whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/75 sm:line-clamp-3"
+                      className="mt-0.5 block truncate text-[13px] leading-snug text-foreground/70"
                     >
-                      {item.description}
+                      {item.description.trim().split("\n")[0]}
                     </span>
                   )}
+                  <span className="mt-1 block text-[15px] font-semibold text-primary">
+                    <bdi>{money.format(item.price_agorot / 100)}</bdi>
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="me-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-primary"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-4 rtl:-scale-x-100"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m9 5 7 7-7 7" />
+                  </svg>
                 </span>
               </Dialog.Trigger>
               <Dialog.Portal>

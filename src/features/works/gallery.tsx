@@ -7,6 +7,10 @@ import type { Locale } from "@/i18n/config";
 import { workMediaPath, type WorkItem } from "./schema";
 import styles from "./gallery.module.css";
 
+// Phones show two rows of three tiles, wider screens two rows of four.
+const COVER_LIMIT = 8;
+const COVER_LIMIT_PHONE = 6;
+
 function Icon({
   kind,
 }: {
@@ -68,7 +72,7 @@ function Preview({
           src={workMediaPath(item.assetId, item.kind === "video")}
           alt=""
           fill
-          sizes={compact ? "64px" : "(max-width: 640px) 60vw, 440px"}
+          sizes={compact ? "64px" : "(max-width: 640px) 34vw, 200px"}
           unoptimized
           onError={() => setFailed(true)}
         />
@@ -106,6 +110,7 @@ export function WorkGallery({
       ? {
           title: "Мои работы",
           open: "Открыть альбом",
+          album: "Альбом",
           close: "Закрыть альбом",
           previous: "Предыдущая работа",
           next: "Следующая работа",
@@ -122,6 +127,7 @@ export function WorkGallery({
       : {
           title: "העבודות שלי",
           open: "פתיחת האלבום",
+          album: "אלבום",
           close: "סגירת האלבום",
           previous: "העבודה הקודמת",
           next: "העבודה הבאה",
@@ -158,26 +164,44 @@ export function WorkGallery({
             <h2>{t.title}</h2>
             <p>{counts}</p>
           </div>
-          {action}
+          <div className={styles.actions}>
+            {action}
+            <Dialog.Trigger
+              className={styles.open}
+              aria-label={t.open}
+              onClick={() => setIndex(0)}
+            >
+              {t.album}
+              <Icon kind={rtl ? "previous" : "next"} />
+            </Dialog.Trigger>
+          </div>
         </div>
-        <div className={styles.cover} data-count={Math.min(items.length, 3)}>
-          {items.slice(0, 3).map((item, i) => (
+        <div className={styles.cover}>
+          {items.slice(0, COVER_LIMIT).map((item, i) => (
             <Dialog.Trigger
               key={item.assetId}
               className={styles.tile}
+              data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
               aria-label={`${t.open}: ${label(item, i)}`}
               onClick={() => setIndex(i)}
             >
               <Preview item={item} locale={locale} />
+              {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
+                (limit) =>
+                  i === limit - 1 &&
+                  items.length > limit && (
+                    <span
+                      key={limit}
+                      className={styles.more}
+                      data-limit={limit === COVER_LIMIT ? "wide" : "phone"}
+                      aria-hidden="true"
+                    >
+                      +{items.length - limit}
+                    </span>
+                  ),
+              )}
             </Dialog.Trigger>
           ))}
-        </div>
-        <div className={styles.footer}>
-          <p>{t.hint}</p>
-          <Dialog.Trigger className={styles.open} onClick={() => setIndex(0)}>
-            {t.open}
-            <Icon kind={rtl ? "previous" : "next"} />
-          </Dialog.Trigger>
         </div>
         <Dialog.Portal>
           <Dialog.Backdrop className={styles.backdrop} />

@@ -145,7 +145,9 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     const publicPage = await visitor.newPage();
     await publicPage.goto(`/he/p/${slug}`);
     await expect(publicPage.locator("#products")).toContainText("Test product");
-    await expect(publicPage.locator("[data-product-description]")).toBeHidden();
+    await expect(
+      publicPage.locator("[data-product-description]"),
+    ).toBeVisible();
     await publicPage
       .getByRole("button", { name: "פתיחת המוצר: Test product" })
       .click();
