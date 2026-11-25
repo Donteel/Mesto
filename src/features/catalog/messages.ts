@@ -27,6 +27,9 @@ export const catalogMessages = {
     unavailable: "Каталог временно недоступен",
     retry: "Повторить",
     open: "Посмотреть профиль",
+    openUntil: "Открыто до {time}",
+    opensAt: "Откроется в {time}",
+    closedNow: "Сейчас закрыто",
   },
   he: {
     search: "שם או תיאור",
@@ -56,5 +59,8 @@ export const catalogMessages = {
     unavailable: "הקטלוג אינו זמין כרגע",
     retry: "נסו שוב",
     open: "צפייה בפרופיל",
+    openUntil: "פתוח עד {time}",
+    opensAt: "ייפתח ב־{time}",
+    closedNow: "סגור עכשיו",
   },
 } as const;
