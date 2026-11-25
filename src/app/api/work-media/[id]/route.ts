@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isFresh,
+  mediaEtag,
+  notModified,
+  publishedHeaders,
+} from "@/features/uploads/public-cache";
 
 export const dynamic = "force-dynamic";
 const headers = {
@@ -23,6 +29,7 @@ export async function GET(
       .maybeSingle();
     if (snapshot.error) return new Response(null, { status: 503, headers });
     let kind = snapshot.data?.kind;
+    const published = !!kind;
     if (!kind) {
       const owner = await createClient();
       const {
@@ -48,6 +55,13 @@ export async function GET(
     const poster = new URL(request.url).searchParams.get("poster") === "1";
     if (poster && kind !== "video")
       return new Response(null, { status: 404, headers });
+    const etag = mediaEtag(id, poster ? "poster" : "");
+    // Drafts seen only by their owner stay private and uncached.
+    const responseHeaders = published
+      ? publishedHeaders(headers, etag)
+      : headers;
+    if (published && isFresh(request, etag))
+      return notModified(responseHeaders);
     const path = poster
       ? id + "-poster.webp"
       : id + (kind === "video" ? ".mp4" : ".webp");
@@ -74,7 +88,7 @@ export async function GET(
       return new Response(null, { status: 404, headers });
     }
     const outputHeaders = new Headers({
-      ...headers,
+      ...responseHeaders,
       "Content-Type": kind === "video" && !poster ? "video/mp4" : "image/webp",
       "Accept-Ranges": "bytes",
     });

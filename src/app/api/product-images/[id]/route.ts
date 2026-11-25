@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isFresh,
+  mediaEtag,
+  notModified,
+  publishedHeaders,
+} from "@/features/uploads/public-cache";
 export const dynamic = "force-dynamic";
 const headers = {
   "Cache-Control": "private, no-store",
@@ -22,6 +28,13 @@ export async function GET(
       .limit(1)
       .maybeSingle();
     if (snapshot.error) return new Response(null, { status: 503, headers });
+    const etag = mediaEtag(id);
+    // Drafts seen only by their owner stay private and uncached.
+    const responseHeaders = snapshot.data
+      ? publishedHeaders(headers, etag)
+      : headers;
+    if (snapshot.data && isFresh(request, etag))
+      return notModified(responseHeaders);
     if (!snapshot.data) {
       const owner = await createClient();
       const {
@@ -57,7 +70,7 @@ export async function GET(
       return new Response(null, { status: 404, headers });
     }
     return new Response(source.body, {
-      headers: { ...headers, "Content-Type": "image/webp" },
+      headers: { ...responseHeaders, "Content-Type": "image/webp" },
     });
   } catch {
     return new Response(null, { status: 503, headers });

@@ -1,9 +1,15 @@
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { newsIdSchema } from "@/features/news/schema";
+import {
+  isFresh,
+  mediaEtag,
+  notModified,
+  publishedHeaders,
+} from "@/features/uploads/public-cache";
 export const runtime = "nodejs";
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const headers = {
@@ -22,6 +28,7 @@ export async function GET(
       .eq("id", id)
       .maybeSingle();
     if (result.error) return new Response(null, { status: 503, headers });
+    const published = !!result.data;
     if (!result.data) {
       client = await createClient();
       result = await client
@@ -32,6 +39,13 @@ export async function GET(
     }
     if (result.error) return new Response(null, { status: 503, headers });
     if (!result.data) return new Response(null, { status: 404, headers });
+    const etag = mediaEtag(id);
+    // Draft images seen only by editors stay private and uncached.
+    const responseHeaders = published
+      ? publishedHeaders(headers, etag)
+      : headers;
+    if (published && isFresh(request, etag))
+      return notModified(responseHeaders);
     // Storage RLS rechecks publication/admin access at the actual download.
     const file = await client.storage
       .from("news-images")
@@ -40,7 +54,7 @@ export async function GET(
       return new Response(null, { status: 404, headers });
     return new Response(file.data, {
       headers: {
-        ...headers,
+        ...responseHeaders,
         "Content-Type": "image/webp",
         "Content-Disposition": "inline",
       },
