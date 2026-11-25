@@ -51,7 +51,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (id) expect((await service.auth.admin.deleteUser(id)).error).toBeNull();
 });
-test("hours validate, save privately, publish with days off, render RTL and can be removed", async ({
+test("hours validate, save and publish with days off, render RTL and can be removed", async ({
   page,
 }) => {
   await page.goto(`/ru/p/${slug}`);
@@ -66,6 +66,10 @@ test("hours validate, save privately, publish with days off, render RTL and can 
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })
     .click();
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "График", exact: true })
+    .click();
   const hours = page.locator("#working-hours");
   await hours.getByLabel("Указать график работы", { exact: true }).check();
   await hours.getByLabel("Воскресенье: С", { exact: true }).fill("10:00");
@@ -77,11 +81,11 @@ test("hours validate, save privately, publish with days off, render RTL and can 
   await hours.getByLabel("Воскресенье: До", { exact: true }).fill("16:30");
   await hours.getByLabel("Понедельник", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  // Saving a section of a visible profile publishes it immediately.
   await expect(
-    page.getByText(
-      "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
-      { exact: true },
-    ),
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
   ).toBeVisible();
   expect(
     (
@@ -91,13 +95,7 @@ test("hours validate, save privately, publish with days off, render RTL and can 
         .eq("slug", slug)
         .single()
     ).data?.working_hours,
-  ).toBeNull();
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
-  ).toBeVisible();
+  ).not.toBeNull();
   await page.goto(`/ru/p/${slug}`);
   const block = page.getByRole("region", {
     name: "График работы",
@@ -129,17 +127,11 @@ test("hours validate, save privately, publish with days off, render RTL and can 
   ).toHaveValue("16:30");
   await hours.getByLabel("Указать график работы", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  // Saving a section of a visible profile publishes it immediately.
   await expect(
-    page.getByText(
-      "Изменения сохранены. Нажмите «Обновить профиль», чтобы их увидели посетители.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.goto(`/ru/p/${slug}`);
   await expect(

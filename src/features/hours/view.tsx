@@ -19,7 +19,7 @@ export function WorkingHoursBlock({
       <h2 id="public-hours-title" className="text-lg font-semibold">
         {t.title}
       </h2>
-      <p className="mt-1 text-xs text-foreground/70">
+      <p className="mt-1 text-xs text-foreground/75">
         {locale === "ru" ? "Время Израиля" : "שעון ישראל"}
       </p>
       <dl className="mt-4 divide-y divide-border">
@@ -31,7 +31,7 @@ export function WorkingHoursBlock({
             <dt>{t.days[index]}</dt>
             <dd
               className={
-                day ? "font-medium tabular-nums" : "text-foreground/70"
+                day ? "font-medium tabular-nums" : "text-foreground/75"
               }
             >
               {day ? (
