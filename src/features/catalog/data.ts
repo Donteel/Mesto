@@ -7,7 +7,7 @@ import { readPublicCities } from "@/features/locations/public-data";
 import { regionCodes } from "@/features/locations/schema";
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
 
 export async function readCatalog(filters: CatalogFilters, locale: Locale) {
   const client = publicClient();

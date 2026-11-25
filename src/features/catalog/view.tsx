@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { publicImagePath } from "@/features/profiles/public-data";
-import { summary } from "@/features/profiles/presentation";
+import { areaLabel, cardSummary, initials, openStatus } from "./presentation";
 import { readCatalog } from "./data";
 import { catalogMessages } from "./messages";
 import { LocationSelect } from "@/features/locations/select";
@@ -84,6 +85,7 @@ export async function Catalog({
   const name = (row: { name_ru: string; name_he: string }) =>
     locale === "ru" ? row.name_ru : row.name_he;
   const selectedCity = cities.find((row) => row.code === filters.city);
+  const now = new Date();
   const displayedProfiles = profiles.length
     ? profiles
     : (recommendations?.profiles ?? []);
@@ -231,73 +233,124 @@ export async function Catalog({
                 const category = categoryLabels.find(
                   (row) => row.code === profile.category_code,
                 );
+                const area = areaLabel(
+                  profile,
+                  (code) => {
+                    const city = cities.find((row) => row.code === code);
+                    return city ? name(city) : undefined;
+                  },
+                  (code) =>
+                    regionCodes.includes(code as (typeof regionCodes)[number])
+                      ? locationMessages[locale][
+                          code as (typeof regionCodes)[number]
+                        ]
+                      : undefined,
+                  locationMessages[locale].country,
+                );
+                const status = openStatus(profile.working_hours, now);
+                const description = cardSummary(profile.description);
                 return (
                   <article
                     key={profile.slug}
-                    className="catalog-card group relative min-w-0 overflow-hidden border border-border bg-surface p-3.5"
+                    className="catalog-card group relative flex min-w-0 flex-col overflow-hidden border border-border bg-surface p-3.5 sm:p-4"
                   >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-lg font-semibold text-foreground"
-                        aria-hidden="true"
-                        style={{ borderColor: profile.theme_color }}
-                      >
-                        {profile.avatar_asset_id ? (
-                          <Image
-                            src={publicImagePath(profile.avatar_asset_id)}
-                            alt=""
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          [...profile.display_name][0]
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3
-                          dir="auto"
-                          className="truncate text-sm leading-5 font-semibold sm:text-base"
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="catalog-avatar relative flex size-13 shrink-0 items-center justify-center overflow-hidden text-lg font-semibold"
+                          aria-hidden="true"
+                          style={
+                            { "--tone": profile.theme_color } as CSSProperties
+                          }
                         >
-                          <Link
-                            href={`/${locale}/p/${profile.slug}`}
-                            prefetch={false}
-                            aria-label={`${t.open}: ${profile.display_name}`}
-                            title={profile.display_name}
-                            className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-inset"
+                          {profile.avatar_asset_id ? (
+                            <Image
+                              src={publicImagePath(profile.avatar_asset_id)}
+                              alt=""
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          ) : (
+                            initials(profile.display_name)
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate font-semibold">
+                            <Link
+                              href={`/${locale}/p/${profile.slug}`}
+                              prefetch={false}
+                              aria-label={`${t.open}: ${profile.display_name}`}
+                              title={profile.display_name}
+                              className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:ring-inset"
+                            >
+                              <bdi>{profile.display_name}</bdi>
+                            </Link>
+                          </h3>
+                          <div
+                            className="catalog-category mt-0.5 truncate text-[13px] leading-5 font-medium text-primary"
+                            title={category ? name(category) : undefined}
                           >
-                            {profile.display_name}
-                          </Link>
-                        </h3>
-                        <p
-                          className="mt-0.5 truncate text-xs leading-5 text-foreground/80"
-                          title={category ? name(category) : undefined}
-                        >
-                          {category ? name(category) : ""}
-                        </p>
+                            {category ? name(category) : ""}
+                          </div>
+                        </div>
                       </div>
+                      {description && (
+                        <p
+                          dir="auto"
+                          className="mt-2.5 line-clamp-2 break-words"
+                        >
+                          {description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="catalog-meta flex min-h-8 items-center gap-3 pt-3 text-xs">
+                      {area && (
+                        <span className="flex min-w-0 flex-1 items-center gap-1">
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="size-3.5 shrink-0"
+                          >
+                            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+                            <circle cx="12" cy="9.5" r="2.5" />
+                          </svg>
+                          <span className="truncate" title={area}>
+                            {area}
+                          </span>
+                        </span>
+                      )}
+                      {status && (
+                        <span
+                          className={`catalog-hours shrink-0 whitespace-nowrap${area ? "" : " flex-1"}`}
+                          data-state={status.state}
+                        >
+                          {status.state === "open"
+                            ? t.openUntil.replace("{time}", status.until)
+                            : status.state === "later"
+                              ? t.opensAt.replace("{time}", status.from)
+                              : t.closedNow}
+                        </span>
+                      )}
                       <span
                         aria-hidden="true"
-                        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/5 text-sm text-primary transition-colors group-hover:bg-primary/10 rtl:-scale-x-100"
+                        className="catalog-go ms-auto flex size-8 shrink-0 items-center justify-center rounded-full text-primary rtl:-scale-x-100"
                       >
                         <svg
                           aria-hidden="true"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="1.75"
+                          strokeWidth="1.9"
                           className="size-4"
                         >
-                          <path d="M6 18 18 6M6 6h12v12" />
+                          <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg>
                       </span>
                     </div>
-                    <p
-                      dir="auto"
-                      className="mt-3 line-clamp-2 min-h-9 break-words text-xs leading-[1.125rem] text-foreground/70"
-                    >
-                      {summary(profile.description)}
-                    </p>
                   </article>
                 );
               })}
