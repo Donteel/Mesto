@@ -1,4 +1,8 @@
-import { signOutFromMenu, switchSiteLanguage } from "./header-helpers";
+import {
+  expectMenuEmail,
+  signOutFromMenu,
+  switchSiteLanguage,
+} from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -44,6 +48,10 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
     await expect(page.locator("#catalog-q")).toBeVisible();
     await page.goto("/he");
     await expect(page).toHaveURL(/\/he$/);
+    // Signed-in clients see the catalog without the guest intro; profile
+    // creation starts from the dashboard.
+    await expect(page.locator(".home-intro")).toHaveCount(0);
+    await page.goto("/he/dashboard");
     await page.getByRole("link", { name: "יצירת פרופיל", exact: true }).click();
     await expect(page).toHaveURL(/\/he\/dashboard\/profile$/);
     const draft = await admin
@@ -253,7 +261,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.goto(verifyLink);
   await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
   await page.goto("/ru/dashboard");
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expectMenuEmail(page, email);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
@@ -286,7 +294,7 @@ test("registration, confirmation, login, refresh, logout and password recovery",
     })),
   );
   await page.goto("/ru/dashboard");
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expectMenuEmail(page, email);
   const refreshedValue = (await context.cookies())
     .filter((cookie) => /^sb-.*-auth-token(?:\.\d+)?$/.test(cookie.name))
     .sort((a, b) => a.name.localeCompare(b.name))

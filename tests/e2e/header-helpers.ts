@@ -63,3 +63,13 @@ export async function signOutFromMenu(page: Page) {
     .getByRole("button", { name: /^(Выйти|יציאה)$/ })
     .click();
 }
+
+// The signed-in email is shown in the header menu, not on the dashboard page.
+export async function expectMenuEmail(page: Page, email: string) {
+  await openHeaderMenu(page);
+  await expect(
+    page
+      .getByRole("dialog", { name: /^(Меню|תפריט)$/ })
+      .getByText(email, { exact: true }),
+  ).toBeVisible();
+}
