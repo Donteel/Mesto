@@ -26,7 +26,13 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Mesto", statusBarStyle: "default" },
   icons: {
+    // Google Search shows a favicon only if it is square and a multiple of
+    // 48px; /favicon.ico at the root is the crawler's fallback.
     icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icons/favicon-48.png?v=2", sizes: "48x48", type: "image/png" },
+      { url: "/icons/favicon-96.png?v=2", sizes: "96x96", type: "image/png" },
+      { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
       { url: "/icons/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
       {
         url: "/icons/favicon-light.svg?v=2",
