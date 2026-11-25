@@ -62,7 +62,30 @@ test.beforeAll(async () => {
     ).error
   )
     throw new Error("Unable to sign in publication fixtures");
+  // Skip the setup wizard (profile-setup.spec.ts) and open the settings editor.
+  if ((await owner.from("profiles").insert({ slug: `${slug}-draft` })).error)
+    throw new Error("Unable to create the publication draft");
 });
+
+async function openSection(page: Page, name: string) {
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name, exact: true })
+    .click();
+  await expect(page.locator("#settings-heading")).toHaveText(name);
+}
+
+async function saveSection(page: Page, published = false) {
+  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await expect(
+    page.getByText(
+      published
+        ? "Изменения сохранены и видны посетителям."
+        : "Изменения сохранены. Профиль пока виден только вам.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+}
 
 test.afterAll(async () => {
   if (!admin) return;
@@ -99,7 +122,7 @@ async function edit(page: Page) {
   await expect(page.locator("#slug")).toBeEnabled();
 }
 
-test("publication validates completeness, returns correct SEO and keeps saved drafts separate", async ({
+test("publication validates completeness, returns correct SEO and publishes saved sections", async ({
   page,
   context,
   request,
@@ -110,19 +133,20 @@ test("publication validates completeness, returns correct SEO and keeps saved dr
     name: "Видимость профиля",
     exact: true,
   });
-  await expect(
-    publication.getByRole("button", {
-      name: "Сделать профиль видимым",
-      exact: true,
-    }),
-  ).toBeDisabled();
   await page
     .getByLabel("Короткий адрес профиля в Mesto", { exact: true })
     .fill(slug);
   await page
     .getByLabel("Имя или название", { exact: true })
     .fill("Публичное имя · עסק");
-  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  // Unsaved section changes block publication.
+  await expect(
+    publication.getByRole("button", {
+      name: "Сделать профиль видимым",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await saveSection(page);
   await expect(
     publication.getByRole("button", {
       name: "Сделать профиль видимым",
@@ -139,13 +163,19 @@ test("publication validates completeness, returns correct SEO and keeps saved dr
   await page
     .getByLabel("О себе и услугах", { exact: true })
     .fill("Опубликованное описание услуг");
-  await page.getByLabel("Город", { exact: true }).selectOption("haifa");
+  await saveSection(page);
+  await openSection(page, "Контактные данные");
+  const area = page.locator("#service-areas");
+  await area.locator("#service-city-search").fill("Хайфа");
+  await area.getByLabel("Хайфа", { exact: true }).check();
+  await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
+  await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
+  await saveSection(page);
+  await openSection(page, "Каталог");
   await page
     .getByLabel("Категория", { exact: true })
     .selectOption("home-repair");
-  await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
-  await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
-  await page.getByRole("button", { name: "Сохранить изменения" }).click();
+  await saveSection(page);
   await expect(
     publication.getByRole("button", {
       name: "Сделать профиль видимым",
@@ -176,37 +206,31 @@ test("publication validates completeness, returns correct SEO and keeps saved dr
   );
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
+  await openSection(page, "Оформление");
   await page
     .getByLabel("Имя или название", { exact: true })
     .fill("Новое опубликованное имя");
   await page
     .getByLabel("О себе и услугах", { exact: true })
-    .fill("Новый текст сначала остаётся черновиком");
-  await expect(
-    publication.getByRole("button", { name: "Обновить профиль" }),
-  ).toBeDisabled();
-  await page.getByRole("button", { name: "Сохранить изменения" }).click();
-  await expect(
-    publication.getByRole("button", { name: "Обновить профиль" }),
-  ).toBeEnabled();
+    .fill("Новый текст виден после сохранения");
   expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
     "Опубликованное описание услуг",
   );
+  // Saving a section of a visible profile publishes it immediately.
+  await saveSection(page, true);
+  expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
+    "Новый текст виден после сохранения",
+  );
   await stale
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
+    .getByLabel("О себе и услугах", { exact: true })
+    .fill("Устаревшая вкладка");
+  await stale.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     stale.getByText(/Профиль изменился в другой вкладке/),
   ).toBeVisible();
   await stale.close();
-  await publication.getByRole("button", { name: "Обновить профиль" }).click();
-  await expect(
-    publication.getByText("Есть изменения, ещё не видимые посетителям", {
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
-    "Новый текст сначала остаётся черновиком",
+  expect(await (await request.get(`/ru/p/${slug}`)).text()).not.toContain(
+    "Устаревшая вкладка",
   );
 });
 
@@ -233,6 +257,10 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   await page
     .getByLabel("Обложка", { exact: true })
     .setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: jpeg });
+  await page
+    .getByRole("dialog", { name: "Настроить обложку" })
+    .getByRole("button", { name: "Сохранить обложку", exact: true })
+    .click();
   expect((await upload).status()).toBe(200);
   const profile = (
     await owner.from("profiles").select("cover_asset_id").single()
@@ -240,12 +268,8 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   if (!profile.cover_asset_id) throw new Error("Cover fixture missing");
   const imagePath = `/api/public-images/${profile.cover_asset_id}`;
   expect((await request.get(imagePath)).status()).toBe(404);
-  await publication.getByRole("button", { name: "Обновить профиль" }).click();
-  await expect(
-    publication.getByText("Есть изменения, ещё не видимые посетителям", {
-      exact: true,
-    }),
-  ).toHaveCount(0);
+  // A staged image becomes public once the appearance section is saved.
+  await saveSection(page, true);
   const image = await request.get(imagePath);
   expect(image.status()).toBe(200);
   expect(image.headers()["cache-control"]).toContain("no-store");
@@ -265,7 +289,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
       "tel:+972501234567",
     );
     await expect(
-      publicPage.locator('a[href^="https://wa.me/"]'),
+      publicPage.locator('a[data-profile-contact][href^="https://wa.me/"]'),
     ).toHaveAttribute("href", "https://wa.me/972501234567");
     await expect(
       publicPage.locator('meta[property="og:image"]'),
