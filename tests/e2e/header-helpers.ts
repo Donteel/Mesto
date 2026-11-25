@@ -54,3 +54,12 @@ export async function setSitePalette(page: Page, label: string) {
   await page.getByRole("button", { name: label, exact: true }).click();
   await returnFromSettings(page);
 }
+
+// Sign-out lives in the header menu, not on the dashboard page.
+export async function signOutFromMenu(page: Page) {
+  await openHeaderMenu(page);
+  await page
+    .getByRole("dialog", { name: /^(Меню|תפריט)$/ })
+    .getByRole("button", { name: /^(Выйти|יציאה)$/ })
+    .click();
+}

@@ -1,4 +1,4 @@
-import { switchSiteLanguage } from "./header-helpers";
+import { signOutFromMenu, switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -286,7 +286,8 @@ test("city remains independent from specialist home city and survives logout", a
   );
   await chooseCity(page, "haifa");
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
-  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await signOutFromMenu(page);
+  await expect(page).toHaveURL(/\/ru\/login$/);
   await page.goto("/ru?view=catalog");
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
 });
