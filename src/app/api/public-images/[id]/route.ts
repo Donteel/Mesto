@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
+import {
+  isFresh,
+  mediaEtag,
+  notModified,
+  publishedHeaders,
+} from "@/features/uploads/public-cache";
 
 export const dynamic = "force-dynamic";
 const headers = {
@@ -8,7 +14,7 @@ const headers = {
 };
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -24,6 +30,9 @@ export async function GET(
       .maybeSingle();
     if (profile.error) return new Response(null, { status: 503, headers });
     if (!profile.data) return new Response(null, { status: 404, headers });
+    const etag = mediaEtag(id);
+    const cached = publishedHeaders(headers, etag);
+    if (isFresh(request, etag)) return notModified(cached);
     // Storage RLS independently verifies that this exact asset is still published.
     const image = await client.storage
       .from("profile-images")
@@ -32,7 +41,7 @@ export async function GET(
       return new Response(null, { status: 404, headers });
     return new Response(await image.data.arrayBuffer(), {
       headers: {
-        ...headers,
+        ...cached,
         "Content-Type": "image/webp",
         "Content-Length": String(image.data.size),
       },

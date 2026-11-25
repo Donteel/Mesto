@@ -272,7 +272,13 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   await saveSection(page, true);
   const image = await request.get(imagePath);
   expect(image.status()).toBe(200);
-  expect(image.headers()["cache-control"]).toContain("no-store");
+  expect(image.headers()["cache-control"]).toBe("public, max-age=300");
+  const etag = image.headers()["etag"];
+  expect(etag).toBe(`"${profile.cover_asset_id}"`);
+  const revalidated = await request.get(imagePath, {
+    headers: { "If-None-Match": etag },
+  });
+  expect(revalidated.status()).toBe(304);
   expect(image.headers()["content-type"]).toBe("image/webp");
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
