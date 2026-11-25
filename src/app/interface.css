@@ -448,3 +448,45 @@
     background: color-mix(in srgb, var(--surface) 94%, var(--muted));
   }
 }
+
+/* Home illustration: cartoon sketches of places in Israel, cross-fading. */
+.israel-art {
+  display: grid;
+}
+.israel-art-scene {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  animation: israel-art-cycle 24s infinite;
+}
+.israel-art-scene:nth-child(2) {
+  animation-delay: 6s;
+}
+.israel-art-scene:nth-child(3) {
+  animation-delay: 12s;
+}
+.israel-art-scene:nth-child(4) {
+  animation-delay: 18s;
+}
+@keyframes israel-art-cycle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  25% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .israel-art-scene {
+    animation: none;
+  }
+  .israel-art-scene:first-child {
+    opacity: 1;
+  }
+}
