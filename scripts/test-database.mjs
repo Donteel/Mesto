@@ -222,6 +222,18 @@ try {
   console.log(
     `${analyticsSummary.rows[0].analytics_passed} analytics assertions: PASS`,
   );
+  const ownerSql = await read("tests/database/owner-alerts.sql");
+  const ownerResults = integration
+    ? await db.query(ownerSql)
+    : await db.exec(ownerSql);
+  const ownerSummary = ownerResults.find(
+    (result) => result.rows?.[0]?.owner_passed !== undefined,
+  );
+  if (!ownerSummary || ownerSummary.rows[0].owner_passed < 25)
+    throw new Error("Owner alert checks incomplete");
+  console.log(
+    `${ownerSummary.rows[0].owner_passed} owner alert assertions: PASS`,
+  );
   if (integration)
     await testConcurrentProfileCreation(db, process.env.TEST_DATABASE_URL);
   if (integration) await testConcurrentChat(process.env.TEST_DATABASE_URL);

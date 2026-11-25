@@ -200,6 +200,11 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await master
       .getByRole("button", { name: "Заблокировать собеседника", exact: true })
       .click();
+    // The menu stays open until the block request finishes; reopening it
+    // earlier toggles it shut, so wait for the composer to disappear first.
+    await expect(
+      master.getByRole("textbox", { name: "Сообщение", exact: true }),
+    ).toHaveCount(0);
     await master.getByLabel("Действия с диалогом", { exact: true }).click();
     await expect(
       master.getByRole("button", {
@@ -230,6 +235,9 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await page
       .getByRole("button", { name: "חסימת המשתתף", exact: true })
       .click();
+    await expect(
+      page.getByRole("textbox", { name: "הודעה", exact: true }),
+    ).toHaveCount(0);
     await page.getByLabel("פעולות בשיחה", { exact: true }).click();
     await expect(
       page.getByRole("button", { name: "ביטול חסימת המשתתף", exact: true }),

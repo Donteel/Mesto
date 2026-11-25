@@ -18,11 +18,22 @@ export const browserEventSchema = z.discriminatedUnion("event", [
     .object({
       event: z.enum([
         "registration_started",
-        "profile_viewed",
         "whatsapp_clicked",
         "phone_clicked",
       ]),
       locale,
+    })
+    .strict(),
+  z
+    .object({
+      event: z.literal("profile_viewed"),
+      locale,
+      profile: z
+        .string()
+        .min(3)
+        .max(60)
+        .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+        .optional(),
     })
     .strict(),
   z

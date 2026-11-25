@@ -114,6 +114,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_profile_views: {
+        Row: {
+          count: number;
+          day: string;
+          profile_slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count: number;
+          day?: string;
+          profile_slug: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          profile_slug?: string;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           active: boolean;
@@ -453,6 +472,56 @@ export type Database = {
           title?: string;
           title_he?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      owner_alerts: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: number;
+          kind: string;
+          lease_until: string | null;
+          payload: NonNullable<Json>;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          lease_until?: string | null;
+          payload?: NonNullable<Json>;
+          sent_at?: string | null;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          lease_until?: string | null;
+          payload?: NonNullable<Json>;
+          sent_at?: string | null;
+        };
+        Relationships: [];
+      };
+      owner_digest_log: {
+        Row: {
+          claimed_at: string;
+          day: string;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_at?: string;
+          day: string;
+          sent_at?: string | null;
+        };
+        Update: {
+          claimed_at?: string;
+          day?: string;
+          sent_at?: string | null;
         };
         Relationships: [];
       };
@@ -1222,8 +1291,23 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      claim_owner_alerts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: number;
+          kind: string;
+          payload: Json;
+        }[];
+      };
+      claim_owner_digest: { Args: { send_hour?: number }; Returns: string };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
+        Returns: undefined;
+      };
+      finish_owner_alert: { Args: { alert_id: number }; Returns: undefined };
+      finish_owner_digest: {
+        Args: { delivered: boolean; digest_day: string };
         Returns: undefined;
       };
       list_chat_threads: {
@@ -1243,6 +1327,7 @@ export type Database = {
         Args: { message_id: number; target_thread: string };
         Returns: undefined;
       };
+      owner_digest: { Args: { digest_day: string }; Returns: Json };
       prepare_chat_email: {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
@@ -1263,6 +1348,10 @@ export type Database = {
           language: string;
           query_used?: boolean;
         };
+        Returns: undefined;
+      };
+      record_profile_view: {
+        Args: { language: string; target_slug: string };
         Returns: undefined;
       };
       remove_product: {

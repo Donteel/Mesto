@@ -1,0 +1,106 @@
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  renderAlert,
+  renderDigest,
+  sendTelegram,
+  telegramConfig,
+} from "@/features/owner-alerts/telegram";
+import { browserEventSchema } from "@/features/analytics/schema";
+
+afterEach(() => vi.unstubAllGlobals());
+const origin = "https://mesto.test";
+
+it("stays off without a token and rejects malformed configuration", () => {
+  expect(telegramConfig({})).toBeNull();
+  expect(() =>
+    telegramConfig({ TELEGRAM_BOT_TOKEN: "x", TELEGRAM_CHAT_ID: "1" }),
+  ).toThrow();
+  expect(
+    telegramConfig({
+      TELEGRAM_BOT_TOKEN: "123:abcdefghijklmnopqrstuvwxyz",
+      TELEGRAM_CHAT_ID: " 42 ",
+    }),
+  ).toEqual({ token: "123:abcdefghijklmnopqrstuvwxyz", chatId: "42" });
+});
+
+it("escapes user text and links new profiles", () => {
+  const text = renderAlert(
+    {
+      id: 1,
+      kind: "profile_published",
+      payload: { slug: "anna-nails", name: "<b>Anna</b>", category: "Beauty" },
+      created_at: "2026-11-25T10:00:00Z",
+    },
+    origin,
+  );
+  expect(text).toContain("&lt;b&gt;Anna&lt;/b&gt;, Beauty");
+  expect(text).toContain("https://mesto.test/ru/p/anna-nails");
+  expect(text).toContain("12:00");
+  const chat = renderAlert(
+    {
+      id: 2,
+      kind: "chat_started",
+      payload: { customer: "Buyer", professional: "Anna", slug: "../x" },
+      created_at: "2026-11-25T10:00:00Z",
+    },
+    origin,
+  );
+  expect(chat).toContain("Buyer");
+  expect(chat).not.toContain("/p/");
+});
+
+it("summarises a day with top profiles", () => {
+  const text = renderDigest(
+    {
+      day: "2026-11-24",
+      events: { profile_viewed: 12, phone_clicked: 2 },
+      top_profiles: [{ slug: "anna-nails", name: "Anna", views: 7 }],
+      new_chats: 1,
+      messages: 3,
+      published_profiles: 9,
+    },
+    origin,
+  );
+  expect(text).toContain("24.11.2026");
+  expect(text).toContain("<b>12</b>");
+  expect(text).toContain(
+    '<a href="https://mesto.test/ru/p/anna-nails">Anna</a>: 7',
+  );
+  expect(text).toContain("Клики по WhatsApp: 0");
+});
+
+it("sends HTML to the configured chat and hides the token on failure", async () => {
+  let body: unknown;
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    body = JSON.parse(String(init.body));
+    return new Response("{}", { status: 401 });
+  });
+  const config = { token: "123:secret_token_value_123456", chatId: "42" };
+  const error = await sendTelegram(config, "hi").catch((e: Error) => e);
+  expect(body).toMatchObject({ chat_id: "42", text: "hi", parse_mode: "HTML" });
+  expect(String(error)).not.toContain("secret_token");
+});
+
+it("accepts only a slug for profile views", () => {
+  expect(
+    browserEventSchema.safeParse({
+      event: "profile_viewed",
+      locale: "ru",
+      profile: "anna-nails",
+    }).success,
+  ).toBe(true);
+  expect(
+    browserEventSchema.safeParse({
+      event: "phone_clicked",
+      locale: "ru",
+      profile: "anna-nails",
+    }).success,
+  ).toBe(false);
+  expect(
+    browserEventSchema.safeParse({
+      event: "profile_viewed",
+      locale: "ru",
+      profile: "Anna Nails!",
+    }).success,
+  ).toBe(false);
+});

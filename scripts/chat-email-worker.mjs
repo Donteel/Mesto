@@ -7,23 +7,24 @@ const endpoint =
 const secret = process.env.CHAT_EMAIL_CRON_SECRET;
 if (!secret || secret.length < 32)
   throw new Error("Chat email worker is not configured");
-const target = new URL(endpoint);
-if (
-  !["app", "localhost", "127.0.0.1", "[::1]"].includes(target.hostname) ||
-  target.username ||
-  target.password
-)
-  throw new Error("Chat email worker requires a private app address");
-let stopping = false;
-const controller = new AbortController();
-for (const signal of ["SIGTERM", "SIGINT"])
-  process.on(signal, () => {
-    stopping = true;
-    controller.abort();
-  });
-while (!stopping) {
+const ownerEndpoint =
+  process.env.OWNER_ALERTS_WORKER_URL ??
+  new URL("/api/internal/owner-alerts", endpoint).href;
+const privateTarget = (value) => {
+  const url = new URL(value);
+  if (
+    !["app", "localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+    url.username ||
+    url.password
+  )
+    throw new Error("Chat email worker requires a private app address");
+  return url;
+};
+const target = privateTarget(endpoint);
+const ownerTarget = privateTarget(ownerEndpoint);
+async function poll(url, label) {
   try {
-    const response = await fetch(target, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}` },
       signal: AbortSignal.any([
@@ -33,11 +34,23 @@ while (!stopping) {
       redirect: "error",
     });
     if (!response.ok)
-      console.error("Chat email polling failed", { status: response.status });
+      console.error(`${label} polling failed`, { status: response.status });
     await response.body?.cancel();
   } catch {
-    if (!stopping) console.error("Chat email polling unavailable");
+    if (!stopping) console.error(`${label} polling unavailable`);
   }
+}
+let stopping = false;
+const controller = new AbortController();
+for (const signal of ["SIGTERM", "SIGINT"])
+  process.on(signal, () => {
+    stopping = true;
+    controller.abort();
+  });
+while (!stopping) {
+  await poll(target, "Chat email");
+  // Owner Telegram alerts share this loop; the app skips them when unconfigured.
+  if (!stopping) await poll(ownerTarget, "Owner alerts");
   if (!stopping)
     await setTimeout(30_000, undefined, { signal: controller.signal }).catch(
       () => {},
