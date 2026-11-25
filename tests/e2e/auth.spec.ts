@@ -58,7 +58,12 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
       .from("profiles")
       .insert({ owner_id: ownerId, slug });
     expect(draft.error).toBeNull();
-    const response = await page.request.get("/ru?q=ignored", {
+    // Catalog searches stay on the home page; the bare home redirects owners.
+    const search = await page.request.get("/ru?q=ignored", {
+      maxRedirects: 0,
+    });
+    expect(search.status()).toBe(200);
+    const response = await page.request.get("/ru", {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(307);
