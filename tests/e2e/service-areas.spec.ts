@@ -136,9 +136,7 @@ test("service territory saves privately, publishes, filters by city/zone/country
   await page.context().clearCookies();
   await page.goto(`/ru?q=${token}&city=jerusalem`);
   await expect(page.locator("article")).toHaveCount(1);
-  await page
-    .getByRole("combobox", { name: "Поиск города", exact: true })
-    .fill("נהרייה");
+  await page.locator("#catalog-city-search").fill("נהרייה");
   await page.locator("#catalog-city").selectOption("il-9100");
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
