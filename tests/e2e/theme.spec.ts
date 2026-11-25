@@ -212,8 +212,10 @@ test("dark account, editor and messages retain readable surfaces and preference"
     "rgb(229, 238, 245)",
   );
   await page
-    .locator("#working-hours")
+    .locator("#profile-section-form")
     .screenshot({ path: test.info().outputPath("dark-editor.png") });
+  // Account navigation lives in the header menu.
+  await openHeaderMenu(page);
   await page
     .getByRole("navigation", { name: "Разделы кабинета", exact: true })
     .getByRole("link", { name: "Сообщения", exact: true })
@@ -221,7 +223,8 @@ test("dark account, editor and messages retain readable surfaces and preference"
   await expect(
     page.getByRole("heading", { name: "Сообщения", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".surface-card").last()).toHaveCSS(
+  // The messenger workspace is the messages page surface.
+  await expect(page.locator("section[data-conversation]")).toHaveCSS(
     "background-color",
     "rgb(32, 45, 59)",
   );
@@ -259,9 +262,10 @@ test("profile editor order, reverted edits and saved palette publication", async
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/ru/dashboard/profile");
-  await expect(
-    page.getByRole("button", { name: "Обновить профиль", exact: true }),
-  ).toHaveCount(0);
+  const sectionStatus = page.getByText(
+    /^В этом разделе (есть несохранённые изменения|нет изменений)\.$/,
+  );
+  await expect(sectionStatus).toHaveText("В этом разделе нет изменений.");
   const positions = await page.evaluate(() => {
     const description = document.querySelector("#description")!,
       avatar = document.querySelector('input[type="file"]')!,
@@ -288,26 +292,16 @@ test("profile editor order, reverted edits and saved palette publication", async
   await expect(page.locator("#cover-hint")).toContainText("1600");
   const initial = await page.locator("#displayName").inputValue();
   await page.locator("#displayName").fill(initial + " edit");
-  await expect(
-    page.getByRole("button", { name: "Обновить профиль", exact: true }),
-  ).toBeDisabled();
+  await expect(sectionStatus).toHaveText(
+    "В этом разделе есть несохранённые изменения.",
+  );
   await page.locator("#displayName").fill(initial);
-  await expect(
-    page.getByRole("button", { name: "Обновить профиль", exact: true }),
-  ).toHaveCount(0);
+  await expect(sectionStatus).toHaveText("В этом разделе нет изменений.");
   await page.locator('input[name="themeColor"][value="#7C3AED"]').check();
+  // Saving a section of a visible profile publishes it immediately.
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
-    page.getByRole("button", { name: "Обновить профиль", exact: true }),
-  ).toBeEnabled();
-  await page
-    .getByRole("button", { name: "Обновить профиль", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Обновить профиль", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByText("Профиль обновлён и виден посетителям.", { exact: true }),
+    page.getByText("Изменения сохранены и видны посетителям.", { exact: true }),
   ).toBeVisible();
   await expect
     .poll(
