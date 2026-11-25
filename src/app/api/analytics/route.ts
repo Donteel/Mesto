@@ -37,13 +37,18 @@ export async function POST(request: Request) {
       },
     );
     const flags = event.event === "catalog_searched" ? event : null;
-    const { error } = await client.rpc("record_browser_event", {
-      action: event.event,
-      language: event.locale,
-      query_used: flags?.has_query ?? false,
-      city_used: flags?.has_city ?? false,
-      category_used: flags?.has_category ?? false,
-    });
+    const { error } = await (event.event === "profile_viewed" && event.profile
+      ? client.rpc("record_profile_view", {
+          target_slug: event.profile,
+          language: event.locale,
+        })
+      : client.rpc("record_browser_event", {
+          action: event.event,
+          language: event.locale,
+          query_used: flags?.has_query ?? false,
+          city_used: flags?.has_city ?? false,
+          category_used: flags?.has_category ?? false,
+        }));
     if (error) {
       console.warn("Analytics counter unavailable");
       return response(503);

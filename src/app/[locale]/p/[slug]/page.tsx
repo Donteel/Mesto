@@ -19,6 +19,7 @@ import { ProfileShare } from "@/features/profiles/share";
 import { profileStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
+import { viewerManagesProfile } from "@/features/analytics/viewer.server";
 import {
   settingsSections,
   type SettingsSection,
@@ -87,6 +88,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   if (!profile) notFound();
   const query = await searchParams;
   const preview = query.preview === "1";
+  const countVisit = !preview && !(await viewerManagesProfile(profile.slug));
   const returnSection =
     typeof query.section === "string" &&
     settingsSections.includes(query.section as SettingsSection)
@@ -120,7 +122,12 @@ export default async function PublicProfile({ params, searchParams }: Props) {
       data-palette={paletteForColor(profile.theme_color).id}
       className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
     >
-      <ProfileTracker key={`${locale}:${profile.slug}`} locale={locale} />
+      <ProfileTracker
+        key={`${locale}:${profile.slug}`}
+        locale={locale}
+        profile={profile.slug}
+        enabled={countVisit}
+      />
       <JsonLd
         data={profileStructuredData(siteOrigin(), locale, {
           slug: profile.slug,

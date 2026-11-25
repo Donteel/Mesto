@@ -114,6 +114,13 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_profile_views: {
+        Row: { count: number; day: string; profile_slug: string };
+        ComputedFields: never;
+        Insert: { count: number; day?: string; profile_slug: string };
+        Update: { count?: number; day?: string; profile_slug?: string };
+        Relationships: [];
+      };
       categories: {
         Row: {
           active: boolean;
@@ -1253,6 +1260,35 @@ export type Database = {
       };
       publish_profile: {
         Args: { expected_revision: number };
+        Returns: undefined;
+      };
+      claim_owner_alerts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: number;
+          kind: string;
+          payload: Json;
+        }[];
+      };
+      claim_owner_digest: {
+        Args: { send_hour?: number };
+        Returns: string | null;
+      };
+      finish_owner_alert: {
+        Args: { alert_id: number };
+        Returns: undefined;
+      };
+      finish_owner_digest: {
+        Args: { delivered: boolean; digest_day: string };
+        Returns: undefined;
+      };
+      owner_digest: {
+        Args: { digest_day: string };
+        Returns: Json;
+      };
+      record_profile_view: {
+        Args: { language: string; target_slug: string };
         Returns: undefined;
       };
       record_browser_event: {

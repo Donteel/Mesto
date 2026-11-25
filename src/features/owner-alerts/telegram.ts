@@ -1,0 +1,131 @@
+// Pure formatting and delivery helpers for the site owner's Telegram alerts.
+export type OwnerAlert = {
+  id: number;
+  kind: string;
+  payload: unknown;
+  created_at: string;
+};
+export type OwnerDigest = {
+  day: string;
+  events: Record<string, number>;
+  top_profiles: { slug: string; name: string; views: number }[];
+  new_chats: number;
+  messages: number;
+  published_profiles: number;
+};
+export type TelegramConfig = { token: string; chatId: string };
+
+export function telegramConfig(
+  env: Record<string, string | undefined>,
+): TelegramConfig | null {
+  const token = env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chatId) return null;
+  if (!/^\d+:[\w-]{20,}$/.test(token) || !/^-?\d{1,20}$/.test(chatId))
+    throw new Error("Telegram alerts are misconfigured");
+  return { token, chatId };
+}
+
+const escape = (value: unknown) =>
+  String(value ?? "")
+    .slice(0, 200)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+const field = (payload: unknown, key: string) =>
+  payload && typeof payload === "object"
+    ? (payload as Record<string, unknown>)[key]
+    : undefined;
+const profileLink = (origin: string, slug: unknown) =>
+  typeof slug === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
+    ? `${origin}/ru/p/${slug}`
+    : null;
+const time = (iso: string) =>
+  new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "Asia/Jerusalem",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+
+export function renderAlert(alert: OwnerAlert, origin: string) {
+  const p = alert.payload;
+  const when = `<i>${escape(time(alert.created_at))}</i>`;
+  if (alert.kind === "registration")
+    return `👤 <b>Новая регистрация</b>\n${escape(field(p, "email"))} (${field(p, "locale") === "he" ? "иврит" : "русский"})\n${when}`;
+  if (alert.kind === "profile_published") {
+    const link = profileLink(origin, field(p, "slug"));
+    const category = field(p, "category");
+    return [
+      `✨ <b>Опубликован новый профиль</b>`,
+      `${escape(field(p, "name"))}${category ? `, ${escape(category)}` : ""}`,
+      link ? escape(link) : null,
+      when,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  if (alert.kind === "chat_started") {
+    const link = profileLink(origin, field(p, "slug"));
+    return [
+      `💬 <b>Новый чат</b>`,
+      `${escape(field(p, "customer"))} написал(а) мастеру ${escape(field(p, "professional"))}`,
+      link ? escape(link) : null,
+      when,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  return `🔔 ${escape(alert.kind)}\n${when}`;
+}
+
+export function renderDigest(digest: OwnerDigest, origin: string) {
+  const e = (name: string) => Number(digest.events?.[name] ?? 0);
+  const [year, month, day] = digest.day.split("-");
+  const lines = [
+    `📊 <b>Сводка за ${day}.${month}.${year}</b>`,
+    "",
+    `👀 Просмотры профилей: <b>${e("profile_viewed")}</b>`,
+  ];
+  digest.top_profiles?.forEach((profile, index) => {
+    const link = profileLink(origin, profile.slug);
+    const name = escape(profile.name);
+    lines.push(
+      `   ${index + 1}. ${link ? `<a href="${escape(link)}">${name}</a>` : name}: ${Number(profile.views)}`,
+    );
+  });
+  lines.push(
+    `📞 Клики по телефону: ${e("phone_clicked")}`,
+    `🟢 Клики по WhatsApp: ${e("whatsapp_clicked")}`,
+    `🔎 Поиски в каталоге: ${e("catalog_searched")}`,
+    "",
+    `👤 Регистрации: ${e("registration_completed")} (подтвердили почту: ${e("email_confirmed")})`,
+    `✨ Новые профили: создано ${e("profile_created")}, опубликовано ${e("profile_published")}`,
+    `💬 Новые чаты: ${Number(digest.new_chats ?? 0)}, сообщений: ${Number(digest.messages ?? 0)}`,
+    "",
+    `Всего опубликованных профилей: ${Number(digest.published_profiles ?? 0)}`,
+  );
+  return lines.join("\n");
+}
+
+export async function sendTelegram(config: TelegramConfig, text: string) {
+  const response = await fetch(
+    `https://api.telegram.org/bot${config.token}/sendMessage`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: config.chatId,
+        text,
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      }),
+      signal: AbortSignal.timeout(10_000),
+      redirect: "error",
+    },
+  );
+  await response.body?.cancel();
+  // Never log the URL: it contains the bot token.
+  if (!response.ok) throw new Error(`Telegram rejected the message`);
+}
