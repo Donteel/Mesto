@@ -35,9 +35,9 @@ function run(ua: string, side: number) {
     document: {
       documentElement: { dataset },
       querySelector: () => ({
+        getAttribute: () => meta.content,
         setAttribute: (_: string, value: string) => (meta.content = value),
       }),
-      addEventListener: () => {},
     },
   });
   return { content: meta.content, dataset };
