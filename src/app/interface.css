@@ -449,7 +449,7 @@
   }
 }
 
-/* Home illustration: line drawing of Tel Aviv-Yafo over offset colour shapes. */
+/* Home illustration: line drawings of Israel, one scene per palette. */
 .line-art {
   --art-line: var(--foreground);
   --art-mint: color-mix(in srgb, var(--primary) 14%, var(--background));
@@ -491,4 +491,25 @@
 }
 .line-art .la-dot {
   fill: var(--art-line);
+}
+.line-art .la-night {
+  display: none;
+}
+:root[data-theme="dark"] .line-art .la-day {
+  display: none;
+}
+:root[data-theme="dark"] .line-art .la-night {
+  display: inline;
+}
+.israel-art > .line-art {
+  display: none;
+}
+:root:not([data-palette]) .israel-art > [data-scene="sky"],
+:root[data-palette="sky"] .israel-art > [data-scene="sky"],
+:root[data-palette="tea"] .israel-art > [data-scene="tea"],
+:root[data-palette="lavender"] .israel-art > [data-scene="lavender"],
+:root[data-palette="autumn"] .israel-art > [data-scene="autumn"],
+:root[data-palette="graphite"] .israel-art > [data-scene="graphite"],
+:root[data-palette="cream"] .israel-art > [data-scene="cream"] {
+  display: block;
 }
