@@ -1,5 +1,14 @@
+# Container logs rotate: at most 3 x 10 MB per container, so stopped rollback
+# releases and long-running workers cannot slowly fill the small server disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   app:
+    logging: *logging
     image: mesto:${MESTO_IMAGE_TAG:-local}
     build:
       context: .
@@ -30,6 +39,7 @@ services:
     profiles: [chat-email]
     image: mesto:${MESTO_IMAGE_TAG:-local}
     command: [node, scripts/chat-email-worker.mjs]
+    logging: *logging
     environment:
       CHAT_EMAIL_CRON_SECRET: ${CHAT_EMAIL_CRON_SECRET:-}
     depends_on:
