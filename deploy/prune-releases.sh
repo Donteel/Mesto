@@ -12,7 +12,7 @@
 #
 # Intended to run automatically at the end of a successful switch, so that the
 # server keeps exactly "current + one rollback" and no build cache between
-# deploys. Then the next build always has the ~2.6 GB it needs.
+# deploys. Then the next build has room without a manual step.
 #
 # Usage:  bash prune-releases.sh            # dry run, prints the plan
 #         bash prune-releases.sh --apply    # actually removes
@@ -82,10 +82,11 @@ for dir in "$ROOT"/releases/*/; do
 done
 # Only archives of releases dropped above; any other *.tar is left alone.
 for tag in "${!drop_tag[@]}"; do
-  tar=$ROOT/$tag.tar
-  [[ -f $tar ]] || continue
-  echo "drop  archive $tag.tar"
-  run rm -f -- "$tar"
+  for tar in "$ROOT/$tag.tar" "$ROOT/$tag.tar.gz" "$ROOT/releases/release-$tag.tar"; do
+    [[ -f $tar ]] || continue
+    echo "drop  archive ${tar#"$ROOT"/}"
+    run rm -f -- "$tar"
+  done
 done
 
 run docker builder prune -af   # all unused build cache; nothing is building now
