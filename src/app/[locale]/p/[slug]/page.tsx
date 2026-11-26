@@ -10,6 +10,11 @@ import {
   readPublishedProfile,
 } from "@/features/profiles/public-data";
 import { summary } from "@/features/profiles/presentation";
+import {
+  profilePreview,
+  profilePreviewImagePath,
+  profilePreviewTitle,
+} from "@/features/seo/profile-preview";
 import { WorkGallery } from "@/features/works/gallery";
 import { chatMessages } from "@/features/messages/messages";
 import { serviceAreaNames } from "@/features/locations/summary";
@@ -49,11 +54,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!profile) notFound();
   const origin = siteOrigin();
   const url = `${origin}/${locale}/p/${profile.slug}`;
-  const title = `${profile.display_name} | Mesto`;
-  const description = summary(profile.description);
-  const image = profile.cover_asset_id
-    ? `${origin}${publicImagePath(profile.cover_asset_id)}`
-    : `${origin}/og-default.png`;
+  const preview = await profilePreview(profile, locale);
+  const title = profilePreviewTitle(
+    profile.display_name,
+    preview.category,
+    preview.titleArea,
+    locale,
+  );
+  const description =
+    summary(profile.description) ||
+    (locale === "he"
+      ? "עבודות, מחירים ופרטי קשר ב־Mesto"
+      : "Работы, цены и контакты на Mesto");
+  const image = `${origin}${profilePreviewImagePath(profile.slug, locale, preview.version)}`;
   return {
     title,
     description,
@@ -77,8 +90,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [
         {
           url: image,
-          width: profile.cover_asset_id ? 1600 : 1200,
-          height: profile.cover_asset_id ? 900 : 630,
+          width: 1200,
+          height: 630,
+          type: "image/png",
           alt: profile.display_name,
         },
       ],
