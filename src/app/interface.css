@@ -953,7 +953,6 @@ body:has(.profile-page) {
     padding-block-end: calc(70px + env(safe-area-inset-bottom));
   }
 }
-<<<<<<< HEAD
 
 /* Owner's dashboard view of the profile: the public layout inside a card,
    with editing shortcuts on the cover and the avatar. */
@@ -1069,5 +1068,3 @@ body:has(.profile-page) {
     margin-block-start: 0;
   }
 }
-=======
->>>>>>> 3a10ce761352287a7bcae0215bd92a137b03d9d5
