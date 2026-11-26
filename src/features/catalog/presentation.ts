@@ -52,6 +52,16 @@ export function openStatus(
 ): OpenStatus | null {
   const parsed = workingHoursSchema.safeParse(value);
   if (!parsed.success || parsed.data === null) return null;
+  const { day, time } = israelClock(now);
+  const today = parsed.data[day];
+  if (!today) return { state: "closed" };
+  if (time < today.open) return { state: "later", from: today.open };
+  if (time < today.close) return { state: "open", until: today.close };
+  return { state: "closed" };
+}
+
+/** Israel-time weekday (0 = Sunday) and "HH:MM". */
+export function israelClock(now: Date = new Date()) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Jerusalem",
@@ -67,11 +77,7 @@ export function openStatus(
     parts.weekday,
   );
   const time = `${parts.hour}:${parts.minute}`;
-  const today = parsed.data[day];
-  if (!today) return { state: "closed" };
-  if (time < today.open) return { state: "later", from: today.open };
-  if (time < today.close) return { state: "open", until: today.close };
-  return { state: "closed" };
+  return { day, time };
 }
 
 /** First served place plus how many more there are, e.g. "Афула +2". */

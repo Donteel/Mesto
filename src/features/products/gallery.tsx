@@ -10,11 +10,16 @@ export function ProductGallery({
   locale,
   contact,
   palette,
+  layout = "cards",
+  title,
 }: {
   items: ProductItem[];
   locale: Locale;
   contact?: { slug: string; whatsapp: string | null; phone: string | null };
   palette?: string;
+  /** "list" joins rows in one surface with the price at the end. */
+  layout?: "cards" | "list";
+  title?: string;
 }) {
   if (!items.length) return null;
   const t = productMessages[locale];
@@ -25,19 +30,35 @@ export function ProductGallery({
       ? 0
       : 2,
   });
+  const list = layout === "list";
+  const price = (item: ProductItem) => (
+    <bdi>{money.format(item.price_agorot / 100)}</bdi>
+  );
   return (
     <section
       id="products"
-      aria-label={t.title}
-      className="mt-9 border-t border-border pt-7"
+      aria-label={title ?? t.title}
+      className={list ? "profile-section" : "mt-9 border-t border-border pt-7"}
     >
-      <h2 className="text-2xl font-semibold">{t.title}</h2>
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+      <h2 className={list ? "profile-section-title" : "text-2xl font-semibold"}>
+        {title ?? t.title}
+      </h2>
+      <div
+        className={
+          list
+            ? "mt-3 divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-surface"
+            : "mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3"
+        }
+      >
         {items.map((item) => (
           <article key={item.id} id={"product-" + item.id} className="min-w-0">
             <Dialog.Root>
               <Dialog.Trigger
-                className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-2 text-start transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                className={
+                  list
+                    ? "flex w-full min-w-0 items-center gap-3.5 p-3 text-start transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    : "flex w-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-2 text-start transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                }
                 aria-label={t.open + ": " + item.name}
               >
                 <span className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-[72px]">
@@ -66,12 +87,20 @@ export function ProductGallery({
                       {item.description.trim().split("\n")[0]}
                     </span>
                   )}
-                  <span className="mt-1 block text-[15px] font-semibold text-primary">
-                    <bdi>{money.format(item.price_agorot / 100)}</bdi>
-                  </span>
+                  {!list && (
+                    <span className="mt-1 block text-[15px] font-semibold text-primary">
+                      {price(item)}
+                    </span>
+                  )}
                 </span>
+                {list && (
+                  <span className="shrink-0 whitespace-nowrap text-base font-bold text-primary">
+                    {price(item)}
+                  </span>
+                )}
                 <span
                   aria-hidden="true"
+                  hidden={list}
                   className="me-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-primary"
                 >
                   <svg
@@ -128,9 +157,7 @@ export function ProductGallery({
                         className="object-contain"
                       />
                     </div>
-                    <p className="mt-5 text-2xl font-semibold">
-                      <bdi>{money.format(item.price_agorot / 100)}</bdi>
-                    </p>
+                    <p className="mt-5 text-2xl font-semibold">{price(item)}</p>
                     <Dialog.Description className="sr-only">
                       {t.contactHint}
                     </Dialog.Description>

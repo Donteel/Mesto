@@ -10,6 +10,8 @@ import styles from "./gallery.module.css";
 // Phones show two rows of three tiles, wider screens two rows of four.
 const COVER_LIMIT = 8;
 const COVER_LIMIT_PHONE = 6;
+// The public profile strip scrolls sideways, so it can show more at once.
+const STRIP_LIMIT = 12;
 
 function Icon({
   kind,
@@ -91,11 +93,13 @@ export function WorkGallery({
   locale,
   action,
   palette,
+  layout = "grid",
 }: {
   items: WorkItem[];
   locale: Locale;
   action?: ReactNode;
   palette?: string;
+  layout?: "grid" | "strip";
 }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -111,6 +115,7 @@ export function WorkGallery({
           title: "Мои работы",
           open: "Открыть альбом",
           album: "Альбом",
+          all: "Все",
           close: "Закрыть альбом",
           previous: "Предыдущая работа",
           next: "Следующая работа",
@@ -128,6 +133,7 @@ export function WorkGallery({
           title: "העבודות שלי",
           open: "פתיחת האלבום",
           album: "אלבום",
+          all: "הכל",
           close: "סגירת האלבום",
           previous: "העבודה הקודמת",
           next: "העבודה הבאה",
@@ -157,52 +163,82 @@ export function WorkGallery({
   const label = (item: WorkItem, i: number) =>
     `${t.work} ${i + 1}${item.caption ? `: ${item.caption}` : ""}`;
   return (
-    <section className={styles.album} aria-label={t.title}>
+    <section className={styles.album} data-layout={layout} aria-label={t.title}>
       <Dialog.Root open={open} onOpenChange={setOpen}>
-        <div className={styles.heading}>
-          <div>
-            <h2>{t.title}</h2>
-            <p>{counts}</p>
-          </div>
-          <div className={styles.actions}>
-            {action}
-            <Dialog.Trigger
-              className={styles.open}
-              aria-label={t.open}
-              onClick={() => setIndex(0)}
-            >
-              {t.album}
-              <Icon kind={rtl ? "previous" : "next"} />
-            </Dialog.Trigger>
-          </div>
-        </div>
-        <div className={styles.cover}>
-          {items.slice(0, COVER_LIMIT).map((item, i) => (
-            <Dialog.Trigger
-              key={item.assetId}
-              className={styles.tile}
-              data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
-              aria-label={`${t.open}: ${label(item, i)}`}
-              onClick={() => setIndex(i)}
-            >
-              <Preview item={item} locale={locale} />
-              {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
-                (limit) =>
-                  i === limit - 1 &&
-                  items.length > limit && (
-                    <span
-                      key={limit}
-                      className={styles.more}
-                      data-limit={limit === COVER_LIMIT ? "wide" : "phone"}
-                      aria-hidden="true"
-                    >
-                      +{items.length - limit}
-                    </span>
-                  ),
-              )}
-            </Dialog.Trigger>
-          ))}
-        </div>
+        {layout === "strip" ? (
+          <>
+            <div className={styles.stripHeading}>
+              <h2>{t.title}</h2>
+              <Dialog.Trigger
+                className={styles.open}
+                aria-label={t.open}
+                onClick={() => setIndex(0)}
+              >
+                {t.all} {items.length}
+                <Icon kind={rtl ? "previous" : "next"} />
+              </Dialog.Trigger>
+            </div>
+            <div className={styles.strip}>
+              {items.slice(0, STRIP_LIMIT).map((item, i) => (
+                <Dialog.Trigger
+                  key={item.assetId}
+                  className={styles.stripTile}
+                  aria-label={`${t.open}: ${label(item, i)}`}
+                  onClick={() => setIndex(i)}
+                >
+                  <Preview item={item} locale={locale} />
+                </Dialog.Trigger>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={styles.heading}>
+              <div>
+                <h2>{t.title}</h2>
+                <p>{counts}</p>
+              </div>
+              <div className={styles.actions}>
+                {action}
+                <Dialog.Trigger
+                  className={styles.open}
+                  aria-label={t.open}
+                  onClick={() => setIndex(0)}
+                >
+                  {t.album}
+                  <Icon kind={rtl ? "previous" : "next"} />
+                </Dialog.Trigger>
+              </div>
+            </div>
+            <div className={styles.cover}>
+              {items.slice(0, COVER_LIMIT).map((item, i) => (
+                <Dialog.Trigger
+                  key={item.assetId}
+                  className={styles.tile}
+                  data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
+                  aria-label={`${t.open}: ${label(item, i)}`}
+                  onClick={() => setIndex(i)}
+                >
+                  <Preview item={item} locale={locale} />
+                  {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
+                    (limit) =>
+                      i === limit - 1 &&
+                      items.length > limit && (
+                        <span
+                          key={limit}
+                          className={styles.more}
+                          data-limit={limit === COVER_LIMIT ? "wide" : "phone"}
+                          aria-hidden="true"
+                        >
+                          +{items.length - limit}
+                        </span>
+                      ),
+                  )}
+                </Dialog.Trigger>
+              ))}
+            </div>
+          </>
+        )}
         <Dialog.Portal>
           <Dialog.Backdrop className={styles.backdrop} />
           <Dialog.Viewport className={styles.viewport}>

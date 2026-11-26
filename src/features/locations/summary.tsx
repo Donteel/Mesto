@@ -4,17 +4,20 @@ import { publicClient } from "@/lib/supabase/public";
 import { locationMessages } from "./messages";
 import { regionCodes } from "./schema";
 
-export async function ServiceAreaSummary({
-  locale,
-  country,
-  cities,
-  regions,
-}: {
+type ServiceArea = {
   locale: Locale;
   country: boolean;
   cities: string[];
   regions: string[];
-}) {
+};
+
+/** Served regions first, then cities outside them, in the visitor's language. */
+export async function serviceAreaNames({
+  locale,
+  country,
+  cities,
+  regions,
+}: ServiceArea) {
   const t = locationMessages[locale];
   const names: string[] = [];
   if (country) names.push(t.country);
@@ -38,6 +41,12 @@ export async function ServiceAreaSummary({
       }
     }
   }
+  return names;
+}
+
+export async function ServiceAreaSummary(props: ServiceArea) {
+  const t = locationMessages[props.locale];
+  const names = await serviceAreaNames(props);
   if (!names.length) return null;
   return (
     <section className="mt-6 rounded-xl border border-border bg-background/70 p-4">
