@@ -953,3 +953,118 @@ body:has(.profile-page) {
     padding-block-end: calc(70px + env(safe-area-inset-bottom));
   }
 }
+
+/* Owner's dashboard view of the profile: the public layout inside a card,
+   with editing shortcuts on the cover and the avatar. */
+.mesto-interface .profile-owner {
+  color: var(--foreground);
+}
+.profile-owner .profile-hero {
+  position: relative;
+}
+.profile-owner-tools {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mesto-interface .profile-panel > .profile-cover .profile-owner-tools a {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 12px -4px rgb(0 0 0 / 0.25);
+}
+.profile-owner-body {
+  padding: 0 20px 28px;
+}
+.profile-owner .profile-avatar {
+  border-color: var(--surface);
+  overflow: visible;
+}
+.profile-avatar-image {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.profile-avatar-badge {
+  position: absolute;
+  inset-inline-end: -2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.profile-avatar-badge svg {
+  width: 16px;
+  height: 16px;
+}
+.profile-owner svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.profile-avatar-edit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.mesto-interface .profile-owner-name {
+  margin-block-start: 12px;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.profile-owner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-block-start: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--background);
+}
+.profile-owner .profile-hours,
+.profile-owner #products > div {
+  background: var(--background);
+}
+@media (min-width: 640px) {
+  .profile-owner-body {
+    padding: 0 28px 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .profile-owner .profile-identity {
+    margin-block-start: -56px;
+  }
+  .profile-owner .profile-avatar {
+    width: 128px;
+    height: 128px;
+  }
+  .profile-owner .profile-identity-text {
+    padding-block-start: 66px;
+  }
+  .mesto-interface .profile-owner-name {
+    margin-block-start: 0;
+  }
+}

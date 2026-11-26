@@ -7,8 +7,16 @@ import { profileMessages } from "./messages";
 import type { Draft } from "./schema";
 import { WorkGallery } from "@/features/works/gallery";
 import type { WorkItem } from "@/features/works/schema";
-import { ServiceAreaSummary } from "@/features/locations/summary";
-import { WorkingHoursBlock } from "@/features/hours/view";
+import { serviceAreaNames } from "@/features/locations/summary";
+import { locationMessages } from "@/features/locations/messages";
+import { PublicHoursCard } from "@/features/hours/public-card";
+import { workingHoursSchema } from "@/features/hours/schema";
+import {
+  initials,
+  israelClock,
+  openStatus,
+} from "@/features/catalog/presentation";
+import { ClampedText } from "./public-actions";
 import { siteOrigin } from "@/lib/site";
 import { ProfileShare } from "./share";
 import { profileShareUrl } from "./sharing";
@@ -18,7 +26,7 @@ import { ProfileCompletionCard } from "./completion-card";
 import { needsProfileSetup } from "./onboarding";
 import { setupMessages } from "./setup-messages";
 
-export function ProfileHome({
+export async function ProfileHome({
   locale,
   profile,
   works,
@@ -52,6 +60,11 @@ export function ProfileHome({
           emptyHint:
             "Расскажите об услугах, добавьте фото и контакты. После этого вы сможете сделать профиль видимым для клиентов.",
           contacts: "Контакты",
+          about: "О себе",
+          products: "Товары и услуги",
+          openUntil: "Открыто · до {time}",
+          opensAt: "Откроется в {time}",
+          closedNow: "Сейчас закрыто",
         }
       : {
           cover: "תמונת הנושא של הפרופיל",
@@ -70,6 +83,11 @@ export function ProfileHome({
           emptyHint:
             "ספרו על השירותים שלכם והוסיפו תמונות ופרטי קשר. לאחר מכן תוכלו להפוך את הפרופיל לגלוי ללקוחות.",
           contacts: "פרטי קשר",
+          about: "אודות",
+          products: "מוצרים ושירותים",
+          openUntil: "פתוח עכשיו · עד {time}",
+          opensAt: "ייפתח ב־{time}",
+          closedNow: "סגור עכשיו",
         };
   const edit = `/${locale}/dashboard/profile`;
   if (!profile)
@@ -98,6 +116,20 @@ export function ProfileHome({
         </div>
       </section>
     );
+  const palette = paletteForColor(profile.themeColor).id;
+  const now = new Date();
+  const status = openStatus(profile.workingHours, now);
+  const hours = workingHoursSchema.safeParse(profile.workingHours);
+  const areas = await serviceAreaNames({
+    locale,
+    country: profile.serviceCountry,
+    cities: profile.serviceCities,
+    regions: profile.serviceRegions,
+  });
+  const areaShort =
+    areas.length > 2
+      ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
+      : areas.join(", ");
   const state = profile.moderationBlocked
     ? t.blocked
     : profile.publishedSlug
@@ -128,104 +160,109 @@ export function ProfileHome({
         )}
       />
       <article
-        data-palette={paletteForColor(profile.themeColor).id}
-        className="profile-skin profile-panel surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface"
+        data-palette={palette}
+        aria-label={profile.displayName || p.placeholderName}
+        className="profile-panel profile-owner surface-card overflow-hidden rounded-[1.75rem] border border-border bg-surface"
       >
-        <div className="profile-cover relative h-52 sm:h-64">
-          {profile.coverUrl ? (
+        <div className="profile-cover profile-hero">
+          {profile.coverUrl && (
             <Image
               src={profile.coverUrl}
               alt={t.cover}
               fill
               loading="eager"
               unoptimized
+              sizes="(min-width: 1024px) 900px, 100vw"
               className="object-cover"
             />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10"
-            />
           )}
-          <div className="absolute end-4 top-4 flex flex-wrap justify-end gap-2 sm:end-5 sm:top-5">
-            <Link
-              href={`${edit}#themeColor`}
-              className="rounded-full border border-surface/50 bg-surface/95 px-3 py-2 text-xs font-medium text-primary shadow-sm hover:bg-surface"
-            >
-              {t.appearance}
-            </Link>
-            <Link
-              href={`${edit}#cover-file`}
-              className="rounded-full border border-surface/50 bg-surface/95 px-3 py-2 text-xs font-medium text-primary shadow-sm hover:bg-surface"
-            >
+          <div className="profile-owner-tools">
+            <Link href={`${edit}#themeColor`}>{t.appearance}</Link>
+            <Link href={`${edit}#cover-file`}>
               {profile.coverUrl ? t.changeCover : t.addCover}
             </Link>
           </div>
         </div>
-        <div className="px-5 pb-7 sm:px-8 sm:pb-9">
-          <Link
-            href={`${edit}#avatar-file`}
-            aria-label={profile.avatarUrl ? t.changePhoto : t.addPhoto}
-            className="relative -mt-14 mb-5 flex size-28 items-center justify-center rounded-full border-4 border-surface bg-background text-4xl font-semibold text-primary shadow-sm focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-full">
-              {profile.avatarUrl ? (
-                <Image
-                  src={profile.avatarUrl}
-                  alt={p.avatar}
-                  fill
-                  loading="eager"
-                  unoptimized
-                  className="object-cover"
-                />
-              ) : (
-                <span aria-hidden="true">
-                  {[...profile.displayName.trim()][0] ?? "M"}
-                </span>
-              )}
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -end-1 bottom-0 grid size-8 place-items-center rounded-full border-2 border-surface bg-primary text-primary-foreground shadow-sm"
+        <div className="profile-owner-body">
+          <header className="profile-identity">
+            <Link
+              href={`${edit}#avatar-file`}
+              aria-label={profile.avatarUrl ? t.changePhoto : t.addPhoto}
+              className="profile-avatar profile-avatar-edit"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                className="size-4"
-              >
-                <path d="M4 6h4l2-3h4l2 3h4v14H4Z" />
-                <circle cx="12" cy="12" r="4" />
-              </svg>
-            </span>
-          </Link>
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div className="min-w-0">
-              <h2
-                dir="auto"
-                className="break-words text-3xl font-semibold tracking-tight sm:text-4xl"
-              >
+              <span className="profile-avatar-image">
+                {profile.avatarUrl ? (
+                  <Image
+                    src={profile.avatarUrl}
+                    alt={p.avatar}
+                    fill
+                    loading="eager"
+                    unoptimized
+                    sizes="144px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span aria-hidden="true">
+                    {initials(profile.displayName || "M")}
+                  </span>
+                )}
+              </span>
+              <span aria-hidden="true" className="profile-avatar-badge">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 6h4l2-3h4l2 3h4v14H4Z" />
+                  <circle cx="12" cy="12" r="4" />
+                </svg>
+              </span>
+            </Link>
+            <div className="profile-identity-text">
+              <h2 dir="auto" className="profile-owner-name">
                 {profile.displayName || p.placeholderName}
               </h2>
-              {category && (
-                <p className="mt-3 text-sm text-foreground/70">{category}</p>
+              {category && <p className="profile-category">{category}</p>}
+              {(status || areaShort || profile.phone || profile.whatsapp) && (
+                <ul className="profile-chips" aria-label={t.contacts}>
+                  {status && (
+                    <li className="profile-chip" data-state={status.state}>
+                      <span className="profile-dot" aria-hidden="true" />
+                      {status.state === "open"
+                        ? t.openUntil.replace("{time}", status.until)
+                        : status.state === "later"
+                          ? t.opensAt.replace("{time}", status.from)
+                          : t.closedNow}
+                    </li>
+                  )}
+                  {areaShort && (
+                    <li className="profile-chip">
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" />
+                        <circle cx="12" cy="9" r="2.5" />
+                      </svg>
+                      {areaShort}
+                    </li>
+                  )}
+                  {profile.phone && (
+                    <li className="profile-chip">
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+                      </svg>
+                      <span className="sr-only">{p.phone}: </span>
+                      <bdi dir="ltr">{profile.phone}</bdi>
+                    </li>
+                  )}
+                  {profile.whatsapp && (
+                    <li className="profile-chip">
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4Z" />
+                      </svg>
+                      <span className="sr-only">WhatsApp: </span>
+                      <bdi dir="ltr">{profile.whatsapp}</bdi>
+                    </li>
+                  )}
+                </ul>
               )}
             </div>
-            {profile.publishedSlug && (
-              <Button asChild variant="outline">
-                <Link
-                  href={`/${locale}/p/${profile.publishedSlug}?preview=1`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  prefetch={false}
-                >
-                  {t.public}
-                </Link>
-              </Button>
-            )}
-          </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background/65 p-4">
+          </header>
+          <div className="profile-owner-bar">
             <span
               className={`rounded-full px-3 py-1 text-xs font-medium ${profile.moderationBlocked ? "bg-danger/10 text-danger" : profile.publishedSlug ? "bg-primary/10 text-primary" : "bg-surface text-foreground/70"}`}
             >
@@ -237,79 +274,90 @@ export function ProfileHome({
             >
               {t.visibility}
             </Link>
-          </div>
-          <div className="mt-8">
-            <h3 className="text-sm font-semibold text-foreground/70">
-              {p.description}
-            </h3>
-            <p
-              dir="auto"
-              className="mt-3 whitespace-pre-wrap break-words text-base leading-relaxed text-foreground/85"
-            >
-              {profile.description || p.placeholderDescription}
-            </p>
-            <WorkingHoursBlock locale={locale} value={profile.workingHours} />
-            <ServiceAreaSummary
-              locale={locale}
-              country={profile.serviceCountry}
-              cities={profile.serviceCities}
-              regions={profile.serviceRegions}
-            />
-          </div>
-          {(profile.phone || profile.whatsapp) && (
-            <div className="mt-7">
-              <h3 className="text-sm font-semibold text-foreground/70">
-                {t.contacts}
-              </h3>
-              <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-                {profile.phone && (
-                  <div>
-                    <dt className="text-xs text-foreground/70">{p.phone}</dt>
-                    <dd dir="ltr" className="mt-1 font-medium">
-                      {profile.phone}
-                    </dd>
-                  </div>
-                )}
-                {profile.whatsapp && (
-                  <div>
-                    <dt className="text-xs text-foreground/70">WhatsApp</dt>
-                    <dd dir="ltr" className="mt-1 font-medium">
-                      {profile.whatsapp}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-          )}
-          <ProductGallery items={products} locale={locale} />
-          {products.length > 0 && (
-            <Button asChild variant="outline" className="mt-6">
-              <Link href={`${edit}#catalog`}>
-                {locale === "ru"
-                  ? products.length
-                    ? "Изменить каталог товаров"
-                    : "Добавить товары (необязательно)"
-                  : products.length
-                    ? "עריכת קטלוג המוצרים"
-                    : "הוספת מוצרים (לא חובה)"}
-              </Link>
-            </Button>
-          )}
-          {works.length > 0 && (
-            <WorkGallery
-              items={works}
-              palette={paletteForColor(profile.themeColor).id}
-              locale={locale}
-              action={
+            {profile.publishedSlug && (
+              <Button asChild variant="outline" className="ms-auto">
                 <Link
-                  href={`${edit}#catalog`}
-                  className="text-sm font-medium text-primary underline underline-offset-4"
+                  href={`/${locale}/p/${profile.publishedSlug}?preview=1`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  prefetch={false}
                 >
-                  {t.addWorks}
+                  {t.public}
                 </Link>
-              }
-            />
-          )}
+              </Button>
+            )}
+          </div>
+          <div className="profile-columns">
+            <div className="profile-column">
+              {works.length > 0 && (
+                <WorkGallery
+                  items={works}
+                  palette={palette}
+                  locale={locale}
+                  layout="strip"
+                  action={
+                    <Link
+                      href={`${edit}#catalog`}
+                      className="text-sm font-medium text-primary underline underline-offset-4"
+                    >
+                      {t.addWorks}
+                    </Link>
+                  }
+                />
+              )}
+              <ProductGallery
+                items={products}
+                locale={locale}
+                palette={palette}
+                layout="list"
+                title={t.products}
+              />
+              {products.length > 0 && (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="mt-4 justify-self-start"
+                >
+                  <Link href={`${edit}#catalog`}>
+                    {locale === "ru"
+                      ? "Изменить каталог товаров"
+                      : "עריכת קטלוג המוצרים"}
+                  </Link>
+                </Button>
+              )}
+            </div>
+            <div className="profile-column">
+              <section
+                className="profile-section"
+                aria-labelledby="owner-about-title"
+              >
+                <h3 id="owner-about-title" className="profile-section-title">
+                  {t.about}
+                </h3>
+                <ClampedText locale={locale}>
+                  {profile.description || p.placeholderDescription}
+                </ClampedText>
+              </section>
+              {hours.success && hours.data && (
+                <PublicHoursCard
+                  locale={locale}
+                  days={hours.data}
+                  today={israelClock(now).day}
+                />
+              )}
+              {areas.length > 0 && (
+                <section
+                  className="profile-section"
+                  aria-labelledby="owner-area-title"
+                >
+                  <h3 id="owner-area-title" className="profile-section-title">
+                    {locationMessages[locale].areas}
+                  </h3>
+                  <p className="profile-areas">{areas.join(" · ")}</p>
+                </section>
+              )}
+            </div>
+          </div>
         </div>
       </article>
     </section>
