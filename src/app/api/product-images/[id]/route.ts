@@ -7,6 +7,10 @@ import {
   notModified,
   publishedHeaders,
 } from "@/features/uploads/public-cache";
+import {
+  parseThumbWidth,
+  publishedImage,
+} from "@/features/uploads/media-memory";
 export const dynamic = "force-dynamic";
 const headers = {
   "Cache-Control": "private, no-store",
@@ -20,7 +24,8 @@ export async function GET(
   if (!z.uuid().safeParse(id).success)
     return new Response(null, { status: 404, headers });
   try {
-    let client = publicClient();
+    const client = publicClient();
+    const key = `profile-products/${id}`;
     const snapshot = await client
       .from("published_products")
       .select("id")
@@ -28,35 +33,48 @@ export async function GET(
       .limit(1)
       .maybeSingle();
     if (snapshot.error) return new Response(null, { status: 503, headers });
-    const etag = mediaEtag(id);
-    // Drafts seen only by their owner stay private and uncached.
-    const responseHeaders = snapshot.data
-      ? publishedHeaders(headers, etag)
-      : headers;
-    if (snapshot.data && isFresh(request, etag))
-      return notModified(responseHeaders);
-    if (!snapshot.data) {
-      const owner = await createClient();
-      const {
-        data: { user },
-      } = await owner.auth.getUser();
-      if (!user) return new Response(null, { status: 404, headers });
-      const own = await owner
-        .from("profiles")
-        .select("id")
-        .eq("owner_id", user.id)
-        .maybeSingle();
-      if (!own.data) return new Response(null, { status: 404, headers });
-      const asset = await owner
-        .from("product_assets")
-        .select("id")
-        .eq("id", id)
-        .eq("profile_id", own.data.id)
-        .maybeSingle();
-      if (!asset.data) return new Response(null, { status: 404, headers });
-      client = owner;
+    const published = !!snapshot.data;
+    if (published) {
+      const width = parseThumbWidth(request.url);
+      const etag = mediaEtag(id, width ? `w${width}` : "");
+      const responseHeaders = publishedHeaders(headers, etag);
+      if (isFresh(request, etag)) return notModified(responseHeaders);
+      const bytes = await publishedImage(key, width, async () => {
+        const file = await client.storage
+          .from("profile-products")
+          .download(id + ".webp");
+        if (file.error || !file.data) return null;
+        return Buffer.from(await file.data.arrayBuffer());
+      });
+      if (!bytes) return new Response(null, { status: 404, headers });
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          ...responseHeaders,
+          "Content-Type": "image/webp",
+          "Content-Length": String(bytes.length),
+        },
+      });
     }
-    const signed = await client.storage
+    // Drafts seen only by their owner stay private and uncached.
+    const owner = await createClient();
+    const {
+      data: { user },
+    } = await owner.auth.getUser();
+    if (!user) return new Response(null, { status: 404, headers });
+    const own = await owner
+      .from("profiles")
+      .select("id")
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (!own.data) return new Response(null, { status: 404, headers });
+    const asset = await owner
+      .from("product_assets")
+      .select("id")
+      .eq("id", id)
+      .eq("profile_id", own.data.id)
+      .maybeSingle();
+    if (!asset.data) return new Response(null, { status: 404, headers });
+    const signed = await owner.storage
       .from("profile-products")
       .createSignedUrl(id + ".webp", 60);
     if (signed.error || !signed.data)
@@ -70,7 +88,7 @@ export async function GET(
       return new Response(null, { status: 404, headers });
     }
     return new Response(source.body, {
-      headers: { ...responseHeaders, "Content-Type": "image/webp" },
+      headers: { ...headers, "Content-Type": "image/webp" },
     });
   } catch {
     return new Response(null, { status: 503, headers });

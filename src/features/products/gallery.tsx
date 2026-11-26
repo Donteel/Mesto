@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import type { Locale } from "@/i18n/config";
 import { productImagePath, type ProductItem } from "./schema";
+import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { productMessages } from "./messages";
 export function ProductGallery({
   items,
@@ -63,7 +64,7 @@ export function ProductGallery({
               >
                 <span className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-[72px]">
                   <Image
-                    src={productImagePath(item.asset_id)}
+                    src={withThumbWidth(productImagePath(item.asset_id), 192)}
                     alt=""
                     fill
                     sizes="72px"
@@ -149,7 +150,10 @@ export function ProductGallery({
                     </div>
                     <div className="relative mt-4 aspect-[4/3] rounded-2xl bg-background">
                       <Image
-                        src={productImagePath(item.asset_id)}
+                        src={withThumbWidth(
+                          productImagePath(item.asset_id),
+                          960,
+                        )}
                         alt={item.name}
                         fill
                         sizes="(max-width: 639px) 90vw, 500px"

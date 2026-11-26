@@ -6,6 +6,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import type { Locale } from "@/i18n/config";
 import { workMediaPath, type WorkItem } from "./schema";
 import styles from "./gallery.module.css";
+import { withThumbWidth } from "@/features/uploads/thumb-width";
 
 // Phones show two rows of three tiles, wider screens two rows of four.
 const COVER_LIMIT = 8;
@@ -71,7 +72,10 @@ function Preview({
         </span>
       ) : (
         <Image
-          src={workMediaPath(item.assetId, item.kind === "video")}
+          src={withThumbWidth(
+            workMediaPath(item.assetId, item.kind === "video"),
+            compact ? 192 : 480,
+          )}
           alt=""
           fill
           sizes={compact ? "64px" : "(max-width: 640px) 34vw, 200px"}
