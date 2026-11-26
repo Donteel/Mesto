@@ -12,10 +12,21 @@ import {
 import { summary } from "@/features/profiles/presentation";
 import { WorkGallery } from "@/features/works/gallery";
 import { chatMessages } from "@/features/messages/messages";
-import { ServiceAreaSummary } from "@/features/locations/summary";
-import { WorkingHoursBlock } from "@/features/hours/view";
+import { serviceAreaNames } from "@/features/locations/summary";
+import { locationMessages } from "@/features/locations/messages";
+import { PublicHoursCard } from "@/features/hours/public-card";
+import { workingHoursSchema } from "@/features/hours/schema";
 import { ProductGallery } from "@/features/products/gallery";
-import { ProfileShare } from "@/features/profiles/share";
+import {
+  ClampedText,
+  ProfileActions,
+  ShareProfileButton,
+} from "@/features/profiles/public-actions";
+import {
+  initials,
+  israelClock,
+  openStatus,
+} from "@/features/catalog/presentation";
 import { profileStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
@@ -102,8 +113,12 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           whatsapp: "כתבו ב־WhatsApp",
           avatar: "תמונת פרופיל",
           cover: "תמונת נושא",
-          about: "על איש המקצוע והשירותים",
+          about: "אודות",
           contacts: "יצירת קשר",
+          products: "מוצרים ושירותים",
+          openUntil: "פתוח עכשיו · עד {time}",
+          opensAt: "ייפתח ב־{time}",
+          closedNow: "סגור עכשיו",
         }
       : {
           catalog: "В каталог",
@@ -111,16 +126,37 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           whatsapp: "Написать в WhatsApp",
           avatar: "Аватар",
           cover: "Обложка",
-          about: "О специалисте и услугах",
+          about: "О себе",
           contacts: "Связаться",
+          products: "Товары и услуги",
+          openUntil: "Открыто · до {time}",
+          opensAt: "Откроется в {time}",
+          closedNow: "Сейчас закрыто",
         };
   const category =
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
+  const palette = paletteForColor(profile.theme_color).id;
+  const now = new Date();
+  const status = openStatus(profile.working_hours, now);
+  const hours = workingHoursSchema.safeParse(profile.working_hours);
+  const areas = await serviceAreaNames({
+    locale,
+    country: profile.service_country,
+    cities: profile.service_city_codes,
+    regions: profile.service_region_codes,
+  });
+  const areaShort =
+    areas.length > 2
+      ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
+      : areas.join(", ");
+  const profileUrl = `${siteOrigin()}/${locale}/p/${profile.slug}`;
+  const description = profile.description.trim();
 
   return (
     <article
-      data-palette={paletteForColor(profile.theme_color).id}
-      className="public-profile profile-skin mx-auto my-8 max-w-3xl sm:my-14"
+      data-palette={palette}
+      className="public-profile profile-page"
+      aria-labelledby="profile-name"
     >
       <ProfileTracker
         key={`${locale}:${profile.slug}`}
@@ -141,133 +177,186 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               : undefined,
         })}
       />
-      <Link
-        href={
-          preview
-            ? `/${locale}/dashboard/profile${returnSection}`
-            : `/${locale}?view=catalog#catalog`
-        }
-        className="text-sm underline underline-offset-4"
-      >
-        {preview
-          ? locale === "ru"
-            ? "Вернуться к настройкам профиля"
-            : "חזרה להגדרות הפרופיל"
-          : labels.catalog}
-      </Link>
-      <div className="public-profile-body mt-6 overflow-hidden surface-card rounded-[1.5rem] border border-border bg-surface">
-        <div className="profile-cover relative h-44 sm:h-64">
-          {profile.cover_asset_id && (
-            <Image
-              src={publicImagePath(profile.cover_asset_id)}
-              alt={labels.cover}
-              fill
-              priority
-              unoptimized
-              className="object-cover"
-            />
-          )}
+      <div className="profile-cover profile-hero">
+        {profile.cover_asset_id && (
+          <Image
+            src={publicImagePath(profile.cover_asset_id)}
+            alt={labels.cover}
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className="object-cover"
+          />
+        )}
+        <div className="profile-hero-bar">
+          <Link
+            href={
+              preview
+                ? `/${locale}/dashboard/profile${returnSection}`
+                : `/${locale}?view=catalog#catalog`
+            }
+            className="profile-back"
+          >
+            {preview
+              ? locale === "ru"
+                ? "Вернуться к настройкам профиля"
+                : "חזרה להגדרות הפרופיל"
+              : labels.catalog}
+          </Link>
         </div>
-        <div className="relative px-6 pb-9 sm:px-10">
-          <div className="relative -mt-12 mb-6 flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-background text-3xl font-semibold sm:size-28">
+      </div>
+      <div className="profile-inner">
+        <header className="profile-identity">
+          <div className="profile-avatar">
             {profile.avatar_asset_id ? (
               <Image
                 src={publicImagePath(profile.avatar_asset_id)}
                 alt={labels.avatar}
                 fill
                 unoptimized
+                sizes="140px"
                 className="object-cover"
               />
             ) : (
-              <span aria-hidden="true">{[...profile.display_name][0]}</span>
+              <span aria-hidden="true">{initials(profile.display_name)}</span>
             )}
           </div>
-          <h1 dir="auto" className="text-3xl font-bold break-words sm:text-4xl">
-            {profile.display_name}
-          </h1>
-          {category?.trim() && (
-            <p className="mt-3 text-foreground/70">{category}</p>
+          <div className="profile-identity-text">
+            <h1 id="profile-name" dir="auto">
+              {profile.display_name}
+            </h1>
+            {category?.trim() && <p className="profile-category">{category}</p>}
+            {(status || areaShort) && (
+              <ul className="profile-chips">
+                {status && (
+                  <li className="profile-chip" data-state={status.state}>
+                    <span className="profile-dot" aria-hidden="true" />
+                    {status.state === "open"
+                      ? labels.openUntil.replace("{time}", status.until)
+                      : status.state === "later"
+                        ? labels.opensAt.replace("{time}", status.from)
+                        : labels.closedNow}
+                  </li>
+                )}
+                {areaShort && (
+                  <li className="profile-chip">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" />
+                      <circle cx="12" cy="9" r="2.5" />
+                    </svg>
+                    {areaShort}
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </header>
+        <h2 className="sr-only">{labels.contacts}</h2>
+        <ProfileActions>
+          <Link
+            href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
+            data-profile-contact=""
+            className="profile-primary-action"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+            </svg>
+            {chatMessages[locale].write}
+          </Link>
+          {profile.phone && (
+            <a
+              href={`tel:${profile.phone}`}
+              data-analytics-event="phone_clicked"
+              data-profile-contact=""
+              className="profile-icon-action"
+              aria-label={`${labels.call} ${profile.phone}`}
+              title={profile.phone}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+              </svg>
+            </a>
           )}
-          {profile.description.trim() && (
-            <section className="mt-7" aria-labelledby="profile-about-title">
-              <h2 id="profile-about-title" className="text-lg font-semibold">
-                {labels.about}
-              </h2>
-              <p
-                dir="auto"
-                className="mt-3 whitespace-pre-wrap break-words leading-relaxed"
-              >
-                {profile.description}
-              </p>
-            </section>
+          {profile.whatsapp && (
+            <a
+              href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+              data-analytics-event="whatsapp_clicked"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-profile-contact=""
+              className="profile-icon-action"
+              data-whatsapp=""
+              aria-label={labels.whatsapp}
+              title={labels.whatsapp}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4Z" />
+                <path
+                  d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-2Z"
+                  strokeWidth="1.4"
+                />
+              </svg>
+            </a>
           )}
-          <WorkingHoursBlock locale={locale} value={profile.working_hours} />
-          <ServiceAreaSummary
+          <ShareProfileButton
             locale={locale}
-            country={profile.service_country}
-            cities={profile.service_city_codes}
-            regions={profile.service_region_codes}
-          />
-          <section className="mt-8" aria-labelledby="profile-contacts-title">
-            <h2 id="profile-contacts-title" className="text-lg font-semibold">
-              {labels.contacts}
-            </h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Link
-                href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
-                data-profile-contact=""
-                className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {chatMessages[locale].write}
-              </Link>
-              {profile.phone && (
-                <a
-                  href={`tel:${profile.phone}`}
-                  data-analytics-event="phone_clicked"
-                  data-profile-contact=""
-                  className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {labels.call}
-                  <span dir="ltr" className="mt-1 block text-sm font-normal">
-                    {profile.phone}
-                  </span>
-                </a>
-              )}
-              {profile.whatsapp && (
-                <a
-                  href={`https://wa.me/${profile.whatsapp.slice(1)}`}
-                  data-analytics-event="whatsapp_clicked"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-profile-contact=""
-                  className="rounded-lg px-5 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {labels.whatsapp}
-                </a>
-              )}
-            </div>
-          </section>
-          <ProfileShare
-            compact
-            locale={locale}
+            url={profileUrl}
             name={profile.display_name}
-            url={`${siteOrigin()}/${locale}/p/${profile.slug}`}
           />
-          <ProductGallery
-            palette={paletteForColor(profile.theme_color).id}
-            items={profile.products}
-            locale={locale}
-            contact={{
-              slug: profile.slug,
-              phone: profile.phone,
-              whatsapp: profile.whatsapp,
-            }}
-          />
-          <WorkGallery
-            items={profile.works}
-            locale={locale}
-            palette={paletteForColor(profile.theme_color).id}
-          />
+        </ProfileActions>
+        <div className="profile-columns">
+          <div className="profile-column">
+            <WorkGallery
+              items={profile.works}
+              locale={locale}
+              palette={palette}
+              layout="strip"
+            />
+            <ProductGallery
+              palette={palette}
+              items={profile.products}
+              locale={locale}
+              layout="list"
+              title={labels.products}
+              contact={{
+                slug: profile.slug,
+                phone: profile.phone,
+                whatsapp: profile.whatsapp,
+              }}
+            />
+          </div>
+          <div className="profile-column">
+            {description && (
+              <section
+                className="profile-section"
+                aria-labelledby="profile-about-title"
+              >
+                <h2 id="profile-about-title" className="profile-section-title">
+                  {labels.about}
+                </h2>
+                <ClampedText locale={locale}>{profile.description}</ClampedText>
+              </section>
+            )}
+            {hours.success && hours.data && (
+              <PublicHoursCard
+                locale={locale}
+                days={hours.data}
+                today={israelClock(now).day}
+              />
+            )}
+            {areas.length > 0 && (
+              <section
+                className="profile-section"
+                aria-labelledby="profile-area-title"
+              >
+                <h2 id="profile-area-title" className="profile-section-title">
+                  {locationMessages[locale].areas}
+                </h2>
+                <p className="profile-areas">{areas.join(" · ")}</p>
+              </section>
+            )}
+          </div>
         </div>
       </div>
     </article>
