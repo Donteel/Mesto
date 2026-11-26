@@ -204,10 +204,12 @@ test("publication validates completeness, returns correct SEO and publishes save
     (await request.get(previewUrl.pathname + previewUrl.search)).headers()[
       "content-type"
     ],
-  ).toContain("image/png");
+  ).toContain("image/jpeg");
   expect(
     (await request.get("/og/home-ru.jpg")).headers()["content-type"],
   ).toContain("image/jpeg");
+  const register = await (await request.get("/ru/register")).text();
+  expect(register).toContain("/og/join-ru.jpg");
   expect(await (await request.get("/sitemap.xml")).text()).toContain(
     `/ru/p/${slug}`,
   );
@@ -317,7 +319,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     cardPath = card.pathname + card.search;
     const rendered = await request.get(cardPath);
     expect(rendered.status()).toBe(200);
-    expect(rendered.headers()["content-type"]).toContain("image/png");
+    expect(rendered.headers()["content-type"]).toContain("image/jpeg");
     await expect(publicPage.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `${origin}/he/p/${slug}`,

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { PUBLISHED_MEDIA_CACHE } from "@/features/uploads/public-cache";
 import { isLocale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
@@ -45,7 +46,7 @@ export async function GET(
       storedImage(profile.avatar_asset_id),
       profileCardFonts(),
     ]);
-    return new ImageResponse(
+    const png = new ImageResponse(
       await profileCardElement({
         locale,
         name: profile.display_name,
@@ -54,17 +55,23 @@ export async function GET(
         cover,
         avatar,
       }),
-      {
-        ...profileCardSize,
-        fonts,
-        headers: {
-          // Same short lifetime as published media (see public-cache.ts);
-          // links carry a content version, so edits get a new URL anyway.
-          "Cache-Control": PUBLISHED_MEDIA_CACHE,
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
+      { ...profileCardSize, fonts },
     );
+    // Satori renders PNG (about 1 MB with a photo cover); WhatsApp skips
+    // previews that large, so the card is served as a ~100 KB JPEG.
+    const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toBuffer();
+    return new Response(new Uint8Array(jpeg), {
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": String(jpeg.length),
+        // Same short lifetime as published media (see public-cache.ts);
+        // links carry a content version, so edits get a new URL anyway.
+        "Cache-Control": PUBLISHED_MEDIA_CACHE,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   } catch {
     return new Response(null, { status: 503, headers: errorHeaders });
   }
