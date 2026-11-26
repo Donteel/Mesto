@@ -162,7 +162,12 @@ test("site default, manual switch, reload, language and RTL preserve theme", asy
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/he/p/${slug}`);
-  await expect(page.locator("article .surface-card").first()).toHaveCSS(
+  // The whole public profile takes the specialist's palette, in dark mode too.
+  await expect(page.locator("article[data-palette]")).toHaveCSS(
+    "background-color",
+    "rgb(43, 33, 28)",
+  );
+  await expect(page.locator("article .profile-icon-action").first()).toHaveCSS(
     "background-color",
     "rgb(58, 45, 37)",
   );
@@ -323,7 +328,11 @@ test("profile editor order, reverted edits and saved palette publication", async
     "lavender",
   );
   await setSiteTheme(page, "Включить тёмную тему");
-  await expect(page.locator("article .surface-card").first()).toHaveCSS(
+  await expect(page.locator("article[data-palette]")).toHaveCSS(
+    "background-color",
+    "rgb(35, 30, 43)",
+  );
+  await expect(page.locator("article .profile-icon-action").first()).toHaveCSS(
     "background-color",
     "rgb(48, 41, 56)",
   );
