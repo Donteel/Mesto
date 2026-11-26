@@ -92,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: image,
           width: 1200,
           height: 630,
-          type: "image/png",
+          type: "image/jpeg",
           alt: profile.display_name,
         },
       ],
