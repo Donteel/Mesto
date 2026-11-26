@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { productImagePath, type ProductAttachment } from "./schema";
 import { productMessages } from "./messages";
+import { withThumbWidth } from "@/features/uploads/thumb-width";
 
 export function AttachedProduct({
   product,
@@ -35,7 +36,7 @@ export function AttachedProduct({
             </span>
           ) : (
             <Image
-              src={productImagePath(product.asset_id)}
+              src={withThumbWidth(productImagePath(product.asset_id), 192)}
               alt=""
               fill
               sizes="64px"
@@ -90,7 +91,7 @@ export function AttachedProduct({
                 </p>
               ) : (
                 <Image
-                  src={productImagePath(product.asset_id)}
+                  src={withThumbWidth(productImagePath(product.asset_id), 960)}
                   alt={product.name}
                   fill
                   sizes="(max-width: 639px) 90vw, 500px"

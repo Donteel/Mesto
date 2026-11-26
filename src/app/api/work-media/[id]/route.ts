@@ -7,6 +7,10 @@ import {
   notModified,
   publishedHeaders,
 } from "@/features/uploads/public-cache";
+import {
+  parseThumbWidth,
+  publishedImage,
+} from "@/features/uploads/media-memory";
 
 export const dynamic = "force-dynamic";
 const headers = {
@@ -22,6 +26,7 @@ export async function GET(
     return new Response(null, { status: 404, headers });
   try {
     let client = publicClient();
+    const key = `profile-works/${id}`;
     const snapshot = await client
       .from("published_works")
       .select("kind")
@@ -55,7 +60,14 @@ export async function GET(
     const poster = new URL(request.url).searchParams.get("poster") === "1";
     if (poster && kind !== "video")
       return new Response(null, { status: 404, headers });
-    const etag = mediaEtag(id, poster ? "poster" : "");
+    const still = kind !== "video" || poster;
+    const width = published && still ? parseThumbWidth(request.url) : null;
+    const etag = mediaEtag(
+      id,
+      [poster ? "poster" : "", width ? `w${width}` : ""]
+        .filter(Boolean)
+        .join("-"),
+    );
     // Drafts seen only by their owner stay private and uncached.
     const responseHeaders = published
       ? publishedHeaders(headers, etag)
@@ -65,6 +77,29 @@ export async function GET(
     const path = poster
       ? id + "-poster.webp"
       : id + (kind === "video" ? ".mp4" : ".webp");
+    // Published photos and posters are small and come from memory when they
+    // can; videos keep streaming from Storage with Range support.
+    if (published && still) {
+      const bytes = await publishedImage(
+        `${key}${poster ? "-poster" : ""}`,
+        width,
+        async () => {
+          const file = await client.storage
+            .from("profile-works")
+            .download(path);
+          if (file.error || !file.data) return null;
+          return Buffer.from(await file.data.arrayBuffer());
+        },
+      );
+      if (!bytes) return new Response(null, { status: 404, headers });
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          ...responseHeaders,
+          "Content-Type": "image/webp",
+          "Content-Length": String(bytes.length),
+        },
+      });
+    }
     // Stream from Storage without buffering videos. The stable app URL rechecks
     // publication/ownership on every Range request; signed URLs stay server-side.
     const signed = await client.storage

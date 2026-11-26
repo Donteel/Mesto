@@ -20,6 +20,7 @@ import {
   PAGE_SIZE,
   type SearchParams,
 } from "./schema";
+import { withThumbWidth } from "@/features/uploads/thumb-width";
 
 export async function Catalog({
   locale,
@@ -265,7 +266,10 @@ export async function Catalog({
                         >
                           {profile.avatar_asset_id ? (
                             <Image
-                              src={publicImagePath(profile.avatar_asset_id)}
+                              src={withThumbWidth(
+                                publicImagePath(profile.avatar_asset_id),
+                                192,
+                              )}
                               alt=""
                               fill
                               unoptimized
