@@ -11,7 +11,7 @@ test("root redirects to Russian", async ({ page }) => {
   await expect(page).toHaveURL(/\/ru$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Ваша страница услуг — бесплатно.",
+    "Найдите мастера рядом",
   );
 });
 

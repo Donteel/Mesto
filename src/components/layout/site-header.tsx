@@ -15,6 +15,7 @@ const labels = {
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
     news: "Новости",
+    masters: "Для мастеров",
   },
   he: {
     menu: "תפריט",
@@ -22,6 +23,7 @@ const labels = {
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
     news: "חדשות",
+    masters: "לבעלי מקצוע",
   },
 };
 
@@ -152,6 +154,21 @@ export function SiteHeader({
                         strokeWidth="1.75"
                       >
                         <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+                      </svg>
+                    </Link>
+                    <Link
+                      href={`/${locale}/masters`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.masters}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />
                       </svg>
                     </Link>
                     {accountMenu}

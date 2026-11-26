@@ -9,9 +9,8 @@ import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { IsraelArt } from "@/components/layout/israel-art";
+import { landingMessages } from "@/features/landing/messages";
+import { ClientIntro, MasterInvite } from "@/features/landing/view";
 import { authenticated } from "@/features/auth/authenticated";
 
 type Props = {
@@ -38,10 +37,8 @@ export async function generateMetadata({
       siteOrigin(),
       locale,
       "",
-      locale === "ru"
-        ? "Mesto — специалисты и услуги в Израиле"
-        : "Mesto — אנשי מקצוע ושירותים בישראל",
-      dictionaries[locale].description,
+      landingMessages[locale].client.metaTitle,
+      landingMessages[locale].client.metaDescription,
     ),
     robots: { index: !filtered, follow: true },
   };
@@ -61,40 +58,10 @@ export default async function Home({ params, searchParams }: Props) {
           siteOrigin(),
           locale,
           t.catalog,
-          t.description,
+          landingMessages[locale].client.metaDescription,
         )}
       />
-      {!signedIn && (
-        <section className="hero-panel home-intro">
-          <div className="intro-copy">
-            <h1 className="intro-title">{t.title}</h1>
-            <p className="intro-description">{t.description}</p>
-            <ol className="intro-steps" aria-label={t.profileStepsLabel}>
-              {t.profileSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <div className="intro-actions">
-              <Button asChild size="lg">
-                <Link href={`/${locale}/register?intent=specialist`}>
-                  {t.createProfile}
-                </Link>
-              </Button>
-            </div>
-            <div className="intro-meta">
-              <span>{t.eyebrow}</span>
-              <Link href={`/${locale}/login`}>
-                {locale === "ru"
-                  ? "Уже есть аккаунт? Войти"
-                  : "כבר יש חשבון? התחברו"}
-              </Link>
-            </div>
-          </div>
-          <div aria-hidden="true" className="hero-art intro-art">
-            <IsraelArt />
-          </div>
-        </section>
-      )}
+      {!signedIn && <ClientIntro locale={locale} />}
       <section
         id="catalog"
         aria-labelledby="catalog-title"
@@ -119,6 +86,7 @@ export default async function Home({ params, searchParams }: Props) {
           <Catalog locale={locale} searchParams={query} />
         </Suspense>
       </section>
+      {!signedIn && <MasterInvite locale={locale} />}
     </>
   );
 }

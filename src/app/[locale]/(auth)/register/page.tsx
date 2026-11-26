@@ -15,9 +15,8 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const origin = siteOrigin();
-  const base = publicMetadata(
-    origin,
+  return publicMetadata(
+    siteOrigin(),
     locale,
     "/register",
     locale === "ru"
@@ -26,24 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale === "ru"
       ? "Работы, цены и контакты на одной странице. Делитесь ссылкой с клиентами в Израиле."
       : "עבודות, מחירים ופרטי קשר בעמוד אחד. שתפו את הקישור עם לקוחות בישראל.",
+    `join-${locale}.jpg`,
   );
-  const image = `${origin}/og/join-${locale}.jpg`;
-  return {
-    ...base,
-    openGraph: {
-      ...base.openGraph,
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          type: "image/jpeg",
-          alt: "Mesto",
-        },
-      ],
-    },
-    twitter: { ...base.twitter, images: [image] },
-  };
 }
 
 export default function Page(props: Props) {
