@@ -32,7 +32,7 @@ test("Hebrew switches language and uses RTL without horizontal overflow", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "עמוד לשירותים שלכם — בחינם.",
+    "מצאו בעל מקצוע קרוב",
   );
   expect(
     await page.evaluate(
