@@ -1,7 +1,7 @@
 -- Reference data only. Safe to reuse in a new development environment.
 -- Detailed service categories are installed by 20261028000300_service_categories.sql.
 insert into public.cities(code, name_ru, name_he) values
-  ('tel-aviv', 'Тель-Авив — Яффо', 'תל אביב–יפו'),
+  ('tel-aviv', 'Тель-Авив — Яффо', 'תל אביב-יפו'),
   ('jerusalem', 'Иерусалим', 'ירושלים'),
   ('haifa', 'Хайфа', 'חיפה'),
   ('ashdod', 'Ашдод', 'אשדוד'),

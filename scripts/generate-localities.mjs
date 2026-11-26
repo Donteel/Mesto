@@ -98,27 +98,146 @@ const russian = {
   9700: "Ход-ха-Шарон",
   9800: "Биньямина — Гиват-Ада",
 };
+// Additional reviewed names for towns the transliteration below renders poorly.
+Object.assign(russian, {
+  24: "Лахиш",
+  26: "Рош-Пина",
+  28: "Мазкерет-Батья",
+  43: "Метула",
+  122: "Рамат-Ишай",
+  154: "Тель-Монд",
+  182: "Эвен-Йехуда",
+  229: "Ганей-Тиква",
+  267: "Кфар-Шмарьяху",
+  466: "Бейт-Даган",
+  469: "Кирьят-Экрон",
+  472: "Абу-Гош",
+  481: "Мгар",
+  494: "Далият-эль-Кармель",
+  509: "Кафр-Канна",
+  531: "Арраба",
+  534: "Исфия",
+  537: "Фурейдис",
+  541: "Джиср-эз-Зарка",
+  565: "Азор",
+  587: "Савьон",
+  627: "Джальджулия",
+  634: "Кафр-Касем",
+  637: "Арара",
+  638: "Калансуа",
+  654: "Кафр-Кара",
+  681: "Гиват-Шмуэль",
+  812: "Шломи",
+  874: "Мигдаль-ха-Эмек",
+  1015: "Мевасерет-Цион",
+  1034: "Кирьят-Малахи",
+  1054: "Тель-Шева",
+  1059: "Кусейфе",
+  1060: "Лакия",
+  1063: "Маалот-Таршиха",
+  1066: "Бней-Аиш",
+  1247: "Хариш",
+  1263: "Кфар-Врадим",
+  1271: "Лехавим",
+  1286: "Сегев-Шалом",
+  1303: "Хура",
+  2034: "Хацор-ха-Глилит",
+  2500: "Нешер",
+  2640: "Рош-ха-Айин",
+  2720: "Тира",
+  2730: "Тайбе",
+  3557: "Кедумим",
+  3560: "Элькана",
+  3574: "Бейт-Эль",
+  3611: "Кирьят-Арба",
+  3617: "Офра",
+  3640: "Карней-Шомрон",
+  3650: "Эфрат",
+  3660: "Иммануэль",
+  3730: "Гиват-Зеэв",
+  3750: "Альфей-Менаше",
+  3760: "Оранит",
+  3769: "Хар-Адар",
+  4100: "Кацрин",
+  4201: "Мадждаль-Шамс",
+  1056: "Эйн-Карем (сельскохозяйственная школа)",
+  1084: "Бен-Шемен (молодёжная деревня)",
+  1167: "Кейсария",
+  1195: "Ницана (образовательная община)",
+  1320: "Эйн-Хауд",
+  2039: "Кирьят-Йеарим (институт)",
+  3815: "Тель-Цион",
+  4029: "Рамат-ха-Наси-Трамп",
+});
+// CBS publishes a few Hebrew names with footnote marks or stray spaces.
+function hebrew(name) {
+  return name
+    .replace(/\*+$/, "")
+    .replace(/ -(?=\S)/g, "-")
+    .trim();
+}
+// Common name parts with an established Russian spelling.
+const words = {
+  bet: "Бейт",
+  beit: "Бейт",
+  tel: "Тель",
+  el: "Эль",
+  al: "аль",
+  en: "Эйн",
+  kefar: "Кфар",
+  kafar: "Кафр",
+  qiryat: "Кирьят",
+  sede: "Сде",
+  sedot: "Сдот",
+  bene: "Бней",
+  ganne: "Ганей",
+  shave: "Шавей",
+  newe: "Неве",
+  neve: "Неве",
+  nahal: "Нахаль",
+  shemu: "Шму",
+  qibbuz: "кибуц",
+  qevuza: "квуца",
+  moshav: "мошав",
+  moshava: "мошава",
+  "me'uhad": "меухад",
+  ihud: "ихуд",
+  institute: "институт",
+};
+const parenthetical = new Set([
+  "кибуц",
+  "квуца",
+  "мошав",
+  "мошава",
+  "меухад",
+  "ихуд",
+  "институт",
+]);
+const vowels = "aeiouy";
 // Approximate Cyrillic transliteration for smaller localities; the authoritative
 // Hebrew and English names remain searchable. Human corrections belong above.
-function transliterate(text) {
+// CBS writes both ז and צ as "z", so the Hebrew name decides between з and ц.
+function transliterate(text, he) {
+  const sibilants = [...he].filter((c) => "זצץ".includes(c));
+  let z = 0;
+  const zLetter = () => {
+    const c =
+      sibilants[z++] ?? (/[צץ]/.test(he) && !he.includes("ז") ? "צ" : "ז");
+    return c === "ז" ? "з" : "ц";
+  };
   const pairs = {
     sh: "ш",
     kh: "х",
     ch: "х",
     zh: "ж",
     ts: "ц",
-    tz: "ц",
     th: "т",
     ph: "ф",
-    ya: "я",
-    yo: "ё",
-    yu: "ю",
-    ye: "е",
+    gh: "г",
     a: "а",
     b: "б",
     c: "к",
     d: "д",
-    e: "е",
     f: "ф",
     g: "г",
     h: "х",
@@ -138,31 +257,108 @@ function transliterate(text) {
     v: "в",
     w: "в",
     x: "кс",
-    y: "й",
-    z: "з",
   };
-  return text
-    .toLowerCase()
-    .replace(/[’']/g, "")
-    .replace(/sh|kh|ch|zh|ts|tz|th|ph|ya|yo|yu|ye|[a-z]/g, (x) => pairs[x])
-    .replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase());
+  const soft = { a: "я", u: "ю", e: "е", o: "о" };
+  function word(w) {
+    const known = words[w.toLowerCase()];
+    if (known) return known;
+    const lower = w
+      .toLowerCase()
+      .replace(/[’]/g, "'")
+      .replace(/iyyo/g, "io")
+      .replace(/yy(?=[aeiou])/g, "y");
+    let out = "";
+    let i = 0;
+    let prev = "";
+    while (i < lower.length) {
+      const rest = lower.slice(i);
+      const afterVowel = prev === "" || prev === "'" || vowels.includes(prev);
+      let m;
+      if (rest[0] === "'") {
+        prev = "'";
+        i++;
+        continue;
+      }
+      if ((m = /^tz|^zz|^z/.exec(rest))) {
+        out += zLetter();
+      } else if ((m = /^y([aueo])/.exec(rest))) {
+        out += afterVowel
+          ? m[1] === "e"
+            ? "йе"
+            : m[1] === "o"
+              ? "йо"
+              : soft[m[1]]
+          : m[1] === "o"
+            ? "ио"
+            : "ь" + soft[m[1]];
+      } else if ((m = /^y/.exec(rest))) {
+        out += afterVowel ? "й" : "и";
+      } else if ((m = /^e/.exec(rest))) {
+        out += afterVowel && prev !== "i" ? "э" : "е";
+      } else if (
+        (m = /^i/.exec(rest)) &&
+        prev !== "" &&
+        prev !== "'" &&
+        "aeou".includes(prev) &&
+        !/^i[aeiou]/.test(rest)
+      ) {
+        out += "й";
+      } else if ((m = /^(sh|kh|ch|zh|ts|th|ph|gh)/.exec(rest))) {
+        out += pairs[m[1]];
+      } else {
+        m = [rest[0]];
+        out += pairs[rest[0]] ?? rest[0];
+      }
+      prev = m[0].at(-1);
+      i += m[0].length;
+    }
+    return out;
+  }
+  const result = text
+    .replace(/\s*\(\s*/g, " (")
+    .replace(/-\s+/g, "-")
+    .replace(/\bHa(?=[A-Z])/g, "ha-")
+    .replace(/\bLe(?=[A-Z])/g, "le-")
+    .replace(/ Bet$/, " BETLETTER")
+    .replace(/[A-Za-z'’.]+/g, (w) => {
+      if (w === "ha") return "ха";
+      if (w === "le") return "ле";
+      if (w === "BETLETTER") return "Бет";
+      const dot = w.endsWith(".") ? "." : "";
+      return word(w.replace(/\.$/, "")) + dot;
+    })
+    .replace(
+      /(^|[\s\-(/])(\p{Ll})/gu,
+      (all, before, letter) => before + letter.toUpperCase(),
+    )
+    .replace(
+      /([\s-])(Ха|Ле|Аль|Эль|Ас|Аз|Ан|Аш|Ад|Ар|Ат|А)(?=[\s-]\p{Lu})/gu,
+      (all, before, part) => before + part.toLowerCase(),
+    )
+    .replace(/^(ха|ле|аль)-/, (part) => part[0].toUpperCase() + part.slice(1))
+    .replace(/\((\p{Lu}\p{Ll}+)\)/gu, (all, part) =>
+      parenthetical.has(part.toLowerCase()) ? `(${part.toLowerCase()})` : all,
+    );
+  // Hyphenate compound names outside parentheses, as in the reviewed list.
+  const [main, ...tail] = result.split(" (");
+  const joined = [
+    main.replace(/ +/g, "-").replace(/-\/-/g, " / "),
+    ...tail,
+  ].join(" (");
+  if (/\(שבט\)/.test(he) && !joined.includes("(")) return joined + " (племя)";
+  if (/\(יישוב\)/.test(he) && !joined.includes("("))
+    return joined + " (посёлок)";
+  return joined;
 }
-const regions = {
-  1: "jerusalem",
-  2: "north",
-  3: "haifa",
-  4: "center",
-  5: "tel-aviv",
-  6: "south",
-  7: "judea-samaria",
-};
 const q = (value) => "'" + String(value).replaceAll("'", "''") + "'";
 const values = source.localities.map(
   (r) =>
-    `(${[legacy[r.id] ?? `il-${r.id}`, russian[r.id] ?? transliterate(r.en), r.he, r.en, regions[r.district], r.id].map(q).join(",")})`,
+    `(${[legacy[r.id] ?? `il-${r.id}`, russian[r.id] ?? transliterate(r.en, r.he), hebrew(r.he)].map(q).join(",")})`,
 );
+// 20261028000600_localities.sql created the rows and is kept as applied.
+// Names are refreshed by this later migration so existing databases update too.
 await writeFile(
-  new URL("supabase/migrations/20261028000600_localities.sql", root),
-  `-- Generated by scripts/generate-localities.mjs from the committed CBS 2023 snapshot.\n-- ${source.source}\ncreate table public.service_regions (code text primary key, name_ru text not null, name_he text not null);\ninsert into public.service_regions values\n('north','Север','צפון'),('haifa','Хайфа и окрестности','חיפה והסביבה'),('center','Центр','מרכז'),('tel-aviv','Тель-Авив и Гуш-Дан','תל אביב וגוש דן'),('jerusalem','Иерусалим и окрестности','ירושלים והסביבה'),('south','Юг','דרום'),('judea-samaria','Иудея и Самария','יהודה ושומרון');\nalter table public.service_regions enable row level security;\nrevoke all on public.service_regions from public,anon,authenticated;\ngrant select on public.service_regions to anon,authenticated;\ngrant all on public.service_regions to service_role;\ncreate policy regions_read on public.service_regions for select to anon,authenticated using (true);\nalter table public.cities add column name_en text not null default '', add column region_code text references public.service_regions(code), add column locality_id integer unique;\ninsert into public.cities(code,name_ru,name_he,name_en,region_code,locality_id) values\n${values.join(",\n")}\non conflict(code) do update set name_ru=excluded.name_ru,name_he=excluded.name_he,name_en=excluded.name_en,region_code=excluded.region_code,locality_id=excluded.locality_id;\ncreate index cities_region_idx on public.cities(region_code);\n`,
+  new URL("supabase/migrations/20261126000100_locality_names.sql", root),
+  `-- Generated by scripts/generate-localities.mjs from the committed CBS 2023 snapshot.\n-- Reviewed Russian names, Cyrillic transliteration and cleaned Hebrew names.\n-- City codes never change, so profiles and shared search URLs keep working.\nupdate public.cities c set name_ru=v.name_ru,name_he=v.name_he from (values\n${values.join(",\n")}\n) v(code,name_ru,name_he) where c.code=v.code and (c.name_ru<>v.name_ru or c.name_he<>v.name_he);\n`,
 );
-console.log(`Generated ${values.length} localities across 7 regions`);
+console.log(`Generated names for ${values.length} localities`);
