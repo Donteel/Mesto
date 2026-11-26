@@ -41,7 +41,7 @@ describe("public SEO", () => {
       description: "תיאור",
       images: [
         {
-          url: "https://mesto-dev.com/og-default.png",
+          url: "https://mesto-dev.com/og/home-he.jpg",
           width: 1200,
           height: 630,
           alt: "Mesto",

@@ -33,9 +33,10 @@ export function publicMetadata(
       alternateLocale: [locale === "he" ? "ru_RU" : "he_IL"],
       images: [
         {
-          url: `${origin}/og-default.png`,
+          url: `${origin}/og/home-${locale}.jpg`,
           width: 1200,
           height: 630,
+          type: "image/jpeg",
           alt: "Mesto",
         },
       ],
@@ -44,7 +45,7 @@ export function publicMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: [`${origin}/og-default.png`],
+      images: [`${origin}/og/home-${locale}.jpg`],
     },
   };
 }

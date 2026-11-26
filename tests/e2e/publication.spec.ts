@@ -197,10 +197,17 @@ test("publication validates completeness, returns correct SEO and publishes save
   expect(html).not.toContain(userId);
   expect(html).toContain(`${origin}/ru/p/${slug}`);
   expect(html).toContain(`${origin}/he/p/${slug}`);
-  expect(html).toContain("/og-default.png");
+  const preview = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  expect(preview).toContain(`/api/og/profile/${slug}?locale=ru&amp;v=`);
+  const previewUrl = new URL(preview!.replaceAll("&amp;", "&"));
   expect(
-    (await request.get("/og-default.png")).headers()["content-type"],
+    (await request.get(previewUrl.pathname + previewUrl.search)).headers()[
+      "content-type"
+    ],
   ).toContain("image/png");
+  expect(
+    (await request.get("/og/home-ru.jpg")).headers()["content-type"],
+  ).toContain("image/jpeg");
   expect(await (await request.get("/sitemap.xml")).text()).toContain(
     `/ru/p/${slug}`,
   );

@@ -1,0 +1,65 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import type { Locale } from "@/i18n/config";
+import { serviceAreaNames } from "@/features/locations/summary";
+import type { readPublishedProfile } from "@/features/profiles/public-data";
+
+type Profile = NonNullable<Awaited<ReturnType<typeof readPublishedProfile>>>;
+
+// What a shared profile link shows: the text of the generated card and a
+// version that changes with it, so messengers fetch a fresh image.
+export async function profilePreview(profile: Profile, locale: Locale) {
+  const category =
+    (locale === "he"
+      ? profile.categories?.name_he
+      : profile.categories?.name_ru) ?? null;
+  const areas = await serviceAreaNames({
+    locale,
+    country: profile.service_country,
+    cities: profile.service_city_codes,
+    regions: profile.service_region_codes,
+  });
+  const area =
+    areas.length > 2
+      ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
+      : areas.join(", ") || null;
+  const version = createHash("sha256")
+    .update(
+      JSON.stringify([
+        profile.display_name,
+        category,
+        area,
+        profile.cover_asset_id,
+        profile.avatar_asset_id,
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 12);
+  // The title names the area only when it is a single place; longer lists stay
+  // on the card.
+  const titleArea = areas.length === 1 ? areas[0] : null;
+  return { category, area, titleArea, version };
+}
+
+export function profilePreviewImagePath(
+  slug: string,
+  locale: Locale,
+  version: string,
+) {
+  return `/api/og/profile/${slug}?locale=${locale}&v=${version}`;
+}
+
+// "Анна — маникюр, Хайфа | Mesto"; falls back to "Анна | Mesto".
+export function profilePreviewTitle(
+  name: string,
+  category: string | null,
+  area: string | null,
+  locale: Locale,
+) {
+  const what =
+    category && locale === "ru"
+      ? category.charAt(0).toLocaleLowerCase("ru") + category.slice(1)
+      : category;
+  const details = [what, area].filter(Boolean).join(", ");
+  return details ? `${name} — ${details} | Mesto` : `${name} | Mesto`;
+}
