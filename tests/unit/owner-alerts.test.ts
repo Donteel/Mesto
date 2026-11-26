@@ -104,3 +104,28 @@ it("accepts only a slug for profile views", () => {
     }).success,
   ).toBe(false);
 });
+
+it("answers /links only for the owner chat, with tappable code links", async () => {
+  const { replyToUpdate, webhookSecret } =
+    await import("@/features/owner-alerts/telegram");
+  const config = { token: "123:abcdefghijklmnopqrstuvwxyz", chatId: "42" };
+  const update = (id: number, text: string) => ({
+    message: { chat: { id }, text },
+  });
+  const reply = replyToUpdate(update(42, "/links"), config, origin);
+  expect(reply?.chat_id).toBe("42");
+  expect(reply?.text).toContain(
+    "<code>https://mesto.test/ru/register?intent=specialist</code>",
+  );
+  expect(
+    replyToUpdate(update(42, "/links@mesto_il_bot"), config, origin),
+  ).not.toBeNull();
+  expect(replyToUpdate(update(7, "/links"), config, origin)).toBeNull();
+  expect(replyToUpdate(update(42, "hello"), config, origin)).toBeNull();
+  expect(replyToUpdate(update(42, "/start"), config, origin)?.text).toContain(
+    "/links",
+  );
+  const secret = await webhookSecret(config.token);
+  expect(secret).toMatch(/^[0-9a-f]{48}$/);
+  expect(secret).not.toContain("abcdefghij");
+});

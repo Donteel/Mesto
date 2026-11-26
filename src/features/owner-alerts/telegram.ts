@@ -129,3 +129,86 @@ export async function sendTelegram(config: TelegramConfig, text: string) {
   // Never log the URL: it contains the bot token.
   if (!response.ok) throw new Error(`Telegram rejected the message`);
 }
+
+// Header Telegram echoes on every webhook call. Derived from the bot token so
+// no extra secret has to be configured; setWebhook uses the same value.
+export async function webhookSecret(token: string) {
+  const bytes = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`mesto-telegram-webhook:${token}`),
+  );
+  return Array.from(new Uint8Array(bytes), (b) =>
+    b.toString(16).padStart(2, "0"),
+  )
+    .join("")
+    .slice(0, 48);
+}
+
+const code = (value: string) => `<code>${escape(value)}</code>`;
+
+// Each link is in <code> so a tap copies it in Telegram.
+export function renderLinks(origin: string) {
+  const u = (path: string) => code(`${origin}${path}`);
+  return [
+    "🔗 <b>Ссылки сайта</b> (нажмите на ссылку, чтобы скопировать)",
+    "",
+    "<b>Главная</b>",
+    `RU: ${u("/ru")}`,
+    `HE: ${u("/he")}`,
+    "",
+    "<b>Регистрация мастера</b>",
+    `RU: ${u("/ru/register?intent=specialist")}`,
+    `HE: ${u("/he/register?intent=specialist")}`,
+    "",
+    "<b>Вход</b>",
+    `RU: ${u("/ru/login")}`,
+    `HE: ${u("/he/login")}`,
+    "",
+    "<b>Новости</b>",
+    `RU: ${u("/ru/news")}`,
+    `HE: ${u("/he/news")}`,
+    "",
+    "<b>Для вас</b>",
+    `Кабинет: ${u("/ru/dashboard")}`,
+    `Сообщения: ${u("/ru/messages")}`,
+    `Ваш профиль: ${u("/ru/p/donteel")}`,
+    `Админка: ${u("/ru/admin")}`,
+    `Статистика: ${u("/ru/admin/analytics")}`,
+  ].join("\n");
+}
+
+export const helpText = [
+  "👋 Я бот сайта Mesto.",
+  "",
+  "Сразу присылаю: новые регистрации, первые публикации профилей и новые чаты.",
+  "Каждый день в 9:00 присылаю сводку за вчера.",
+  "",
+  "/links — ссылки сайта, копируются нажатием",
+].join("\n");
+
+export function replyToUpdate(
+  update: unknown,
+  config: TelegramConfig,
+  origin: string,
+) {
+  const message = field(update, "message");
+  const chat = field(message, "chat");
+  const text = field(message, "text");
+  if (String(field(chat, "id")) !== config.chatId || typeof text !== "string")
+    return null;
+  const command = text.trim().split(/[\s@]/)[0].toLowerCase();
+  const body =
+    command === "/links" || command === "/ссылки"
+      ? renderLinks(origin)
+      : command === "/start" || command === "/help"
+        ? helpText
+        : null;
+  if (!body) return null;
+  return {
+    method: "sendMessage",
+    chat_id: config.chatId,
+    text: body,
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+  };
+}
