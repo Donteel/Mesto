@@ -334,12 +334,14 @@
 }
 .stripHeading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   margin-block-end: 8px;
 }
 .stripHeading h2 {
+  white-space: nowrap;
   font-size: 21px;
   line-height: 1.3;
   font-weight: 650;

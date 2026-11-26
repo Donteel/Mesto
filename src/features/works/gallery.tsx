@@ -169,14 +169,17 @@ export function WorkGallery({
           <>
             <div className={styles.stripHeading}>
               <h2>{t.title}</h2>
-              <Dialog.Trigger
-                className={styles.open}
-                aria-label={t.open}
-                onClick={() => setIndex(0)}
-              >
-                {t.all} {items.length}
-                <Icon kind={rtl ? "previous" : "next"} />
-              </Dialog.Trigger>
+              <div className={styles.actions}>
+                {action}
+                <Dialog.Trigger
+                  className={styles.open}
+                  aria-label={t.open}
+                  onClick={() => setIndex(0)}
+                >
+                  {t.all} {items.length}
+                  <Icon kind={rtl ? "previous" : "next"} />
+                </Dialog.Trigger>
+              </div>
             </div>
             <div className={styles.strip}>
               {items.slice(0, STRIP_LIMIT).map((item, i) => (
