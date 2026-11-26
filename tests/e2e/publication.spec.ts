@@ -287,6 +287,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   });
   expect(revalidated.status()).toBe(304);
   expect(image.headers()["content-type"]).toBe("image/webp");
+  let cardPath = "";
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
@@ -304,9 +305,19 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     await expect(
       publicPage.locator('a[data-profile-contact][href^="https://wa.me/"]'),
     ).toHaveAttribute("href", "https://wa.me/972501234567");
-    await expect(
-      publicPage.locator('meta[property="og:image"]'),
-    ).toHaveAttribute("content", `${origin}${imagePath}`);
+    // Link previews use the generated profile card, not the raw cover.
+    const ogImage = await publicPage
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    expect(ogImage).toMatch(/\?locale=he&v=[0-9a-f]{12}$/);
+    const card = new URL(ogImage!);
+    expect(card.origin + card.pathname).toBe(
+      `${origin}/api/og/profile/${slug}`,
+    );
+    cardPath = card.pathname + card.search;
+    const rendered = await request.get(cardPath);
+    expect(rendered.status()).toBe(200);
+    expect(rendered.headers()["content-type"]).toContain("image/png");
     await expect(publicPage.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `${origin}/he/p/${slug}`,
@@ -340,6 +351,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     ).status(),
   ).toBe(404);
   expect((await request.get(imagePath)).status()).toBe(404);
+  expect((await request.get(cardPath)).status()).toBe(404);
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
     `/p/${slug}`,
   );
