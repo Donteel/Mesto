@@ -36,9 +36,6 @@ export const landingMessages = {
       create: "Создать страницу бесплатно",
       open: "Перейти в кабинет",
       login: "Уже есть аккаунт? Войти",
-      previewCaption:
-        "Так ссылка на эту страницу выглядит в WhatsApp и Facebook",
-      previewAlt: "Превью ссылки: пример страницы мастера",
       benefitsTitle: "Что вы получаете",
       benefits: [
         [
@@ -95,8 +92,6 @@ export const landingMessages = {
       create: "יצירת עמוד בחינם",
       open: "לאזור האישי",
       login: "כבר יש חשבון? התחברו",
-      previewCaption: "כך נראה הקישור לעמוד הזה בוואטסאפ ובפייסבוק",
-      previewAlt: "תצוגה מקדימה של קישור: דוגמה לעמוד בעל מקצוע",
       benefitsTitle: "מה מקבלים",
       benefits: [
         [
