@@ -20,3 +20,10 @@ export function track(event: BrowserEvent) {
     cache: "no-store",
   }).catch(() => {});
 }
+
+// Sends an event to the Google tag when it is loaded (see ./google-tag.tsx).
+export function googleEvent(name: string, params: Record<string, string>) {
+  const gtag = (window as Window & { gtag?: (...args: unknown[]) => void })
+    .gtag;
+  gtag?.("event", name, params);
+}
