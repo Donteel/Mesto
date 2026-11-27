@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { track } from "@/features/analytics/client";
+import { googleEvent, track } from "@/features/analytics/client";
 import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import Link from "next/link";
@@ -37,6 +37,12 @@ export function AuthForm({
       try {
         const result = await submitAuth(mode, locale, previous, data);
         if (result.status === "emailSent") {
+          if (mode === "register")
+            googleEvent("sign_up", {
+              method: "email",
+              user_type: specialist ? "specialist" : "client",
+              locale,
+            });
           setPassword("");
           setConfirmation("");
         }

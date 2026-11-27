@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
+import { GoogleTag } from "@/features/analytics/google-tag";
 import "../globals.css";
 import "../interface.css";
 
@@ -66,6 +67,7 @@ export default async function LocaleLayout({
         <ThemeScript />
       </head>
       <body className="mesto-interface">
+        <GoogleTag />
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
           <SiteHeader
             locale={locale}
