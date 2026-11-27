@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
-import { shareProfile, whatsappShareUrl } from "./sharing";
+import { shareProfile, sharingBrowser, whatsappShareUrl } from "./sharing";
 
 export function ProfileShare({
   locale,
@@ -19,6 +19,7 @@ export function ProfileShare({
 }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copiedBy, setCopiedBy] = useState<"share" | "copy" | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const t =
     locale === "ru"
@@ -60,17 +61,24 @@ export function ProfileShare({
     }
   }, [status, t.manual]);
 
+  useEffect(() => {
+    if (!copiedBy) return;
+    const timer = window.setTimeout(() => {
+      setCopiedBy(null);
+      setStatus((current) => (current === t.copied ? "" : current));
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [copiedBy, t.copied]);
+
   async function send(copyOnly: boolean) {
     if (!url || busy) return;
     setBusy(true);
     setStatus("");
+    setCopiedBy(null);
     try {
-      const result = await shareProfile(
-        url,
-        name,
-        copyOnly ? { clipboard: navigator.clipboard } : navigator,
-      );
+      const result = await shareProfile(url, name, sharingBrowser(copyOnly));
       setStatus(result === "cancelled" ? "" : t[result]);
+      if (result === "copied") setCopiedBy(copyOnly ? "copy" : "share");
     } finally {
       setBusy(false);
     }
@@ -124,7 +132,13 @@ export function ProfileShare({
               onClick={() => void send(false)}
               className={compact ? "col-span-2" : undefined}
             >
-              {compact ? t.title : t.share}
+              {copiedBy === "share" ? (
+                <Copied label={t.copied} />
+              ) : compact ? (
+                t.title
+              ) : (
+                t.share
+              )}
             </Button>
             <Button
               type="button"
@@ -132,7 +146,13 @@ export function ProfileShare({
               disabled={busy}
               onClick={() => void send(true)}
             >
-              {compact ? t.copyShort : t.copy}
+              {copiedBy === "copy" ? (
+                <Copied label={t.copied} />
+              ) : compact ? (
+                t.copyShort
+              ) : (
+                t.copy
+              )}
             </Button>
             <Button asChild variant="outline">
               <a
@@ -148,7 +168,11 @@ export function ProfileShare({
           <p
             role="status"
             aria-live="polite"
-            className="mt-2 text-sm text-foreground/70"
+            className={
+              status === t.copied
+                ? "sr-only"
+                : "mt-2 text-sm text-foreground/70"
+            }
           >
             {status}
           </p>
@@ -162,5 +186,25 @@ export function ProfileShare({
         </Link>
       )}
     </section>
+  );
+}
+
+function Copied({ label }: { label: string }) {
+  return (
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-4"
+      >
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+      {label}
+    </>
   );
 }

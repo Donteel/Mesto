@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Locale } from "@/i18n/config";
-import { shareProfile } from "./sharing";
+import { shareProfile, sharingBrowser } from "./sharing";
 
 /**
  * The contact row of a public profile. On phones, once the row scrolls above
@@ -70,6 +70,7 @@ export function ShareProfileButton({
   name: string;
 }) {
   const [status, setStatus] = useState("");
+  const [copied, setCopied] = useState(false);
   const t =
     locale === "ru"
       ? {
@@ -86,7 +87,10 @@ export function ShareProfileButton({
         };
   useEffect(() => {
     if (!status) return;
-    const timer = window.setTimeout(() => setStatus(""), 2600);
+    const timer = window.setTimeout(() => {
+      setStatus("");
+      setCopied(false);
+    }, 2600);
     return () => window.clearTimeout(timer);
   }, [status]);
   return (
@@ -94,16 +98,22 @@ export function ShareProfileButton({
       <button
         type="button"
         className="profile-icon-action"
-        aria-label={t.label}
-        title={t.label}
+        aria-label={copied ? t.copied : t.label}
+        title={copied ? t.copied : t.label}
+        data-copied={copied ? "" : undefined}
         onClick={async () => {
-          const result = await shareProfile(url, name, navigator);
+          const result = await shareProfile(url, name, sharingBrowser());
+          setCopied(result === "copied");
           if (result === "copied") setStatus(t.copied);
           else if (result === "manual") setStatus(t.manual + url);
         }}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+          {copied ? (
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          ) : (
+            <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+          )}
         </svg>
       </button>
       <p role="status" aria-live="polite" className="profile-toast">

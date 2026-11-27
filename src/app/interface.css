@@ -762,6 +762,11 @@ body:has(.profile-page) {
     background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   }
 }
+.mesto-interface .profile-actions .profile-icon-action[data-copied] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+}
 .profile-actions a:focus-visible,
 .profile-actions button:focus-visible {
   outline: 2px solid var(--ring);
