@@ -34,8 +34,11 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
   const slug = `entry-${randomUUID().slice(0, 8)}`;
   try {
     await page.goto("/ru");
+    await page.getByRole("link", { name: "Подробнее", exact: true }).click();
+    await expect(page).toHaveURL(/\/ru\/masters$/);
     await page
-      .getByRole("link", { name: "Создать профиль", exact: true })
+      .getByRole("link", { name: "Создать страницу бесплатно", exact: true })
+      .first()
       .click();
     await expect(page).toHaveURL(/\/ru\/register\?intent=specialist$/);
     await switchSiteLanguage(page, "עברית");

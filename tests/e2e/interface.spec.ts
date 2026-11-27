@@ -18,7 +18,7 @@ test("guest introduction appears before the catalog and keeps palette fonts", as
   await page.goto("/ru");
   await expect(page.locator(".home-intro")).toBeVisible();
   await expect(page.locator(".home-intro h1")).toHaveText(
-    "Ваша страница услуг — бесплатно.",
+    "Найдите мастера рядом",
   );
   await expect(page.locator("h2#catalog-title")).toHaveText(
     "Каталог специалистов",

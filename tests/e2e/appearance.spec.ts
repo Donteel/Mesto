@@ -139,7 +139,7 @@ test("guests see neutral copy without a messages link or unread polling", async 
   });
   await page.goto("/ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Ваша страница услуг — бесплатно.",
+    "Найдите мастера рядом",
   );
   await expect(
     page

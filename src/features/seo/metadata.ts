@@ -18,7 +18,9 @@ export function publicMetadata(
   path: string,
   title: string,
   description: string,
+  image = `home-${locale}.jpg`,
 ): Metadata {
+  const imageUrl = `${origin}/og/${image}`;
   return {
     title,
     description,
@@ -33,7 +35,7 @@ export function publicMetadata(
       alternateLocale: [locale === "he" ? "ru_RU" : "he_IL"],
       images: [
         {
-          url: `${origin}/og/home-${locale}.jpg`,
+          url: imageUrl,
           width: 1200,
           height: 630,
           type: "image/jpeg",
@@ -45,7 +47,7 @@ export function publicMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: [`${origin}/og/home-${locale}.jpg`],
+      images: [imageUrl],
     },
   };
 }

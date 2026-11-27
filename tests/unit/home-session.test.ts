@@ -9,6 +9,9 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/features/catalog/view", () => ({
   Catalog: () => createElement("div", { id: "catalog-fixture" }),
 }));
+vi.mock("@/features/landing/categories", () => ({
+  readPopularCategories: async () => [],
+}));
 import Home from "../../src/app/[locale]/page";
 
 beforeEach(() => {
@@ -32,7 +35,8 @@ it.each(["ru", "he"])(
     expect(html).not.toContain(`href="/${locale}/dashboard"`);
     expect(html).not.toContain(`href="/${locale}/register`);
     expect(html).not.toContain(`href="/${locale}/login"`);
-    expect(html).not.toContain("intro-steps");
+    expect(html).not.toContain("intro-search");
+    expect(html).not.toContain(`href="/${locale}/masters"`);
     expect(html).toContain('id="catalog"');
   },
 );
@@ -43,7 +47,7 @@ it.each([
   ["ru", { id: "anonymous-user", is_anonymous: true }],
   ["he", { id: "anonymous-user", is_anonymous: true }],
 ])(
-  "shows the free profile introduction before the catalog for guests (%s, %j)",
+  "shows the client search introduction before the catalog for guests (%s, %j)",
   async (locale, user) => {
     getUser.mockResolvedValue({ data: { user } });
     const html = renderToStaticMarkup(
@@ -52,14 +56,19 @@ it.each([
         searchParams: Promise.resolve({}),
       }),
     );
-    expect(html).toContain(`href="/${locale}/register?intent=specialist"`);
-    expect(html).toContain(`href="/${locale}/login"`);
+    expect(html).toContain(`action="/${locale}#catalog"`);
+    expect(html).toContain('name="q"');
+    expect(html).toContain(`src="/og/home-${locale}.jpg"`);
+    expect(html).toContain(`href="/${locale}/masters"`);
+    expect(html).not.toContain("/register");
     expect(html).toContain("home-intro");
-    expect(html).toContain("intro-steps");
     expect(html).toContain('<h2 id="catalog-title">');
     expect(html.indexOf('class="hero-panel home-intro"')).toBeLessThan(
       html.indexOf('id="catalog"'),
     );
     expect(html).toContain('id="catalog-fixture"');
+    expect(html.indexOf('id="catalog"')).toBeLessThan(
+      html.indexOf(`href="/${locale}/masters"`),
+    );
   },
 );
