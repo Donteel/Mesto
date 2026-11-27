@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   profileShareUrl,
   shareProfile,
+  sharingBrowser,
   whatsappShareUrl,
 } from "../../src/features/profiles/sharing";
 
@@ -69,5 +70,24 @@ describe("profile sharing", () => {
         },
       }),
     ).toBe("manual");
+  });
+  it("copies straight away on a computer with a mouse, shares on touch screens", () => {
+    const clipboard = { writeText: vi.fn() };
+    const share = vi.fn();
+    vi.stubGlobal("navigator", { share, clipboard });
+    try {
+      for (const [desktop, expected] of [
+        [true, { clipboard }],
+        [false, { share, clipboard }],
+      ] as const) {
+        vi.stubGlobal("window", {
+          matchMedia: () => ({ matches: desktop }),
+        });
+        expect(sharingBrowser()).toEqual(expected);
+        expect(sharingBrowser(true)).toEqual({ clipboard });
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

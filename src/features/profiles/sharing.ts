@@ -13,6 +13,18 @@ type ShareBrowser = {
   clipboard?: { writeText: (text: string) => Promise<void> };
 };
 
+/**
+ * On a computer with a mouse the system share sheet is clumsy (on Windows it
+ * opens a dialog and reports nothing back), so the link is copied right away
+ * and the button confirms it. Phones and tablets keep the native share sheet.
+ */
+export function sharingBrowser(copyOnly = false): ShareBrowser {
+  const desktop =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+  return copyOnly || desktop ? { clipboard: navigator.clipboard } : navigator;
+}
+
 export function whatsappShareUrl(url: string, name: string) {
   return `https://wa.me/?text=${encodeURIComponent(`${name} | Mesto\n${url}`)}`;
 }
