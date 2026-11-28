@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { changePublication } from "./publication-actions";
-import type { PublicationState } from "./publication-schema";
+import {
+  publicationGapSections,
+  type PublicationGap,
+  type PublicationState,
+} from "./publication-schema";
 
 export function PublicationPanel({
   locale,
@@ -16,6 +20,7 @@ export function PublicationPanel({
   busy,
   onResult,
   section,
+  missing = [],
 }: {
   locale: Locale;
   revision: number;
@@ -25,6 +30,8 @@ export function PublicationPanel({
   dirty: boolean;
   busy: boolean;
   section?: "appearance" | "contacts" | "hours" | "catalog";
+  /** Requirements missing from the saved profile, checked before publishing. */
+  missing?: PublicationGap[];
   onResult: (result: PublicationState) => void;
 }) {
   const t =
@@ -47,6 +54,15 @@ export function PublicationPanel({
             "Профиль скрыт от посетителей. Все данные и работы сохранены.",
           incomplete:
             "Чтобы сделать профиль видимым, заполните имя (от 2 символов), описание, категорию и территорию работы.",
+          missingIntro: "Чтобы сделать профиль видимым, заполните и сохраните:",
+          gaps: {
+            displayName: "имя (от 2 символов) в разделе «Оформление»",
+            description: "описание в разделе «Оформление»",
+            categoryCode: "категорию в разделе «Каталог»",
+            serviceArea: "территорию работы в разделе «Контакты»",
+            media:
+              "аватар или обложку: загрузите их заново в разделе «Оформление»",
+          },
           conflict:
             "Профиль изменился в другой вкладке. Перезагрузите редактор перед обновлением видимого профиля.",
           blocked: "Видимость профиля ограничена модератором.",
@@ -69,6 +85,14 @@ export function PublicationPanel({
           unpublished: "הפרופיל הוסתר מהמבקרים. כל הפרטים והעבודות נשמרו.",
           incomplete:
             "כדי להפוך את הפרופיל לגלוי מלאו שם (לפחות 2 תווים), תיאור, תחום ואזורי שירות.",
+          missingIntro: "כדי להפוך את הפרופיל לגלוי מלאו ושמרו:",
+          gaps: {
+            displayName: "שם (לפחות 2 תווים) באזור „עיצוב”",
+            description: "תיאור באזור „עיצוב”",
+            categoryCode: "תחום באזור „קטלוג”",
+            serviceArea: "אזורי שירות באזור „פרטי קשר”",
+            media: "תמונת פרופיל או תמונת נושא: העלו אותן מחדש באזור „עיצוב”",
+          },
           conflict:
             "הפרופיל השתנה בלשונית אחרת. רעננו את העורך לפני עדכון הפרופיל הגלוי.",
           blocked: "נראות הפרופיל הוגבלה על ידי מנהל.",
@@ -84,6 +108,31 @@ export function PublicationPanel({
     { status: "idle" } satisfies PublicationState,
   );
   const blockedNow = blocked || state.error === "blocked";
+  const serverMissing =
+    !pending && state.status === "error" && state.error === "incomplete"
+      ? state.missing
+      : undefined;
+  // Show what the saved profile still lacks. If the browser sees nothing
+  // missing but the database refused, show the server's explanation.
+  const shownMissing =
+    revision > 0 && missing.length > 0 ? missing : (serverMissing ?? []);
+  const gapList = shownMissing.length > 0 && (
+    <div className="space-y-2 text-sm text-danger">
+      <p>{t.missingIntro}</p>
+      <ul className="list-disc space-y-1 ps-5">
+        {shownMissing.map((gap) => (
+          <li key={gap}>
+            <a
+              href={`#${publicationGapSections[gap]}`}
+              className="underline underline-offset-4"
+            >
+              {t.gaps[gap]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
     <section
       id="profile-visibility"
@@ -108,7 +157,14 @@ export function PublicationPanel({
           <Button
             name="intent"
             value="publish"
-            disabled={!revision || dirty || busy || pending || blockedNow}
+            disabled={
+              !revision ||
+              dirty ||
+              busy ||
+              pending ||
+              blockedNow ||
+              missing.length > 0
+            }
           >
             {pending ? t.pending : t.publish}
           </Button>
@@ -136,9 +192,13 @@ export function PublicationPanel({
         </Link>
       )}
       <div role="status" aria-live="polite">
-        {!pending && state.status === "error" && state.error && (
-          <p className="text-sm text-danger">{t[state.error]}</p>
-        )}
+        {!publishedSlug && gapList}
+        {!pending &&
+          state.status === "error" &&
+          state.error &&
+          !(state.error === "incomplete" && serverMissing?.length) && (
+            <p className="text-sm text-danger">{t[state.error]}</p>
+          )}
         {!pending &&
           (state.status === "published" || state.status === "unpublished") && (
             <p className="text-sm text-primary">{t[state.status]}</p>

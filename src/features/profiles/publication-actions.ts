@@ -6,7 +6,12 @@ import { requireUser } from "@/features/auth/session";
 import { cleanupProfileAssets } from "@/features/uploads/storage.server";
 import { cleanupWorkAssets } from "@/features/works/storage.server";
 import { cleanupProductAssets } from "@/features/products/storage.server";
-import { publicationSchema, type PublicationState } from "./publication-schema";
+import {
+  publicationGaps,
+  publicationSchema,
+  type PublicationGap,
+  type PublicationState,
+} from "./publication-schema";
 
 export async function changePublication(
   locale: Locale,
@@ -33,6 +38,12 @@ export async function changePublication(
       : await client.rpc("unpublish_profile");
     if (result.error) {
       const code = result.error.code;
+      if (code === "23514")
+        return {
+          status: "error",
+          error: "incomplete",
+          missing: await missingForPublication(client, user.id),
+        };
       return {
         status: "error",
         error:
@@ -69,5 +80,59 @@ export async function changePublication(
     };
   } catch {
     return { status: "error", error: "unavailable" };
+  }
+}
+
+// Explain a rejected publication with the saved fields that block it. When
+// every text requirement passes, the database rejected the avatar or cover.
+async function missingForPublication(
+  client: Awaited<ReturnType<typeof requireUser>>["client"],
+  ownerId: string,
+): Promise<PublicationGap[] | undefined> {
+  try {
+    const profile = await client
+      .from("profiles")
+      .select(
+        "display_name,description,category_code,service_country,service_city_codes,service_region_codes",
+      )
+      .eq("owner_id", ownerId)
+      .maybeSingle();
+    if (profile.error || !profile.data) return undefined;
+    let categoryActive = false;
+    if (profile.data.category_code) {
+      const category = await client
+        .from("categories")
+        .select("active")
+        .eq("code", profile.data.category_code)
+        .maybeSingle();
+      if (category.error) return undefined;
+      categoryActive = Boolean(category.data?.active);
+    }
+    const cities = profile.data.service_city_codes ?? [];
+    const regions = profile.data.service_region_codes ?? [];
+    const [activeCities, knownRegions] = await Promise.all([
+      cities.length
+        ? client
+            .from("cities")
+            .select("code")
+            .eq("active", true)
+            .in("code", cities)
+        : Promise.resolve({ data: [], error: null }),
+      regions.length
+        ? client.from("service_regions").select("code").in("code", regions)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (activeCities.error || knownRegions.error) return undefined;
+    const staleArea =
+      (activeCities.data?.length ?? 0) < cities.length ||
+      (knownRegions.data?.length ?? 0) < regions.length;
+    const gaps = publicationGaps({
+      ...profile.data,
+      categoryActive,
+      staleArea,
+    });
+    return gaps.length ? gaps : ["media"];
+  } catch {
+    return undefined;
   }
 }
