@@ -140,6 +140,12 @@ try {
   assert.equal(await page.locator("video").count(), 0);
   await page.getByRole("button", { name: "פתיחת האלבום", exact: true }).click();
   const album = page.getByRole("dialog");
+  // The album opens as a grid; the first tile opens the viewer.
+  await album
+    .getByLabel("כל העבודות", { exact: true })
+    .getByRole("button")
+    .first()
+    .click();
   for (let step = 0; step < 3; step++) {
     if (await album.locator("video").count()) break;
     await album
