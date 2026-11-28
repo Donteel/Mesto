@@ -115,6 +115,8 @@ it("answers /links only for the owner chat, with tappable code links", async () 
   const reply = replyToUpdate(update(42, "/links"), config, origin);
   expect(reply?.chat_id).toBe("42");
   expect(reply?.text).toContain("<code>https://mesto.test/ru/masters</code>");
+  expect(reply?.text).toContain("<code>https://mesto.test/he</code>");
+  expect(reply?.text).not.toContain("/login");
   expect(
     replyToUpdate(update(42, "/links@mesto_il_bot"), config, origin),
   ).not.toBeNull();
