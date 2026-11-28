@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { Locale } from "@/i18n/config";
 import { workMediaPath, type WorkItem } from "./schema";
@@ -17,7 +17,7 @@ const STRIP_LIMIT = 12;
 function Icon({
   kind,
 }: {
-  kind: "close" | "previous" | "next" | "play" | "image";
+  kind: "close" | "previous" | "next" | "play" | "image" | "grid";
 }) {
   return (
     <svg
@@ -29,7 +29,9 @@ function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {kind === "image" ? (
+      {kind === "grid" ? (
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      ) : kind === "image" ? (
         <>
           {" "}
           <rect x="3" y="3" width="18" height="18" rx="3" />
@@ -50,10 +52,12 @@ function Preview({
   item,
   locale,
   compact = false,
+  large = false,
 }: {
   item: WorkItem;
   locale: Locale;
   compact?: boolean;
+  large?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const unavailable =
@@ -74,11 +78,17 @@ function Preview({
         <Image
           src={withThumbWidth(
             workMediaPath(item.assetId, item.kind === "video"),
-            compact ? 192 : 480,
+            compact ? 192 : large ? 960 : 480,
           )}
           alt=""
           fill
-          sizes={compact ? "64px" : "(max-width: 640px) 34vw, 200px"}
+          sizes={
+            compact
+              ? "64px"
+              : large
+                ? "(max-width: 640px) 33vw, 340px"
+                : "(max-width: 640px) 34vw, 200px"
+          }
           unoptimized
           onError={() => setFailed(true)}
         />
@@ -107,6 +117,21 @@ export function WorkGallery({
 }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  // "grid" is the whole album as large tiles; "photo" is one work at a time.
+  const [view, setView] = useState<"grid" | "photo">("photo");
+  const backRef = useRef<HTMLButtonElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // The button that switched views disappears, so focus follows the new view.
+  const focusOnView = useRef(false);
+  useEffect(() => {
+    if (!focusOnView.current) return;
+    focusOnView.current = false;
+    if (view === "photo") backRef.current?.focus();
+    else
+      gridRef.current
+        ?.querySelector<HTMLElement>(`[data-index="${index}"]`)
+        ?.focus();
+  }, [view, index]);
   const [failed, setFailed] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(
@@ -132,6 +157,7 @@ export function WorkGallery({
           original: "Открыть оригинал",
           loading: "Загружаем работу…",
           hint: "Фото и видео специалиста",
+          grid: "Все работы",
         }
       : {
           title: "העבודות שלי",
@@ -150,6 +176,7 @@ export function WorkGallery({
           original: "פתיחת המקור",
           loading: "טוענים את העבודה…",
           hint: "תמונות וסרטונים של איש המקצוע",
+          grid: "כל העבודות",
         };
   if (!items.length) return null;
   const active = items[Math.min(index, items.length - 1)];
@@ -166,6 +193,16 @@ export function WorkGallery({
     );
   const label = (item: WorkItem, i: number) =>
     `${t.work} ${i + 1}${item.caption ? `: ${item.caption}` : ""}`;
+  // The album button opens the large grid; a single work has nothing to pick.
+  const openAlbum = () => {
+    setIndex(0);
+    setView(items.length > 1 ? "grid" : "photo");
+  };
+  const openWork = (i: number) => {
+    setIndex(i);
+    setView("photo");
+  };
+  const grid = view === "grid" && items.length > 1;
   return (
     <section className={styles.album} data-layout={layout} aria-label={t.title}>
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -178,7 +215,7 @@ export function WorkGallery({
                 <Dialog.Trigger
                   className={styles.open}
                   aria-label={t.open}
-                  onClick={() => setIndex(0)}
+                  onClick={openAlbum}
                 >
                   {t.all} {items.length}
                   <Icon kind={rtl ? "previous" : "next"} />
@@ -191,7 +228,7 @@ export function WorkGallery({
                   key={item.assetId}
                   className={styles.stripTile}
                   aria-label={`${t.open}: ${label(item, i)}`}
-                  onClick={() => setIndex(i)}
+                  onClick={() => openWork(i)}
                 >
                   <Preview item={item} locale={locale} />
                 </Dialog.Trigger>
@@ -210,7 +247,7 @@ export function WorkGallery({
                 <Dialog.Trigger
                   className={styles.open}
                   aria-label={t.open}
-                  onClick={() => setIndex(0)}
+                  onClick={openAlbum}
                 >
                   {t.album}
                   <Icon kind={rtl ? "previous" : "next"} />
@@ -224,7 +261,7 @@ export function WorkGallery({
                   className={styles.tile}
                   data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
                   aria-label={`${t.open}: ${label(item, i)}`}
-                  onClick={() => setIndex(i)}
+                  onClick={() => openWork(i)}
                 >
                   <Preview item={item} locale={locale} />
                   {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
@@ -252,6 +289,7 @@ export function WorkGallery({
             <Dialog.Popup
               data-palette={palette}
               className={`${styles.popup} profile-skin`}
+              data-view={grid ? "grid" : "photo"}
               dir={rtl ? "rtl" : "ltr"}
               onKeyDown={(event) => {
                 if (
@@ -261,16 +299,39 @@ export function WorkGallery({
                   event.metaKey
                 )
                   return;
-                if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                if (
+                  !grid &&
+                  (event.key === "ArrowRight" || event.key === "ArrowLeft")
+                ) {
                   event.preventDefault();
                   move((event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1));
                 }
               }}
             >
               <div className={styles.toolbar}>
+                {!grid && items.length > 1 && (
+                  <button
+                    ref={backRef}
+                    type="button"
+                    className={styles.iconButton}
+                    aria-label={t.grid}
+                    onClick={() => {
+                      focusOnView.current = true;
+                      setView("grid");
+                    }}
+                  >
+                    <Icon kind="grid" />
+                  </button>
+                )}
                 <Dialog.Title>{t.title}</Dialog.Title>
-                <span aria-live="polite" aria-atomic="true">
-                  {Math.min(index + 1, items.length)} / {items.length}
+                <span
+                  aria-live="polite"
+                  aria-atomic="true"
+                  data-counts={grid ? "" : undefined}
+                >
+                  {grid
+                    ? counts
+                    : `${Math.min(index + 1, items.length)} / ${items.length}`}
                 </span>
                 <Dialog.Close
                   className={styles.iconButton}
@@ -282,103 +343,128 @@ export function WorkGallery({
               <Dialog.Description className="sr-only">
                 {t.hint}
               </Dialog.Description>
-              <div
-                className={styles.stage}
-                onPointerDown={(event) => {
-                  if (event.pointerType === "touch" && active.kind === "image")
-                    setTouchStart({ x: event.clientX, y: event.clientY });
-                }}
-                onPointerCancel={() => setTouchStart(null)}
-                onPointerUp={(event) => {
-                  if (touchStart) {
-                    const dx = event.clientX - touchStart.x;
-                    const dy = event.clientY - touchStart.y;
-                    if (Math.abs(dx) > 60 && Math.abs(dy) < 50)
-                      move((dx < 0 ? 1 : -1) * (rtl ? -1 : 1));
-                    setTouchStart(null);
-                  }
-                }}
-              >
-                {failed === active.assetId ? (
-                  <p className={styles.failure} role="status">
-                    {t.failed}
-                    <a
-                      href={workMediaPath(active.assetId)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t.original}
-                    </a>
-                  </p>
-                ) : active.kind === "video" ? (
-                  <video
-                    key={active.assetId}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    poster={workMediaPath(active.assetId, true)}
-                    src={workMediaPath(active.assetId)}
-                    aria-label={active.caption || t.video}
-                    onLoadedMetadata={() => setLoaded(active.assetId)}
-                    onError={() => setFailed(active.assetId)}
-                  />
-                ) : (
-                  <Image
-                    key={active.assetId}
-                    src={workMediaPath(active.assetId)}
-                    alt={active.caption || t.photo}
-                    width={active.width}
-                    height={active.height}
-                    unoptimized
-                    onLoad={() => setLoaded(active.assetId)}
-                    onError={() => setFailed(active.assetId)}
-                  />
-                )}
-                {loaded !== active.assetId && failed !== active.assetId && (
-                  <span className={styles.loading} role="status">
-                    {t.loading}
-                  </span>
-                )}
-              </div>
-              <div className={styles.navigation}>
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label={t.previous}
-                  disabled={index === 0}
-                  onClick={() => move(-1)}
-                >
-                  <Icon kind={rtl ? "next" : "previous"} />
-                </button>
-                <p dir="auto">
-                  {active.caption ||
-                    `${active.kind === "video" ? t.video : t.photo} ${index + 1}`}
-                </p>
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label={t.next}
-                  disabled={index >= items.length - 1}
-                  onClick={() => move(1)}
-                >
-                  <Icon kind={rtl ? "previous" : "next"} />
-                </button>
-              </div>
-              {items.length > 1 && (
-                <div className={styles.thumbnails} aria-label={t.title}>
+              {grid ? (
+                <div ref={gridRef} className={styles.grid} aria-label={t.grid}>
                   {items.map((item, i) => (
                     <button
                       key={item.assetId}
                       type="button"
-                      className={styles.thumbnail}
+                      data-index={i}
+                      className={styles.gridTile}
                       aria-label={label(item, i)}
-                      aria-current={i === index ? "true" : undefined}
-                      onClick={() => setIndex(i)}
+                      onClick={() => {
+                        focusOnView.current = true;
+                        openWork(i);
+                      }}
                     >
-                      <Preview item={item} locale={locale} compact />
+                      <Preview item={item} locale={locale} large />
                     </button>
                   ))}
                 </div>
+              ) : (
+                <>
+                  <div
+                    className={styles.stage}
+                    onPointerDown={(event) => {
+                      if (
+                        event.pointerType === "touch" &&
+                        active.kind === "image"
+                      )
+                        setTouchStart({ x: event.clientX, y: event.clientY });
+                    }}
+                    onPointerCancel={() => setTouchStart(null)}
+                    onPointerUp={(event) => {
+                      if (touchStart) {
+                        const dx = event.clientX - touchStart.x;
+                        const dy = event.clientY - touchStart.y;
+                        if (Math.abs(dx) > 60 && Math.abs(dy) < 50)
+                          move((dx < 0 ? 1 : -1) * (rtl ? -1 : 1));
+                        setTouchStart(null);
+                      }
+                    }}
+                  >
+                    {failed === active.assetId ? (
+                      <p className={styles.failure} role="status">
+                        {t.failed}
+                        <a
+                          href={workMediaPath(active.assetId)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t.original}
+                        </a>
+                      </p>
+                    ) : active.kind === "video" ? (
+                      <video
+                        key={active.assetId}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        poster={workMediaPath(active.assetId, true)}
+                        src={workMediaPath(active.assetId)}
+                        aria-label={active.caption || t.video}
+                        onLoadedMetadata={() => setLoaded(active.assetId)}
+                        onError={() => setFailed(active.assetId)}
+                      />
+                    ) : (
+                      <Image
+                        key={active.assetId}
+                        src={workMediaPath(active.assetId)}
+                        alt={active.caption || t.photo}
+                        width={active.width}
+                        height={active.height}
+                        unoptimized
+                        onLoad={() => setLoaded(active.assetId)}
+                        onError={() => setFailed(active.assetId)}
+                      />
+                    )}
+                    {loaded !== active.assetId && failed !== active.assetId && (
+                      <span className={styles.loading} role="status">
+                        {t.loading}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.navigation}>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label={t.previous}
+                      disabled={index === 0}
+                      onClick={() => move(-1)}
+                    >
+                      <Icon kind={rtl ? "next" : "previous"} />
+                    </button>
+                    <p dir="auto">
+                      {active.caption ||
+                        `${active.kind === "video" ? t.video : t.photo} ${index + 1}`}
+                    </p>
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      aria-label={t.next}
+                      disabled={index >= items.length - 1}
+                      onClick={() => move(1)}
+                    >
+                      <Icon kind={rtl ? "previous" : "next"} />
+                    </button>
+                  </div>
+                  {items.length > 1 && (
+                    <div className={styles.thumbnails} aria-label={t.title}>
+                      {items.map((item, i) => (
+                        <button
+                          key={item.assetId}
+                          type="button"
+                          className={styles.thumbnail}
+                          aria-label={label(item, i)}
+                          aria-current={i === index ? "true" : undefined}
+                          onClick={() => setIndex(i)}
+                        >
+                          <Preview item={item} locale={locale} compact />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </Dialog.Popup>
           </Dialog.Viewport>

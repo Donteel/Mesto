@@ -578,6 +578,25 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
         exact: true,
       });
       await expect(dialog).toBeVisible();
+      // The album opens as a large grid, three works a row.
+      const grid = dialog.getByLabel(
+        locale === "ru" ? "Все работы" : "כל העבודות",
+        { exact: true },
+      );
+      await expect(grid.getByRole("button")).toHaveCount(4);
+      const tiles = await grid
+        .getByRole("button")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      expect(tiles[0]).toBe(tiles[2]);
+      expect(tiles[3]).toBeGreaterThan(tiles[0]);
+      await dialog.screenshot({
+        path: `.impeccable/review/album/grid-${width}-${locale}.png`,
+      });
+      await grid
+        .getByRole("button", {
+          name: new RegExp(locale === "ru" ? "^Работа 1" : "^עבודה 1"),
+        })
+        .click();
       const prev = dialog.getByRole("button", {
         name: locale === "ru" ? "Предыдущая работа" : "העבודה הקודמת",
         exact: true,
