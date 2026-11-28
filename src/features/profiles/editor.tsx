@@ -17,6 +17,7 @@ import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
+import { publicationGaps } from "./publication-schema";
 import { WorksEditor } from "@/features/works/editor";
 import type { WorkItem } from "@/features/works/schema";
 import { ServiceAreaEditor } from "@/features/locations/editor";
@@ -201,6 +202,16 @@ export function ProfileEditor({
     ...area,
     avatarUrl,
     coverUrl,
+  });
+  // Publication reads the saved profile, so check saved values, not edits.
+  const savedGaps = publicationGaps({
+    display_name: savedValues.fields.displayName,
+    description: savedValues.fields.description,
+    category_code: savedValues.fields.categoryCode,
+    categoryActive: true,
+    service_country: savedValues.area.serviceCountry,
+    service_city_codes: savedValues.area.serviceCities,
+    service_region_codes: savedValues.area.serviceRegions,
   });
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
@@ -719,6 +730,7 @@ export function ProfileEditor({
               revision={revision}
               publishedSlug={publishedSlug}
               section={section}
+              missing={savedGaps}
               blocked={draft?.moderationBlocked ?? false}
               dirty={
                 dirty ||

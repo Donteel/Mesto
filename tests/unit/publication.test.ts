@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { accentText, summary } from "../../src/features/profiles/presentation";
-import { publicationSchema } from "../../src/features/profiles/publication-schema";
+import {
+  publicationGaps,
+  publicationSchema,
+} from "../../src/features/profiles/publication-schema";
 
 describe("publication input", () => {
   it("validates intents and whole-number revisions", () => {
@@ -29,5 +32,46 @@ describe("public presentation", () => {
   it("compacts and limits metadata without splitting Unicode characters", () => {
     expect(summary("  Привет\nשלום  ")).toBe("Привет שלום");
     expect([...summary("🙂".repeat(200))]).toHaveLength(160);
+  });
+});
+
+describe("publication requirements", () => {
+  const complete = {
+    display_name: "Анна",
+    description: "Маникюр",
+    category_code: "nails",
+    categoryActive: true,
+    service_country: false,
+    service_city_codes: ["il-5000"],
+    service_region_codes: [],
+  };
+  it("names exactly the saved fields that block publication", () => {
+    expect(publicationGaps(complete)).toEqual([]);
+    expect(
+      publicationGaps({
+        ...complete,
+        display_name: " А ",
+        category_code: null,
+        service_city_codes: [],
+      }),
+    ).toEqual(["displayName", "categoryCode", "serviceArea"]);
+    expect(publicationGaps({ ...complete, description: "   " })).toEqual([
+      "description",
+    ]);
+  });
+  it("reports a hidden category and a withdrawn city", () => {
+    expect(publicationGaps({ ...complete, categoryActive: false })).toEqual([
+      "categoryCode",
+    ]);
+    expect(publicationGaps({ ...complete, staleArea: true })).toEqual([
+      "serviceArea",
+    ]);
+    expect(
+      publicationGaps({
+        ...complete,
+        service_country: true,
+        service_city_codes: [],
+      }),
+    ).toEqual([]);
   });
 });

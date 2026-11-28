@@ -147,18 +147,26 @@ test("publication validates completeness, returns correct SEO and publishes save
     }),
   ).toBeDisabled();
   await saveSection(page);
+  // The saved profile still lacks the rest: the panel names each gap and
+  // keeps publication off until they are saved.
   await expect(
     publication.getByRole("button", {
       name: "Сделать профиль видимым",
       exact: true,
     }),
-  ).toBeEnabled();
-  await publication
-    .getByRole("button", { name: "Сделать профиль видимым", exact: true })
-    .click();
+  ).toBeDisabled();
   await expect(
     publication.getByText(/Чтобы сделать профиль видимым, заполните/),
   ).toBeVisible();
+  for (const gap of [
+    "описание в разделе «Оформление»",
+    "категорию в разделе «Каталог»",
+    "территорию работы в разделе «Контакты»",
+  ])
+    await expect(
+      publication.getByRole("link", { name: gap, exact: true }),
+    ).toBeVisible();
+  await expect(publication.getByRole("link", { name: /^имя/ })).toHaveCount(0);
   expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
   await page
     .getByLabel("О себе и услугах", { exact: true })
