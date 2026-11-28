@@ -22,6 +22,8 @@ const captionsSchema = z.record(z.string().max(100), z.string().max(200));
 const captionValues = (items: WorkItem[]) =>
   Object.fromEntries(items.map((item) => [item.assetId, item.caption]));
 
+import { editorApi, useEditTarget } from "@/features/profiles/edit-target";
+
 export function WorksEditor({
   recoveryKey,
   locale,
@@ -43,6 +45,7 @@ export function WorksEditor({
   onBusy: (busy: boolean) => void;
   onDirty: (dirty: boolean) => void;
 }) {
+  const editOwner = useEditTarget();
   const [items, setItems] = useState(initial);
   const recovery = useTabDraft(
     recoveryKey,
@@ -145,7 +148,10 @@ export function WorksEditor({
     setMessage(null);
     form.set("revision", String(revision));
     try {
-      const response = await fetch("/api/works", { method, body: form });
+      const response = await fetch(editorApi("/api/works", editOwner), {
+        method,
+        body: form,
+      });
       const data: { error?: string; revision?: number; works?: WorkItem[] } =
         await response.json();
       if (!response.ok || !data.revision || !data.works) {
@@ -201,7 +207,7 @@ export function WorksEditor({
         const form = new FormData();
         form.set("revision", String(nextRevision));
         form.set("file", file);
-        const response = await fetch("/api/works", {
+        const response = await fetch(editorApi("/api/works", editOwner), {
           method: "POST",
           body: form,
         });

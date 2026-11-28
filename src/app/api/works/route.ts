@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { actForOwner, requestedOwner } from "@/features/profiles/editor-access";
 import { getServerEnv } from "@/lib/env";
 import { readImageForm, UploadError } from "@/features/uploads/images";
 import { imageStorageClient } from "@/features/uploads/storage.server";
@@ -36,19 +37,22 @@ async function handle(request: Request, upload: boolean) {
       new URL(getServerEnv().NEXT_PUBLIC_SITE_URL).origin
     )
       return reply("forbidden", 403);
-    const client = await createClient();
+    const session = await createClient();
     const {
       data: { user },
       error,
-    } = await client.auth.getUser();
+    } = await session.auth.getUser();
     if (error?.status && error.status >= 500) return reply("unavailable", 503);
     if (!user) return reply("unauthorized", 401);
+    const editor = await actForOwner(session, user, requestedOwner(request));
+    if (!editor) return reply("forbidden", 403);
+    const { client, ownerId } = editor;
     if (processing) return reply("busy", 429);
     processing = active = true;
     const profile = await client
       .from("profiles")
       .select("id,revision")
-      .eq("owner_id", user.id)
+      .eq("owner_id", ownerId)
       .maybeSingle();
     if (profile.error) return reply("unavailable", 503);
     if (!profile.data) return reply("saveFirst", 409);

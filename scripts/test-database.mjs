@@ -72,6 +72,10 @@ try {
   );
   console.log("Independent profile section saves and public snapshots: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/admin-profile-editing.sql"),
+  );
+  console.log("Admin editing of any profile, scoped to administrators: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(

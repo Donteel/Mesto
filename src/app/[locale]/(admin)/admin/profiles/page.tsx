@@ -66,6 +66,7 @@ export default async function AdminPage({
           >
             <option value="published">{t.published}</option>
             <option value="blocked">{t.blocked}</option>
+            <option value="all">{t.all}</option>
           </select>
         </label>
         <div className="flex items-end gap-4">
@@ -99,7 +100,7 @@ async function Results({
 }: {
   locale: Locale;
   client: Awaited<ReturnType<typeof requireAdmin>>["client"];
-  filters: { q: string; status: "published" | "blocked"; page: number };
+  filters: { q: string; status: "published" | "blocked" | "all"; page: number };
 }) {
   const t = adminMessages[locale];
   const { rows, count } = await readModeration(client, filters);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/features/admin/access";
 import {
   isFresh,
   mediaEtag,
@@ -46,14 +47,22 @@ export async function GET(
         .select("id")
         .eq("owner_id", user.id)
         .maybeSingle();
-      if (!profile.data) return new Response(null, { status: 404, headers });
-      const asset = await owner
-        .from("work_assets")
-        .select("kind")
-        .eq("id", id)
-        .eq("profile_id", profile.data.id)
-        .maybeSingle();
-      if (!asset.data) return new Response(null, { status: 404, headers });
+      let asset = profile.data
+        ? await owner
+            .from("work_assets")
+            .select("kind")
+            .eq("id", id)
+            .eq("profile_id", profile.data.id)
+            .maybeSingle()
+        : null;
+      // Administrators editing another specialist see that draft media too.
+      if (!asset?.data && (await isAdmin(owner, user.id)))
+        asset = await owner
+          .from("work_assets")
+          .select("kind")
+          .eq("id", id)
+          .maybeSingle();
+      if (!asset?.data) return new Response(null, { status: 404, headers });
       client = owner;
       kind = asset.data.kind;
     }

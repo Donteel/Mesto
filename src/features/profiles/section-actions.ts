@@ -7,6 +7,7 @@ import { cleanupProfileAssets } from "@/features/uploads/storage.server";
 import { cleanupWorkAssets } from "@/features/works/storage.server";
 import { cleanupProductAssets } from "@/features/products/storage.server";
 import { draftSchema, type DraftState, type ProfileField } from "./schema";
+import { actForOwner } from "./editor-access";
 
 export async function saveProfileSection(
   locale: Locale,
@@ -20,14 +21,22 @@ export async function saveProfileSection(
     !["appearance", "contacts", "hours", "catalog"].includes(section)
   )
     return { status: "error", error: "invalid" };
-  const { client, user } = await requireUser(locale);
+  const session = await requireUser(locale);
   try {
+    const editor = await actForOwner(
+      session.client,
+      session.user,
+      form.get("editOwner"),
+      locale,
+    );
+    if (!editor) return { status: "error", error: "invalid" };
+    const { client, ownerId } = editor;
     const current = await client
       .from("profiles")
       .select(
         "id,revision,slug,display_name,description,category_code,phone,whatsapp,theme_color,working_hours,service_country,service_city_codes,service_region_codes",
       )
-      .eq("owner_id", user.id)
+      .eq("owner_id", ownerId)
       .maybeSingle();
     if (current.error || !current.data)
       return { status: "error", error: "unavailable" };
@@ -134,6 +143,8 @@ export async function saveProfileSection(
       revalidatePath(`/${language}/dashboard`);
       revalidatePath(`/${language}/dashboard/profile`);
       revalidatePath(`/${language}/p/${v.slug}`);
+      if (editor.acting)
+        revalidatePath(`/${language}/admin/profiles/${p.id}/edit`);
     }
     revalidatePath("/sitemap.xml");
     return {
