@@ -270,3 +270,95 @@ test("block removes public access, direct actions recheck rights and allow requi
     await ownerContext.close();
   }
 });
+
+test("an admin edits any specialist profile while others cannot act for its owner", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const ownerContext = await browser.newContext();
+  try {
+    const ownerPage = await ownerContext.newPage();
+    await login(ownerPage, ownerEmail);
+    // Owners neither open the admin editor nor act for someone else's profile.
+    expect(
+      (await ownerPage.goto(`/ru/admin/profiles/${profileId}/edit`))?.status(),
+    ).toBe(404);
+    const forged = await ownerContext.request.post(
+      `http://127.0.0.1:3000/api/images?owner=${ids[1]}`,
+      {
+        headers: { origin: "http://127.0.0.1:3000" },
+        multipart: { kind: "avatar", revision: "1" },
+      },
+    );
+    expect(forged.status()).toBe(403);
+  } finally {
+    await ownerContext.close();
+  }
+  await login(page, moderatorEmail);
+  await page.goto(`/ru/admin/profiles?q=${slug}&status=all`);
+  await page
+    .getByRole("link", { name: "Редактировать профиль", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`/ru/admin/profiles/${profileId}/edit$`),
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "Редактирование профиля специалиста",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator("#displayName")).toHaveValue(`Мастер ${slug}`);
+  await page.locator("#description").fill("Описание от администратора");
+  await page
+    .getByRole("button", { name: "Сохранить изменения: Оформление" })
+    .click();
+  await expect(
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const saved = await service
+    .from("profiles")
+    .select("description,owner_id")
+    .eq("id", profileId)
+    .single();
+  expect(saved.data).toEqual({
+    description: "Описание от администратора",
+    owner_id: ids[0],
+  });
+  expect(
+    (await service.from("profiles").select("id").eq("owner_id", ids[1])).data,
+  ).toEqual([]);
+  expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
+    "Описание от администратора",
+  );
+  await page.goto(`/ru/admin/profiles/${profileId}/edit#contacts`);
+  await page.locator("#phone").fill("+972501234567");
+  await page
+    .getByRole("button", { name: "Сохранить изменения: Контактные данные" })
+    .click();
+  await expect(
+    page.getByText("Изменения сохранены и видны посетителям.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(
+    (
+      await service
+        .from("published_profiles")
+        .select("phone")
+        .eq("slug", slug)
+        .single()
+    ).data?.phone,
+  ).toBe("+972501234567");
+  // The admin can also hide the specialist's profile from the editor.
+  await page
+    .getByRole("button", { name: "Скрыть профиль", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Сделать профиль видимым", exact: true }),
+  ).toBeVisible();
+  expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
+});

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/features/admin/access";
 
 export const dynamic = "force-dynamic";
 const headers = {
@@ -31,11 +32,22 @@ export async function GET(
       .eq("owner_id", user.id)
       .maybeSingle();
     if (profile.error) return new Response(null, { status: 503, headers });
-    if (
-      !profile.data ||
-      ![profile.data.avatar_asset_id, profile.data.cover_asset_id].includes(id)
-    )
-      return new Response(null, { status: 404, headers });
+    const own =
+      !!profile.data &&
+      [profile.data.avatar_asset_id, profile.data.cover_asset_id].includes(id);
+    // Administrators editing another specialist see that draft image too.
+    if (!own) {
+      if (!(await isAdmin(client, user.id)))
+        return new Response(null, { status: 404, headers });
+      const used = await client
+        .from("profiles")
+        .select("id")
+        .or(`avatar_asset_id.eq.${id},cover_asset_id.eq.${id}`)
+        .limit(1)
+        .maybeSingle();
+      if (used.error) return new Response(null, { status: 503, headers });
+      if (!used.data) return new Response(null, { status: 404, headers });
+    }
     // Storage RLS verifies ownership independently. Never use the service key.
     const image = await client.storage
       .from("profile-images")
