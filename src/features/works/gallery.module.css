@@ -399,3 +399,53 @@
     width: 156px;
   }
 }
+
+/* Album opened from "All": every work as large square tiles, three a row. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gridTile {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--muted);
+}
+.gridTile img {
+  object-fit: cover;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gridTile:hover img {
+    transform: scale(1.03);
+  }
+}
+.gridTile:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -4px;
+  z-index: 1;
+}
+@media (max-width: 640px) {
+  .grid {
+    gap: 4px;
+  }
+  .gridTile {
+    border-radius: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gridTile img {
+    transition: none;
+  }
+}
+.toolbar > span[data-counts] {
+  direction: inherit;
+  color: color-mix(in srgb, var(--foreground) 78%, var(--surface));
+}
+.popup[data-view="grid"] {
+  width: min(100%, 880px);
+}
