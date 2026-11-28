@@ -11,6 +11,8 @@ import {
   type PublicationState,
 } from "./publication-schema";
 
+import { useEditTarget } from "./edit-target";
+
 export function PublicationPanel({
   locale,
   revision,
@@ -34,6 +36,7 @@ export function PublicationPanel({
   missing?: PublicationGap[];
   onResult: (result: PublicationState) => void;
 }) {
+  const editOwner = useEditTarget();
   const t =
     locale === "ru"
       ? {
@@ -153,6 +156,9 @@ export function PublicationPanel({
       {blockedNow && <p className="text-sm text-danger">{t.blocked}</p>}
       <form action={action} className="flex flex-wrap gap-3">
         <input type="hidden" name="revision" value={revision} />
+        {editOwner && (
+          <input type="hidden" name="editOwner" value={editOwner} />
+        )}
         {!publishedSlug && (
           <Button
             name="intent"

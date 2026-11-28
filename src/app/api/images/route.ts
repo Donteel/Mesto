@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { actForOwner, requestedOwner } from "@/features/profiles/editor-access";
 import { getServerEnv } from "@/lib/env";
 import { privateProfileImagePath } from "@/features/profiles/image-path";
 import { avatarCropSchema } from "@/features/profiles/avatar-crop";
@@ -39,14 +40,17 @@ export async function POST(request: Request) {
       request.headers.get("origin") !== new URL(env.NEXT_PUBLIC_SITE_URL).origin
     )
       return reply("forbidden", 403);
-    const client = await createClient();
+    const session = await createClient();
     const {
       data: { user },
       error: authError,
-    } = await client.auth.getUser();
+    } = await session.auth.getUser();
     if (authError && (!authError.status || authError.status >= 500))
       return reply("unavailable", 503);
     if (authError || !user) return reply("unauthorized", 401);
+    const editor = await actForOwner(session, user, requestedOwner(request));
+    if (!editor) return reply("forbidden", 403);
+    const { client, ownerId } = editor;
     if (uploadInProgress) return reply("busy", 429);
     uploadInProgress = active = true;
     const form = await readImageForm(request);
@@ -84,7 +88,7 @@ export async function POST(request: Request) {
     const { data: profile, error } = await client
       .from("profiles")
       .select("id,revision,avatar_asset_id,cover_asset_id")
-      .eq("owner_id", user.id)
+      .eq("owner_id", ownerId)
       .maybeSingle();
     if (error) return reply("unavailable", 503);
     if (!profile) return reply("saveFirst", 409);
@@ -130,7 +134,7 @@ export async function POST(request: Request) {
       .from("profiles")
       .update(assetUpdate)
       .eq("id", profile.id)
-      .eq("owner_id", user.id)
+      .eq("owner_id", ownerId)
       .eq("revision", parsed.data.revision)
       .select("revision")
       .maybeSingle();

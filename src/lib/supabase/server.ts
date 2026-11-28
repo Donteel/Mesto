@@ -5,14 +5,25 @@ import { getServerEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 import type { Locale } from "@/i18n/config";
 
-export async function createClient(locale?: Locale) {
+export async function createClient(
+  locale?: Locale,
+  extraHeaders?: Record<string, string>,
+) {
   const env = getServerEnv();
   const cookieStore = await cookies();
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
-      global: locale ? { headers: { "x-mesto-locale": locale } } : undefined,
+      global:
+        locale || extraHeaders
+          ? {
+              headers: {
+                ...(locale ? { "x-mesto-locale": locale } : {}),
+                ...extraHeaders,
+              },
+            }
+          : undefined,
       cookieOptions: {
         sameSite: "lax",
         secure: new URL(env.NEXT_PUBLIC_SITE_URL).protocol === "https:",

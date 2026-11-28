@@ -28,6 +28,8 @@ const productDraftSchema = z
   })
   .nullable();
 
+import { editorApi, useEditTarget } from "@/features/profiles/edit-target";
+
 export function ProductsEditor({
   recoveryKey,
   locale,
@@ -49,6 +51,7 @@ export function ProductsEditor({
   onBusy: (busy: boolean) => void;
   onDirty: (dirty: boolean) => void;
 }) {
+  const editOwner = useEditTarget();
   const t = productMessages[locale];
   const [items, setItems] = useState(initial);
   const recovery = useTabDraft<z.infer<typeof productDraftSchema>>(
@@ -126,7 +129,7 @@ export function ProductsEditor({
     onBusy(true);
     setMessage("");
     try {
-      const response = await fetch("/api/products", {
+      const response = await fetch(editorApi("/api/products", editOwner), {
         method: "POST",
         body: form,
       });

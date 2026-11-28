@@ -52,6 +52,13 @@ export function ModerationList({
             <p dir="ltr" className="mt-1 break-all text-sm text-foreground/70">
               {row.slug}
             </p>
+            <Link
+              href={`/${locale}/admin/profiles/${row.profile_id}/edit`}
+              prefetch={false}
+              className="mt-3 me-5 inline-block text-sm underline"
+            >
+              {t.edit}
+            </Link>
             {row.published && (
               <Link
                 href={`/${locale}/p/${row.slug}`}

@@ -12,6 +12,7 @@ import {
   type PublicationGap,
   type PublicationState,
 } from "./publication-schema";
+import { actForOwner } from "./editor-access";
 
 export async function changePublication(
   locale: Locale,
@@ -19,14 +20,22 @@ export async function changePublication(
   form: FormData,
 ): Promise<PublicationState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
-  const { client, user } = await requireUser(locale);
+  const session = await requireUser(locale);
   const parsed = publicationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error", error: "invalid" };
   try {
+    const editor = await actForOwner(
+      session.client,
+      session.user,
+      form.get("editOwner"),
+      locale,
+    );
+    if (!editor) return { status: "error", error: "invalid" };
+    const { client, ownerId } = editor;
     const own = await client
       .from("profiles")
       .select("id,slug,first_published_at")
-      .eq("owner_id", user.id)
+      .eq("owner_id", ownerId)
       .maybeSingle();
     if (own.error) return { status: "error", error: "unavailable" };
     if (!own.data) return { status: "error", error: "saveFirst" };
@@ -42,7 +51,7 @@ export async function changePublication(
         return {
           status: "error",
           error: "incomplete",
-          missing: await missingForPublication(client, user.id),
+          missing: await missingForPublication(client, ownerId),
         };
       return {
         status: "error",
@@ -70,6 +79,8 @@ export async function changePublication(
       revalidatePath(`/${language}/dashboard`);
       revalidatePath(`/${language}/dashboard/profile`);
       revalidatePath(`/${language}/p/${own.data.slug}`);
+      if (editor.acting)
+        revalidatePath(`/${language}/admin/profiles/${own.data.id}/edit`);
     }
     revalidatePath("/sitemap.xml");
     return {
