@@ -1121,13 +1121,10 @@ body:has(.profile-page) {
   display: none;
   margin: 0;
 }
-.intro-preview img,
-.chat-bubble img {
+.intro-preview img {
   display: block;
   width: 100%;
   height: auto;
-}
-.intro-preview img {
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 20px 40px -25px
@@ -1191,44 +1188,6 @@ body:has(.profile-page) {
   color: var(--primary-foreground);
   font-size: 14px;
   font-weight: 600;
-}
-.masters-preview {
-  margin: 0;
-}
-.chat-preview {
-  padding: 14px;
-  border-radius: 18px;
-  background: #e7ddd3;
-}
-.chat-bubble {
-  max-width: 92%;
-  margin-inline-start: auto;
-  padding: 6px;
-  border-radius: 12px;
-  background: #dcf8c6;
-  color: #1f2a24;
-}
-.chat-bubble img {
-  border-radius: 8px 8px 0 0;
-}
-.chat-bubble p {
-  display: grid;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: 0 0 8px 8px;
-  background: #f3f3f3;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.chat-bubble p span {
-  font-size: 12px;
-  color: #66706a;
-}
-.masters-preview figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  text-align: center;
-  color: color-mix(in srgb, var(--foreground) 75%, var(--hero-start));
 }
 .masters-section {
   padding-top: var(--ui-space-section);
@@ -1295,8 +1254,7 @@ body:has(.profile-page) {
   }
 }
 @media (min-width: 900px) {
-  .mesto-interface .client-intro,
-  .mesto-interface .masters-intro {
+  .mesto-interface .client-intro {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: 40px;
   }
@@ -1308,11 +1266,7 @@ body:has(.profile-page) {
   }
 }
 @media (min-width: 768px) and (max-width: 899px) {
-  .mesto-interface .client-intro,
-  .mesto-interface .masters-intro {
+  .mesto-interface .client-intro {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .masters-preview {
-    max-width: 520px;
   }
 }

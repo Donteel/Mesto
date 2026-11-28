@@ -25,7 +25,8 @@ it.each(["ru", "he"] as const)(
     );
     expect(html).toContain(`href="/${locale}/register?intent=specialist"`);
     expect(html).toContain(`href="/${locale}/login"`);
-    expect(html).toContain(`src="/og/join-${locale}.jpg"`);
+    // The share image is only for link previews, not shown on the page.
+    expect(html).not.toContain(`/og/join-${locale}.jpg`);
     expect(html.match(/<h1/g)).toHaveLength(1);
   },
 );

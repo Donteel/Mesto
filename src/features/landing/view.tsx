@@ -133,25 +133,6 @@ export function MastersLanding({
             </div>
           )}
         </div>
-        <figure className="masters-preview">
-          <div className="chat-preview">
-            <div className="chat-bubble">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static share image */}
-              <img
-                src={`/og/join-${locale}.jpg`}
-                alt={t.previewAlt}
-                width={1200}
-                height={630}
-                decoding="async"
-              />
-              <p>
-                <strong>{t.metaTitle}</strong>
-                <span dir="ltr">mesto-dev.com</span>
-              </p>
-            </div>
-          </div>
-          <figcaption>{t.previewCaption}</figcaption>
-        </figure>
       </section>
       <section aria-labelledby="masters-benefits" className="masters-section">
         <h2 id="masters-benefits">{t.benefitsTitle}</h2>
