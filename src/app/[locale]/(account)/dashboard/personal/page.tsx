@@ -7,6 +7,7 @@ import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
 import { AccountIdentityForm } from "@/features/account/form";
 import { accountMessages } from "@/features/account/messages";
+import { AccountDeletion } from "@/features/account/deletion";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function PersonalData({
@@ -30,6 +31,7 @@ export default async function PersonalData({
       <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground/70">
         {accountMessages[locale].specialistHint}
       </p>
+      <AccountDeletion locale={locale} />
     </AccountShell>
   );
 }
