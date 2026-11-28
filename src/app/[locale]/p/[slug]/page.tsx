@@ -320,30 +320,11 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           />
         </ProfileActions>
         <div className="profile-columns">
-          <div className="profile-column">
-            <WorkGallery
-              items={profile.works}
-              locale={locale}
-              palette={palette}
-              layout="strip"
-            />
-            <ProductGallery
-              palette={palette}
-              items={profile.products}
-              locale={locale}
-              layout="list"
-              title={labels.products}
-              contact={{
-                slug: profile.slug,
-                phone: profile.phone,
-                whatsapp: profile.whatsapp,
-              }}
-            />
-          </div>
-          <div className="profile-column">
+          <div className="profile-column" data-column="main">
             {description && (
               <section
                 className="profile-section"
+                data-slot="about"
                 aria-labelledby="profile-about-title"
               >
                 <h2 id="profile-about-title" className="profile-section-title">
@@ -352,16 +333,43 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 <ClampedText locale={locale}>{profile.description}</ClampedText>
               </section>
             )}
-            {hours.success && hours.data && (
-              <PublicHoursCard
+            <div data-slot="works">
+              <WorkGallery
+                items={profile.works}
                 locale={locale}
-                days={hours.data}
-                today={israelClock(now).day}
+                palette={palette}
+                layout="strip"
               />
+            </div>
+            <div data-slot="products">
+              <ProductGallery
+                palette={palette}
+                items={profile.products}
+                locale={locale}
+                layout="list"
+                title={labels.products}
+                contact={{
+                  slug: profile.slug,
+                  phone: profile.phone,
+                  whatsapp: profile.whatsapp,
+                }}
+              />
+            </div>
+          </div>
+          <div className="profile-column" data-column="side">
+            {hours.success && hours.data && (
+              <div data-slot="hours">
+                <PublicHoursCard
+                  locale={locale}
+                  days={hours.data}
+                  today={israelClock(now).day}
+                />
+              </div>
             )}
             {areas.length > 0 && (
               <section
                 className="profile-section"
+                data-slot="areas"
                 aria-labelledby="profile-area-title"
               >
                 <h2 id="profile-area-title" className="profile-section-title">
