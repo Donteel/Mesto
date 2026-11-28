@@ -77,6 +77,18 @@ try {
   console.log(
     "Account identity ownership, revisions, avatars and chat privacy: PASS",
   );
+  const deletionSql = await read("tests/database/account-deletion.sql");
+  const deletionResults = integration
+    ? await db.query(deletionSql)
+    : await db.exec(deletionSql);
+  const deletionSummary = deletionResults.find(
+    (r) => r.rows?.[0]?.deletion_passed !== undefined,
+  );
+  if (!deletionSummary || deletionSummary.rows[0].deletion_passed < 17)
+    throw new Error("Account deletion checks incomplete");
+  console.log(
+    `${deletionSummary.rows[0].deletion_passed} account deletion cascade assertions: PASS`,
+  );
   await db[integration ? "query" : "exec"](
     await read("tests/database/profile-setup.sql"),
   );
