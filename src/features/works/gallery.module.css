@@ -449,3 +449,20 @@
 .popup[data-view="grid"] {
   width: min(100%, 880px);
 }
+
+/* Wide screens have room for the works as a grid instead of a strip. */
+@media (min-width: 1024px) {
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .stripTile {
+    width: auto;
+  }
+  .stripTile:nth-child(n + 7) {
+    display: none;
+  }
+}
