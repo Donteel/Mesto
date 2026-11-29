@@ -5,7 +5,7 @@ import { googleEvent, track } from "@/features/analytics/client";
 import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import type { Locale } from "@/i18n/config";
@@ -27,6 +27,7 @@ export function AuthForm({
   returnTo?: string;
 }) {
   const t = authMessages[locale];
+  const router = useRouter();
   const started = useRef(false);
   const emailDraft = useTabDraft("mesto:auth-email", "", emailDraftSchema);
   // Passwords survive a failed submission, but never enter browser storage.
@@ -37,14 +38,21 @@ export function AuthForm({
       try {
         const result = await submitAuth(mode, locale, previous, data);
         if (result.status === "emailSent") {
-          if (mode === "register")
+          setPassword("");
+          setConfirmation("");
+          if (mode === "register") {
             googleEvent("sign_up", {
               method: "email",
               user_type: specialist ? "specialist" : "client",
               locale,
             });
-          setPassword("");
-          setConfirmation("");
+            // The account waits for email confirmation, so continue on the
+            // login page with a notice instead of staying on the filled form.
+            const query = new URLSearchParams({ notice: "check-email" });
+            if (returnTo) query.set("next", returnTo);
+            else if (specialist) query.set("intent", "specialist");
+            router.replace(`/${locale}/login?${query}`);
+          }
         }
         return result;
       } catch (error) {
