@@ -7,7 +7,6 @@ describe("authentication validation", () => {
     const result = authSchema("register").parse({
       email: " anna@example.com ",
       password: "  long-password  ",
-      confirmPassword: "  long-password  ",
     });
     expect(result.email).toBe("anna@example.com");
     expect(result.password).toBe("  long-password  ");
@@ -27,14 +26,21 @@ describe("authentication validation", () => {
       ).toBe(false);
     },
   );
-  it("rejects mismatched confirmation", () => {
+  it("rejects mismatched confirmation of a new password", () => {
     expect(
-      authSchema("register").safeParse({
-        email: "a@example.com",
+      authSchema("reset").safeParse({
         password: "long-password",
         confirmPassword: "other-password",
       }).success,
     ).toBe(false);
+  });
+  it("registers with a single password field", () => {
+    expect(
+      authSchema("register").safeParse({
+        email: "a@example.com",
+        password: "long-password",
+      }).success,
+    ).toBe(true);
   });
   it("recovery request only requires an email", () => {
     expect(

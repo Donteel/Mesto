@@ -7,6 +7,7 @@ import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { authModes, authSchema, type AuthMode, type AuthState } from "./schema";
 import { authDestination } from "./redirect";
+import { googleSignInEnabled } from "./providers";
 
 export async function submitAuth(
   mode: AuthMode,
@@ -123,6 +124,45 @@ export async function submitAuth(
       ? `/${locale}/login?notice=password-updated`
       : loginDestination,
   );
+}
+
+/** Starts Google sign-in; new and existing accounts both come back signed in. */
+export async function continueWithGoogle(locale: Locale, form: FormData) {
+  if (!isLocale(locale) || !googleSignInEnabled())
+    redirect(`/${isLocale(locale) ? locale : "ru"}/login`);
+  const specialist = form.get("intent") === "specialist";
+  const requested = form.get("next");
+  const returnTo =
+    typeof requested === "string" &&
+    authDestination(requested, locale) !== `/${locale}`
+      ? authDestination(requested, locale)
+      : undefined;
+  const callback = new URL(
+    "/auth/callback",
+    getServerEnv().NEXT_PUBLIC_SITE_URL,
+  );
+  callback.searchParams.set("locale", locale);
+  callback.searchParams.set(
+    "next",
+    returnTo ?? (specialist ? `/${locale}/dashboard/profile` : `/${locale}`),
+  );
+  let url: string | undefined;
+  try {
+    const client = await createClient();
+    // The PKCE verifier is stored in a cookie by the server client.
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: callback.toString(),
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (!error) url = data.url;
+  } catch {
+    // Provider details never reach the page.
+  }
+  if (!url) redirect(`/${locale}/login?notice=provider-unavailable`);
+  redirect(url);
 }
 
 export async function signOut(locale: Locale) {

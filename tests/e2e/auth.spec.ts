@@ -217,7 +217,7 @@ test("a forged session cookie cannot open the dashboard", async ({
   await expect(page.getByText("forged@mesto.test")).toHaveCount(0);
 });
 
-test("Hebrew forms validate confirmation and preserve the route when switching languages", async ({
+test("Hebrew registration asks for the password once and preserves the route when switching languages", async ({
   page,
 }) => {
   await page.goto("/he/register");
@@ -226,16 +226,7 @@ test("Hebrew forms validate confirmation and preserve the route when switching l
     .getByLabel("אימייל", { exact: true })
     .fill("validation@mesto.test");
   await page.getByLabel("סיסמה", { exact: true }).fill("Long-password-123");
-  await page
-    .getByLabel("אימות סיסמה", { exact: true })
-    .fill("Different-password-123");
-  await page.getByRole("button", { name: "המשך" }).click();
-  await expect(page.getByText("הסיסמאות אינן תואמות.")).toBeVisible();
-  await expect(page.locator("#email")).toHaveValue("validation@mesto.test");
-  await expect(page.locator("#password")).toHaveValue("Long-password-123");
-  await expect(page.locator("#confirmPassword")).toHaveValue(
-    "Different-password-123",
-  );
+  await expect(page.locator("#confirmPassword")).toHaveCount(0);
   await page.reload();
   await expect(page.locator("#email")).toHaveValue("validation@mesto.test");
   await expect(page.locator("#password")).toHaveValue("");
@@ -260,8 +251,8 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.goto("/ru/register?intent=specialist");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByLabel("Повторите пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await expect(page.locator("#confirmPassword")).toHaveCount(0);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(
     /\/ru\/login\?notice=check-email&intent=specialist$/,
   );
@@ -324,20 +315,20 @@ test("registration, confirmation, login, refresh, logout and password recovery",
 
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill("wrong-password");
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page.locator('form [role="status"]')).toContainText(
     "Не удалось войти",
   );
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru$/);
   await page.goto("/ru/dashboard");
   await signOutFromMenu(page);
 
   await page.goto("/ru/forgot-password");
   await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page.locator('form [role="status"]')).toContainText(
     "Проверьте почту",
   );
@@ -346,17 +337,17 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await expect(page).toHaveURL(/\/ru\/reset-password$/);
   await page.getByLabel("Пароль", { exact: true }).fill(newPassword);
   await page.getByLabel("Повторите пароль", { exact: true }).fill(newPassword);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/login\?notice=password-updated$/);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page.locator('form [role="status"]')).toContainText(
     "Не удалось войти",
   );
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(newPassword);
-  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru$/);
   await page.goto("/ru/dashboard");
   await signOutFromMenu(page);
@@ -385,7 +376,6 @@ test("confirmation in another browser offers password login without claiming the
     await page.goto("/ru/register?intent=specialist");
     await page.locator("#email").fill(email);
     await page.locator("#password").fill(password);
-    await page.locator("#confirmPassword").fill(password);
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
     await expect(page).toHaveURL(/\/ru\/login\?notice=check-email/);
     const link = await confirmationLink(request, email, new Set());
@@ -445,7 +435,6 @@ test("Hebrew registration continues on the login page with an email notice", asy
   await page.goto("/he/register");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill("Long-password-123");
-  await page.locator("#confirmPassword").fill("Long-password-123");
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await expect(page).toHaveURL(/\/he\/login\?notice=check-email$/);
   await expect(
@@ -454,4 +443,36 @@ test("Hebrew registration continues on the login page with an email notice", asy
   await expect(page.getByText("שלחנו הודעה לכתובת האימייל שלכם")).toBeVisible();
   await expect(page.locator("#email")).toHaveValue(email);
   await expect(page.locator("#password")).toHaveValue("");
+});
+
+test("Google sign-in keeps the specialist route and needs no password", async ({
+  page,
+}) => {
+  for (const [locale, label] of [
+    ["ru", "Продолжить с Google"],
+    ["he", "המשך עם Google"],
+  ] as const) {
+    await page.goto(`/${locale}/register?intent=specialist`);
+    await expect(page.locator("#confirmPassword")).toHaveCount(0);
+    // Stop at local Auth: the real Google page is not part of the test.
+    const authorize = page.waitForRequest((request) =>
+      request.url().startsWith("http://127.0.0.1:54321/auth/v1/authorize"),
+    );
+    await page.route("http://127.0.0.1:54321/auth/v1/authorize**", (route) =>
+      route.fulfill({ status: 200, body: "authorize" }),
+    );
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const url = new URL((await authorize).url());
+    expect(url.searchParams.get("provider")).toBe("google");
+    expect(url.searchParams.get("code_challenge")).toBeTruthy();
+    const redirect = new URL(url.searchParams.get("redirect_to")!);
+    expect(redirect.origin + redirect.pathname).toBe(
+      "http://127.0.0.1:3000/auth/callback",
+    );
+    expect(redirect.searchParams.get("locale")).toBe(locale);
+    expect(redirect.searchParams.get("next")).toBe(
+      `/${locale}/dashboard/profile`,
+    );
+    await page.unroute("http://127.0.0.1:54321/auth/v1/authorize**");
+  }
 });

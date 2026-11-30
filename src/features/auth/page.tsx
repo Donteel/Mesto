@@ -6,6 +6,8 @@ import { authMessages } from "./messages";
 import { requireUser } from "./session";
 import type { AuthMode } from "./schema";
 import { authDestination } from "./redirect";
+import { GoogleSignIn } from "./google-button";
+import { googleSignInEnabled } from "./providers";
 
 export async function AuthPage({
   mode,
@@ -34,14 +36,20 @@ export async function AuthPage({
     } = await client.auth.getUser();
     if (user) redirect(returnTo ?? `/${locale}/dashboard/profile`);
   }
+  const google =
+    googleSignInEnabled() && (mode === "login" || mode === "register");
   return (
     <>
       <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
       {specialist && notice !== "check-email" && (
         <p className="mb-6 text-sm text-foreground/70">
           {locale === "ru"
-            ? "Создайте бесплатный профиль специалиста. После подтверждения почты откроется редактор."
-            : "צרו פרופיל מקצועי בחינם. לאחר אימות האימייל ייפתח העורך."}
+            ? google
+              ? "Создайте бесплатный профиль специалиста. Через Google редактор откроется сразу, по почте — после подтверждения письма."
+              : "Создайте бесплатный профиль специалиста. После подтверждения почты откроется редактор."
+            : google
+              ? "צרו פרופיל מקצועי בחינם. עם Google העורך ייפתח מיד, ובאימייל — לאחר אישור ההודעה."
+              : "צרו פרופיל מקצועי בחינם. לאחר אימות האימייל ייפתח העורך."}
         </p>
       )}
       {returnTo?.includes("/messages") && (
@@ -79,6 +87,18 @@ export async function AuthPage({
         <p role="status" className="mb-6 text-sm text-foreground/70">
           {t.sessionUnavailable}
         </p>
+      )}
+      {notice === "provider-unavailable" && (
+        <p role="alert" className="mb-6 text-sm text-danger">
+          {t.providerUnavailable}
+        </p>
+      )}
+      {google && (
+        <GoogleSignIn
+          locale={locale}
+          specialist={specialist}
+          returnTo={returnTo}
+        />
       )}
       <AuthForm
         mode={mode}

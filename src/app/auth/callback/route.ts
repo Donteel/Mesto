@@ -14,9 +14,29 @@ export async function GET(request: NextRequest) {
   if (code && code.length <= 2048) {
     try {
       const client = await createClient();
-      const { error } = await client.auth.exchangeCodeForSession(code);
-      if (!error) destination = authDestination(params.get("next"), locale);
-      else if (
+      const { data, error } = await client.auth.exchangeCodeForSession(code);
+      if (!error) {
+        destination = authDestination(params.get("next"), locale);
+        const user = data.user;
+        // Google accounts are created without our locale; remember the
+        // language the person signed up in for emails and alerts.
+        if (user && !user.user_metadata?.locale) {
+          try {
+            await client.auth.updateUser({ data: { locale } });
+          } catch {
+            // The default language is an acceptable fallback.
+          }
+        }
+        // Like a password login: profile owners land in their dashboard.
+        if (user && destination === `/${locale}`) {
+          const profile = await client
+            .from("profiles")
+            .select("id")
+            .eq("owner_id", user.id)
+            .maybeSingle();
+          if (profile.data) destination = `/${locale}/dashboard`;
+        }
+      } else if (
         error.code === "pkce_code_verifier_not_found" ||
         error.code === "bad_code_verifier"
       ) {

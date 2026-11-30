@@ -22,10 +22,8 @@ export function authSchema(mode: AuthMode) {
       confirmPassword: z.string().optional(),
     })
     .superRefine((value, context) => {
-      if (
-        (mode === "register" || mode === "reset") &&
-        value.password !== value.confirmPassword
-      ) {
+      // Registration shows the password instead of asking for it twice.
+      if (mode === "reset" && value.password !== value.confirmPassword) {
         context.addIssue({
           code: "custom",
           path: ["confirmPassword"],
