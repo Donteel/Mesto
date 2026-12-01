@@ -19,6 +19,8 @@ export function isolatedTestEnvironment(
     RESEND_API_KEY: "",
     CHAT_EMAIL_FROM: "",
     CHAT_EMAIL_CRON_SECRET: "",
+    // Shows the Google button; tests stop at the local Auth authorize URL.
+    AUTH_GOOGLE_ENABLED: "true",
     MESTO_E2E_TEST: "1",
     MESTO_UI_TEST: "0",
     MESTO_STANDALONE: "0",

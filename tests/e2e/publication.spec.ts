@@ -116,7 +116,7 @@ async function edit(page: Page) {
   await page.goto("/ru/login?intent=specialist");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
-  await page.locator('button[type="submit"]').click();
+  await page.locator('.auth-form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
   await page.goto("/ru/dashboard/profile");
   await expect(page.locator("#slug")).toBeEnabled();

@@ -138,7 +138,7 @@ export function AuthForm({
             </p>
           </div>
         )}
-        {(mode === "register" || mode === "reset") && (
+        {mode === "reset" && (
           <div>
             <label htmlFor="confirmPassword" className="font-medium">
               {t.confirmPassword}

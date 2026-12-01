@@ -110,7 +110,7 @@ async function login(page: Page, email: string, locale = "ru") {
   await page.goto(`/${locale}/login?intent=specialist`);
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
-  await page.locator('button[type="submit"]').click();
+  await page.locator('.auth-form button[type="submit"]').click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/dashboard/profile$`));
   await page.goto(`/${locale}/dashboard/profile`);
 }
