@@ -1357,3 +1357,61 @@ body:has(.profile-page) {
     padding-inline-start: 32px;
   }
 }
+
+/* Home for visitors: the hero holds the search, the catalog filters fold away. */
+.catalog-filter-toggle > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding-block: 8px;
+  padding-inline: 18px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius);
+  background: var(--surface);
+  cursor: pointer;
+  list-style: none;
+}
+.catalog-filter-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+.catalog-filter-toggle > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.catalog-filter-summary {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.catalog-filter-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.catalog-filter-button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 140ms ease;
+}
+.catalog-filter-toggle[open] .catalog-filter-button::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+.catalog-filter-toggle[open] > summary {
+  margin-bottom: 12px;
+}

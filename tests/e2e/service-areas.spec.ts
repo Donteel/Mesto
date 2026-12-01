@@ -1,3 +1,4 @@
+import { openCatalogFilters } from "./catalog-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
@@ -131,6 +132,7 @@ test("service territory saves and publishes, filters by city/zone/country and wo
   await page.context().clearCookies();
   await page.goto(`/ru?q=${token}&city=jerusalem`);
   await expect(page.locator("article")).toHaveCount(1);
+  await openCatalogFilters(page);
   await page.locator("#catalog-city-search").fill("נהרייה");
   await page.locator("#catalog-city").selectOption("il-9100");
   await page

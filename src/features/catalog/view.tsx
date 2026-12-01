@@ -25,9 +25,12 @@ import { withThumbWidth } from "@/features/uploads/thumb-width";
 export async function Catalog({
   locale,
   searchParams,
+  compact = false,
 }: {
   locale: Locale;
   searchParams: SearchParams;
+  /** The page already shows the main search field above the catalog. */
+  compact?: boolean;
 }) {
   const t = catalogMessages[locale];
   const parsed = catalogSchema.safeParse(searchParams);
@@ -92,21 +95,30 @@ export async function Catalog({
     : (recommendations?.profiles ?? []);
   const inputClass =
     "mt-2 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base";
-  return (
-    <div className="space-y-7">
-      {invalid && (
-        <p
-          role="alert"
-          className="rounded-lg border border-danger/30 p-4 text-sm text-danger"
-        >
-          {t.invalid}
-        </p>
-      )}
-      <CatalogFilterForm
-        locale={locale}
-        className="catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_auto] sm:p-6"
-      >
-        <input type="hidden" name="view" value="catalog" />
+  const selectedCategory = categories.find(
+    (row) => row.code === filters.category,
+  );
+  const zone = regionCodes.find((code) => `zone-${code}` === filters.city);
+  const filterSummary = [
+    filters.q && `«${filters.q}»`,
+    selectedCity
+      ? name(selectedCity)
+      : zone
+        ? locationMessages[locale][zone]
+        : t.allCities,
+    selectedCategory ? name(selectedCategory) : t.allCategories,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const filterForm = (
+    <CatalogFilterForm
+      locale={locale}
+      className={`catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 sm:p-6 ${compact ? "lg:grid-cols-[1fr_1fr_auto]" : "lg:grid-cols-[1.25fr_1fr_1fr_auto]"}`}
+    >
+      <input type="hidden" name="view" value="catalog" />
+      {compact ? (
+        <input type="hidden" name="q" value={filters.q} />
+      ) : (
         <label
           className="catalog-query min-w-0 text-sm font-medium"
           htmlFor="catalog-q"
@@ -122,52 +134,75 @@ export async function Catalog({
             className={inputClass}
           />
         </label>
-        <div className="min-w-0 text-sm font-medium">
-          <label htmlFor="catalog-city">
-            {locationMessages[locale].cityOrRegion}
-          </label>
-          <LocationSelect
-            key={`${locale}-${filters.city}`}
-            locale={locale}
-            id="catalog-city"
-            name="city"
-            defaultValue={filters.city}
-            includeRegions
-            emptyLabel={locationMessages[locale].all}
-            options={cities.map((row) => ({
-              code: row.code,
-              label: name(row),
-              search: `${row.name_ru} ${row.name_he} ${row.name_en ?? ""}`,
-              region: row.region_code ?? undefined,
-            }))}
-          />
-        </div>
-        <div className="min-w-0 text-sm font-medium">
-          <label htmlFor="catalog-category">{t.category}</label>
-          <CategorySelect
-            key={`${locale}-${filters.category}`}
-            locale={locale}
-            id="catalog-category"
-            name="category"
-            defaultValue={filters.category}
-            emptyLabel={t.allCategories}
-            options={categories.map((row) => ({
-              code: row.code,
-              label: name(row),
-              search: `${row.name_ru} ${row.name_he}`,
-            }))}
-          />
-        </div>
-        <Button type="submit" className="h-12">
-          {t.apply}
-        </Button>
-        <a
-          href={`/${locale}?view=catalog#catalog`}
-          className="text-sm underline underline-offset-4"
+      )}
+      <div className="min-w-0 text-sm font-medium">
+        <label htmlFor="catalog-city">
+          {locationMessages[locale].cityOrRegion}
+        </label>
+        <LocationSelect
+          key={`${locale}-${filters.city}`}
+          locale={locale}
+          id="catalog-city"
+          name="city"
+          defaultValue={filters.city}
+          includeRegions
+          emptyLabel={locationMessages[locale].all}
+          options={cities.map((row) => ({
+            code: row.code,
+            label: name(row),
+            search: `${row.name_ru} ${row.name_he} ${row.name_en ?? ""}`,
+            region: row.region_code ?? undefined,
+          }))}
+        />
+      </div>
+      <div className="min-w-0 text-sm font-medium">
+        <label htmlFor="catalog-category">{t.category}</label>
+        <CategorySelect
+          key={`${locale}-${filters.category}`}
+          locale={locale}
+          id="catalog-category"
+          name="category"
+          defaultValue={filters.category}
+          emptyLabel={t.allCategories}
+          options={categories.map((row) => ({
+            code: row.code,
+            label: name(row),
+            search: `${row.name_ru} ${row.name_he}`,
+          }))}
+        />
+      </div>
+      <Button type="submit" className="h-12">
+        {t.apply}
+      </Button>
+      <a
+        href={`/${locale}?view=catalog#catalog`}
+        className="text-sm underline underline-offset-4"
+      >
+        {t.reset}
+      </a>
+    </CatalogFilterForm>
+  );
+  return (
+    <div className="space-y-7">
+      {invalid && (
+        <p
+          role="alert"
+          className="rounded-lg border border-danger/30 p-4 text-sm text-danger"
         >
-          {t.reset}
-        </a>
-      </CatalogFilterForm>
+          {t.invalid}
+        </p>
+      )}
+      {compact ? (
+        <details className="catalog-filter-toggle" open={invalid}>
+          <summary>
+            <span className="catalog-filter-summary">{filterSummary}</span>
+            <span className="catalog-filter-button">{t.filters}</span>
+          </summary>
+          {filterForm}
+        </details>
+      ) : (
+        filterForm
+      )}
       {!invalid && (
         <>
           <p

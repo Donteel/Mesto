@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { openHeaderMenu } from "./header-helpers";
+import { openCatalogFilters } from "./catalog-helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([
@@ -18,6 +19,7 @@ test("mobile header keeps city and labelled account on one row even with a long 
   baseURL,
 }) => {
   await page.goto("/ru?view=catalog");
+  await openCatalogFilters(page);
   await expect(page.locator("#catalog-city")).toBeVisible();
   const longCity = await page.locator("#catalog-city option").evaluateAll(
     (options) =>
