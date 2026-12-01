@@ -37,7 +37,7 @@ export async function AuthPage({
   return (
     <>
       <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
-      {specialist && (
+      {specialist && notice !== "check-email" && (
         <p className="mb-6 text-sm text-foreground/70">
           {locale === "ru"
             ? "Создайте бесплатный профиль специалиста. После подтверждения почты откроется редактор."
@@ -55,6 +55,15 @@ export async function AuthPage({
         <p role="alert" className="mb-6 text-sm text-danger">
           {t.invalidLink}
         </p>
+      )}
+      {notice === "check-email" && mode === "login" && (
+        <div
+          role="status"
+          className="mb-6 rounded-md bg-primary/10 p-4 text-sm"
+        >
+          <p className="font-medium">{t.checkEmailTitle}</p>
+          <p className="mt-1">{t.checkEmail}</p>
+        </div>
       )}
       {notice === "password-updated" && (
         <p role="status" className="mb-6 text-sm text-primary">

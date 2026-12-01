@@ -262,9 +262,13 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.getByLabel("Пароль", { exact: true }).fill(password);
   await page.getByLabel("Повторите пароль", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Продолжить" }).click();
-  await expect(page.locator('form [role="status"]')).toContainText(
-    "Проверьте почту",
+  await expect(page).toHaveURL(
+    /\/ru\/login\?notice=check-email&intent=specialist$/,
   );
+  await expect(page.getByRole("status").first()).toContainText(
+    "Мы отправили письмо на вашу почту",
+  );
+  await expect(page.locator("#email")).toHaveValue(email);
   const verifyLink = await confirmationLink(request, email, seen);
   await page.goto(verifyLink);
   await expect(page).toHaveURL(/\/ru\/dashboard\/profile$/);
@@ -383,9 +387,7 @@ test("confirmation in another browser offers password login without claiming the
     await page.locator("#password").fill(password);
     await page.locator("#confirmPassword").fill(password);
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
-    await expect(page.locator('form [role="status"]')).toContainText(
-      "Проверьте почту",
-    );
+    await expect(page).toHaveURL(/\/ru\/login\?notice=check-email/);
     const link = await confirmationLink(request, email, new Set());
     const second = await other.newPage();
     await second.goto(link);
@@ -434,4 +436,22 @@ test("confirmation in another browser offers password login without claiming the
       expect(result.error).toBeNull();
     }
   }
+});
+
+test("Hebrew registration continues on the login page with an email notice", async ({
+  page,
+}) => {
+  const email = `he-register-${randomUUID()}@mesto.test`;
+  await page.goto("/he/register");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill("Long-password-123");
+  await page.locator("#confirmPassword").fill("Long-password-123");
+  await page.getByRole("button", { name: "המשך", exact: true }).click();
+  await expect(page).toHaveURL(/\/he\/login\?notice=check-email$/);
+  await expect(
+    page.getByRole("heading", { name: "כניסה", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("שלחנו הודעה לכתובת האימייל שלכם")).toBeVisible();
+  await expect(page.locator("#email")).toHaveValue(email);
+  await expect(page.locator("#password")).toHaveValue("");
 });
