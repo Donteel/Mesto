@@ -1,3 +1,4 @@
+import { openCatalogFilters } from "./catalog-helpers";
 import { signOutFromMenu, switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
@@ -91,6 +92,7 @@ test("default Tel Aviv results include city, service cities, region and country,
     "aria-label",
     /Тель/,
   );
+  await openCatalogFilters(page);
   await page
     .getByRole("link", { name: "Сбросить фильтры", exact: true })
     .click();
@@ -131,6 +133,7 @@ test("catalog city selection updates the saved visitor city", async ({
   context,
 }) => {
   await page.goto(`/ru?view=catalog&q=${token}`);
+  await openCatalogFilters(page);
   await page.locator("#catalog-city").selectOption("haifa");
   await page.locator("form.catalog-filter button[type=submit]").click();
   await expect(page).toHaveURL(/city=haifa/);
@@ -138,6 +141,7 @@ test("catalog city selection updates the saved visitor city", async ({
     (await context.cookies()).find((value) => value.name === "mesto-city")
       ?.value,
   ).toBe("haifa");
+  await openCatalogFilters(page);
   await page
     .getByRole("link", { name: "Сбросить фильтры", exact: true })
     .click();
@@ -152,8 +156,10 @@ test("repeated city changes and filter reset keep a single catalog anchor", asyn
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await chooseCity(page, "tel-aviv");
   await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+  await openCatalogFilters(page);
   await page.locator("form.catalog-filter button[type=submit]").click();
   await expect(page).toHaveURL(/#catalog$/);
+  await openCatalogFilters(page);
   await page
     .getByRole("link", { name: "Сбросить фильтры", exact: true })
     .click();
@@ -421,6 +427,7 @@ for (const entry of ["header", "catalog"] as const) {
             .getByRole("button", { name: "Применить", exact: true })
             .click();
         } else {
+          await openCatalogFilters(page);
           await page.locator("#catalog-city").selectOption("il-7700");
           await page.locator("form.catalog-filter button[type=submit]").click();
           await expect(page).toHaveURL(/city=il-7700/);

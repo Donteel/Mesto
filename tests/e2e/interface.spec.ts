@@ -1,3 +1,4 @@
+import { openCatalogFilters } from "./catalog-helpers";
 import { test, expect } from "@playwright/test";
 import { openHeaderMenu } from "./header-helpers";
 
@@ -23,6 +24,8 @@ test("guest introduction appears before the catalog and keeps palette fonts", as
   await expect(page.locator("h2#catalog-title")).toHaveText(
     "Каталог специалистов",
   );
+  await expect(page.locator(".catalog-filter")).toBeHidden();
+  await page.locator(".catalog-filter-toggle summary").click();
   await expect(page.locator("#catalog-city")).toBeVisible();
   for (const [palette, family] of [
     ["sky", "Segoe UI"],
@@ -55,8 +58,9 @@ test("compact catalogue and authentication remain usable at 320px in both direct
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    await openCatalogFilters(page);
     for (const selector of [
-      "#catalog-q",
+      "#intro-q",
       "#catalog-city",
       "#catalog-category",
       "form.catalog-filter button[type=submit]",
@@ -65,8 +69,8 @@ test("compact catalogue and authentication remain usable at 320px in both direct
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(320);
     }
-    await page.locator("#catalog-q").fill("тату");
-    await page.locator("form.catalog-filter button[type=submit]").click();
+    await page.locator("#intro-q").fill("тату");
+    await page.locator(".intro-search button[type=submit]").click();
     await expect
       .poll(() => new URL(page.url()).searchParams.get("q"))
       .toBe("тату");

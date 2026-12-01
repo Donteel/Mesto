@@ -1,3 +1,4 @@
+import { openCatalogFilters } from "./catalog-helpers";
 import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -16,6 +17,7 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
   for (const locale of ["ru", "he"]) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`/${locale}?view=catalog`);
+    await openCatalogFilters(page);
     const search = page.locator("#catalog-category-search");
     await search.fill("тату мастер");
     await search.press("Enter");
@@ -35,6 +37,7 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
     await page.locator("form.catalog-filter button[type=submit]").click();
     await expect(page).toHaveURL(/category=tattoo-removal/);
     await page.reload();
+    await openCatalogFilters(page);
     await expect(page.locator("#catalog-category")).toHaveValue(
       "tattoo-removal",
     );
@@ -181,6 +184,7 @@ test("city search picks exact names and offers clickable and keyboard suggestion
   page,
 }) => {
   await page.goto(`/ru?q=${token}&city=`);
+  await openCatalogFilters(page);
   const search = page.locator("#catalog-city-search");
   // Typing only filters suggestions; Enter picks the exact name.
   await search.fill("Хайфа");
@@ -192,6 +196,7 @@ test("city search picks exact names and offers clickable and keyboard suggestion
     .click();
   await expect(page).toHaveURL(/city=haifa/);
   await expect(page.locator("article")).toHaveCount(1);
+  await openCatalogFilters(page);
   await search.fill("Нага");
   await page
     .locator("#catalog-city-results")
@@ -205,6 +210,7 @@ test("city search picks exact names and offers clickable and keyboard suggestion
     .click();
   await expect(page).toHaveURL(/city=il-9100/);
   // Without an exact Russian label, Enter takes the first suggestion: the zone.
+  await openCatalogFilters(page);
   await search.fill("חיפה");
   await search.press("Enter");
   await expect(page.locator("#catalog-city")).toHaveValue("zone-haifa");
@@ -245,18 +251,19 @@ test("catalog searches snapshots, combines filters and paginates without duplica
     .locator("article h3 a")
     .evaluateAll((rows) => rows.map((r) => r.getAttribute("href")));
   expect(second.some((href) => first.includes(href))).toBe(false);
+  await openCatalogFilters(page);
   await page.locator("#catalog-city").selectOption("haifa");
   await page.locator("#catalog-category").selectOption("beauty");
   await page.getByRole("button", { name: "Найти специалиста" }).click();
   await expect(page.locator("article")).toHaveCount(1);
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
-  await page.locator("#catalog-q").fill("שירות בעברית");
-  await page.getByRole("button", { name: "Найти специалиста" }).click();
+  await page.locator("#intro-q").fill("שירות בעברית");
+  await page.locator(".intro-search button[type=submit]").click();
   // Wait for the search navigation; the previous results also have one card.
   await page.waitForURL((url) => url.searchParams.get("q") === "שירות בעברית");
   await expect(page.locator("article")).toHaveCount(1);
-  await page.locator("#catalog-q").fill("100% _literal");
-  await page.getByRole("button", { name: "Найти специалиста" }).click();
+  await page.locator("#intro-q").fill("100% _literal");
+  await page.locator(".intro-search button[type=submit]").click();
   // Wait for the search navigation; the previous results also have one card.
   await page.waitForURL((url) => url.searchParams.get("q") === "100% _literal");
   await expect(page.locator("article")).toHaveCount(1);

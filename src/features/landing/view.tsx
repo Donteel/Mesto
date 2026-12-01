@@ -6,7 +6,17 @@ import { catalogHref } from "@/features/catalog/schema";
 import { landingMessages } from "./messages";
 import { readPopularCategories } from "./categories";
 
-export function ClientIntro({ locale }: { locale: Locale }) {
+export function ClientIntro({
+  locale,
+  query = "",
+  city,
+}: {
+  locale: Locale;
+  /** Current catalog text search, shown back in the field. */
+  query?: string;
+  /** Current catalog city, kept when the visitor searches again. */
+  city?: string;
+}) {
   const t = landingMessages[locale].client;
   return (
     <section className="hero-panel home-intro client-intro">
@@ -20,6 +30,9 @@ export function ClientIntro({ locale }: { locale: Locale }) {
           className="intro-search"
         >
           <input type="hidden" name="view" value="catalog" />
+          {city !== undefined && (
+            <input type="hidden" name="city" value={city} />
+          )}
           <label htmlFor="intro-q" className="sr-only">
             {t.searchLabel}
           </label>
@@ -29,6 +42,7 @@ export function ClientIntro({ locale }: { locale: Locale }) {
             type="search"
             dir="auto"
             maxLength={120}
+            defaultValue={query}
             placeholder={t.searchPlaceholder}
             enterKeyHint="search"
           />

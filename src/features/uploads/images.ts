@@ -87,11 +87,13 @@ export async function processImage(
   const webp =
     bytes.toString("ascii", 0, 4) === "RIFF" &&
     bytes.toString("ascii", 8, 12) === "WEBP";
-  if (!(
-    (jpeg && mime === "image/jpeg") ||
-    (png && mime === "image/png") ||
-    (webp && mime === "image/webp")
-  ))
+  if (
+    !(
+      (jpeg && mime === "image/jpeg") ||
+      (png && mime === "image/png") ||
+      (webp && mime === "image/webp")
+    )
+  )
     throw new UploadError("invalidFile", 415);
   try {
     const image = sharp(bytes, {

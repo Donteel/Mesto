@@ -49,6 +49,7 @@ export default async function Home({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const t = dictionaries[locale];
   const query = await searchParams;
+  const filters = catalogSchema.safeParse(query);
   const signedIn = await authenticated();
   const CatalogHeading = signedIn ? "h1" : "h2";
   return (
@@ -61,7 +62,17 @@ export default async function Home({ params, searchParams }: Props) {
           landingMessages[locale].client.metaDescription,
         )}
       />
-      {!signedIn && <ClientIntro locale={locale} />}
+      {!signedIn && (
+        <ClientIntro
+          locale={locale}
+          query={filters.success ? filters.data.q : ""}
+          city={
+            filters.success && Object.hasOwn(query, "city")
+              ? filters.data.city
+              : undefined
+          }
+        />
+      )}
       <section
         id="catalog"
         aria-labelledby="catalog-title"
@@ -83,7 +94,7 @@ export default async function Home({ params, searchParams }: Props) {
             </p>
           }
         >
-          <Catalog locale={locale} searchParams={query} />
+          <Catalog locale={locale} searchParams={query} compact={!signedIn} />
         </Suspense>
       </section>
       {!signedIn && <MasterInvite locale={locale} />}
