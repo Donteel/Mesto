@@ -99,7 +99,7 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
     ).toBeVisible();
     await context.clearCookies();
     await page.goto("/ru");
-    await expect(page.locator("#catalog-q")).toBeVisible();
+    await expect(page.locator("#intro-q")).toBeVisible();
   } finally {
     if ((await admin.auth.admin.deleteUser(ownerId)).error)
       throw new Error("Unable to remove entry fixture");
