@@ -13,3 +13,13 @@ export type ModerationState = {
   status: "idle" | "blocked" | "allowed" | "error";
   error?: "invalid" | "missing" | "unavailable";
 };
+export const accountFilters = catalogSchema
+  .pick({ q: true, page: true })
+  .extend({
+    status: z.enum(["without_profile", "all"]).default("without_profile"),
+  });
+export const createProfileSchema = z.object({ ownerId: z.uuid() });
+export type CreateProfileState = {
+  status: "idle" | "error";
+  error?: "invalid" | "missing" | "unavailable";
+};

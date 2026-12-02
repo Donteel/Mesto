@@ -1,8 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireAdmin } from "./access";
-import { moderationSchema, type ModerationState } from "./schema";
+import {
+  createProfileSchema,
+  moderationSchema,
+  type CreateProfileState,
+  type ModerationState,
+} from "./schema";
 import { cleanupProfileAssets } from "@/features/uploads/storage.server";
 import { cleanupWorkAssets } from "@/features/works/storage.server";
 
@@ -55,4 +61,34 @@ export async function moderateProfile(
   } catch {
     return { status: "error", error: "unavailable" };
   }
+}
+
+/** Create an empty working page for a registered account, then open its editor. */
+export async function createProfileForAccount(
+  locale: Locale,
+  _previous: CreateProfileState,
+  form: FormData,
+): Promise<CreateProfileState> {
+  if (!isLocale(locale)) return { status: "error", error: "invalid" };
+  const { client } = await requireAdmin(locale);
+  const parsed = createProfileSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { status: "error", error: "invalid" };
+  let profileId: string;
+  try {
+    const result = await client.rpc("admin_create_profile", {
+      target_owner: parsed.data.ownerId,
+    });
+    if (result.error || !result.data)
+      return {
+        status: "error",
+        error: result.error?.code === "P0002" ? "missing" : "unavailable",
+      };
+    profileId = result.data;
+  } catch {
+    return { status: "error", error: "unavailable" };
+  }
+  for (const language of ["ru", "he"])
+    for (const route of ["/admin/accounts", "/admin/profiles"])
+      revalidatePath(`/${language}${route}`);
+  redirect(`/${locale}/admin/profiles/${profileId}/edit`);
 }

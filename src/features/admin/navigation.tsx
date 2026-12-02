@@ -15,6 +15,7 @@ export function AdminNavigation({ locale }: { locale: Locale }) {
       {(
         [
           ["", t.overview],
+          ["/accounts", t.accounts],
           ["/profiles", t.profiles],
           ["/news", t.news],
           ["/categories", t.categories],
