@@ -23,6 +23,7 @@ export function PublicationPanel({
   onResult,
   section,
   missing = [],
+  unsaved = [],
 }: {
   locale: Locale;
   revision: number;
@@ -34,6 +35,8 @@ export function PublicationPanel({
   section?: "appearance" | "contacts" | "hours" | "catalog";
   /** Requirements missing from the saved profile, checked before publishing. */
   missing?: PublicationGap[];
+  /** Editor sections with edits that are not saved yet. */
+  unsaved?: { name: string; label: string }[];
   onResult: (result: PublicationState) => void;
 }) {
   const editOwner = useEditTarget();
@@ -52,6 +55,8 @@ export function PublicationPanel({
           saveFirst: "Сначала сохраните данные профиля.",
           saveChanges:
             "Сохраните изменения в каждом разделе перед включением видимости.",
+          unsavedIntro:
+            "Есть несохранённые изменения. Откройте раздел и нажмите «Сохранить изменения»:",
           published: "Профиль обновлён и виден посетителям.",
           unpublished:
             "Профиль скрыт от посетителей. Все данные и работы сохранены.",
@@ -84,6 +89,8 @@ export function PublicationPanel({
             "בפרופיל גלוי המבקרים יראו שירותים, פרטי קשר ועבודות. לאחר הפעלת הנראות הראשונה לא ניתן לשנות את הכתובת הקצרה.",
           saveFirst: "שמרו קודם את פרטי הפרופיל.",
           saveChanges: "שמרו את השינויים בכל אזור לפני הפעלת הנראות.",
+          unsavedIntro:
+            "יש שינויים שלא נשמרו. פתחו את האזור ולחצו על „שמירת השינויים”:",
           published: "הפרופיל עודכן וגלוי למבקרים.",
           unpublished: "הפרופיל הוסתר מהמבקרים. כל הפרטים והעבודות נשמרו.",
           incomplete:
@@ -150,8 +157,25 @@ export function PublicationPanel({
       </p>
       <p className="text-sm leading-relaxed text-foreground/70">{t.consent}</p>
       {!revision && <p className="text-sm text-foreground/70">{t.saveFirst}</p>}
-      {!publishedSlug && revision > 0 && dirty && (
+      {!publishedSlug && revision > 0 && dirty && unsaved.length === 0 && (
         <p className="text-sm text-foreground/70">{t.saveChanges}</p>
+      )}
+      {!publishedSlug && unsaved.length > 0 && (
+        <div className="space-y-2 text-sm text-danger">
+          <p>{t.unsavedIntro}</p>
+          <ul className="list-disc space-y-1 ps-5">
+            {unsaved.map((item) => (
+              <li key={item.name}>
+                <a
+                  href={`#${item.name}`}
+                  className="underline underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {blockedNow && <p className="text-sm text-danger">{t.blocked}</p>}
       <form action={action} className="flex flex-wrap gap-3">
