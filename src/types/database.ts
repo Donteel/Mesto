@@ -1152,6 +1152,7 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_create_profile: { Args: { target_owner: string }; Returns: string };
       admin_finish_news_upload: {
         Args: {
           asset_id: string;
@@ -1212,6 +1213,17 @@ export type Database = {
           target_news_id: string;
         };
         Returns: number;
+      };
+      admin_search_accounts: {
+        Args: { list_status?: string; search_text?: string };
+        Returns: {
+          display_name: string;
+          email: string;
+          profile_id: string;
+          profile_slug: string;
+          registered_at: string;
+          user_id: string;
+        }[];
       };
       admin_search_profiles: {
         Args: { list_status?: string; search_text?: string };

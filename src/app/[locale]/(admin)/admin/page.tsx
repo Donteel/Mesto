@@ -24,6 +24,7 @@ export default async function AdminPage({
       <div className="grid gap-4 md:grid-cols-2">
         {(
           [
+            ["accounts", t.accounts, t.accountsHint],
             ["profiles", t.profiles, t.profilesHint],
             ["news", t.news, t.newsHint],
             ["categories", t.categories, t.categoriesHint],
