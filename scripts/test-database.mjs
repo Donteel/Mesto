@@ -76,6 +76,10 @@ try {
   );
   console.log("Admin editing of any profile, scoped to administrators: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/admin-create-profile.sql"),
+  );
+  console.log("Admin creates a page for a registered account: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(
