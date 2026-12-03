@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { notFound, permanentRedirect } from "next/navigation";
 import { publicClient } from "@/lib/supabase/public";
 import { draftSchema } from "./schema";
 
@@ -41,5 +42,25 @@ export const readPublishedProfile = cache(async (slug: string) => {
       })),
   };
 });
+
+// Earlier address of a renamed visible profile -> its current address.
+export const currentProfileSlug = cache(async (slug: string) => {
+  if (!draftSchema.shape.slug.safeParse(slug).success) return null;
+  const { data, error } = await publicClient().rpc("resolve_profile_slug", {
+    old_slug: slug,
+  });
+  if (error) throw new Error("Unable to resolve profile address");
+  return data && data !== slug ? data : null;
+});
+
+// Not found: follow a renamed profile to its new address, else 404.
+export async function redirectOrNotFound(
+  locale: string,
+  slug: string,
+): Promise<never> {
+  const current = await currentProfileSlug(slug);
+  if (current) permanentRedirect(`/${locale}/p/${current}`);
+  notFound();
+}
 
 export const publicImagePath = (id: string) => `/api/public-images/${id}`;

@@ -57,14 +57,12 @@ export async function saveDraft(
   try {
     const current = await client
       .from("profiles")
-      .select("id,revision,slug,first_published_at,category_code")
+      .select("id,revision,slug,category_code")
       .eq("owner_id", user.id)
       .maybeSingle();
     if (current.error) return { status: "error", error: "unavailable" };
     if ((current.data?.revision ?? 0) !== input.revision)
       return { status: "error", error: "conflict" };
-    if (current.data?.first_published_at && current.data.slug !== input.slug)
-      return { status: "error", error: "invalid", fields: { slug: true } };
     const referenceExists = async (
       table: "cities" | "categories",
       code: string,

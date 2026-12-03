@@ -22,7 +22,6 @@ const completeProfile: Draft = {
   workingHours: null,
   themeColor: "#245C46",
   revision: 1,
-  slugLocked: false,
   publishedSlug: null,
   publishedRevision: null,
   moderationBlocked: false,

@@ -69,7 +69,14 @@ select pg_temp.assert_true((select revision = 2 from public.profiles), 'publicat
 select pg_temp.assert_true((select published_revision = 2 from public.profile_publications), 'published revision recorded');
 update public.profiles set display_name = 'Анна новая';
 select pg_temp.assert_true((select display_name = 'Анна' from public.published_profiles), 'draft edits do not change snapshot');
-select pg_temp.expect_state($q$update public.profiles set slug = 'anna-renamed'$q$, '23514', 'published slug is immutable');
+update public.profiles set slug = 'anna-renamed';
+select pg_temp.assert_true((select array_agg(slug) = array['anna-renamed'] from public.published_profiles), 'rename moves the visible snapshot');
+select pg_temp.assert_true((select published_slug = 'anna-renamed' from public.profile_publications), 'rename moves the publication');
+select pg_temp.assert_true(public.resolve_profile_slug('anna-test') = 'anna-renamed', 'old address resolves to the new one');
+select pg_temp.expect_state($q$select * from public.profile_slug_redirects$q$, '42501', 'redirect table is private');
+update public.profiles set slug = 'anna-test';
+select pg_temp.assert_true(public.resolve_profile_slug('anna-renamed') = 'anna-test', 'renaming back keeps the second address');
+select pg_temp.assert_true(public.resolve_profile_slug('anna-test') is null, 'current address is not a redirect');
 select pg_temp.expect_state($q$update public.published_profiles set display_name = 'Bypass'$q$, '42501', 'direct snapshot mutation denied');
 
 reset role;
@@ -106,6 +113,7 @@ select pg_temp.expect_state($q$select public.publish_profile(3)$q$, 'P0002', 'B 
 select pg_temp.expect_state($q$select public.admin_allow_publication(gen_random_uuid())$q$, '42501', 'non admin RPC denied');
 select pg_temp.expect_state($q$insert into public.profiles(slug) values ('anna-test')$q$, '23505', 'slug uniqueness enforced');
 insert into public.profiles(slug) values ('boris-test');
+select pg_temp.expect_state($q$update public.profiles set slug = 'anna-renamed'$q$, '23505', 'earlier address of another profile stays reserved');
 select pg_temp.expect_state($q$update public.profiles set avatar_asset_id = '20000000-0000-0000-0000-000000000001'$q$, '23514', 'foreign avatar rejected');
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
@@ -113,7 +121,7 @@ select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-0000000
 select pg_temp.assert_true((select count(*) = 1 from storage.objects), 'A reads own unpublished image');
 select pg_temp.expect_state($q$update public.profiles set cover_asset_id = '20000000-0000-0000-0000-000000000001'$q$, '23514', 'avatar cannot be used as cover');
 update public.profiles set avatar_asset_id = '20000000-0000-0000-0000-000000000001';
-select public.publish_profile(4);
+select public.publish_profile(6);
 select pg_temp.assert_true((select display_name = 'Анна новая' from public.published_profiles), 'republish replaces public snapshot');
 select pg_temp.assert_no_write('delete from storage.objects', 'client cannot delete processed images');
 
@@ -134,10 +142,12 @@ select pg_temp.assert_true((select count(*) = 0 from public.published_profiles),
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select pg_temp.expect_state($q$select public.publish_profile(4)$q$, '42501', 'moderated owner cannot republish');
+select pg_temp.expect_state($q$select public.publish_profile(6)$q$, '42501', 'moderated owner cannot republish');
 select public.unpublish_profile();
-select pg_temp.expect_state($q$select public.publish_profile(4)$q$, '42501', 'unpublish does not clear moderation block');
-select pg_temp.expect_state($q$update public.profiles set slug = 'bypass-block'$q$, '23514', 'unpublish does not unlock slug');
+select pg_temp.expect_state($q$select public.publish_profile(6)$q$, '42501', 'unpublish does not clear moderation block');
+update public.profiles set slug = 'hidden-rename';
+select pg_temp.assert_true(public.resolve_profile_slug('anna-test') is null, 'old address of a hidden profile does not redirect');
+update public.profiles set slug = 'anna-test';
 
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
@@ -152,7 +162,7 @@ select pg_temp.assert_true((select count(*) = 0 from public.published_profiles),
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select public.publish_profile(4);
+select public.publish_profile(8);
 select public.unpublish_profile();
 select pg_temp.assert_true((select count(*) = 0 from public.published_profiles), 'owner unpublish removes snapshot');
 select pg_temp.assert_true((select published_slug is null and published_revision is null from public.profile_publications), 'unpublish clears publication revision');
@@ -160,7 +170,7 @@ select pg_temp.assert_true((select published_slug is null and published_revision
 reset role;
 update public.cities set active = false where code = 'haifa';
 set local role authenticated;
-select pg_temp.expect_state($q$select public.publish_profile(4)$q$, '23514', 'inactive city cannot publish');
+select pg_temp.expect_state($q$select public.publish_profile(8)$q$, '23514', 'inactive city cannot publish');
 select pg_temp.assert_true((select count(*) = 0 from public.published_profiles), 'failed publication leaves no partial snapshot');
 
 reset role;

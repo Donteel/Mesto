@@ -86,7 +86,6 @@ export type Draft = ServiceArea & {
   whatsapp: string;
   themeColor: string;
   revision: number;
-  slugLocked: boolean;
   avatarUrl: string | null;
   coverUrl: string | null;
   publishedSlug: string | null;

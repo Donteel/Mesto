@@ -34,7 +34,7 @@ export async function changePublication(
     const { client, ownerId } = editor;
     const own = await client
       .from("profiles")
-      .select("id,slug,first_published_at")
+      .select("id,slug")
       .eq("owner_id", ownerId)
       .maybeSingle();
     if (own.error) return { status: "error", error: "unavailable" };
@@ -87,7 +87,6 @@ export async function changePublication(
       status: publishing ? "published" : "unpublished",
       publishedSlug: publication.data.published_slug,
       publishedRevision: publication.data.published_revision,
-      slugLocked: publishing || Boolean(own.data.first_published_at),
     };
   } catch {
     return { status: "error", error: "unavailable" };

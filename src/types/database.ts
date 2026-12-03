@@ -1366,6 +1366,10 @@ export type Database = {
         Args: { language: string; target_slug: string };
         Returns: undefined;
       };
+      resolve_profile_slug: {
+        Args: { old_slug: string };
+        Returns: string;
+      };
       remove_product: {
         Args: { expected_revision: number; target_product_id: string };
         Returns: number;

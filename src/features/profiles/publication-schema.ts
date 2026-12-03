@@ -57,5 +57,4 @@ export type PublicationState = {
   missing?: PublicationGap[];
   publishedSlug?: string | null;
   publishedRevision?: number | null;
-  slugLocked?: boolean;
 };
