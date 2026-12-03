@@ -196,7 +196,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   await expect(
     publication.getByRole("link", { name: "Посмотреть профиль" }),
   ).toBeVisible();
-  await expect(page.locator("#slug")).toHaveAttribute("readonly", "");
+  await expect(page.locator("#slug")).not.toHaveAttribute("readonly");
   const response = await request.get(`/ru/p/${slug}`);
   expect(response.status()).toBe(200);
   const html = await response.text();
@@ -365,7 +365,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
     `/p/${slug}`,
   );
-  await expect(page.locator("#slug")).toHaveAttribute("readonly", "");
+  await expect(page.locator("#slug")).not.toHaveAttribute("readonly");
 });
 
 test("moderation cannot be bypassed and a cleared block permits explicit republishing", async ({
