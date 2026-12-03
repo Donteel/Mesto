@@ -24,7 +24,7 @@ export async function readOwnProfile(
   const profile = await client
     .from("profiles")
     .select(
-      "id,slug,display_name,description,category_code,phone,whatsapp,theme_color,revision,first_published_at,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,onboarding_step,categories(name_ru,name_he)",
+      "id,slug,display_name,description,category_code,phone,whatsapp,theme_color,revision,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,onboarding_step,categories(name_ru,name_he)",
     )
     .eq("owner_id", ownerId)
     .maybeSingle();
@@ -85,7 +85,6 @@ export async function readOwnProfile(
           whatsapp: p.whatsapp ?? "",
           themeColor: p.theme_color,
           revision: p.revision,
-          slugLocked: Boolean(p.first_published_at),
           avatarUrl,
           coverUrl,
           publishedSlug: publication?.published_slug ?? null,

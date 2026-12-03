@@ -125,13 +125,7 @@ export function ProfileEditor({
   const recovery = useTabDraft(recoveryKey, savedValues, profileRecoverySchema);
   const { hours, area } = recovery.value;
   const [revision, setRevision] = useState(draft?.revision ?? 0);
-  const [slugLocked, setSlugLocked] = useState(draft?.slugLocked ?? false);
-  // Another tab can publish while local text is unsaved. Keep the newly locked
-  // server address while recovering every other field.
-  const fields = {
-    ...recovery.value.fields,
-    slug: slugLocked ? savedValues.fields.slug : recovery.value.fields.slug,
-  };
+  const fields = recovery.value.fields;
   const [publishedSlug, setPublishedSlug] = useState(
     draft?.publishedSlug ?? null,
   );
@@ -199,7 +193,13 @@ export function ProfileEditor({
         );
         setSavedValues(nextSaved);
         recovery.setValue(nextLocal, JSON.stringify(nextSaved));
-        if (section === "appearance") setMediaStaged(false);
+        if (section === "appearance") {
+          setMediaStaged(false);
+          // A visible profile moves to its new address on Save.
+          setPublishedSlug((current) =>
+            current ? (result.saved?.fields.slug ?? current) : current,
+          );
+        }
         if (section === "catalog") setCatalogStaged(false);
       }
       return result;
@@ -236,9 +236,7 @@ export function ProfileEditor({
         {name === "slug"
           ? state.error === "slugTaken"
             ? t.slugTaken
-            : slugLocked
-              ? t.slugLocked
-              : t.slugInvalid
+            : t.slugInvalid
           : name === "phone" || name === "whatsapp"
             ? t.phoneInvalid
             : name === "categoryCode"
@@ -401,7 +399,6 @@ export function ProfileEditor({
                         onChange={(event) => update(name, event.target.value)}
                         maxLength={max}
                         minLength={name === "slug" ? 3 : undefined}
-                        readOnly={name === "slug" && slugLocked}
                         dir={name === "slug" ? "ltr" : "auto"}
                         autoComplete={name === "displayName" ? "name" : "off"}
                         placeholder={name === "slug" ? "my-profile" : undefined}
@@ -422,8 +419,8 @@ export function ProfileEditor({
                           id="slug-hint"
                           className="mt-2 text-xs leading-relaxed text-foreground/70"
                         >
-                          {slugLocked
-                            ? t.slugLocked
+                          {publishedSlug
+                            ? `${t.slugHint} ${t.slugChangeHint}`
                             : `${t.slugOptional} ${t.slugHint}`}
                         </p>
                       )}
@@ -769,7 +766,6 @@ export function ProfileEditor({
                 busy={!ready || pending || uploading || workBusy || productBusy}
                 onResult={(result) => {
                   setPublishedSlug(result.publishedSlug ?? null);
-                  setSlugLocked(Boolean(result.slugLocked));
                   if (result.status === "published") {
                     setMediaStaged(false);
                     setCatalogStaged(false);

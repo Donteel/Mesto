@@ -8,6 +8,7 @@ import { siteOrigin } from "@/lib/site";
 import {
   publicImagePath,
   readPublishedProfile,
+  redirectOrNotFound,
 } from "@/features/profiles/public-data";
 import { summary } from "@/features/profiles/presentation";
 import {
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const profile = await readPublishedProfile(slug);
-  if (!profile) notFound();
+  if (!profile) return redirectOrNotFound(locale, slug);
   const origin = siteOrigin();
   const url = `${origin}/${locale}/p/${profile.slug}`;
   const preview = await profilePreview(profile, locale);
@@ -110,7 +111,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const profile = await readPublishedProfile(slug);
-  if (!profile) notFound();
+  if (!profile) return redirectOrNotFound(locale, slug);
   const query = await searchParams;
   const preview = query.preview === "1";
   const countVisit = !preview && !(await viewerManagesProfile(profile.slug));
