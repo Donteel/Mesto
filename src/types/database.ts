@@ -695,6 +695,33 @@ export type Database = {
           },
         ];
       };
+      profile_slug_redirects: {
+        Row: {
+          created_at: string;
+          old_slug: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          old_slug: string;
+          profile_id: string;
+        };
+        Update: {
+          created_at?: string;
+          old_slug?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_slug_redirects_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_works: {
         Row: {
           asset_id: string;
@@ -1366,14 +1393,11 @@ export type Database = {
         Args: { language: string; target_slug: string };
         Returns: undefined;
       };
-      resolve_profile_slug: {
-        Args: { old_slug: string };
-        Returns: string;
-      };
       remove_product: {
         Args: { expected_revision: number; target_product_id: string };
         Returns: number;
       };
+      resolve_profile_slug: { Args: { old_slug: string }; Returns: string };
       save_account_identity: {
         Args: {
           change_avatar?: boolean;
