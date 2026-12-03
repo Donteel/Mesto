@@ -154,6 +154,15 @@ export function ProfileEditor({
           draft?.publishedSlug && draft.publishedRevision !== draft.revision,
         ),
   );
+  const [worksDirty, setWorksDirty] = useState(false);
+  const [productDirty, setProductDirty] = useState(false);
+  // Sections whose edits are not saved yet; publishing waits for all of them.
+  const unsavedSections = settingsSections.filter(
+    (name) =>
+      sectionChanged(name) ||
+      (name === "appearance" && mediaStaged) ||
+      (name === "catalog" && (catalogStaged || worksDirty || productDirty)),
+  );
   const activeDirty =
     recovery.conflict ||
     sectionChanged(section) ||
@@ -161,9 +170,7 @@ export function ProfileEditor({
     (section === "catalog" && catalogStaged);
   const [uploading, setUploading] = useState(false);
   const [workBusy, setWorkBusy] = useState(false);
-  const [worksDirty, setWorksDirty] = useState(false);
   const [productBusy, setProductBusy] = useState(false);
-  const [productDirty, setProductDirty] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
   const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
@@ -338,6 +345,12 @@ export function ProfileEditor({
                 className={`flex min-h-11 items-center rounded-xl px-4 py-3 text-sm ${section === name ? "bg-primary/10 font-semibold text-primary" : "text-foreground/70 hover:bg-surface"}`}
               >
                 {t.sections[name]}
+                {unsavedSections.includes(name) && (
+                  <span
+                    className="ms-2 inline-block size-2 shrink-0 rounded-full bg-danger"
+                    aria-label={t.unsavedSection}
+                  />
+                )}
               </a>
             ))}
           </nav>
@@ -741,6 +754,10 @@ export function ProfileEditor({
                 publishedSlug={publishedSlug}
                 section={section}
                 missing={savedGaps}
+                unsaved={unsavedSections.map((name) => ({
+                  name,
+                  label: t.sections[name],
+                }))}
                 blocked={draft?.moderationBlocked ?? false}
                 dirty={
                   dirty ||
