@@ -11,6 +11,7 @@ import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
+import { legalLabels } from "@/features/legal/content";
 import "../globals.css";
 import "../interface.css";
 
@@ -98,6 +99,14 @@ export default async function LocaleLayout({
             </span>
             <span>{t.footer}</span>
             <span className="text-xs">{t.footerContext}</span>
+            <nav className="flex w-full flex-wrap gap-x-5 gap-y-2 text-xs">
+              <a href={`/${locale}/privacy`} className="hover:underline">
+                {legalLabels[locale].privacy}
+              </a>
+              <a href={`/${locale}/terms`} className="hover:underline">
+                {legalLabels[locale].terms}
+              </a>
+            </nav>
           </footer>
         </div>
       </body>
