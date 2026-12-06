@@ -11,6 +11,7 @@ export const centerMessages = {
     profilesHint:
       "Проверяйте опубликованные профили и управляйте блокировками.",
     news: "Новости",
+    questions: "Вопросы",
     newsHint:
       "Готовьте новости, редактируйте тексты и управляйте публикациями.",
     categories: "Категории",
@@ -29,6 +30,7 @@ export const centerMessages = {
     accountsHint: "כל מי שנרשמו. צרו עבור אדם עמוד עבודה ומלאו אותו במקומו.",
     profilesHint: "בדיקת פרופילים שפורסמו וניהול חסימות.",
     news: "חדשות",
+    questions: "שאלות",
     newsHint: "יצירה, עריכה ופרסום של חדשות האתר.",
     categories: "תחומי שירות",
     analytics: "נתוני שימוש",

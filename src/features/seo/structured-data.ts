@@ -70,3 +70,56 @@ export function profileStructuredData(
     },
   };
 }
+
+type QaAnswer = {
+  id: string;
+  text: string;
+  published_at: string;
+  author: { name: string; url?: string; organization: boolean };
+};
+
+/** QAPage for one question with answers; visitors can submit answers on the page. */
+export function questionStructuredData(
+  origin: string,
+  locale: Locale,
+  question: {
+    slug: string;
+    title: string;
+    body: string;
+    published_at: string | null;
+  },
+  answers: QaAnswer[],
+) {
+  const url = `${origin}/${locale}/questions/${question.slug}`;
+  const answer = (row: QaAnswer) => ({
+    "@type": "Answer",
+    text: row.text,
+    datePublished: row.published_at,
+    url: `${url}#answer-${row.id}`,
+    upvoteCount: 0,
+    author: row.author.organization
+      ? { "@type": "Organization", name: row.author.name, url: origin }
+      : {
+          "@type": "Person",
+          name: row.author.name,
+          ...(row.author.url ? { url: row.author.url } : {}),
+        },
+  });
+  return {
+    "@context": "https://schema.org",
+    "@type": "QAPage",
+    "@id": `${url}#webpage`,
+    url,
+    inLanguage: locale,
+    mainEntity: {
+      "@type": "Question",
+      name: question.title,
+      text: question.body || question.title,
+      answerCount: answers.length,
+      ...(question.published_at
+        ? { datePublished: question.published_at }
+        : {}),
+      suggestedAnswer: answers.map(answer),
+    },
+  };
+}

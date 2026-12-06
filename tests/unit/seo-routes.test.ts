@@ -61,7 +61,31 @@ it("builds reciprocal sitemap entries only from published views", async () => {
           data:
             table === "published_profiles"
               ? [{ slug: "anna", published_at: "2026-11-17T00:00:00Z" }]
-              : [{ id: "news-id", updated_at: "2026-11-17T00:00:00Z" }],
+              : table === "qa_questions"
+                ? [
+                    {
+                      slug: "skolko-stoit",
+                      locale: "ru",
+                      topic: "price",
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 1,
+                    },
+                    {
+                      slug: "kama-ole",
+                      locale: "he",
+                      topic: "price",
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 2,
+                    },
+                    {
+                      slug: "bez-otveta",
+                      locale: "ru",
+                      topic: null,
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 0,
+                    },
+                  ]
+                : [{ id: "news-id", updated_at: "2026-11-17T00:00:00Z" }],
         }),
       }),
     }),
@@ -70,8 +94,15 @@ it("builds reciprocal sitemap entries only from published views", async () => {
   expect(backend.from.mock.calls.map((call) => call[0])).toEqual([
     "published_profiles",
     "published_news",
+    "qa_questions",
   ]);
-  expect(entries).toHaveLength(10);
+  expect(entries).toHaveLength(14);
+  expect(entries.map((entry) => entry.url)).toContain(
+    "https://mesto-dev.com/he/questions/kama-ole",
+  );
+  expect(entries.map((entry) => entry.url)).not.toContain(
+    "https://mesto-dev.com/ru/questions/bez-otveta",
+  );
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/he/masters",
   );

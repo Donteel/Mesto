@@ -1098,6 +1098,134 @@ export type Database = {
           },
         ];
       };
+      qa_answers: {
+        Row: {
+          author_id: string | null;
+          author_kind: string;
+          body: string;
+          created_at: string;
+          id: string;
+          profile_id: string | null;
+          published_at: string | null;
+          question_id: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          author_kind: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          profile_id?: string | null;
+          published_at?: string | null;
+          question_id: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          author_kind?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          profile_id?: string | null;
+          published_at?: string | null;
+          question_id?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qa_answers_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "qa_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      qa_questions: {
+        Row: {
+          answer_count: number;
+          author_id: string | null;
+          body: string;
+          category_code: string | null;
+          city_code: string | null;
+          created_at: string;
+          has_team_answer: boolean;
+          id: string;
+          locale: string;
+          published_at: string | null;
+          section: string;
+          slug: string;
+          status: string;
+          title: string;
+          topic: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_count?: number;
+          author_id?: string | null;
+          body?: string;
+          category_code?: string | null;
+          city_code?: string | null;
+          created_at?: string;
+          has_team_answer?: boolean;
+          id?: string;
+          locale: string;
+          published_at?: string | null;
+          section?: string;
+          slug: string;
+          status?: string;
+          title: string;
+          topic?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          answer_count?: number;
+          author_id?: string | null;
+          body?: string;
+          category_code?: string | null;
+          city_code?: string | null;
+          created_at?: string;
+          has_team_answer?: boolean;
+          id?: string;
+          locale?: string;
+          published_at?: string | null;
+          section?: string;
+          slug?: string;
+          status?: string;
+          title?: string;
+          topic?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qa_questions_category_code_fkey";
+            columns: ["category_code"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "qa_questions_city_code_fkey";
+            columns: ["city_code"];
+            isOneToOne: false;
+            referencedRelation: "cities";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
       service_regions: {
         Row: {
           code: string;
@@ -1379,6 +1507,21 @@ export type Database = {
         Args: { expected_revision: number };
         Returns: undefined;
       };
+      qa_public_answers: {
+        Args: { target_question: string };
+        Returns: {
+          author_kind: string;
+          body: string;
+          id: string;
+          master_avatar: string;
+          master_category: string;
+          master_city: string;
+          master_name: string;
+          master_slug: string;
+          master_tone: string;
+          published_at: string;
+        }[];
+      };
       record_browser_event: {
         Args: {
           action: string;
@@ -1470,6 +1613,20 @@ export type Database = {
           target_product?: string;
         };
         Returns: string;
+      };
+      submit_answer: {
+        Args: { answer_body: string; target_question: string };
+        Returns: undefined;
+      };
+      submit_question: {
+        Args: {
+          proposed_slug: string;
+          question_body: string;
+          question_locale: string;
+          question_section: string;
+          question_title: string;
+        };
+        Returns: undefined;
       };
       unpublish_profile: {
         Args: Record<PropertyKey, never>;
