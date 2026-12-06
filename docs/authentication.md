@@ -97,6 +97,34 @@ Supabase привязывает Google к нему автоматически. �
 5. На сервере добавить `AUTH_GOOGLE_ENABLED=true` в `.env.production` и
    пересоздать контейнер app.
 
+### Чтобы Google показывал сайт, а не адрес Supabase
+
+При обычном входе Google видит адрес возврата `<project-ref>.supabase.co` и
+пишет «Вход в сервис <project-ref>.supabase.co». Если задать
+`AUTH_GOOGLE_CLIENT_ID` (Client ID того же Web-клиента, не секрет), кнопка
+открывает окно Google прямо на нашем домене (Google Identity Services, popup/FedCM).
+Google возвращает подписанный ID token, сервер передаёт его в Supabase
+`signInWithIdToken` с nonce (Google получает SHA-256 nonce, Supabase — исходный).
+Дальше всё как в callback: язык в `user_metadata.locale`, владелец профиля — в кабинет.
+Если скрипт Google заблокирован или не загрузился за 8 секунд, показывается
+прежняя кнопка с переходом через Supabase.
+
+Включение:
+
+1. Google Cloud → Google Auth Platform → Clients → наш Web-клиент:
+   в Authorized JavaScript origins должен быть адрес сайта (`https://mesto-dev.com`,
+   при необходимости и `https://www.mesto-dev.com`).
+2. Supabase → Authentication → Providers → Google: Client ID этого клиента
+   должен быть в списке Client IDs (уже так, если вставлен при настройке).
+3. На сервере добавить `AUTH_GOOGLE_CLIENT_ID=<id>.apps.googleusercontent.com`
+   в `.env.production` и пересоздать контейнер app (пересборка не нужна).
+4. Google Auth Platform → Branding: название Mesto, логотип, домашняя страница,
+   политика конфиденциальности, Authorized domains `mesto-dev.com`.
+   После проверки бренда Google показывает «Mesto» и логотип вместо домена.
+
+Без `AUTH_GOOGLE_CLIENT_ID` работает прежний вариант. Полностью убрать адрес
+supabase.co и из прежнего варианта можно только платным custom domain в Supabase.
+
 ## Проверки
 
 ```sh

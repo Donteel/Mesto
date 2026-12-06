@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { Locale } from "@/i18n/config";
-import { continueWithGoogle } from "./actions";
+import { continueWithGoogle, signInWithGoogleToken } from "./actions";
 import { authMessages } from "./messages";
 
 function Submit({ locale }: { locale: Locale }) {
@@ -25,19 +26,47 @@ export function GoogleSignIn({
   locale,
   specialist,
   returnTo,
+  clientId,
 }: {
   locale: Locale;
   specialist: boolean;
   returnTo?: string;
+  clientId?: string;
 }) {
   const t = authMessages[locale];
+  // With a client ID Google's own popup runs on our domain, so the account
+  // chooser names Mesto instead of the Supabase project address. If Google's
+  // script cannot load, the redirect button below still works.
+  const [popup, setPopup] = useState<"loading" | "ready" | "off">(
+    clientId ? "loading" : "off",
+  );
+  const [failed, setFailed] = useState(false);
   return (
     <div className="mb-6">
-      <form action={continueWithGoogle.bind(null, locale)}>
-        {specialist && <input type="hidden" name="intent" value="specialist" />}
-        {returnTo && <input type="hidden" name="next" value={returnTo} />}
-        <Submit locale={locale} />
-      </form>
+      {failed && (
+        <p role="alert" className="mb-4 text-sm text-danger">
+          {t.providerUnavailable}
+        </p>
+      )}
+      {clientId && popup !== "off" && (
+        <GooglePopupButton
+          clientId={clientId}
+          locale={locale}
+          specialist={specialist}
+          returnTo={returnTo}
+          onStatus={setPopup}
+          onFailed={setFailed}
+        />
+      )}
+      {popup === "off" && (
+        <form action={continueWithGoogle.bind(null, locale)}>
+          {specialist && (
+            <input type="hidden" name="intent" value="specialist" />
+          )}
+          {returnTo && <input type="hidden" name="next" value={returnTo} />}
+          <Submit locale={locale} />
+        </form>
+      )}
       <div
         className="mt-6 flex items-center gap-3 text-sm text-foreground/60"
         aria-hidden="true"
@@ -46,6 +75,169 @@ export function GoogleSignIn({
         <span>{t.orEmail}</span>
         <span className="h-px flex-1 bg-border" />
       </div>
+    </div>
+  );
+}
+
+type GoogleId = {
+  initialize(options: {
+    client_id: string;
+    callback: (response: { credential?: string }) => void;
+    nonce: string;
+    ux_mode: "popup";
+    auto_select: boolean;
+    itp_support: boolean;
+    use_fedcm_for_button: boolean;
+  }): void;
+  renderButton(
+    parent: HTMLElement,
+    options: Record<string, string | number>,
+  ): void;
+};
+
+declare global {
+  interface Window {
+    google?: { accounts?: { id?: GoogleId } };
+  }
+}
+
+const GSI_SRC = "https://accounts.google.com/gsi/client";
+
+function loadGoogleScript(locale: Locale) {
+  return new Promise<GoogleId>((resolve, reject) => {
+    const ready = () => {
+      const id = window.google?.accounts?.id;
+      if (id) resolve(id);
+      else reject(new Error("unavailable"));
+    };
+    if (window.google?.accounts?.id) return ready();
+    let script = document.querySelector<HTMLScriptElement>(
+      `script[src^="${GSI_SRC}"]`,
+    );
+    if (!script) {
+      script = document.createElement("script");
+      script.src = `${GSI_SRC}?hl=${locale === "he" ? "iw" : "ru"}`;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", ready, { once: true });
+    script.addEventListener("error", () => reject(new Error("blocked")), {
+      once: true,
+    });
+  });
+}
+
+/** Raw nonce for Supabase, SHA-256 hex of it for Google's ID token. */
+async function makeNonce() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const raw = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(raw),
+  );
+  const hashed = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return { raw, hashed };
+}
+
+function GooglePopupButton({
+  clientId,
+  locale,
+  specialist,
+  returnTo,
+  onStatus,
+  onFailed,
+}: {
+  clientId: string;
+  locale: Locale;
+  specialist: boolean;
+  returnTo?: string;
+  // State setters from the parent: stable between renders.
+  onStatus: (status: "ready" | "off") => void;
+  onFailed: (failed: boolean) => void;
+}) {
+  const t = authMessages[locale];
+  const slot = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    // A blocked or very slow Google script falls back to the redirect button.
+    const timeout = window.setTimeout(() => {
+      if (!cancelled && !slot.current?.childElementCount) onStatus("off");
+    }, 8000);
+    (async () => {
+      try {
+        const [id, nonce] = await Promise.all([
+          loadGoogleScript(locale),
+          makeNonce(),
+        ]);
+        if (cancelled || !slot.current) return;
+        id.initialize({
+          client_id: clientId,
+          nonce: nonce.hashed,
+          ux_mode: "popup",
+          auto_select: false,
+          itp_support: true,
+          use_fedcm_for_button: true,
+          callback: async ({ credential }) => {
+            if (!credential) return;
+            setPending(true);
+            onFailed(false);
+            const next = await signInWithGoogleToken(locale, {
+              credential,
+              nonce: nonce.raw,
+              specialist,
+              next: returnTo,
+            }).catch(() => null);
+            if (next) {
+              window.location.assign(next);
+            } else {
+              setPending(false);
+              onFailed(true);
+            }
+          },
+        });
+        const width = Math.round(
+          Math.min(400, Math.max(200, slot.current.offsetWidth || 320)),
+        );
+        id.renderButton(slot.current, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          logo_alignment: "center",
+          width,
+          locale: locale === "he" ? "iw" : "ru",
+        });
+        window.clearTimeout(timeout);
+        onStatus("ready");
+      } catch {
+        if (!cancelled) onStatus("off");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+    };
+  }, [clientId, locale, specialist, returnTo, onStatus, onFailed]);
+
+  return (
+    <div className="flex min-h-11 flex-col items-center justify-center">
+      <div
+        ref={slot}
+        className={pending ? "hidden" : "flex w-full justify-center"}
+        data-testid="google-popup-button"
+      />
+      {pending && (
+        <p role="status" className="text-sm text-foreground/70">
+          {t.googleSigningIn}
+        </p>
+      )}
     </div>
   );
 }
