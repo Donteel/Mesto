@@ -21,16 +21,21 @@ import {
   type SearchParams,
 } from "./schema";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
+import { readProfileExtras, type ProfileExtras } from "./extras";
+import { SpecialistRow } from "./row";
 
 export async function Catalog({
   locale,
   searchParams,
   compact = false,
+  rows = false,
 }: {
   locale: Locale;
   searchParams: SearchParams;
   /** The page already shows the main search field above the catalog. */
   compact?: boolean;
+  /** Wide rows with works and prices instead of the compact card grid. */
+  rows?: boolean;
 }) {
   const t = catalogMessages[locale];
   const parsed = catalogSchema.safeParse(searchParams);
@@ -93,6 +98,15 @@ export async function Catalog({
   const displayedProfiles = profiles.length
     ? profiles
     : (recommendations?.profiles ?? []);
+  let extras = new Map<string, ProfileExtras>();
+  if (rows)
+    try {
+      extras = await readProfileExtras(
+        displayedProfiles.map((profile) => profile.slug),
+      );
+    } catch {
+      /* Rows still show name, area and description without works/prices. */
+    }
   const inputClass =
     "mt-2 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-3 text-base";
   const selectedCategory = categories.find(
@@ -263,7 +277,11 @@ export async function Catalog({
               aria-labelledby={
                 recommendations ? "catalog-recommendations-title" : undefined
               }
-              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className={
+                rows
+                  ? "specialist-rows"
+                  : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              }
             >
               {displayedProfiles.map((profile) => {
                 const category = categoryLabels.find(
@@ -285,6 +303,19 @@ export async function Catalog({
                 );
                 const status = openStatus(profile.working_hours, now);
                 const description = cardSummary(profile.description);
+                if (rows)
+                  return (
+                    <SpecialistRow
+                      key={profile.slug}
+                      locale={locale}
+                      profile={profile}
+                      category={category ? name(category) : ""}
+                      area={area}
+                      status={status}
+                      description={cardSummary(profile.description, 240)}
+                      extras={extras.get(profile.slug)}
+                    />
+                  );
                 return (
                   <article
                     key={profile.slug}

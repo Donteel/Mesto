@@ -52,17 +52,6 @@ export function ClientIntro({
           <PopularCategories locale={locale} />
         </Suspense>
       </div>
-      <div className="intro-preview">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static share image */}
-        <img
-          src={`/og/home-${locale}.jpg`}
-          alt={t.artAlt}
-          width={1200}
-          height={630}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
     </section>
   );
 }
