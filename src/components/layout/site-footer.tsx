@@ -11,14 +11,18 @@ const columns: Record<
       title: "Клиентам",
       links: [
         { label: "Все услуги", path: "/services" },
-        { label: "Каталог специалистов", path: "/masters" },
+        { label: "Каталог специалистов", path: "" },
         { label: "Вопросы и ответы", path: "/questions" },
       ],
     },
     {
       title: "Специалистам",
       links: [
-        { label: "Создать страницу", path: "/register?intent=specialist" },
+        { label: "Как это работает", path: "/masters" },
+        {
+          label: "Регистрация специалиста",
+          path: "/register?intent=specialist",
+        },
         { label: "Вход", path: "/login" },
       ],
     },
@@ -36,14 +40,15 @@ const columns: Record<
       title: "ללקוחות",
       links: [
         { label: "כל השירותים", path: "/services" },
-        { label: "קטלוג בעלי מקצוע", path: "/masters" },
+        { label: "קטלוג בעלי מקצוע", path: "" },
         { label: "שאלות ותשובות", path: "/questions" },
       ],
     },
     {
       title: "לבעלי מקצוע",
       links: [
-        { label: "ליצור דף", path: "/register?intent=specialist" },
+        { label: "איך זה עובד", path: "/masters" },
+        { label: "הרשמה לבעלי מקצוע", path: "/register?intent=specialist" },
         { label: "כניסה", path: "/login" },
       ],
     },
