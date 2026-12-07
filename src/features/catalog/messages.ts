@@ -31,6 +31,9 @@ export const catalogMessages = {
     openUntil: "Открыто до {time}",
     opensAt: "Откроется в {time}",
     closedNow: "Сейчас закрыто",
+    works: "Работ: {count}",
+    priceFrom: "от {price}",
+    profile: "Профиль",
   },
   he: {
     search: "שם או תיאור",
@@ -64,5 +67,8 @@ export const catalogMessages = {
     openUntil: "פתוח עד {time}",
     opensAt: "ייפתח ב־{time}",
     closedNow: "סגור עכשיו",
+    works: "עבודות: {count}",
+    priceFrom: "החל מ־{price}",
+    profile: "לפרופיל",
   },
 } as const;
