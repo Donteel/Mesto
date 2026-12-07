@@ -185,7 +185,7 @@ export function SiteHeader({
                         stroke="currentColor"
                         strokeWidth="1.75"
                       >
-                        <path d="M4 5h16v11H9l-5 4zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 14.5h.01" />
+                        <path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-7v-1M7 8.5h4" />
                       </svg>
                     </Link>
                     {accountMenu}
