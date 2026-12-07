@@ -12,6 +12,7 @@ const labels = {
   ru: {
     menu: "Меню",
     close: "Закрыть меню",
+    services: "Все услуги",
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
     news: "Новости",
@@ -20,6 +21,7 @@ const labels = {
   he: {
     menu: "תפריט",
     close: "סגירת התפריט",
+    services: "כל השירותים",
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
     news: "חדשות",
@@ -125,6 +127,21 @@ export function SiteHeader({
                     </Popover.Close>
                   </div>
                   <nav aria-label={t.nav} className={styles.menuNavigation}>
+                    <Link
+                      href={`/${locale}/services`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.services}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z" />
+                      </svg>
+                    </Link>
                     <a
                       href={`/${locale}?view=catalog#catalog`}
                       className={styles.catalogLink}
