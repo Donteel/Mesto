@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
           const { error: consentError } = choice
             ? await client.rpc("accept_terms", {
                 version: CONSENT_VERSION,
-                marketing: choice.marketing ? true : null,
+                marketing: choice.marketing,
                 origin: "google",
                 lang: locale,
               })

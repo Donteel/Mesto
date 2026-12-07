@@ -1332,7 +1332,7 @@ export type Database = {
       accept_terms: {
         Args: {
           lang: string;
-          marketing: boolean | null;
+          marketing: boolean;
           origin: string;
           version: string;
         };
