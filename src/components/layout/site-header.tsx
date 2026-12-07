@@ -184,8 +184,18 @@ export function SiteHeader({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       >
-                        <path d="M4 5h16v11H9l-5 4zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 14.5h.01" />
+                        <path d="M4 4h16v12H9l-5 4z" />
+                        <path d="M10 8.4a2 2 0 1 1 2.8 1.83c-.5.22-.8.6-.8 1.17" />
+                        <circle
+                          cx="12"
+                          cy="13.9"
+                          r=".9"
+                          fill="currentColor"
+                          stroke="none"
+                        />
                       </svg>
                     </Link>
                     {accountMenu}
