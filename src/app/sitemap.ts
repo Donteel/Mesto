@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/supabase/public";
 import { siteOrigin } from "@/lib/site";
 import { localizedAlternates } from "@/features/seo/metadata";
+import { serviceGroups } from "@/features/services/groups";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: localizedAlternates(origin, locale).languages },
     }),
   );
+  for (const path of [
+    "/services",
+    ...serviceGroups.map((group) => `/services/${group.slug}`),
+  ])
+    for (const locale of ["ru", "he"] as const)
+      entries.push({
+        url: `${origin}/${locale}${path}`,
+        alternates: {
+          languages: localizedAlternates(origin, locale, path).languages,
+        },
+      });
   const client = publicClient();
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client
