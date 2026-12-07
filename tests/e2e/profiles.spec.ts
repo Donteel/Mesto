@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
 import { test, expect, type Page } from "@playwright/test";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test.describe.configure({ mode: "serial" });
 const api = "http://127.0.0.1:54321";
@@ -31,11 +32,13 @@ test.beforeAll(async () => {
   const options = { auth: { persistSession: false, autoRefreshToken: false } };
   admin = createClient<Database>(api, process.env.SUPABASE_SECRET_KEY, options);
   const a = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email: emailA,
     password,
     email_confirm: true,
   });
   const b = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email: emailB,
     password,
     email_confirm: true,

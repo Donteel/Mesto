@@ -8,6 +8,7 @@ import type { AuthMode } from "./schema";
 import { authDestination } from "./redirect";
 import { GoogleSignIn } from "./google-button";
 import { googleSignInEnabled } from "./providers";
+import { ConsentScope } from "@/features/consent/fields";
 
 export async function AuthPage({
   mode,
@@ -38,6 +39,23 @@ export async function AuthPage({
   }
   const google =
     googleSignInEnabled() && (mode === "login" || mode === "register");
+  const forms = (
+    <>
+      {google && (
+        <GoogleSignIn
+          locale={locale}
+          specialist={specialist}
+          returnTo={returnTo}
+        />
+      )}
+      <AuthForm
+        mode={mode}
+        locale={locale}
+        specialist={specialist}
+        returnTo={returnTo}
+      />
+    </>
+  );
   return (
     <>
       <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
@@ -93,19 +111,11 @@ export async function AuthPage({
           {t.providerUnavailable}
         </p>
       )}
-      {google && (
-        <GoogleSignIn
-          locale={locale}
-          specialist={specialist}
-          returnTo={returnTo}
-        />
+      {mode === "register" ? (
+        <ConsentScope locale={locale}>{forms}</ConsentScope>
+      ) : (
+        forms
       )}
-      <AuthForm
-        mode={mode}
-        locale={locale}
-        specialist={specialist}
-        returnTo={returnTo}
-      />
     </>
   );
 }

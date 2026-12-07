@@ -228,6 +228,11 @@
   align-items: center;
   min-height: 44px;
 }
+/* Links inside the consent sentence stay part of the text line. */
+.auth-panel .consent-fields a {
+  display: inline;
+  min-height: 0;
+}
 .account-shell > div > section > h1,
 .profile-editor > h1 {
   font-size: clamp(28px, 3vw, 34px);
