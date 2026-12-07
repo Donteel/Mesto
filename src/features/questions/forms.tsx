@@ -93,6 +93,12 @@ export function AskForm({ locale }: { locale: Locale }) {
           {t.askErrors[state.error]}
         </p>
       )}
+      <p className="text-xs text-foreground/60">
+        {t.rulesAgree}{" "}
+        <Link href={`/${locale}/questions/rules`} className="underline">
+          {t.rulesAgreeLink}
+        </Link>
+      </p>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? t.sending : t.askSend}
       </Button>
@@ -140,6 +146,12 @@ export function AnswerForm({
           {t.answerErrors[state.error]}
         </p>
       )}
+      <p className="text-xs text-foreground/60">
+        {t.rulesAgree}{" "}
+        <Link href={`/${locale}/questions/rules`} className="underline">
+          {t.rulesAgreeLink}
+        </Link>
+      </p>
       <Button type="submit" disabled={pending}>
         {pending ? t.sending : t.send}
       </Button>

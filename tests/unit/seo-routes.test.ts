@@ -96,7 +96,7 @@ it("builds reciprocal sitemap entries only from published views", async () => {
     "published_news",
     "qa_questions",
   ]);
-  expect(entries).toHaveLength(14);
+  expect(entries).toHaveLength(16);
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/he/questions/kama-ole",
   );

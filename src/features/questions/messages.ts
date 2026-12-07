@@ -92,6 +92,10 @@ const ru = {
     unavailable: "Не удалось отправить. Попробуйте ещё раз.",
   },
   published: (date: string) => `Опубликовано ${date}`,
+  rules: "Правила раздела",
+  rulesUpdated: "Обновлено",
+  rulesAgree: "Отправляя, вы соглашаетесь с",
+  rulesAgreeLink: "правилами раздела",
 };
 
 const he: typeof ru = {
@@ -179,6 +183,10 @@ const he: typeof ru = {
     unavailable: "השליחה נכשלה. נסו שוב.",
   },
   published: (date: string) => `פורסם ${date}`,
+  rules: "כללי המדור",
+  rulesUpdated: "עודכן",
+  rulesAgree: "בשליחה אתם מסכימים ל",
+  rulesAgreeLink: "כללי המדור",
 };
 
 export const questionMessages = { ru, he };

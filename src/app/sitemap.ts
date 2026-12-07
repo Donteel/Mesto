@@ -76,6 +76,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         languages: localizedAlternates(origin, locale, "/questions").languages,
       },
     });
+  for (const locale of ["ru", "he"] as const)
+    entries.push({
+      url: `${origin}/${locale}/questions/rules`,
+      alternates: {
+        languages: localizedAlternates(origin, locale, "/questions/rules")
+          .languages,
+      },
+    });
   const questions: {
     slug: string;
     locale: string;

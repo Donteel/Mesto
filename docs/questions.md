@@ -3,6 +3,8 @@
 Публичные адреса: `/ru/questions`, `/he/questions`, страница вопроса
 `/[locale]/questions/[slug]`, форма `/[locale]/questions/ask`. Пункт
 «Вопросы и ответы» есть в меню сайта, управление — `/[locale]/admin/questions`.
+Правила раздела — `/[locale]/questions/rules` (`src/features/questions/rules.ts`),
+ссылка есть в формах вопроса и ответа и в боковой колонке.
 
 ## Правила
 

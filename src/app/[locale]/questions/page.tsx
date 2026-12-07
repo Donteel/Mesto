@@ -205,6 +205,12 @@ export default async function QuestionsPage({ params, searchParams }: Props) {
           >
             {t.ask}
           </Link>
+          <Link
+            href={`/${locale}/questions/rules`}
+            className="block text-sm text-foreground/70 underline"
+          >
+            {t.rules}
+          </Link>
         </aside>
       </div>
     </section>
