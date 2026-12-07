@@ -80,6 +80,10 @@ try {
   );
   console.log("Admin creates a page for a registered account: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/questions.sql"),
+  );
+  console.log("Questions and answers: review, masters, privacy: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(

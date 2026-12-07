@@ -16,6 +16,7 @@ const labels = {
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
     news: "Новости",
+    questions: "Вопросы и ответы",
   },
   he: {
     menu: "תפריט",
@@ -24,6 +25,7 @@ const labels = {
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
     news: "חדשות",
+    questions: "שאלות ותשובות",
   },
 };
 
@@ -169,6 +171,21 @@ export function SiteHeader({
                         strokeWidth="1.75"
                       >
                         <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+                      </svg>
+                    </Link>
+                    <Link
+                      href={`/${locale}/questions`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.questions}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M4 5h16v11H9l-5 4zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 14.5h.01" />
                       </svg>
                     </Link>
                     {accountMenu}

@@ -89,5 +89,62 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         });
     if (!data || data.length < 100) break;
   }
+  for (const locale of ["ru", "he"] as const)
+    entries.push({
+      url: `${origin}/${locale}/questions`,
+      alternates: {
+        languages: localizedAlternates(origin, locale, "/questions").languages,
+      },
+    });
+  for (const locale of ["ru", "he"] as const)
+    entries.push({
+      url: `${origin}/${locale}/questions/rules`,
+      alternates: {
+        languages: localizedAlternates(origin, locale, "/questions/rules")
+          .languages,
+      },
+    });
+  const questions: {
+    slug: string;
+    locale: string;
+    topic: string | null;
+    updated_at: string;
+    answered: boolean;
+  }[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await client
+      .from("qa_questions")
+      .select("slug,locale,topic,updated_at,answer_count")
+      .order("slug")
+      .range(offset, offset + 99);
+    if (error) throw new Error("Unable to generate question sitemap");
+    for (const row of data ?? [])
+      questions.push({ ...row, answered: row.answer_count > 0 });
+    if (!data || data.length < 100) break;
+  }
+  for (const question of questions) {
+    // Only answered questions are indexable (the page is noindex until then).
+    if (!question.answered) continue;
+    const languages: Record<string, string> = {
+      [question.locale]: `${origin}/${question.locale}/questions/${question.slug}`,
+    };
+    const pair = question.topic
+      ? questions.find(
+          (row) =>
+            row.topic === question.topic &&
+            row.locale !== question.locale &&
+            row.answered,
+        )
+      : undefined;
+    if (pair)
+      languages[pair.locale] =
+        `${origin}/${pair.locale}/questions/${pair.slug}`;
+    languages["x-default"] = languages.ru ?? languages[question.locale];
+    entries.push({
+      url: languages[question.locale],
+      lastModified: new Date(question.updated_at),
+      alternates: { languages },
+    });
+  }
   return entries;
 }

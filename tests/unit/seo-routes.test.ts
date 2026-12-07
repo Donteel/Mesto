@@ -61,7 +61,31 @@ it("builds reciprocal sitemap entries only from published views", async () => {
           data:
             table === "published_profiles"
               ? [{ slug: "anna", published_at: "2026-11-17T00:00:00Z" }]
-              : [{ id: "news-id", updated_at: "2026-11-17T00:00:00Z" }],
+              : table === "qa_questions"
+                ? [
+                    {
+                      slug: "skolko-stoit",
+                      locale: "ru",
+                      topic: "price",
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 1,
+                    },
+                    {
+                      slug: "kama-ole",
+                      locale: "he",
+                      topic: "price",
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 2,
+                    },
+                    {
+                      slug: "bez-otveta",
+                      locale: "ru",
+                      topic: null,
+                      updated_at: "2026-12-06T00:00:00Z",
+                      answer_count: 0,
+                    },
+                  ]
+                : [{ id: "news-id", updated_at: "2026-11-17T00:00:00Z" }],
         }),
       }),
     }),
@@ -70,14 +94,22 @@ it("builds reciprocal sitemap entries only from published views", async () => {
   expect(backend.from.mock.calls.map((call) => call[0])).toEqual([
     "published_profiles",
     "published_news",
+    "qa_questions",
   ]);
-  // 10 pages + all services and 14 section pages + privacy/terms, both languages.
-  expect(entries).toHaveLength(44);
+  // 10 pages + services and 14 section pages + privacy/terms + Q&A list,
+  // rules and 2 answered questions.
+  expect(entries).toHaveLength(50);
   expect(entries.map((entry) => entry.url)).toEqual(
     expect.arrayContaining([
       "https://mesto-dev.com/ru/privacy",
       "https://mesto-dev.com/he/terms",
     ]),
+  );
+  expect(entries.map((entry) => entry.url)).toContain(
+    "https://mesto-dev.com/he/questions/kama-ole",
+  );
+  expect(entries.map((entry) => entry.url)).not.toContain(
+    "https://mesto-dev.com/ru/questions/bez-otveta",
   );
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/he/masters",

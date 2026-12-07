@@ -49,6 +49,42 @@ it("escapes user text and links new profiles", () => {
   expect(chat).not.toContain("/p/");
 });
 
+it("links questions and answers to the review page", () => {
+  const question = renderAlert(
+    {
+      id: 3,
+      kind: "question_submitted",
+      payload: {
+        id: "a9000000-0000-4000-8000-000000000001",
+        title: "<i>Сколько стоит</i>",
+        locale: "he",
+      },
+      created_at: "2026-11-25T10:00:00Z",
+    },
+    origin,
+  );
+  expect(question).toContain("&lt;i&gt;Сколько стоит&lt;/i&gt;");
+  expect(question).toContain("иврит");
+  expect(question).toContain("https://mesto.test/ru/admin/questions");
+  const answer = renderAlert(
+    {
+      id: 4,
+      kind: "answer_submitted",
+      payload: {
+        question_id: "a9000000-0000-4000-8000-000000000001",
+        title: "Q",
+        name: "Anna",
+      },
+      created_at: "2026-11-25T10:00:00Z",
+    },
+    origin,
+  );
+  expect(answer).toContain("Anna");
+  expect(answer).toContain(
+    "/ru/admin/questions/a9000000-0000-4000-8000-000000000001",
+  );
+});
+
 it("summarises a day with top profiles", () => {
   const text = renderDigest(
     {

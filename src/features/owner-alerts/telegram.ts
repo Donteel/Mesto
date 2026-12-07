@@ -77,6 +77,27 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       .filter(Boolean)
       .join("\n");
   }
+  if (
+    alert.kind === "question_submitted" ||
+    alert.kind === "answer_submitted"
+  ) {
+    const id = field(
+      p,
+      alert.kind === "question_submitted" ? "id" : "question_id",
+    );
+    const link =
+      typeof id === "string" && /^[0-9a-f-]{36}$/.test(id)
+        ? `${origin}/ru/admin/questions${alert.kind === "answer_submitted" ? `/${id}` : ""}`
+        : `${origin}/ru/admin/questions`;
+    return [
+      alert.kind === "question_submitted"
+        ? `❓ <b>Новый вопрос на проверку</b> (${field(p, "locale") === "he" ? "иврит" : "русский"})`
+        : `💡 <b>Мастер ответил на вопрос</b>: ${escape(field(p, "name"))}`,
+      escape(field(p, "title")),
+      escape(link),
+      when,
+    ].join("\n");
+  }
   return `🔔 ${escape(alert.kind)}\n${when}`;
 }
 
@@ -165,7 +186,7 @@ export function renderLinks(origin: string) {
 export const helpText = [
   "👋 Я бот сайта Mesto.",
   "",
-  "Сразу присылаю: новые регистрации, первые публикации профилей и новые чаты.",
+  "Сразу присылаю: новые регистрации, первые публикации профилей, новые чаты, вопросы и ответы мастеров на проверку.",
   "Каждый день в 9:00 присылаю сводку за вчера.",
   "",
   "/links — ссылки сайта, копируются нажатием",
