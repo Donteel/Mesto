@@ -11,6 +11,7 @@ import {
   redirectOrNotFound,
 } from "@/features/profiles/public-data";
 import { profileDescription } from "@/features/seo/profile-text";
+import { localizedAlternates } from "@/features/seo/metadata";
 import {
   profilePreview,
   profilePreviewImagePath,
@@ -79,14 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        ru: `${origin}/ru/p/${profile.slug}`,
-        he: `${origin}/he/p/${profile.slug}`,
-        "x-default": `${origin}/ru/p/${profile.slug}`,
-      },
-    },
+    // Canonical is the current address in this language; the Russian and
+    // Hebrew pages of the same profile point at each other.
+    alternates: localizedAlternates(origin, locale, `/p/${profile.slug}`),
     robots: { index: true, follow: true },
     openGraph: {
       type: "profile",
