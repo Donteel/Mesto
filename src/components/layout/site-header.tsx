@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Popover } from "@base-ui/react/popover";
 import type { Locale } from "@/i18n/config";
 import { ThemeSync } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
+import { BackButton } from "./back-button";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -47,12 +48,17 @@ export function SiteHeader({
       <ThemeSync />
       <PaletteSync />
       <header className={"site-header " + styles.header}>
-        <Link href={`/${locale}`} aria-label="Mesto" className={styles.brand}>
-          <span aria-hidden="true" className={styles.mark} />
-          <span dir="ltr" className={styles.wordmark}>
-            mesto.
-          </span>
-        </Link>
+        <div className={styles.start}>
+          <Suspense>
+            <BackButton locale={locale} />
+          </Suspense>
+          <Link href={`/${locale}`} aria-label="Mesto" className={styles.brand}>
+            <span aria-hidden="true" className={styles.mark} />
+            <span dir="ltr" className={styles.wordmark}>
+              mesto.
+            </span>
+          </Link>
+        </div>
         <div className={styles.city}>{city}</div>
         <nav aria-label={t.nav} className={styles.actions}>
           {account}
