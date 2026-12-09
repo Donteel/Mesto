@@ -56,9 +56,8 @@ export async function AuthPage({
       />
     </>
   );
-  return (
+  const body = (
     <>
-      <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
       {specialist && notice !== "check-email" && (
         <p className="mb-6 text-sm text-foreground/70">
           {locale === "ru"
@@ -111,10 +110,16 @@ export async function AuthPage({
           {t.providerUnavailable}
         </p>
       )}
+      {forms}
+    </>
+  );
+  return (
+    <>
+      <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
       {mode === "register" ? (
-        <ConsentScope locale={locale}>{forms}</ConsentScope>
+        <ConsentScope locale={locale}>{body}</ConsentScope>
       ) : (
-        forms
+        body
       )}
     </>
   );

@@ -58,12 +58,12 @@ export function ConsentCheckboxes({
 }) {
   const t = consentMessages[locale];
   const box =
-    "mt-0.5 size-5 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary";
+    "mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary";
   const link = "text-primary underline underline-offset-4";
   return (
-    <fieldset className="consent-fields space-y-3 text-sm leading-relaxed">
+    <fieldset className="consent-fields space-y-2 text-sm leading-snug text-foreground/75">
       <div>
-        <label className="flex items-start gap-3">
+        <label className="flex items-start gap-2.5">
           <input
             ref={termsRef}
             id={`${idPrefix}-terms`}
@@ -91,13 +91,13 @@ export function ConsentCheckboxes({
           <p
             id={`${idPrefix}-error`}
             role="alert"
-            className="mt-2 ps-8 text-danger"
+            className="mt-1 ps-6.5 text-danger"
           >
             {t.required}
           </p>
         )}
       </div>
-      <label className="flex items-start gap-3 text-foreground/80">
+      <label className="flex items-start gap-2.5">
         <input
           id={`${idPrefix}-marketing`}
           name="marketing"
@@ -138,7 +138,7 @@ export function ConsentScope({
   };
   return (
     <ConsentContext.Provider value={{ terms, marketing, check }}>
-      <div className="mb-6 rounded-md border border-border p-4">
+      <div className="mb-6">
         <ConsentCheckboxes
           locale={locale}
           terms={terms}
