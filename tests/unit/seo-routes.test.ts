@@ -96,8 +96,15 @@ it("builds reciprocal sitemap entries only from published views", async () => {
     "published_news",
     "qa_questions",
   ]);
-  // 10 pages + services and 14 section pages + Q&A list, rules and 2 answered questions.
-  expect(entries).toHaveLength(46);
+  // 10 pages + services and 14 section pages + privacy/terms + Q&A list,
+  // rules and 2 answered questions.
+  expect(entries).toHaveLength(50);
+  expect(entries.map((entry) => entry.url)).toEqual(
+    expect.arrayContaining([
+      "https://mesto-dev.com/ru/privacy",
+      "https://mesto-dev.com/he/terms",
+    ]),
+  );
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/he/questions/kama-ole",
   );
