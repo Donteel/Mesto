@@ -49,9 +49,20 @@ for (const url of urls) {
   const length = [...description].length;
   if (length < 70 || length > 170)
     issues.push(`description ${length} chars: ${description}`);
+  // Same rule as the profile text: a few words in the other script (a
+  // quoted term, a business name) are fine, whole sentences are not.
   const lang = new URL(url).pathname.split("/")[1];
-  const other = lang === "he" ? /\p{Script=Cyrillic}/u : /\p{Script=Hebrew}/u;
-  if (other.test(description)) issues.push("description mixes languages");
+  const own = (
+    description.match(
+      lang === "he" ? /\p{Script=Hebrew}/gu : /\p{Script=Cyrillic}/gu,
+    ) ?? []
+  ).length;
+  const other = (
+    description.match(
+      lang === "he" ? /\p{Script=Cyrillic}/gu : /\p{Script=Hebrew}/gu,
+    ) ?? []
+  ).length;
+  if (other > own * 0.25) issues.push("description mixes languages");
   if (!html.includes('og:image" content="')) issues.push("no og:image");
   report(url, issues);
 }
