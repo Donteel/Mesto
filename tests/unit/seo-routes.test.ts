@@ -19,6 +19,7 @@ it("allows crawlers to read HTML noindex and published media", () => {
       "/api/public-images/",
       "/api/product-images/",
       "/api/work-media/",
+      "/api/og/",
     ]),
   });
 });
