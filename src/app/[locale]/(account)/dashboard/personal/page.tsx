@@ -3,6 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
+import {
+  readMarketingConsent,
+  requireConsent,
+} from "@/features/consent/server";
+import { NewsletterSetting } from "@/features/consent/newsletter";
 import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
 import { AccountIdentityForm } from "@/features/account/form";
@@ -18,7 +23,11 @@ export default async function PersonalData({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { client, user } = await requireUser(locale);
-  const identity = await readAccountIdentity(client, user.id);
+  await requireConsent(client, user.id, locale, `/${locale}/dashboard`);
+  const [identity, subscribed] = await Promise.all([
+    readAccountIdentity(client, user.id),
+    readMarketingConsent(client, user.id),
+  ]);
   return (
     <AccountShell locale={locale} user={user}>
       <Link
@@ -31,6 +40,7 @@ export default async function PersonalData({
       <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground/70">
         {accountMessages[locale].specialistHint}
       </p>
+      <NewsletterSetting locale={locale} subscribed={subscribed} />
       <AccountDeletion locale={locale} />
     </AccountShell>
   );

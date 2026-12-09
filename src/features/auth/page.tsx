@@ -8,6 +8,7 @@ import type { AuthMode } from "./schema";
 import { authDestination } from "./redirect";
 import { GoogleSignIn } from "./google-button";
 import { googleSignInEnabled } from "./providers";
+import { ConsentScope } from "@/features/consent/fields";
 
 export async function AuthPage({
   mode,
@@ -38,9 +39,25 @@ export async function AuthPage({
   }
   const google =
     googleSignInEnabled() && (mode === "login" || mode === "register");
-  return (
+  const forms = (
     <>
-      <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
+      {google && (
+        <GoogleSignIn
+          locale={locale}
+          specialist={specialist}
+          returnTo={returnTo}
+        />
+      )}
+      <AuthForm
+        mode={mode}
+        locale={locale}
+        specialist={specialist}
+        returnTo={returnTo}
+      />
+    </>
+  );
+  const body = (
+    <>
       {specialist && notice !== "check-email" && (
         <p className="mb-6 text-sm text-foreground/70">
           {locale === "ru"
@@ -93,19 +110,17 @@ export async function AuthPage({
           {t.providerUnavailable}
         </p>
       )}
-      {google && (
-        <GoogleSignIn
-          locale={locale}
-          specialist={specialist}
-          returnTo={returnTo}
-        />
+      {forms}
+    </>
+  );
+  return (
+    <>
+      <h1 className="mb-7 text-2xl font-semibold">{t[mode]}</h1>
+      {mode === "register" ? (
+        <ConsentScope locale={locale}>{body}</ConsentScope>
+      ) : (
+        body
       )}
-      <AuthForm
-        mode={mode}
-        locale={locale}
-        specialist={specialist}
-        returnTo={returnTo}
-      />
     </>
   );
 }

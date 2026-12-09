@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test("illustrated bilingual article preserves snapshots, image privacy and editor state", async ({
   page,
@@ -21,6 +22,7 @@ test("illustrated bilingual article preserves snapshots, image privacy and edito
   const email = `news-editor-${randomUUID()}@mesto.test`,
     password = "Local-News-Editor-123!";
   const account = await service.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

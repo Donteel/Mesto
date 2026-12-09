@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 const prefix = "news-test-" + randomUUID().slice(0, 8);
 const password = "Local-News-Tests-123!";
@@ -24,6 +25,7 @@ test.beforeAll(async () => {
   );
   for (const email of emails) {
     const result = await service.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
       email,
       password,
       email_confirm: true,

@@ -1245,6 +1245,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_consents: {
+        Row: {
+          created_at: string;
+          granted: boolean;
+          id: number;
+          kind: string;
+          locale: string;
+          policy_version: string;
+          source: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          granted: boolean;
+          id?: never;
+          kind: string;
+          locale: string;
+          policy_version: string;
+          source: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          granted?: boolean;
+          id?: never;
+          kind?: string;
+          locale?: string;
+          policy_version?: string;
+          source?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       work_assets: {
         Row: {
           byte_size: number;
@@ -1295,6 +1329,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_terms: {
+        Args: {
+          lang: string;
+          marketing: boolean;
+          origin: string;
+          version: string;
+        };
+        Returns: undefined;
+      };
       admin_allow_publication: {
         Args: { target_profile_id: string };
         Returns: undefined;
@@ -1602,6 +1645,10 @@ export type Database = {
       };
       set_chat_blocked: {
         Args: { blocked: boolean; target_thread: string };
+        Returns: undefined;
+      };
+      set_marketing_consent: {
+        Args: { granted: boolean; lang: string; version: string };
         Returns: undefined;
       };
       start_chat: {

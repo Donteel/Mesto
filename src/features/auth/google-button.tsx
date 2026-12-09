@@ -4,6 +4,7 @@ import { useFormStatus } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { continueWithGoogle } from "./actions";
 import { authMessages } from "./messages";
+import { ConsentInputs, useConsentChoice } from "@/features/consent/fields";
 
 function Submit({ locale }: { locale: Locale }) {
   const { pending } = useFormStatus();
@@ -31,9 +32,16 @@ export function GoogleSignIn({
   returnTo?: string;
 }) {
   const t = authMessages[locale];
+  const consent = useConsentChoice();
   return (
     <div className="mb-6">
-      <form action={continueWithGoogle.bind(null, locale)}>
+      <form
+        action={continueWithGoogle.bind(null, locale)}
+        onSubmit={(event) => {
+          if (consent && !consent.check()) event.preventDefault();
+        }}
+      >
+        <ConsentInputs />
         {specialist && <input type="hidden" name="intent" value="specialist" />}
         {returnTo && <input type="hidden" name="next" value={returnTo} />}
         <Submit locale={locale} />

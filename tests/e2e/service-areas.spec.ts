@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 const token = "area-" + randomUUID().slice(0, 8),
   email = token + "@mesto.test",
   password = "Local-Area-12345!";
@@ -24,6 +25,7 @@ test.beforeAll(async () => {
     options,
   );
   const made = await service.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

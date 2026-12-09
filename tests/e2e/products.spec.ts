@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 const api = "http://127.0.0.1:54321";
 const slug = `products-${randomUUID().slice(0, 8)}`;
@@ -38,6 +39,7 @@ test.beforeAll(async () => {
     options,
   );
   const created = await service.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

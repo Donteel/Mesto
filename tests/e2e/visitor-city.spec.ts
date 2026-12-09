@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 const token = "visitor-" + randomUUID().slice(0, 8);
 const password = "Local-Visitor-City-123!";
@@ -35,6 +36,7 @@ test.beforeAll(async () => {
   for (const [index, city, extra] of fixtures) {
     const email = `${token}-${index}@mesto.test`;
     const made = await admin.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
       email,
       password,
       email_confirm: true,

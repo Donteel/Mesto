@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
 import { textContrast } from "./contrast";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 const slug = "hours-" + randomUUID().slice(0, 8),
   email = slug + "@mesto.test",
   password = "Local-Hours-12345!";
@@ -24,6 +25,7 @@ test.beforeAll(async () => {
     options,
   );
   const made = await service.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { CONSENT_VERSION } from "./consent-version.mjs";
 
 process.loadEnvFile(".env.local");
 if (process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321")
@@ -33,6 +34,7 @@ const slug = "preview-qa-" + randomUUID().slice(0, 8);
 const email = slug + "@mesto.test";
 const password = randomUUID() + "!";
 const made = await service.auth.admin.createUser({
+  user_metadata: { consent_version: CONSENT_VERSION },
   email,
   password,
   email_confirm: true,

@@ -89,6 +89,10 @@ try {
   console.log(
     "Account identity ownership, revisions, avatars and chat privacy: PASS",
   );
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/user-consents.sql"),
+  );
+  console.log("Sign-up consent log, newsletter opt-in and unsubscribe: PASS");
   const deletionSql = await read("tests/database/account-deletion.sql");
   const deletionResults = integration
     ? await db.query(deletionSql)
