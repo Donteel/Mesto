@@ -10,7 +10,7 @@ import {
   readPublishedProfile,
   redirectOrNotFound,
 } from "@/features/profiles/public-data";
-import { summary } from "@/features/profiles/presentation";
+import { profileDescription } from "@/features/seo/profile-text";
 import {
   profilePreview,
   profilePreviewImagePath,
@@ -62,11 +62,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     preview.titleArea,
     locale,
   );
-  const description =
-    summary(profile.description) ||
-    (locale === "he"
-      ? "עבודות, מחירים ופרטי קשר ב־Mesto"
-      : "Работы, цены и контакты на Mesto");
+  const description = profileDescription(
+    {
+      name: profile.display_name,
+      description: profile.description,
+      category: preview.category,
+      areas: preview.areas,
+      services: profile.products.map((product) => ({
+        name: product.name,
+        price: product.price_agorot / 100,
+      })),
+    },
+    locale,
+  );
   const image = `${origin}${profilePreviewImagePath(profile.slug, locale, preview.version)}`;
   return {
     title,

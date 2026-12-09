@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { Locale } from "@/i18n/config";
 import { serviceAreaNames } from "@/features/locations/summary";
 import type { readPublishedProfile } from "@/features/profiles/public-data";
+import { titleArea } from "./profile-text";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof readPublishedProfile>>>;
 
@@ -35,10 +36,15 @@ export async function profilePreview(profile: Profile, locale: Locale) {
     )
     .digest("hex")
     .slice(0, 12);
-  // The title names the area only when it is a single place; longer lists stay
-  // on the card.
-  const titleArea = areas.length === 1 ? areas[0] : null;
-  return { category, area, titleArea, version };
+  // The title names one place, or the whole country for wider areas; the full
+  // list stays on the card.
+  return {
+    category,
+    area,
+    areas,
+    titleArea: titleArea(areas, profile.service_country, locale),
+    version,
+  };
 }
 
 export function profilePreviewImagePath(
