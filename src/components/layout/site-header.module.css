@@ -11,6 +11,37 @@
 .header.header {
   padding-top: max(14px, env(safe-area-inset-top, 0px));
 }
+.start {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+/* Installed apps have no browser back button, so the header offers one. */
+.back {
+  display: none;
+  width: 40px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  margin-inline-start: -8px;
+  border-radius: 12px;
+  color: var(--foreground);
+}
+.back svg {
+  width: 24px;
+  height: 24px;
+}
+:global(html[dir="rtl"]) .back svg {
+  transform: scaleX(-1);
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .back {
+    display: grid;
+  }
+}
+:global(html[data-standalone]) .back {
+  display: grid;
+}
 .brand {
   color: var(--brand-ink);
   direction: ltr;
@@ -166,6 +197,7 @@
   height: 20px;
 }
 .brand:focus-visible,
+.back:focus-visible,
 .menuTrigger:focus-visible,
 .catalogLink:focus-visible,
 .header :global(.header-account-link:focus-visible) {
@@ -173,7 +205,8 @@
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .menuTrigger:hover {
+  .menuTrigger:hover,
+  .back:hover {
     background: var(--muted);
   }
   .catalogLink:hover {
