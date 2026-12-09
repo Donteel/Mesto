@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import {
   publicImagePath,
@@ -34,7 +34,12 @@ import {
   israelClock,
   openStatus,
 } from "@/features/catalog/presentation";
-import { profileStructuredData } from "@/features/seo/structured-data";
+import {
+  profileStructuredData,
+  type ServedArea,
+} from "@/features/seo/structured-data";
+import { workMediaPath } from "@/features/works/schema";
+import { regionCodes } from "@/features/locations/schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
 import { viewerManagesProfile } from "@/features/analytics/viewer.server";
@@ -48,6 +53,32 @@ type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+type PublishedProfile = NonNullable<
+  Awaited<ReturnType<typeof readPublishedProfile>>
+>;
+
+// Meta description strictly in the page's language (see profile-text.ts).
+function searchDescription(
+  profile: PublishedProfile,
+  category: string | null | undefined,
+  areas: string[],
+  locale: Locale,
+) {
+  return profileDescription(
+    {
+      name: profile.display_name,
+      description: profile.description,
+      category: category?.trim() || null,
+      areas,
+      services: profile.products.map((product) => ({
+        name: product.name,
+        price: product.price_agorot / 100,
+      })),
+    },
+    locale,
+  );
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -63,17 +94,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     preview.titleArea,
     locale,
   );
-  const description = profileDescription(
-    {
-      name: profile.display_name,
-      description: profile.description,
-      category: preview.category,
-      areas: preview.areas,
-      services: profile.products.map((product) => ({
-        name: product.name,
-        price: product.price_agorot / 100,
-      })),
-    },
+  const description = searchDescription(
+    profile,
+    preview.category,
+    preview.areas,
     locale,
   );
   const image = `${origin}${profilePreviewImagePath(profile.slug, locale, preview.version)}`;
@@ -187,13 +211,25 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         data={profileStructuredData(siteOrigin(), locale, {
           slug: profile.slug,
           display_name: profile.display_name,
-          description: profile.description,
+          description: searchDescription(profile, category, areas, locale),
           category,
-          serviceCountry: profile.service_country,
-          image:
-            profile.cover_asset_id || profile.avatar_asset_id
-              ? `${siteOrigin()}${publicImagePath((profile.cover_asset_id || profile.avatar_asset_id)!)}`
-              : undefined,
+          images: [
+            profile.avatar_asset_id && publicImagePath(profile.avatar_asset_id),
+            profile.cover_asset_id && publicImagePath(profile.cover_asset_id),
+            ...profile.works
+              .filter((work) => work.kind === "image")
+              .slice(0, 3)
+              .map((work) => workMediaPath(work.assetId)),
+          ]
+            .filter((path): path is string => Boolean(path))
+            .map((path) => `${siteOrigin()}${path}`),
+          telephone: profile.phone,
+          areas: servedAreas(profile, areas, locale),
+          services: profile.products.map((product) => ({
+            name: product.name,
+            description: product.description,
+            price: product.price_agorot / 100,
+          })),
         })}
       />
       <div className="profile-cover profile-hero">
@@ -388,4 +424,24 @@ export default async function PublicProfile({ params, searchParams }: Props) {
       </div>
     </article>
   );
+}
+
+// Area names as on the page, typed for structured data: the whole country,
+// service zones, or single cities.
+function servedAreas(
+  profile: PublishedProfile,
+  names: string[],
+  locale: Locale,
+): ServedArea[] {
+  if (profile.service_country)
+    return [{ type: "Country", name: locale === "he" ? "ישראל" : "Израиль" }];
+  const zones = new Set<string>(
+    regionCodes
+      .filter((code) => profile.service_region_codes.includes(code))
+      .map((code) => locationMessages[locale][code]),
+  );
+  return names.map((name) => ({
+    type: zones.has(name) ? "AdministrativeArea" : "City",
+    name,
+  }));
 }

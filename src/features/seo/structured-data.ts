@@ -4,6 +4,19 @@ export function serializeJsonLd(data: Record<string, unknown>) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+const organization = (origin: string) => ({
+  "@type": "Organization",
+  "@id": `${origin}/#organization`,
+  name: "Mesto",
+  url: origin,
+  logo: {
+    "@type": "ImageObject",
+    url: `${origin}/icons/icon-512.png`,
+    width: 512,
+    height: 512,
+  },
+});
+
 export function websiteStructuredData(
   origin: string,
   locale: Locale,
@@ -19,7 +32,9 @@ export function websiteStructuredData(
         url: origin,
         name: "Mesto",
         inLanguage: ["ru", "he"],
+        publisher: { "@id": `${origin}/#organization` },
       },
+      organization(origin),
       {
         "@type": "CollectionPage",
         "@id": `${origin}/${locale}#webpage`,
@@ -33,6 +48,11 @@ export function websiteStructuredData(
   };
 }
 
+export type ServedArea = {
+  type: "City" | "AdministrativeArea" | "Country";
+  name: string;
+};
+
 export function profileStructuredData(
   origin: string,
   locale: Locale,
@@ -41,32 +61,79 @@ export function profileStructuredData(
     display_name: string;
     description: string;
     category?: string | null;
-    image?: string;
-    serviceCountry: boolean;
+    /** Absolute image URLs: avatar, cover, first works. */
+    images?: string[];
+    /** Shown on the page as a call button. */
+    telephone?: string | null;
+    areas: ServedArea[];
+    /** Services as listed on the page; price in shekels, 0 = not stated. */
+    services?: { name: string; description?: string; price: number }[];
   },
 ) {
   const url = `${origin}/${locale}/p/${profile.slug}`;
-  // The model does not distinguish a person from a business. Describe visible
-  // services without guessing an entity, physical address, prices or ratings.
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${url}#webpage`,
+  const category = profile.category?.trim();
+  const services = profile.services ?? [];
+  // Only what the page itself shows: no address (masters work on site), no
+  // ratings or reviews (the site has none), no person/company guess.
+  const business = {
+    "@type": "ProfessionalService",
+    "@id": `${url}#business`,
     url,
     name: profile.display_name,
     description: profile.description,
-    inLanguage: locale,
-    mainEntity: {
-      "@type": "Service",
-      "@id": `${url}#service`,
-      url,
-      name: profile.display_name,
-      description: profile.description,
-      ...(profile.category?.trim() ? { serviceType: profile.category } : {}),
-      ...(profile.image ? { image: profile.image } : {}),
-      ...(profile.serviceCountry
-        ? { areaServed: { "@type": "Country", name: "Israel" } }
-        : {}),
-    },
+    ...(category ? { knowsAbout: category } : {}),
+    ...(profile.images?.length
+      ? {
+          image:
+            profile.images.length === 1 ? profile.images[0] : profile.images,
+        }
+      : {}),
+    ...(profile.telephone ? { telephone: profile.telephone } : {}),
+    ...(profile.areas.length
+      ? {
+          areaServed: profile.areas.map((area) => ({
+            "@type": area.type,
+            name: area.name,
+          })),
+        }
+      : {}),
+    ...(services.length
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: category || profile.display_name,
+            itemListElement: services.map((service) => ({
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: service.name,
+                ...(service.description?.trim()
+                  ? { description: service.description.trim() }
+                  : {}),
+                ...(category ? { serviceType: category } : {}),
+              },
+              ...(service.price > 0
+                ? { price: service.price.toFixed(2), priceCurrency: "ILS" }
+                : {}),
+            })),
+          },
+        }
+      : {}),
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: profile.display_name,
+        description: profile.description,
+        inLanguage: locale,
+        isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: { "@id": `${url}#business` },
+      },
+      business,
+    ],
   };
 }
