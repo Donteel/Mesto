@@ -13,6 +13,9 @@ vi.mock("@/features/landing/categories", () => ({
   readPopularCategories: async () => [],
 }));
 vi.mock("@/features/catalog/row", () => ({ SpecialistRow: () => null }));
+vi.mock("@/features/local-pages/data", () => ({
+  popularLocalLinks: async () => [],
+}));
 vi.mock("@/features/services/data", () => ({
   readServiceDirectory: async () => [],
 }));

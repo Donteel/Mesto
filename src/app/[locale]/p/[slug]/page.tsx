@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import {
   publicImagePath,
   readPublishedProfile,
   redirectOrNotFound,
 } from "@/features/profiles/public-data";
-import { summary } from "@/features/profiles/presentation";
+import { profileDescription } from "@/features/seo/profile-text";
+import { localizedAlternates } from "@/features/seo/metadata";
 import {
   profilePreview,
   profilePreviewImagePath,
@@ -33,7 +34,14 @@ import {
   israelClock,
   openStatus,
 } from "@/features/catalog/presentation";
-import { profileStructuredData } from "@/features/seo/structured-data";
+import {
+  profileStructuredData,
+  type ServedArea,
+} from "@/features/seo/structured-data";
+import { workMediaPath } from "@/features/works/schema";
+import { profileLocalLinks } from "@/features/local-pages/data";
+import { localMessages } from "@/features/local-pages/messages";
+import { regionCodes } from "@/features/locations/schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
 import { viewerManagesProfile } from "@/features/analytics/viewer.server";
@@ -47,6 +55,32 @@ type Props = {
   params: Promise<{ locale: string; slug: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+type PublishedProfile = NonNullable<
+  Awaited<ReturnType<typeof readPublishedProfile>>
+>;
+
+// Meta description strictly in the page's language (see profile-text.ts).
+function searchDescription(
+  profile: PublishedProfile,
+  category: string | null | undefined,
+  areas: string[],
+  locale: Locale,
+) {
+  return profileDescription(
+    {
+      name: profile.display_name,
+      description: profile.description,
+      category: category?.trim() || null,
+      areas,
+      services: profile.products.map((product) => ({
+        name: product.name,
+        price: product.price_agorot / 100,
+      })),
+    },
+    locale,
+  );
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -62,23 +96,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     preview.titleArea,
     locale,
   );
-  const description =
-    summary(profile.description) ||
-    (locale === "he"
-      ? "עבודות, מחירים ופרטי קשר ב־Mesto"
-      : "Работы, цены и контакты на Mesto");
+  const description = searchDescription(
+    profile,
+    preview.category,
+    preview.areas,
+    locale,
+  );
   const image = `${origin}${profilePreviewImagePath(profile.slug, locale, preview.version)}`;
   return {
     title,
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        ru: `${origin}/ru/p/${profile.slug}`,
-        he: `${origin}/he/p/${profile.slug}`,
-        "x-default": `${origin}/ru/p/${profile.slug}`,
-      },
-    },
+    // Canonical is the current address in this language; the Russian and
+    // Hebrew pages of the same profile point at each other.
+    alternates: localizedAlternates(origin, locale, `/p/${profile.slug}`),
     robots: { index: true, follow: true },
     openGraph: {
       type: "profile",
@@ -94,7 +124,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           width: 1200,
           height: 630,
           type: "image/jpeg",
-          alt: profile.display_name,
+          alt: title,
         },
       ],
     },
@@ -102,7 +132,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: image, alt: title }],
     },
   };
 }
@@ -165,6 +195,10 @@ export default async function PublicProfile({ params, searchParams }: Props) {
       ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
       : areas.join(", ");
   const profileUrl = `${siteOrigin()}/${locale}/p/${profile.slug}`;
+  // Landing pages "other masters of this category here"; optional.
+  const related = category?.trim()
+    ? await profileLocalLinks(locale, profile).catch(() => [])
+    : [];
   const description = profile.description.trim();
 
   return (
@@ -183,13 +217,25 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         data={profileStructuredData(siteOrigin(), locale, {
           slug: profile.slug,
           display_name: profile.display_name,
-          description: profile.description,
+          description: searchDescription(profile, category, areas, locale),
           category,
-          serviceCountry: profile.service_country,
-          image:
-            profile.cover_asset_id || profile.avatar_asset_id
-              ? `${siteOrigin()}${publicImagePath((profile.cover_asset_id || profile.avatar_asset_id)!)}`
-              : undefined,
+          images: [
+            profile.avatar_asset_id && publicImagePath(profile.avatar_asset_id),
+            profile.cover_asset_id && publicImagePath(profile.cover_asset_id),
+            ...profile.works
+              .filter((work) => work.kind === "image")
+              .slice(0, 3)
+              .map((work) => workMediaPath(work.assetId)),
+          ]
+            .filter((path): path is string => Boolean(path))
+            .map((path) => `${siteOrigin()}${path}`),
+          telephone: profile.phone,
+          areas: servedAreas(profile, areas, locale),
+          services: profile.products.map((product) => ({
+            name: product.name,
+            description: product.description,
+            price: product.price_agorot / 100,
+          })),
         })}
       />
       <div className="profile-cover profile-hero">
@@ -379,9 +425,52 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 <p className="profile-areas">{areas.join(" · ")}</p>
               </section>
             )}
+            {related.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="related"
+                aria-labelledby="profile-related-title"
+              >
+                <h2
+                  id="profile-related-title"
+                  className="profile-section-title"
+                >
+                  {localMessages[locale].related(category?.trim() || "")}
+                </h2>
+                <div className="service-more">
+                  <ul>
+                    {related.map((link) => (
+                      <li key={link.href}>
+                        <Link href={link.href}>{link.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
           </div>
         </div>
       </div>
     </article>
   );
+}
+
+// Area names as on the page, typed for structured data: the whole country,
+// service zones, or single cities.
+function servedAreas(
+  profile: PublishedProfile,
+  names: string[],
+  locale: Locale,
+): ServedArea[] {
+  if (profile.service_country)
+    return [{ type: "Country", name: locale === "he" ? "ישראל" : "Израиль" }];
+  const zones = new Set<string>(
+    regionCodes
+      .filter((code) => profile.service_region_codes.includes(code))
+      .map((code) => locationMessages[locale][code]),
+  );
+  return names.map((name) => ({
+    type: zones.has(name) ? "AdministrativeArea" : "City",
+    name,
+  }));
 }

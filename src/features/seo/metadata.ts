@@ -39,7 +39,7 @@ export function publicMetadata(
           width: 1200,
           height: 630,
           type: "image/jpeg",
-          alt: "Mesto",
+          alt: title,
         },
       ],
     },
@@ -47,7 +47,7 @@ export function publicMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: title }],
     },
   };
 }

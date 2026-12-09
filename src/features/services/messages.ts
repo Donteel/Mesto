@@ -32,6 +32,7 @@ export const serviceMessages = {
       "Мы только начинаем. Загляните в соседние разделы или поищите по названию услуги.",
     pricesNote: "Цены «от» взяты из профилей мастеров этого раздела.",
     otherSections: "Другие разделы",
+    byPlace: "Мастера по городам",
     unavailable: "Раздел временно недоступен. Попробуйте обновить страницу.",
     benefitsLabel: "Почему Mesto",
     benefits: [
@@ -90,6 +91,7 @@ export const serviceMessages = {
     emptyHint: "אנחנו רק מתחילים. עיינו בתחומים קרובים או חפשו לפי שם השירות.",
     pricesNote: "מחירי ה״החל מ״ לקוחים מהפרופילים של אנשי המקצוע בתחום.",
     otherSections: "תחומים נוספים",
+    byPlace: "בעלי מקצוע לפי עיר",
     unavailable: "התחום אינו זמין כרגע. נסו לרענן את העמוד.",
     benefitsLabel: "למה Mesto",
     benefits: [
