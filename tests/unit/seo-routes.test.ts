@@ -73,9 +73,10 @@ it("builds reciprocal sitemap entries only from published views", async () => {
   ]);
   // 10 pages + all services and 14 section pages in both languages.
   expect(entries).toHaveLength(40);
-  expect(entries.map((entry) => entry.url)).toContain(
-    "https://mesto-dev.com/he/masters",
-  );
+  for (const path of ["/ru/masters", "/he/masters", "/ru/news", "/he"])
+    expect(entries.map((entry) => entry.url)).toContain(
+      `https://mesto-dev.com${path}`,
+    );
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/ru/services/repair",
   );

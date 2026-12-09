@@ -2,29 +2,26 @@ import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/supabase/public";
 import { siteOrigin } from "@/lib/site";
 import { localizedAlternates } from "@/features/seo/metadata";
-import { serviceGroups } from "@/features/services/groups";
+import { staticPaths } from "@/features/seo/sitemap-pages";
 
 export const dynamic = "force-dynamic";
 
+const locales = ["ru", "he"] as const;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
-  const entries: MetadataRoute.Sitemap = (["ru", "he"] as const).map(
-    (locale) => ({
-      url: `${origin}/${locale}`,
-      alternates: { languages: localizedAlternates(origin, locale).languages },
-    }),
-  );
-  for (const path of [
-    "/services",
-    ...serviceGroups.map((group) => `/services/${group.slug}`),
-  ])
-    for (const locale of ["ru", "he"] as const)
+  const entries: MetadataRoute.Sitemap = [];
+  const addPage = (path: string, lastModified?: Date) => {
+    const { languages } = localizedAlternates(origin, "ru", path);
+    for (const locale of locales)
       entries.push({
-        url: `${origin}/${locale}${path}`,
-        alternates: {
-          languages: localizedAlternates(origin, locale, path).languages,
-        },
+        url: languages[locale],
+        ...(lastModified ? { lastModified } : {}),
+        alternates: { languages },
       });
+  };
+  // Public pages that do not come from the database, in both languages.
+  for (const path of staticPaths) addPage(path);
   const client = publicClient();
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client
@@ -33,35 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .order("slug")
       .range(offset, offset + 99);
     if (error) throw new Error("Unable to generate sitemap");
-    for (const profile of data ?? []) {
-      const languages = {
-        ru: `${origin}/ru/p/${profile.slug}`,
-        he: `${origin}/he/p/${profile.slug}`,
-        "x-default": `${origin}/ru/p/${profile.slug}`,
-      };
-      for (const locale of ["ru", "he"] as const)
-        entries.push({
-          url: languages[locale],
-          lastModified: new Date(profile.published_at),
-          alternates: { languages },
-        });
-    }
+    for (const profile of data ?? [])
+      addPage(`/p/${profile.slug}`, new Date(profile.published_at));
     if (!data || data.length < 100) break;
   }
-  for (const locale of ["ru", "he"] as const)
-    entries.push({
-      url: `${origin}/${locale}/masters`,
-      alternates: {
-        languages: localizedAlternates(origin, locale, "/masters").languages,
-      },
-    });
-  for (const locale of ["ru", "he"] as const)
-    entries.push({
-      url: `${origin}/${locale}/news`,
-      alternates: {
-        languages: localizedAlternates(origin, locale, "/news").languages,
-      },
-    });
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client
       .from("published_news")
@@ -70,15 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .range(offset, offset + 99);
     if (error) throw new Error("Unable to generate news sitemap");
     for (const post of data ?? [])
-      for (const locale of ["ru", "he"] as const)
-        entries.push({
-          url: `${origin}/${locale}/news/${post.id}`,
-          lastModified: new Date(post.updated_at),
-          alternates: {
-            languages: localizedAlternates(origin, locale, `/news/${post.id}`)
-              .languages,
-          },
-        });
+      addPage(`/news/${post.id}`, new Date(post.updated_at));
     if (!data || data.length < 100) break;
   }
   return entries;
