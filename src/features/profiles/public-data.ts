@@ -10,7 +10,7 @@ export const readPublishedProfile = cache(async (slug: string) => {
   const { data, error } = await publicClient()
     .from("published_profiles")
     .select(
-      "slug,display_name,description,phone,whatsapp,theme_color,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,categories(name_ru,name_he),published_works(asset_id,caption,position,kind,width,height,duration_seconds)",
+      "slug,display_name,description,category_code,phone,whatsapp,theme_color,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,categories(name_ru,name_he),published_works(asset_id,caption,position,kind,width,height,duration_seconds)",
     )
     .eq("slug", slug)
     .maybeSingle();

@@ -3,6 +3,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { siteOrigin } from "@/lib/site";
 import { localizedAlternates } from "@/features/seo/metadata";
 import { staticPaths } from "@/features/seo/sitemap-pages";
+import { localPagePaths } from "@/features/local-pages/data";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   // Public pages that do not come from the database, in both languages.
   for (const path of staticPaths) addPage(path);
+  // Landing pages "category" and "category + place" that have masters.
+  for (const path of await localPagePaths()) addPage(path);
   const client = publicClient();
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client

@@ -39,6 +39,8 @@ import {
   type ServedArea,
 } from "@/features/seo/structured-data";
 import { workMediaPath } from "@/features/works/schema";
+import { profileLocalLinks } from "@/features/local-pages/data";
+import { localMessages } from "@/features/local-pages/messages";
 import { regionCodes } from "@/features/locations/schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
@@ -193,6 +195,10 @@ export default async function PublicProfile({ params, searchParams }: Props) {
       ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
       : areas.join(", ");
   const profileUrl = `${siteOrigin()}/${locale}/p/${profile.slug}`;
+  // Landing pages "other masters of this category here"; optional.
+  const related = category?.trim()
+    ? await profileLocalLinks(locale, profile).catch(() => [])
+    : [];
   const description = profile.description.trim();
 
   return (
@@ -417,6 +423,29 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                   {locationMessages[locale].areas}
                 </h2>
                 <p className="profile-areas">{areas.join(" · ")}</p>
+              </section>
+            )}
+            {related.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="related"
+                aria-labelledby="profile-related-title"
+              >
+                <h2
+                  id="profile-related-title"
+                  className="profile-section-title"
+                >
+                  {localMessages[locale].related(category?.trim() || "")}
+                </h2>
+                <div className="service-more">
+                  <ul>
+                    {related.map((link) => (
+                      <li key={link.href}>
+                        <Link href={link.href}>{link.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </section>
             )}
           </div>

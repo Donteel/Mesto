@@ -4,6 +4,9 @@ import nextConfig from "../../next.config";
 
 const backend = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock("@/lib/supabase/public", () => ({ publicClient: () => backend }));
+vi.mock("@/features/local-pages/data", () => ({
+  localPagePaths: async () => ["/c/tattoo", "/c/tattoo/nahariyya"],
+}));
 import sitemap from "../../src/app/sitemap";
 
 afterEach(() => {
@@ -72,9 +75,17 @@ it("builds reciprocal sitemap entries only from published views", async () => {
     "published_profiles",
     "published_news",
   ]);
-  // 10 pages + all services and 14 section pages in both languages.
-  expect(entries).toHaveLength(40);
-  for (const path of ["/ru/masters", "/he/masters", "/ru/news", "/he"])
+  // 10 pages + all services, 14 section pages and 2 landing pages in both
+  // languages.
+  expect(entries).toHaveLength(44);
+  for (const path of [
+    "/ru/masters",
+    "/he/masters",
+    "/ru/news",
+    "/he",
+    "/ru/c/tattoo",
+    "/he/c/tattoo/nahariyya",
+  ])
     expect(entries.map((entry) => entry.url)).toContain(
       `https://mesto-dev.com${path}`,
     );

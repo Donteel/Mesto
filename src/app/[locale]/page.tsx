@@ -22,6 +22,9 @@ import {
 import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import { authenticated } from "@/features/auth/authenticated";
+import { popularLocalLinks } from "@/features/local-pages/data";
+import { localMessages } from "@/features/local-pages/messages";
+import { LocalLinks } from "@/features/local-pages/view";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -87,6 +90,9 @@ export default async function Home({ params, searchParams }: Props) {
           <Suspense fallback={null}>
             <HomeDirectory locale={locale} />
           </Suspense>
+          <Suspense fallback={null}>
+            <HomeLocalLinks locale={locale} />
+          </Suspense>
           <HowItWorks locale={locale} />
         </>
       )}
@@ -146,5 +152,25 @@ async function HomeDirectory({ locale }: { locale: Locale }) {
       </div>
       <ServicesDirectory locale={locale} groups={groups} limit={5} />
     </section>
+  );
+}
+
+// Landing pages "category + place" with the most masters; hidden if unavailable.
+async function HomeLocalLinks({ locale }: { locale: Locale }) {
+  let links: Awaited<ReturnType<typeof popularLocalLinks>>;
+  try {
+    links = await popularLocalLinks(locale, 18);
+  } catch {
+    return null;
+  }
+  if (!links.length) return null;
+  return (
+    <div className="home-block">
+      <LocalLinks
+        id="local-popular"
+        title={localMessages[locale].popular}
+        links={links}
+      />
+    </div>
   );
 }

@@ -272,11 +272,14 @@ export function ServiceGroupView({
   slug,
   name,
   data,
+  localLinks = [],
 }: {
   locale: Locale;
   slug: ServiceGroupSlug;
   name: string;
   data: Awaited<ReturnType<typeof readServiceGroup>>;
+  /** Landing pages "category + place" of this section. */
+  localLinks?: { href: string; label: string }[];
 }) {
   const t = serviceMessages[locale];
   const { categories, profiles, extras, cities, directory } = data;
@@ -371,6 +374,18 @@ export function ServiceGroupView({
               </div>
             )}
           </section>
+          {localLinks.length > 0 && (
+            <section aria-labelledby="service-local" className="service-more">
+              <h2 id="service-local">{t.byPlace}</h2>
+              <ul>
+                {localLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {others.length > 0 && (
             <section aria-labelledby="service-more" className="service-more">
               <h2 id="service-more">
