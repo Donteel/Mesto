@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test("clients keep the catalog while profile owners enter their dashboard", async ({
   page,
@@ -25,6 +26,7 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
   const email = `entry-${randomUUID()}@mesto.test`;
   const password = "Local-Entry-Password-123!";
   const fixture = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,
@@ -34,7 +36,9 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
   const slug = `entry-${randomUUID().slice(0, 8)}`;
   try {
     await page.goto("/ru");
-    await page.getByRole("link", { name: "Подробнее", exact: true }).click();
+    await page
+      .getByRole("link", { name: "Создать страницу", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/ru\/masters$/);
     await page
       .getByRole("link", { name: "Создать страницу бесплатно", exact: true })
@@ -252,6 +256,16 @@ test("registration, confirmation, login, refresh, logout and password recovery",
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
   await expect(page.locator("#confirmPassword")).toHaveCount(0);
+  // Registration waits for the terms box; the newsletter box is optional.
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/register\?intent=specialist$/);
+  await expect(page.locator("#consent-error")).toContainText(
+    "отметьте согласие",
+  );
+  await expect(page.locator("#consent-terms")).toBeFocused();
+  await expect(page.locator("#consent-marketing")).not.toBeChecked();
+  await page.locator("#consent-terms").check();
+  await page.locator("#consent-marketing").check();
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await expect(page).toHaveURL(
     /\/ru\/login\?notice=check-email&intent=specialist$/,
@@ -376,6 +390,7 @@ test("confirmation in another browser offers password login without claiming the
     await page.goto("/ru/register?intent=specialist");
     await page.locator("#email").fill(email);
     await page.locator("#password").fill(password);
+    await page.locator("#consent-terms").check();
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
     await expect(page).toHaveURL(/\/ru\/login\?notice=check-email/);
     const link = await confirmationLink(request, email, new Set());
@@ -435,6 +450,7 @@ test("Hebrew registration continues on the login page with an email notice", asy
   await page.goto("/he/register");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill("Long-password-123");
+  await page.locator("#consent-terms").check();
   await page.getByRole("button", { name: "המשך", exact: true }).click();
   await expect(page).toHaveURL(/\/he\/login\?notice=check-email$/);
   await expect(
@@ -461,6 +477,10 @@ test("Google sign-in keeps the specialist route and needs no password", async ({
     await page.route("http://127.0.0.1:54321/auth/v1/authorize**", (route) =>
       route.fulfill({ status: 200, body: "authorize" }),
     );
+    // Google waits for the same terms box as the email form.
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.locator("#consent-error")).toBeVisible();
+    await page.locator("#consent-terms").check();
     await page.getByRole("button", { name: label, exact: true }).click();
     const url = new URL((await authorize).url());
     expect(url.searchParams.get("provider")).toBe("google");
@@ -473,6 +493,88 @@ test("Google sign-in keeps the specialist route and needs no password", async ({
     expect(redirect.searchParams.get("next")).toBe(
       `/${locale}/dashboard/profile`,
     );
+    const choice = (await page.context().cookies()).find(
+      (cookie) => cookie.name === "mesto-signup-consent",
+    );
+    expect(choice?.httpOnly).toBe(true);
+    expect(choice?.path).toBe("/auth/callback");
+    await page.context().clearCookies({ name: "mesto-signup-consent" });
     await page.unroute("http://127.0.0.1:54321/auth/v1/authorize**");
+  }
+});
+
+test("accounts without consent accept the terms once and manage the newsletter", async ({
+  page,
+}) => {
+  if (!process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_"))
+    throw new Error("Local test credentials required");
+  const admin = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY,
+    { auth: { persistSession: false } },
+  );
+  const email = `consent-${randomUUID()}@mesto.test`;
+  const password = "Local-Consent-Password-123!";
+  // An account from before the consent step: no consent in its metadata.
+  const fixture = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  const userId = fixture.data.user!.id;
+  try {
+    await page.goto("/he/login");
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill(password);
+    await page.getByRole("button", { name: "המשך", exact: true }).click();
+    await expect(page).toHaveURL(/\/he\/consent\?next=%2Fhe$/);
+    await expect(
+      page.getByRole("link", { name: "מדיניות הפרטיות", exact: true }),
+    ).toHaveAttribute("href", "/he/privacy");
+    // The dashboard sends the account back until it accepts.
+    await page.goto("/he/dashboard");
+    await expect(page).toHaveURL(/\/he\/consent\?next=%2Fhe%2Fdashboard$/);
+    await page.getByRole("button", { name: "המשך", exact: true }).click();
+    await expect(page.locator("#consent-error")).toBeVisible();
+    await page.locator("#consent-terms").check();
+    await page.getByRole("button", { name: "המשך", exact: true }).click();
+    await expect(page).toHaveURL(/\/he\/dashboard$/);
+    const rows = await admin
+      .from("user_consents")
+      .select("kind,granted,policy_version,source,locale")
+      .eq("user_id", userId)
+      .order("id");
+    expect(rows.data).toEqual([
+      {
+        kind: "terms",
+        granted: true,
+        policy_version: CONSENT_VERSION,
+        source: "consent_page",
+        locale: "he",
+      },
+      {
+        kind: "marketing",
+        granted: false,
+        policy_version: CONSENT_VERSION,
+        source: "consent_page",
+        locale: "he",
+      },
+    ]);
+
+    await page.goto("/ru/dashboard/personal");
+    const box = page.getByLabel("Получать рассылку на почту", { exact: true });
+    await expect(box).not.toBeChecked();
+    await box.check();
+    await page
+      .locator("section", { has: box })
+      .getByRole("button", { name: "Сохранить", exact: true })
+      .click();
+    await expect(page.getByText("Вы подписаны на рассылку.")).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByLabel("Получать рассылку на почту", { exact: true }),
+    ).toBeChecked();
+  } finally {
+    await admin.auth.admin.deleteUser(userId);
   }
 });

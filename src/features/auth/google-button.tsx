@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { continueWithGoogle, signInWithGoogleToken } from "./actions";
 import { authMessages } from "./messages";
+import { ConsentInputs, useConsentChoice } from "@/features/consent/fields";
 
 function Submit({ locale }: { locale: Locale }) {
   const { pending } = useFormStatus();
@@ -34,6 +35,7 @@ export function GoogleSignIn({
   clientId?: string;
 }) {
   const t = authMessages[locale];
+  const consent = useConsentChoice();
   // With a client ID Google's own popup runs on our domain, so the account
   // chooser names Mesto instead of the Supabase project address. If Google's
   // script cannot load, the redirect button below still works.
@@ -49,17 +51,38 @@ export function GoogleSignIn({
         </p>
       )}
       {clientId && popup !== "off" && (
-        <GooglePopupButton
-          clientId={clientId}
-          locale={locale}
-          specialist={specialist}
-          returnTo={returnTo}
-          onStatus={setPopup}
-          onFailed={setFailed}
-        />
+        <div className="relative">
+          <GooglePopupButton
+            clientId={clientId}
+            locale={locale}
+            specialist={specialist}
+            returnTo={returnTo}
+            consent={
+              consent?.terms ? { marketing: consent.marketing } : undefined
+            }
+            onStatus={setPopup}
+            onFailed={setFailed}
+          />
+          {consent && !consent.terms && (
+            // Google's button is an iframe we cannot intercept: until the
+            // terms are ticked, a cover points at the checkbox instead.
+            <button
+              type="button"
+              aria-label={t.google}
+              className="absolute inset-0 cursor-pointer"
+              onClick={() => consent.check()}
+            />
+          )}
+        </div>
       )}
       {popup === "off" && (
-        <form action={continueWithGoogle.bind(null, locale)}>
+        <form
+          action={continueWithGoogle.bind(null, locale)}
+          onSubmit={(event) => {
+            if (consent && !consent.check()) event.preventDefault();
+          }}
+        >
+          <ConsentInputs />
           {specialist && (
             <input type="hidden" name="intent" value="specialist" />
           )}
@@ -148,6 +171,7 @@ function GooglePopupButton({
   locale,
   specialist,
   returnTo,
+  consent,
   onStatus,
   onFailed,
 }: {
@@ -155,6 +179,8 @@ function GooglePopupButton({
   locale: Locale;
   specialist: boolean;
   returnTo?: string;
+  /** Register page with terms ticked; undefined on login or unticked. */
+  consent?: { marketing: boolean };
   // State setters from the parent: stable between renders.
   onStatus: (status: "ready" | "off") => void;
   onFailed: (failed: boolean) => void;
@@ -162,6 +188,11 @@ function GooglePopupButton({
   const t = authMessages[locale];
   const slot = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState(false);
+  // Read at sign-in time: ticking boxes must not re-render Google's button.
+  const consentRef = useRef(consent);
+  useEffect(() => {
+    consentRef.current = consent;
+  }, [consent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -192,6 +223,7 @@ function GooglePopupButton({
               nonce: nonce.raw,
               specialist,
               next: returnTo,
+              consent: consentRef.current,
             }).catch(() => null);
             if (next) {
               window.location.assign(next);

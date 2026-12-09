@@ -9,6 +9,9 @@ import { authModes, authSchema, type AuthMode, type AuthState } from "./schema";
 import { authDestination } from "./redirect";
 import { googleClientId, googleSignInEnabled } from "./providers";
 import { afterGoogleSignIn } from "./after-google";
+import { cookies } from "next/headers";
+import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
+import { consentPath, hasCurrentConsent } from "@/features/consent/server";
 
 export async function submitAuth(
   mode: AuthMode,
@@ -42,6 +45,8 @@ export async function submitAuth(
     }
     return { status: "error", error: "invalid", fields };
   }
+  if (mode === "register" && form.get("consent") !== "yes")
+    return { status: "error", error: "consent" };
   try {
     const client = await createClient();
     const { email, password } = parsed.data;
@@ -76,11 +81,23 @@ export async function submitAuth(
         if (profile.error) return { status: "error", error: "unavailable" };
         if (profile.data) loginDestination = `/${locale}/dashboard`;
       }
+      // Accounts made before the consent step (or a new policy version)
+      // accept the terms once before continuing.
+      if (data.user && !(await hasCurrentConsent(client, data.user.id)))
+        loginDestination = consentPath(locale, loginDestination);
     } else if (mode === "register") {
       const { error } = await client.auth.signUp({
         email: email!,
         password: password!,
-        options: { emailRedirectTo: callback.toString(), data: { locale } },
+        options: {
+          emailRedirectTo: callback.toString(),
+          // Recorded by a database trigger with the database clock.
+          data: {
+            locale,
+            consent_version: CONSENT_VERSION,
+            marketing_opt_in: form.get("marketing") === "yes",
+          },
+        },
       });
       if (error)
         return {
@@ -147,6 +164,24 @@ export async function continueWithGoogle(locale: Locale, form: FormData) {
     "next",
     returnTo ?? (specialist ? `/${locale}/dashboard/profile` : `/${locale}`),
   );
+  // The account does not exist yet; the callback records this choice.
+  if (form.get("consent") === "yes") {
+    (await cookies()).set(
+      CONSENT_COOKIE,
+      JSON.stringify({
+        v: CONSENT_VERSION,
+        m: form.get("marketing") === "yes",
+      }),
+      {
+        httpOnly: true,
+        sameSite: "lax",
+        secure:
+          new URL(getServerEnv().NEXT_PUBLIC_SITE_URL).protocol === "https:",
+        path: "/auth/callback",
+        maxAge: 60 * 30,
+      },
+    );
+  }
   let url: string | undefined;
   try {
     const client = await createClient();
@@ -178,6 +213,7 @@ export async function signInWithGoogleToken(
     nonce: string;
     specialist: boolean;
     next?: string;
+    consent?: { marketing: boolean };
   },
 ): Promise<string | null> {
   if (!isLocale(locale) || !googleSignInEnabled() || !googleClientId())
@@ -212,6 +248,7 @@ export async function signInWithGoogleToken(
       data.user,
       destination,
       locale,
+      input.consent ? { marketing: input.consent.marketing === true } : null,
     );
     revalidatePath(`/${locale}`, "layout");
     return next;

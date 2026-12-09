@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test.describe.configure({ mode: "serial" });
 const token = `catalog-${randomUUID().slice(0, 8)}`;
@@ -61,6 +62,7 @@ test("profile category search saves the selected reference and restores it on re
 }) => {
   const email = `category-search-${token}@mesto.test`;
   const user = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password: "Local-Catalog-123!",
     email_confirm: true,
@@ -140,6 +142,7 @@ test.beforeAll(async () => {
   );
   for (let i = 0; i < 15; i++) {
     const user = await admin.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
       email: `${token}-${i}@mesto.test`,
       password: "Local-Catalog-123!",
       email_confirm: true,

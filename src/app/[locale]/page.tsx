@@ -10,8 +10,21 @@ import { publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { landingMessages } from "@/features/landing/messages";
-import { ClientIntro, MasterInvite } from "@/features/landing/view";
+import { ClientIntro } from "@/features/landing/view";
+import { readServiceDirectory } from "@/features/services/data";
+import { serviceMessages } from "@/features/services/messages";
+import {
+  HowItWorks,
+  MasterBand,
+  ServiceBenefits,
+  ServicesDirectory,
+} from "@/features/services/view";
+import type { Locale } from "@/i18n/config";
+import Link from "next/link";
 import { authenticated } from "@/features/auth/authenticated";
+import { popularLocalLinks } from "@/features/local-pages/data";
+import { localMessages } from "@/features/local-pages/messages";
+import { LocalLinks } from "@/features/local-pages/view";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -63,15 +76,25 @@ export default async function Home({ params, searchParams }: Props) {
         )}
       />
       {!signedIn && (
-        <ClientIntro
-          locale={locale}
-          query={filters.success ? filters.data.q : ""}
-          city={
-            filters.success && Object.hasOwn(query, "city")
-              ? filters.data.city
-              : undefined
-          }
-        />
+        <>
+          <ClientIntro
+            locale={locale}
+            query={filters.success ? filters.data.q : ""}
+            city={
+              filters.success && Object.hasOwn(query, "city")
+                ? filters.data.city
+                : undefined
+            }
+          />
+          <ServiceBenefits locale={locale} />
+          <Suspense fallback={null}>
+            <HomeDirectory locale={locale} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <HomeLocalLinks locale={locale} />
+          </Suspense>
+          <HowItWorks locale={locale} />
+        </>
       )}
       <section
         id="catalog"
@@ -94,10 +117,60 @@ export default async function Home({ params, searchParams }: Props) {
             </p>
           }
         >
-          <Catalog locale={locale} searchParams={query} compact={!signedIn} />
+          <Catalog
+            locale={locale}
+            searchParams={query}
+            compact={!signedIn}
+            rows
+          />
         </Suspense>
       </section>
-      {!signedIn && <MasterInvite locale={locale} />}
+      {!signedIn && <MasterBand locale={locale} />}
     </>
+  );
+}
+
+// Sections with their first services, like a directory; hidden if unavailable.
+async function HomeDirectory({ locale }: { locale: Locale }) {
+  const t = serviceMessages[locale];
+  let groups: Awaited<ReturnType<typeof readServiceDirectory>>;
+  try {
+    groups = await readServiceDirectory(locale);
+  } catch {
+    return null;
+  }
+  if (!groups.length) return null;
+  return (
+    <section aria-labelledby="services-title" className="home-block">
+      <div className="catalog-heading">
+        <h2 id="services-title" className="home-block-title">
+          {t.allServices}
+        </h2>
+        <Link href={`/${locale}/services`} className="home-block-link">
+          {t.allServicesHint}
+        </Link>
+      </div>
+      <ServicesDirectory locale={locale} groups={groups} limit={5} />
+    </section>
+  );
+}
+
+// Landing pages "category + place" with the most masters; hidden if unavailable.
+async function HomeLocalLinks({ locale }: { locale: Locale }) {
+  let links: Awaited<ReturnType<typeof popularLocalLinks>>;
+  try {
+    links = await popularLocalLinks(locale, 18);
+  } catch {
+    return null;
+  }
+  if (!links.length) return null;
+  return (
+    <div className="home-block">
+      <LocalLinks
+        id="local-popular"
+        title={localMessages[locale].popular}
+        links={links}
+      />
+    </div>
   );
 }

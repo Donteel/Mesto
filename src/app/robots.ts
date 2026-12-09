@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         "/api/public-images/",
         "/api/product-images/",
         "/api/work-media/",
+        // Generated profile link previews (og:image), so Google can read them.
+        "/api/og/",
       ],
       disallow: ["/auth/", "/api/"],
     },

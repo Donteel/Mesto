@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { direction, isLocale } from "@/i18n/config";
-import { dictionaries } from "@/i18n/dictionaries";
 import { HeaderAccountLinks } from "@/components/layout/header-account-links";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { ThemeScript } from "@/components/layout/theme-script";
@@ -11,6 +10,7 @@ import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
+import { SiteFooter } from "@/components/layout/site-footer";
 import "../globals.css";
 import "../interface.css";
 
@@ -60,7 +60,6 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = dictionaries[locale];
   return (
     <html lang={locale} dir={direction(locale)} suppressHydrationWarning>
       <head>
@@ -89,16 +88,7 @@ export default async function LocaleLayout({
           />
           <InstallBanner locale={locale} />
           <main className="flex-1">{children}</main>
-          <footer className="site-footer flex flex-wrap items-center justify-between gap-4 border-t border-border py-8 text-sm text-foreground/70">
-            <span
-              className="text-xl font-bold tracking-tight text-[var(--brand-ink)]"
-              dir="ltr"
-            >
-              mesto.
-            </span>
-            <span>{t.footer}</span>
-            <span className="text-xs">{t.footerContext}</span>
-          </footer>
+          <SiteFooter locale={locale} />
         </div>
       </body>
     </html>

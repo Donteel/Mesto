@@ -56,19 +56,47 @@ describe("public SEO", () => {
       display_name: "Анна",
       description: "Ремонт",
       category: "Ремонт техники",
-      serviceCountry: true,
+      telephone: "+972501234567",
+      images: ["https://mesto-dev.com/api/public-images/a"],
+      areas: [
+        { type: "City", name: "Хайфа" },
+        { type: "AdministrativeArea", name: "Север" },
+      ],
+      services: [
+        { name: "Диагностика", price: 150 },
+        { name: "Выезд", price: 0 },
+      ],
     });
-    expect(data).toMatchObject({
+    expect(data["@graph"][0]).toMatchObject({
       "@type": "WebPage",
       url: "https://mesto-dev.com/ru/p/anna",
       inLanguage: "ru",
-      mainEntity: {
-        "@type": "Service",
-        name: "Анна",
-        serviceType: "Ремонт техники",
-        areaServed: { "@type": "Country", name: "Israel" },
+      mainEntity: { "@id": "https://mesto-dev.com/ru/p/anna#business" },
+    });
+    expect(data["@graph"][1]).toMatchObject({
+      "@type": "ProfessionalService",
+      name: "Анна",
+      knowsAbout: "Ремонт техники",
+      telephone: "+972501234567",
+      image: "https://mesto-dev.com/api/public-images/a",
+      areaServed: [
+        { "@type": "City", name: "Хайфа" },
+        { "@type": "AdministrativeArea", name: "Север" },
+      ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            price: "150.00",
+            priceCurrency: "ILS",
+            itemOffered: { "@type": "Service", name: "Диагностика" },
+          },
+          { "@type": "Offer", itemOffered: { name: "Выезд" } },
+        ],
       },
     });
+    expect(JSON.stringify(data)).toContain('"serviceType":"Ремонт техники"}}]');
     expect(JSON.stringify(data)).not.toMatch(
       /aggregateRating|reviewCount|PostalAddress|Person/,
     );
@@ -77,6 +105,7 @@ describe("public SEO", () => {
     ).toMatchObject({
       "@graph": expect.arrayContaining([
         expect.objectContaining({ "@type": "WebSite" }),
+        expect.objectContaining({ "@type": "Organization", name: "Mesto" }),
         expect.objectContaining({
           "@type": "CollectionPage",
           inLanguage: "he",

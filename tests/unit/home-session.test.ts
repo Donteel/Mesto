@@ -12,6 +12,13 @@ vi.mock("@/features/catalog/view", () => ({
 vi.mock("@/features/landing/categories", () => ({
   readPopularCategories: async () => [],
 }));
+vi.mock("@/features/catalog/row", () => ({ SpecialistRow: () => null }));
+vi.mock("@/features/local-pages/data", () => ({
+  popularLocalLinks: async () => [],
+}));
+vi.mock("@/features/services/data", () => ({
+  readServiceDirectory: async () => [],
+}));
 import Home from "../../src/app/[locale]/page";
 
 beforeEach(() => {
@@ -37,6 +44,7 @@ it.each(["ru", "he"])(
     expect(html).not.toContain(`href="/${locale}/login"`);
     expect(html).not.toContain("intro-search");
     expect(html).not.toContain(`href="/${locale}/masters"`);
+    expect(html).not.toContain("service-benefits");
     expect(html).toContain('id="catalog"');
   },
 );
@@ -58,7 +66,8 @@ it.each([
     );
     expect(html).toContain(`action="/${locale}#catalog"`);
     expect(html).toContain('name="q"');
-    expect(html).toContain(`src="/og/home-${locale}.jpg"`);
+    expect(html).toContain("service-benefits");
+    expect(html).toContain("how-steps");
     expect(html).toContain(`href="/${locale}/masters"`);
     expect(html).not.toContain("/register");
     expect(html).toContain("home-intro");

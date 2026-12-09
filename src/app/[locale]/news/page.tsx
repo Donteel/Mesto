@@ -25,14 +25,10 @@ export async function generateMetadata({
     siteOrigin(),
     locale,
     `/news${page.data > 1 ? `?page=${page.data}` : ""}`,
-    newsMessages[locale].title +
-      (page.data > 1
-        ? locale === "ru"
-          ? ` — страница ${page.data}`
-          : ` — עמוד ${page.data}`
-        : "") +
-      " · Mesto",
-    newsMessages[locale].intro,
+    page.data > 1
+      ? `${newsMessages[locale].title} — ${locale === "ru" ? "страница" : "עמוד"} ${page.data} · Mesto`
+      : newsMessages[locale].metaTitle,
+    newsMessages[locale].metaDescription,
   );
 }
 export default async function NewsPage({ params, searchParams }: Props) {

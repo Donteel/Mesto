@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test("avatar crop is explicit, keeps the selected region and permits replacing or cancelling a photo", async ({
   page,
@@ -21,6 +22,7 @@ test("avatar crop is explicit, keeps the selected region and permits replacing o
   const email = `avatar-${randomUUID()}@mesto.test`;
   const password = `Avatar-${randomUUID()}!`;
   const { data, error } = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

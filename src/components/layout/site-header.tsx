@@ -1,27 +1,32 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Popover } from "@base-ui/react/popover";
 import type { Locale } from "@/i18n/config";
 import { ThemeSync } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
+import { BackButton } from "./back-button";
 import styles from "./site-header.module.css";
 
 const labels = {
   ru: {
     menu: "Меню",
     close: "Закрыть меню",
+    services: "Все услуги",
     nav: "Основная навигация",
     catalog: "Каталог специалистов",
     news: "Новости",
+    questions: "Вопросы и ответы",
   },
   he: {
     menu: "תפריט",
     close: "סגירת התפריט",
+    services: "כל השירותים",
     nav: "ניווט ראשי",
     catalog: "אנשי מקצוע",
     news: "חדשות",
+    questions: "שאלות ותשובות",
   },
 };
 
@@ -45,12 +50,17 @@ export function SiteHeader({
       <ThemeSync />
       <PaletteSync />
       <header className={"site-header " + styles.header}>
-        <Link href={`/${locale}`} aria-label="Mesto" className={styles.brand}>
-          <span aria-hidden="true" className={styles.mark} />
-          <span dir="ltr" className={styles.wordmark}>
-            mesto.
-          </span>
-        </Link>
+        <div className={styles.start}>
+          <Suspense>
+            <BackButton locale={locale} />
+          </Suspense>
+          <Link href={`/${locale}`} aria-label="Mesto" className={styles.brand}>
+            <span aria-hidden="true" className={styles.mark} />
+            <span dir="ltr" className={styles.wordmark}>
+              mesto.
+            </span>
+          </Link>
+        </div>
         <div className={styles.city}>{city}</div>
         <nav aria-label={t.nav} className={styles.actions}>
           {account}
@@ -123,6 +133,21 @@ export function SiteHeader({
                     </Popover.Close>
                   </div>
                   <nav aria-label={t.nav} className={styles.menuNavigation}>
+                    <Link
+                      href={`/${locale}/services`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.services}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z" />
+                      </svg>
+                    </Link>
                     <a
                       href={`/${locale}?view=catalog#catalog`}
                       className={styles.catalogLink}
@@ -152,6 +177,21 @@ export function SiteHeader({
                         strokeWidth="1.75"
                       >
                         <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+                      </svg>
+                    </Link>
+                    <Link
+                      href={`/${locale}/questions`}
+                      className={styles.catalogLink}
+                    >
+                      <span>{t.questions}</span>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                      >
+                        <path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-7v-1M7 8.5h4" />
                       </svg>
                     </Link>
                     {accountMenu}

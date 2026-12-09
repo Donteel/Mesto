@@ -35,6 +35,12 @@ export function authSchema(mode: AuthMode) {
 
 export type AuthState = {
   status: "idle" | "error" | "emailSent";
-  error?: "credentials" | "unavailable" | "rateLimited" | "expired" | "invalid";
+  error?:
+    | "credentials"
+    | "unavailable"
+    | "rateLimited"
+    | "expired"
+    | "invalid"
+    | "consent";
   fields?: Partial<Record<"email" | "password" | "confirmPassword", boolean>>;
 };
