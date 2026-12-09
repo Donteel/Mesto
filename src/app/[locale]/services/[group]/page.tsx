@@ -7,6 +7,7 @@ import { serviceMessages } from "@/features/services/messages";
 import { readServiceGroup } from "@/features/services/data";
 import { findServiceGroup } from "@/features/services/groups";
 import { ServiceGroupView } from "@/features/services/view";
+import { popularLocalLinks } from "@/features/local-pages/data";
 
 type Props = { params: Promise<{ locale: string; group: string }> };
 
@@ -43,12 +44,16 @@ export default async function ServiceGroupPage({ params }: Props) {
       </div>
     );
   }
+  const localLinks = await popularLocalLinks(locale, 30, group.slug).catch(
+    () => [],
+  );
   return (
     <ServiceGroupView
       locale={locale}
       slug={group.slug}
       name={group[locale]}
       data={data}
+      localLinks={localLinks}
     />
   );
 }

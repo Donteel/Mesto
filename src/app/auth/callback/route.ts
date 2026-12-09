@@ -3,6 +3,8 @@ import { isLocale } from "@/i18n/config";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { authDestination } from "@/features/auth/redirect";
+import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
+import { consentPath, hasCurrentConsent } from "@/features/consent/server";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -36,6 +38,21 @@ export async function GET(request: NextRequest) {
             .maybeSingle();
           if (profile.data) destination = `/${locale}/dashboard`;
         }
+        if (user && !(await hasCurrentConsent(client, user.id))) {
+          // Google sign-up from the register page carries the ticked boxes.
+          const choice = readSignupChoice(
+            request.cookies.get(CONSENT_COOKIE)?.value,
+          );
+          const { error: consentError } = choice
+            ? await client.rpc("accept_terms", {
+                version: CONSENT_VERSION,
+                marketing: choice.marketing,
+                origin: "google",
+                lang: locale,
+              })
+            : { error: true };
+          if (consentError) destination = consentPath(locale, destination);
+        }
       } else if (
         error.code === "pkce_code_verifier_not_found" ||
         error.code === "bad_code_verifier"
@@ -55,5 +72,22 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(destination, origin));
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
+  if (request.cookies.has(CONSENT_COOKIE))
+    response.cookies.set(CONSENT_COOKIE, "", {
+      path: "/auth/callback",
+      maxAge: 0,
+    });
   return response;
+}
+
+function readSignupChoice(value: string | undefined) {
+  if (!value || value.length > 200) return null;
+  try {
+    const parsed = JSON.parse(value) as { v?: unknown; m?: unknown };
+    return parsed.v === CONSENT_VERSION
+      ? { marketing: parsed.m === true }
+      : null;
+  } catch {
+    return null;
+  }
 }

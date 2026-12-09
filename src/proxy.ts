@@ -15,9 +15,12 @@ export async function proxy(request: NextRequest) {
     response.headers.set("Vary", "Accept-Language, Cookie");
     return response;
   }
+  // Permanent, so search engines merge "/" into the Russian home page instead
+  // of keeping it as a separate result.
   if (request.nextUrl.pathname === "/")
     return NextResponse.redirect(
       new URL(`/ru${request.nextUrl.search}`, request.url),
+      308,
     );
   return updateSession(request);
 }

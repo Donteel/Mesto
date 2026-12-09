@@ -228,6 +228,11 @@
   align-items: center;
   min-height: 44px;
 }
+/* Links inside the consent sentence stay part of the text line. */
+.auth-panel .consent-fields a {
+  display: inline;
+  min-height: 0;
+}
 .account-shell > div > section > h1,
 .profile-editor > h1 {
   font-size: clamp(28px, 3vw, 34px);
@@ -332,16 +337,35 @@
 }
 .site-footer {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: 28px 24px;
 }
-.site-footer > span:first-child {
-  font-size: 28px;
+.site-footer-brand {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  color: color-mix(in srgb, var(--foreground) 75%, var(--background));
+}
+.site-footer-brand > span {
+  justify-self: start;
   letter-spacing: -0.035em;
 }
-.site-footer > span {
-  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
+.site-footer-title {
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.site-footer ul {
+  display: grid;
+  gap: 8px;
+}
+.site-footer a {
+  color: color-mix(in srgb, var(--foreground) 70%, var(--background));
+}
+.site-footer a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
 }
 
 @media (min-width: 768px) {
@@ -360,10 +384,10 @@
     height: 208px;
   }
   .site-footer {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
   }
-  .site-footer > span:last-child {
-    grid-column: 1 / -1;
+  .site-footer-brand {
+    grid-column: auto;
   }
 }
 @media (min-width: 1024px) {

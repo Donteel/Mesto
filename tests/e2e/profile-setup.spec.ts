@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test("new specialist completes six optional setup screens and retains unfinished input when going back", async ({
   page,
@@ -20,6 +21,7 @@ test("new specialist completes six optional setup screens and retains unfinished
   const email = `setup-${randomUUID()}@mesto.test`;
   const password = `Setup-${randomUUID()}!`;
   const { data, error } = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

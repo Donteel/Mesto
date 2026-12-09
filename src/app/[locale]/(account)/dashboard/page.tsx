@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
+import { requireConsent } from "@/features/consent/server";
 import { readOwnProfile } from "@/features/profiles/data";
 import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
@@ -17,6 +18,7 @@ export default async function Dashboard({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { user, client } = await requireUser(locale);
+  await requireConsent(client, user.id, locale, `/${locale}/dashboard`);
   const { draft, works, products, category } = await readOwnProfile(
     client,
     user.id,

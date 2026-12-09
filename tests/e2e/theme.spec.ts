@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test("profile typography and geometry stay identical across palettes", async ({
   page,
@@ -83,6 +84,7 @@ test.beforeAll(async () => {
     options,
   );
   const made = await service.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
     email,
     password,
     email_confirm: true,

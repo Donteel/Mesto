@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 test.describe.configure({ mode: "serial" });
 const api = "http://127.0.0.1:54321",
   slug = "account-" + randomUUID().slice(0, 8),
@@ -35,6 +36,7 @@ test.beforeAll(async () => {
   );
   for (const email of emails) {
     const created = await service.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
       email,
       password,
       email_confirm: true,

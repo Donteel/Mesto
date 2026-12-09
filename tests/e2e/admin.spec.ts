@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 
 test.describe.configure({ mode: "serial" });
 const slug = `admin-test-${randomUUID().slice(0, 8)}`;
@@ -29,6 +30,7 @@ test.beforeAll(async () => {
   );
   for (const email of [ownerEmail, moderatorEmail]) {
     const result = await service.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
       email,
       password,
       email_confirm: true,

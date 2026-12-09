@@ -1,0 +1,112 @@
+import "server-only";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "@/i18n/config";
+import { siteOrigin } from "@/lib/site";
+import { publicMetadata } from "@/features/seo/metadata";
+import { JsonLd } from "@/components/seo/json-ld";
+import { specialistCount } from "@/features/services/messages";
+import { localHref, localPath, readLocalPage } from "./data";
+import { localMessages } from "./messages";
+import { LocalPageView } from "./view";
+
+// Shared by /c/<category> and /c/<category>/<place>.
+const CODE = /^[a-z0-9][a-z0-9-]{1,59}$/;
+
+async function load(locale: string, category: string, place?: string) {
+  if (!isLocale(locale) || !CODE.test(category)) notFound();
+  if (place !== undefined && !CODE.test(place)) notFound();
+  const page = await readLocalPage(locale, category, place);
+  if (!page) notFound();
+  return { locale, page };
+}
+
+export async function localPageMetadata(
+  locale: string,
+  category: string,
+  place?: string,
+): Promise<Metadata> {
+  const { locale: lang, page } = await load(locale, category, place);
+  const t = localMessages[lang];
+  const placeName = page.place?.name ?? null;
+  return {
+    ...publicMetadata(
+      siteOrigin(),
+      lang,
+      localPath(category, page.place?.slug),
+      t.metaTitle(page.category.name, placeName),
+      t.metaDescription(
+        page.category.name,
+        placeName,
+        specialistCount(lang, page.profiles.length),
+      ),
+    ),
+    robots: { index: true, follow: true },
+  };
+}
+
+function structuredData(
+  locale: Locale,
+  page: NonNullable<Awaited<ReturnType<typeof readLocalPage>>>,
+) {
+  const origin = siteOrigin();
+  const t = localMessages[locale];
+  const url = `${origin}${localHref(locale, page.category.code, page.place?.slug)}`;
+  const crumbs = [
+    { name: t.allServices, item: `${origin}/${locale}/services` },
+    {
+      name: page.category.name,
+      item: `${origin}${localHref(locale, page.category.code)}`,
+    },
+    ...(page.place ? [{ name: page.place.name, item: url }] : []),
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: t.heading(page.category.name, page.place?.name ?? null),
+        inLanguage: locale,
+        isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: page.profiles.length,
+          itemListElement: page.profiles.map((profile, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${origin}/${locale}/p/${profile.slug}`,
+            name: profile.display_name,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          ...crumb,
+        })),
+      },
+    ],
+  };
+}
+
+export async function LocalPage({
+  locale,
+  category,
+  place,
+}: {
+  locale: string;
+  category: string;
+  place?: string;
+}) {
+  const { locale: lang, page } = await load(locale, category, place);
+  return (
+    <>
+      <JsonLd data={structuredData(lang, page)} />
+      <LocalPageView locale={lang} page={page} />
+    </>
+  );
+}

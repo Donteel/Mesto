@@ -80,11 +80,19 @@ try {
   );
   console.log("Admin creates a page for a registered account: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/questions.sql"),
+  );
+  console.log("Questions and answers: review, masters, privacy: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(
     "Account identity ownership, revisions, avatars and chat privacy: PASS",
   );
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/user-consents.sql"),
+  );
+  console.log("Sign-up consent log, newsletter opt-in and unsubscribe: PASS");
   const deletionSql = await read("tests/database/account-deletion.sql");
   const deletionResults = integration
     ? await db.query(deletionSql)

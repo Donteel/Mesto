@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n/config";
 import { submitAuth } from "./actions";
 import type { AuthMode, AuthState } from "./schema";
 import { authMessages } from "./messages";
+import { ConsentInputs, useConsentChoice } from "@/features/consent/fields";
 
 const emailDraftSchema = z.string().max(254);
 
@@ -28,6 +29,7 @@ export function AuthForm({
 }) {
   const t = authMessages[locale];
   const router = useRouter();
+  const consent = useConsentChoice();
   const started = useRef(false);
   const emailDraft = useTabDraft("mesto:auth-email", "", emailDraftSchema);
   // Passwords survive a failed submission, but never enter browser storage.
@@ -69,6 +71,10 @@ export function AuthForm({
       <form
         action={action}
         className="auth-form space-y-5"
+        onSubmit={(event) => {
+          // Registration waits for the terms box above the form.
+          if (consent && !consent.check()) event.preventDefault();
+        }}
         onInput={() => {
           if (mode === "register" && !started.current) {
             started.current = true;
@@ -78,6 +84,7 @@ export function AuthForm({
       >
         {specialist && <input type="hidden" name="intent" value="specialist" />}
         {returnTo && <input type="hidden" name="next" value={returnTo} />}
+        <ConsentInputs />
         {mode !== "reset" && (
           <div>
             <label htmlFor="email" className="font-medium">
