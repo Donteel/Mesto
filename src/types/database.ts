@@ -1511,6 +1511,18 @@ export type Database = {
         }[];
       };
       claim_owner_digest: { Args: { send_hour?: number }; Returns: string };
+      claim_qa_question_emails: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          has_answers: boolean;
+          id: number;
+          kind: string;
+          locale: string;
+          recipient_email: string;
+          slug: string;
+          title: string;
+        }[];
+      };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -1518,6 +1530,10 @@ export type Database = {
       finish_owner_alert: { Args: { alert_id: number }; Returns: undefined };
       finish_owner_digest: {
         Args: { delivered: boolean; digest_day: string };
+        Returns: undefined;
+      };
+      finish_qa_question_email: {
+        Args: { email_id: number };
         Returns: undefined;
       };
       list_chat_threads: {
