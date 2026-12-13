@@ -1153,6 +1153,55 @@ export type Database = {
           },
         ];
       };
+      qa_question_emails: {
+        Row: {
+          answer_id: string | null;
+          attempts: number;
+          created_at: string;
+          id: number;
+          kind: string;
+          lease_until: string | null;
+          question_id: string;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_id?: string | null;
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          lease_until?: string | null;
+          question_id: string;
+          sent_at?: string | null;
+        };
+        Update: {
+          answer_id?: string | null;
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          lease_until?: string | null;
+          question_id?: string;
+          sent_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qa_question_emails_answer_id_fkey";
+            columns: ["answer_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_answers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "qa_question_emails_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       qa_questions: {
         Row: {
           answer_count: number;
