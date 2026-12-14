@@ -54,6 +54,7 @@ it("renders a Russian letter with an escaped name and a dashboard link", () => {
   expect(mail.html).toContain("&lt;b&gt;Анна&lt;/b&gt;");
   expect(mail.html).not.toContain("<b>Анна");
   expect(mail.html).toContain('href="https://mesto.test/ru/dashboard"');
+  expect(mail.html).toContain('src="https://mesto.test/email/mesto-logo.png"');
   expect(mail.text).toContain(
     "Завершить страницу: https://mesto.test/ru/dashboard",
   );
