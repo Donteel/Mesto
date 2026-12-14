@@ -84,6 +84,12 @@ try {
   );
   console.log("Questions and answers: review, masters, privacy: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/question-emails.sql"),
+  );
+  console.log(
+    "Question emails: published, each answer, confirmed asker only: PASS",
+  );
+  await db[integration ? "query" : "exec"](
     await read("tests/database/account-identity.sql"),
   );
   console.log(
