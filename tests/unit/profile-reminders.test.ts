@@ -57,7 +57,7 @@ it("renders a Russian letter with an escaped name and a dashboard link", () => {
   expect(mail.text).toContain(
     "Завершить страницу: https://mesto.test/ru/dashboard",
   );
-  expect(mail.text).toContain("разовое напоминание");
+  expect(mail.text).not.toContain("разовое напоминание");
 });
 
 it("renders Hebrew right-to-left and greets without a name", () => {

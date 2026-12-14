@@ -76,8 +76,6 @@ export const reminderCopy = {
       "Осталось немного: проверьте имя, описание, вид услуг и район работы, добавьте фото и нажмите «Сделать профиль видимым».",
     ],
     button: "Завершить страницу",
-    footer:
-      "Это разовое напоминание: больше писем об этом не будет. Вы получили его, потому что зарегистрировались в Mesto и начали создавать страницу.",
   },
   he: {
     subject: "הדף שלכם ב-Mesto עדיין לא גלוי ללקוחות",
@@ -87,8 +85,6 @@ export const reminderCopy = {
       "נשאר עוד קצת: בדקו את השם, התיאור, סוג השירות ואזור העבודה, הוסיפו תמונות ולחצו על «הפיכת הפרופיל לגלוי».",
     ],
     button: "להשלמת הדף",
-    footer:
-      "זוהי תזכורת חד־פעמית: לא יישלחו מיילים נוספים בנושא. קיבלתם אותה כי נרשמתם ל-Mesto והתחלתם ליצור דף.",
   },
 } as const;
 
@@ -107,13 +103,10 @@ export function renderProfileReminder(
   const align = locale === "he" ? "right" : "left";
   const paragraph = (text: string) =>
     `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#1f2a24">${escapeHtml(text)}</p>`;
-  const html = `<!doctype html><html lang="${locale}" dir="${dir}"><body style="margin:0;padding:0;background:#f5f3ee"><div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;text-align:${align}" dir="${dir}"><p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#245C46">Mesto</p>${paragraph(greeting)}${copy.paragraphs.map(paragraph).join("")}<p style="margin:24px 0"><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#245C46;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">${escapeHtml(copy.button)}</a></p><p style="margin:32px 0 0;font-size:13px;line-height:1.5;color:#6b746f">${escapeHtml(copy.footer)}</p></div></body></html>`;
-  const text = [
-    greeting,
-    ...copy.paragraphs,
-    `${copy.button}: ${url}`,
-    copy.footer,
-  ].join("\n\n");
+  const html = `<!doctype html><html lang="${locale}" dir="${dir}"><body style="margin:0;padding:0;background:#f5f3ee"><div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;text-align:${align}" dir="${dir}"><p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#245C46">Mesto</p>${paragraph(greeting)}${copy.paragraphs.map(paragraph).join("")}<p style="margin:24px 0"><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#245C46;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">${escapeHtml(copy.button)}</a></p></div></body></html>`;
+  const text = [greeting, ...copy.paragraphs, `${copy.button}: ${url}`].join(
+    "\n\n",
+  );
   return {
     from: `Mesto <${config.from}>`,
     to: [job.recipient_email],
