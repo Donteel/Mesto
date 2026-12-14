@@ -1546,6 +1546,29 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string[];
       };
+      claim_profile_reminder: {
+        Args: { daily_limit?: number; min_age_days?: number };
+        Returns: {
+          claim_token: string;
+          job_id: string;
+          locale: string;
+          name: string;
+          provider_payload: Json;
+          recipient_email: string;
+        }[];
+      };
+      finish_profile_reminder: {
+        Args: { claim_token: string; delivered: boolean; job_id: string };
+        Returns: undefined;
+      };
+      prepare_profile_reminder: {
+        Args: { claim_token: string; frozen_payload: Json; job_id: string };
+        Returns: Json;
+      };
+      profile_reminder_count: {
+        Args: { min_age_days?: number };
+        Returns: number;
+      };
       publish_profile: {
         Args: { expected_revision: number };
         Returns: undefined;
