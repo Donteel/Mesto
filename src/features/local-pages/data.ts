@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
 import { locationMessages } from "@/features/locations/messages";
 import {
@@ -41,7 +41,7 @@ export const readLocalIndex = cache(async (locale: Locale) => {
       .select(profileColumns)
       .range(0, MAX_PROFILES - 1),
     readPublicCities(locale),
-    readReferences(client, "categories", locale),
+    readPublicReferences("categories", locale),
   ]);
   if (profiles.error) throw new Error("Unable to load landing pages");
   const rows = profiles.data ?? [];

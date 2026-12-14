@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
 import { readProfileExtras } from "@/features/catalog/extras";
 import { lowestPrice, type ProfileExtras } from "@/features/catalog/price";
@@ -22,7 +22,7 @@ export type DirectoryGroup = {
 };
 
 const readCategories = cache((locale: Locale) =>
-  readReferences(publicClient(), "categories", locale),
+  readPublicReferences("categories", locale),
 );
 
 /** Active categories by section, popular ones first; empty sections are left out. */

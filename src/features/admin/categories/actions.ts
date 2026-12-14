@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
+import { forgetPublicReferences } from "@/features/references/data";
 import { requireAdmin } from "../access";
 import { categorySchema, type CategoryState } from "./schema";
 
@@ -38,6 +39,7 @@ export async function saveCategory(
     return { error: "unavailable" };
   }
   // Category names can appear on any public profile and in either language.
+  forgetPublicReferences("categories");
   revalidatePath("/", "layout");
   redirect(`/${locale}/admin/categories/${value.code}/edit?saved=1`);
 }
