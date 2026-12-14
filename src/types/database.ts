@@ -695,6 +695,63 @@ export type Database = {
           },
         ];
       };
+      profile_reminders: {
+        Row: {
+          attempts: number;
+          closed_at: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          email: string;
+          last_attempt_at: string | null;
+          lease_token: string | null;
+          lease_until: string | null;
+          locale: string;
+          name: string;
+          profile_id: string;
+          provider_payload: Json | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale: string;
+          name?: string;
+          profile_id: string;
+          provider_payload?: Json | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email?: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale?: string;
+          name?: string;
+          profile_id?: string;
+          provider_payload?: Json | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_reminders_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_slug_redirects: {
         Row: {
           created_at: string;
@@ -1511,6 +1568,17 @@ export type Database = {
         }[];
       };
       claim_owner_digest: { Args: { send_hour?: number }; Returns: string };
+      claim_profile_reminder: {
+        Args: { daily_limit?: number; min_age_days?: number };
+        Returns: {
+          claim_token: string;
+          job_id: string;
+          locale: string;
+          name: string;
+          provider_payload: Json;
+          recipient_email: string;
+        }[];
+      };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -1518,6 +1586,10 @@ export type Database = {
       finish_owner_alert: { Args: { alert_id: number }; Returns: undefined };
       finish_owner_digest: {
         Args: { delivered: boolean; digest_day: string };
+        Returns: undefined;
+      };
+      finish_profile_reminder: {
+        Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
       };
       list_chat_threads: {
@@ -1542,28 +1614,13 @@ export type Database = {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
       };
-      profile_pending_sections: {
-        Args: Record<PropertyKey, never>;
-        Returns: string[];
-      };
-      claim_profile_reminder: {
-        Args: { daily_limit?: number; min_age_days?: number };
-        Returns: {
-          claim_token: string;
-          job_id: string;
-          locale: string;
-          name: string;
-          provider_payload: Json;
-          recipient_email: string;
-        }[];
-      };
-      finish_profile_reminder: {
-        Args: { claim_token: string; delivered: boolean; job_id: string };
-        Returns: undefined;
-      };
       prepare_profile_reminder: {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
+      };
+      profile_pending_sections: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
       };
       profile_reminder_count: {
         Args: { min_age_days?: number };
