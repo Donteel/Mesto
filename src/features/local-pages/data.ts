@@ -156,19 +156,29 @@ export async function readLocalPage(
       href: localHref(locale, category, other.slug),
       label: index.placeName(other),
     }));
-  // Other categories in the same place.
-  const otherCategories: LocalLink[] = place
-    ? [...index.pages.entries()]
-        .filter(([code, set]) => code !== category && set.has(place.slug))
-        .map(([code]) => ({
-          href: localHref(locale, code, place.slug),
-          label: index.categoryName(code) ?? code,
-        }))
-        .sort((a, b) => a.label.localeCompare(b.label, locale))
-    : [];
+  // Other categories in the same place; on a whole-country page, the other
+  // categories of the same section that have a page of their own.
+  const group = groupOfCategory(category);
+  const otherCategories: LocalLink[] = (
+    place
+      ? [...index.pages.entries()]
+          .filter(([code, set]) => code !== category && set.has(place.slug))
+          .map(([code]) => ({
+            href: localHref(locale, code, place.slug),
+            label: index.categoryName(code) ?? code,
+          }))
+      : [...index.pages.keys()]
+          .filter(
+            (code) => code !== category && groupOfCategory(code) === group,
+          )
+          .map((code) => ({
+            href: localHref(locale, code),
+            label: index.categoryName(code) ?? code,
+          }))
+  ).sort((a, b) => a.label.localeCompare(b.label, locale));
   return {
     category: { code: category, name: categoryLabel },
-    group: groupOfCategory(category) as ServiceGroupSlug,
+    group: group as ServiceGroupSlug,
     place: place
       ? { slug: place.slug, name: placeLabel!, zone: place.kind === "region" }
       : null,

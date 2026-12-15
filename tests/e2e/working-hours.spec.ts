@@ -77,9 +77,10 @@ test("hours validate, save and publish with days off, render RTL and can be remo
   await hours.getByLabel("Воскресенье: С", { exact: true }).fill("10:00");
   await hours.getByLabel("Воскресенье: До", { exact: true }).fill("09:00");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
-  await expect(hours.getByRole("alert")).toContainText(
-    "Окончание должно быть позже",
-  );
+  // Astryx fields keep their own (empty) live regions, so pick the form error.
+  await expect(
+    hours.getByRole("alert").filter({ hasText: "Окончание должно быть позже" }),
+  ).toBeVisible();
   await hours.getByLabel("Воскресенье: До", { exact: true }).fill("16:30");
   await hours.getByLabel("Понедельник", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();

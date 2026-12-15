@@ -291,6 +291,7 @@ export function VisitorCityControl({
                     setState((current) => ({ ...current, chosen }))
                   }
                   emptyLabel={t.title}
+                  label={t.city}
                 />
                 <button
                   type="button"

@@ -65,7 +65,7 @@ const ru = {
   answerLabel: "Текст ответа",
   send: "Опубликовать ответ",
   sending: "Отправляем…",
-  answerSent: "Спасибо! Ответ опубликован.",
+  answerSent: "Ответ опубликован.",
   ownPending: "Ваш ответ на проверке.",
   answerErrors: {
     invalid: "Проверьте текст ответа.",
@@ -86,7 +86,7 @@ const ru = {
   askSectionLabel: "Тема",
   askSend: "Отправить вопрос",
   askSent:
-    "Спасибо! Вопрос опубликован. Мастера и команда Mesto ответят на него на странице вопроса.",
+    "Вопрос опубликован. Мастера и команда Mesto ответят на него на странице вопроса.",
   openQuestion: "Открыть мой вопрос",
   askAnother: "Задать ещё вопрос",
   backToList: "Ко всем вопросам",
@@ -163,7 +163,7 @@ const he: typeof ru = {
   answerLabel: "טקסט התשובה",
   send: "לפרסם תשובה",
   sending: "שולחים…",
-  answerSent: "תודה! התשובה פורסמה.",
+  answerSent: "התשובה פורסמה.",
   ownPending: "התשובה שלך בבדיקה.",
   answerErrors: {
     invalid: "בדקו את טקסט התשובה.",
@@ -183,7 +183,7 @@ const he: typeof ru = {
   askBodyHint: "עיר, מה בדיוק צריך, מתי. אל תכתבו מספר טלפון.",
   askSectionLabel: "נושא",
   askSend: "לשלוח שאלה",
-  askSent: "תודה! השאלה פורסמה. בעלי מקצוע וצוות Mesto יענו עליה בעמוד השאלה.",
+  askSent: "השאלה פורסמה. בעלי מקצוע וצוות Mesto יענו עליה בעמוד השאלה.",
   openQuestion: "לשאלה שלי",
   askAnother: "לשאול שאלה נוספת",
   backToList: "לכל השאלות",

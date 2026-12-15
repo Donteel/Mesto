@@ -233,25 +233,6 @@ export function ServiceBenefits({ locale }: { locale: Locale }) {
   );
 }
 
-export function HowItWorks({ locale }: { locale: Locale }) {
-  const t = serviceMessages[locale];
-  return (
-    <section aria-labelledby="how-title" className="home-block">
-      <h2 id="how-title" className="home-block-title">
-        {t.howTitle}
-      </h2>
-      <ol className="how-steps">
-        {t.how.map(([title, text]) => (
-          <li key={title}>
-            <strong>{title}</strong>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 export function MasterBand({ locale }: { locale: Locale }) {
   const t = serviceMessages[locale];
   return (

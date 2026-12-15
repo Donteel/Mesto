@@ -4,7 +4,7 @@
 :root {
   --brand-ink: #27272a;
   --profile-radius: 2rem;
-  --display-font: "Segoe UI", Arial, sans-serif;
+  --display-font: "Rubik Variable", "Segoe UI", Arial, sans-serif;
   color-scheme: light;
   --surface: #ffffff;
   --muted: #e7ede1;
@@ -57,7 +57,9 @@ body {
     radial-gradient(ellipse at 90% 0%, var(--page-glow) 0%, transparent 38%),
     var(--background);
   color: var(--foreground);
-  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  /* Rubik covers Latin, Cyrillic and Hebrew, so every phone sees the same
+     face (Segoe UI exists only on Windows). */
+  font-family: "Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -112,9 +114,17 @@ a {
 input:not([type="hidden"]):not([type="checkbox"]):not([type="color"]),
 select,
 textarea {
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  /* Only the border eases; the focus ring must appear at once. */
+  transition: border-color 150ms ease;
+}
+/* Field edges need 3:1 against the page (WCAG 1.4.11). The shared border
+   token is a soft divider, so fields and search boxes take a darker mix. */
+input.border-border:not([aria-invalid="true"]),
+select.border-border:not([aria-invalid="true"]),
+textarea.border-border:not([aria-invalid="true"]),
+form[role="search"].border-border,
+.intro-search {
+  border-color: color-mix(in srgb, var(--foreground) 60%, var(--surface));
 }
 input:focus-visible,
 select:focus-visible,
@@ -418,7 +428,13 @@ body {
 }
 .profile-skin h1,
 .profile-skin h2 {
-  font-family: var(--display-font, "Segoe UI", Arial, sans-serif);
+  font-family: var(
+    --display-font,
+    "Rubik Variable",
+    "Segoe UI",
+    Arial,
+    sans-serif
+  );
 }
 .profile-skin > .surface-card,
 .profile-skin.surface-card {
@@ -467,7 +483,13 @@ body {
 }
 h1,
 h2 {
-  font-family: var(--display-font, "Segoe UI", Arial, sans-serif);
+  font-family: var(
+    --display-font,
+    "Rubik Variable",
+    "Segoe UI",
+    Arial,
+    sans-serif
+  );
 }
 .surface-card,
 .auth-shell {
@@ -476,4 +498,34 @@ h2 {
 
 .catalog-card {
   border-radius: min(var(--profile-radius, 1.5rem), 1rem);
+}
+
+/* Stand-in for an Astryx search field until it loads on first touch
+ * (components/astryx/search-select.tsx); it matches the loaded field. */
+.search-select-standin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 12px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 60%, var(--surface));
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: text;
+}
+.search-select-standin[data-invalid] {
+  border-color: var(--danger);
+}
+.search-select-token {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--muted) 55%, var(--surface));
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

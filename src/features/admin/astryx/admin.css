@@ -1,0 +1,61 @@
+/* Admin-only layout around Astryx components. */
+.admin-tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  padding: 0;
+  list-style: none;
+}
+.admin-tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.admin-chart {
+  display: grid;
+  gap: 12px;
+}
+.admin-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-chart-readout {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+}
+.admin-chart-plot {
+  display: block;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+.admin-chart-plot .admin-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.admin-chart-plot .admin-axis {
+  stroke: color-mix(in srgb, var(--foreground) 35%, var(--surface));
+  stroke-width: 1;
+}
+.admin-chart-plot .admin-tick {
+  fill: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-chart-plot .admin-hit {
+  fill: transparent;
+}
+.admin-chart-plot .is-active .admin-hit {
+  fill: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.admin-chart-plot .admin-bar {
+  fill: color-mix(in srgb, var(--primary) 70%, var(--surface));
+}
+.admin-chart-plot .is-active .admin-bar {
+  fill: var(--primary);
+}

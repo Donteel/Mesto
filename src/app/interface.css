@@ -361,7 +361,7 @@
   gap: 8px;
 }
 .site-footer a {
-  color: color-mix(in srgb, var(--foreground) 70%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
 }
 .site-footer a:hover {
   color: var(--foreground);
@@ -656,13 +656,13 @@ body:has(.profile-page) {
   margin-block-start: 12px;
   font-size: clamp(27px, 3vw, 36px);
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .profile-category {
   margin-block-start: 4px;
-  color: color-mix(in srgb, var(--foreground) 68%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
   font-size: 15px;
 }
 .profile-chips {
@@ -770,6 +770,20 @@ body:has(.profile-page) {
 .profile-actions svg {
   width: 20px;
   height: 20px;
+}
+/* Narrow phones (320px): the label and three icons must fit without a
+   sideways scroll. */
+@media (max-width: 359.98px) {
+  .profile-actions {
+    gap: 6px;
+  }
+  .mesto-interface .profile-actions .profile-primary-action {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .mesto-interface .profile-actions .profile-icon-action {
+    width: 44px;
+  }
 }
 .profile-actions [data-whatsapp] {
   color: #1f9d55;
@@ -1430,6 +1444,10 @@ body:has(.profile-page) {
   .profile-page [data-slot="areas"] {
     order: 5;
   }
+  /* Links to other masters come after the master's own content. */
+  .profile-page [data-slot="related"] {
+    order: 6;
+  }
 }
 @media (min-width: 1024px) {
   .profile-page .profile-hero-bar,
@@ -1681,46 +1699,6 @@ body:has(.profile-page) {
 [dir="rtl"] .services-arrow {
   transform: scaleX(-1);
 }
-.how-steps {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  padding: 0;
-  list-style: none;
-  counter-reset: how;
-}
-.how-steps li {
-  display: grid;
-  gap: 4px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--ui-radius, 18px);
-  background: linear-gradient(
-    135deg,
-    var(--hero-start),
-    var(--hero-end, var(--hero-start))
-  );
-  counter-increment: how;
-  font-size: 14px;
-  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
-}
-.how-steps li::before {
-  content: counter(how);
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 700;
-  font-size: 14px;
-}
-.how-steps strong {
-  font-size: 17px;
-  color: var(--foreground);
-}
 .master-band {
   display: flex;
   flex-wrap: wrap;
@@ -1753,114 +1731,206 @@ body:has(.profile-page) {
   .services-directory-short li:nth-child(n + 4):not(.services-all) {
     display: none;
   }
-  .how-steps li {
-    grid-template-columns: 30px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 14px 16px;
-  }
-  .how-steps li::before {
-    grid-row: span 2;
-    margin: 0;
-  }
-  .specialist-row-works span:nth-child(n + 4) {
-    display: none;
-  }
   .master-band > a {
     width: 100%;
   }
 }
 
-/* Specialist rows (home catalog and section pages). */
+/* Specialist cards (home catalog, section and local pages). Mobile first;
+   the desktop layout is in the min-width: 640px block below. */
 .specialist-rows {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 .mesto-interface .specialist-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px 14px;
   padding: 16px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 20px;
   background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
-.specialist-row-photo {
+.mesto-interface .specialist-row:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: 0 8px 24px -12px
+    color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.specialist-row-photo-wrap {
+  grid-row: span 2;
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.mesto-interface .specialist-row-photo {
   position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   overflow: hidden;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 4px var(--border);
   font-size: 22px;
   font-weight: 600;
 }
-.specialist-row-body {
+.specialist-row-dot {
+  position: absolute;
+  inset-inline-end: 1px;
+  bottom: 1px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: #16a34a;
+}
+.specialist-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
 }
-.specialist-row-category {
+.specialist-row-title {
+  min-width: 0;
+}
+.mesto-interface .specialist-row .specialist-row-category {
+  margin-bottom: 2px;
   font-size: 13px;
-  color: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+  color: color-mix(in srgb, var(--foreground) 64%, var(--surface));
 }
 .mesto-interface .specialist-row .specialist-row-name {
-  font-size: 18px;
-  line-height: 1.3;
+  font-size: 17px;
+  line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
+.mesto-interface .specialist-row .specialist-row-from {
+  flex: none;
+  display: grid;
+  text-align: end;
+  line-height: 1.2;
+}
+.specialist-row-from span {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 60%, var(--surface));
+}
+.specialist-row-from b {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--foreground);
+}
 .specialist-row-meta {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--foreground) 76%, var(--surface));
+  align-content: flex-start;
+  gap: 6px;
 }
-.specialist-row-area {
+.specialist-row-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: color-mix(in srgb, var(--foreground) 82%, var(--surface));
+  font-size: 13px;
+  font-weight: 500;
 }
-.specialist-row-area svg {
+.specialist-row-tag svg {
   width: 14px;
   height: 14px;
   flex: none;
 }
-.specialist-row-badge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--muted);
-  color: var(--foreground);
-  font-size: 12.5px;
-  font-weight: 500;
+.specialist-row-tag.catalog-hours {
+  background: color-mix(in srgb, var(--foreground) 7%, var(--surface));
+}
+.specialist-row-tag.catalog-hours[data-state="open"] {
+  background: #dcfce7;
+  color: #166534;
+}
+:root[data-theme="dark"] .specialist-row-tag.catalog-hours[data-state="open"] {
+  background: color-mix(in srgb, #16a34a 26%, var(--surface));
+  color: #bbf7d0;
 }
 .mesto-interface .specialist-row .specialist-row-text {
+  grid-column: 1 / -1;
   display: -webkit-box;
-  margin-top: 10px;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--foreground) 80%, var(--surface));
   overflow-wrap: anywhere;
+}
+.specialist-row-works {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.specialist-row-works span {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--muted);
+}
+.specialist-row-works:has(.specialist-row-more) span:nth-child(4),
+.specialist-row-more-wide {
+  display: none;
+}
+.specialist-row-works .specialist-row-more {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .specialist-row-works .specialist-row-more {
+  color: color-mix(in srgb, var(--primary) 45%, #fff);
+}
+.specialist-row-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
 .specialist-row-prices {
   display: grid;
-  gap: 2px;
-  margin-top: 10px;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
 }
 .specialist-row-prices li {
   display: flex;
-  min-width: 0;
   justify-content: space-between;
-  gap: 12px;
-  max-width: 440px;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
 }
-.specialist-row-prices bdi[dir="auto"] {
+.specialist-row-prices span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1870,31 +1940,57 @@ body:has(.profile-page) {
   flex: none;
   font-weight: 600;
 }
-.specialist-row-works {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  overflow: hidden;
-}
-.specialist-row-works span {
-  position: relative;
-  flex: none;
-  width: 64px;
-  height: 64px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--muted);
-}
-.specialist-row-action {
-  grid-column: 1 / -1;
+.specialist-row-actions {
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  gap: 8px;
+}
+.specialist-row-button,
+.specialist-row-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
   min-height: 40px;
+  padding-inline: 10px;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--primary);
-  color: var(--primary-foreground);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+}
+.specialist-row-button {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.specialist-row-button:hover {
+  background: var(--muted);
+}
+.specialist-row-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.specialist-row-button svg,
+.specialist-row-action svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+[dir="rtl"] .specialist-row-action svg {
+  transform: scaleX(-1);
+}
+.specialist-row-action {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.specialist-row-action-long {
+  display: none;
 }
 
 /* Section pages. */
@@ -1906,7 +2002,7 @@ body:has(.profile-page) {
   flex-wrap: wrap;
   gap: 6px;
   font-size: 13px;
-  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
 }
 .service-crumbs a {
   text-decoration: underline;
@@ -2057,36 +2153,64 @@ body:has(.profile-page) {
     gap: 0;
     padding-inline-start: 40px;
   }
-  .how-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .how-steps li {
-    padding: 22px;
-  }
   .master-band {
     padding: 36px 44px;
   }
   .mesto-interface .specialist-row {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
-    gap: 20px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px 18px;
     padding: 20px;
   }
+  .specialist-row-photo-wrap,
   .specialist-row-photo {
-    width: 96px;
-    height: 96px;
-    border-radius: 16px;
-    font-size: 30px;
+    width: 72px;
+    height: 72px;
+    font-size: 26px;
   }
-  .specialist-row-works span {
-    width: 84px;
-    height: 84px;
+  .mesto-interface .specialist-row .specialist-row-name {
+    font-size: 19px;
   }
+  .specialist-row-from b {
+    font-size: 20px;
+  }
+  .mesto-interface .specialist-row .specialist-row-text,
+  .specialist-row-works {
+    grid-column: 2;
+  }
+  .specialist-row-works {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 640px;
+  }
+  .specialist-row-works:has(.specialist-row-more) span:nth-child(4),
+  .specialist-row-more-wide {
+    display: block;
+  }
+  .specialist-row-more-narrow {
+    display: none;
+  }
+  .specialist-row-foot {
+    flex-direction: row;
+    align-items: center;
+  }
+  .specialist-row-prices {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .specialist-row-prices li {
+    max-width: 380px;
+  }
+  .specialist-row-actions {
+    display: flex;
+  }
+  .specialist-row-action-long {
+    display: inline;
+  }
+  .specialist-row-button,
   .specialist-row-action {
-    grid-column: auto;
-    align-self: start;
-    min-width: 132px;
-    padding-inline: 16px;
+    padding-inline: 18px;
+  }
+  .specialist-row-action-short {
+    display: none;
   }
 }
 @media (min-width: 1024px) {
@@ -2103,5 +2227,240 @@ body:has(.profile-page) {
   .service-side {
     position: sticky;
     top: 24px;
+  }
+}
+
+/* Hebrew headlines: final letters (ק ך ן ף ץ) drop below the baseline, so
+   the tight Latin leading lets lines touch; Hebrew takes no tracking. */
+html[lang="he"] .mesto-interface :is(h1, h2) {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+/* A real published page beside the hero text (home and /masters). Wide
+   screens only on home; on /masters it follows the steps on phones too. */
+.intro-showcase {
+  min-width: 0;
+}
+.intro-showcase:empty {
+  display: none;
+}
+.client-intro .intro-showcase {
+  display: none;
+}
+.showcase {
+  display: grid;
+  gap: 10px;
+  max-width: 400px;
+  margin: 0;
+  margin-inline: auto;
+}
+.showcase-caption {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
+}
+.showcase-card {
+  display: grid;
+  gap: 16px;
+  padding: 12px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 24px 48px -32px
+    color-mix(in srgb, var(--foreground) 40%, transparent);
+  transition: border-color 150ms ease;
+}
+.showcase-works {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, 88px);
+  gap: 6px;
+}
+.showcase-works > span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.showcase-works > span:first-child {
+  grid-row: 1 / span 2;
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+}
+.showcase-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.showcase-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.showcase-name {
+  display: grid;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.showcase-name bdi,
+.showcase-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.showcase-name small {
+  font-size: 14px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--surface));
+}
+.showcase-price {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.showcase-price bdi:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.showcase-price b {
+  flex: none;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.showcase-action {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+.showcase-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .showcase-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+}
+@media (min-width: 900px) {
+  .mesto-interface .masters-intro {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+@media (min-width: 1024px) {
+  .mesto-interface .home-intro.client-intro {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+    gap: 48px;
+  }
+  .client-intro .intro-showcase {
+    display: block;
+  }
+}
+
+/* What a specialist gets: a quiet list, not four equal boxes. */
+.mesto-interface .masters-benefits li {
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  padding: 16px 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+.mesto-interface .masters-benefits li > * {
+  grid-column: 2;
+}
+.mesto-interface .masters-benefit-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background: none;
+  color: var(--primary);
+}
+@media (min-width: 900px) {
+  .mesto-interface .masters-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 48px;
+  }
+}
+
+/* 404: a line drawing of a city quarter with one empty lot, then the text
+   in Russian and Hebrew (the locale is not known on this page). */
+.lost-page {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  padding-block: 40px 64px;
+}
+.lost-figure {
+  width: min(100%, 420px);
+  aspect-ratio: 5 / 4;
+  margin-inline: auto;
+  --hairline-plate: var(--background);
+  --hairline-hi: var(--primary);
+  --hairline-edge: color-mix(in srgb, var(--foreground) 45%, var(--background));
+  --hairline-mid: color-mix(in srgb, var(--foreground) 28%, var(--background));
+  --hairline-lo: var(--border);
+}
+.lost-copy {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.lost-code {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
+  font-variant-numeric: tabular-nums;
+}
+.mesto-interface .lost-copy h1,
+.mesto-interface .lost-copy h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lost-copy p {
+  max-width: 42ch;
+}
+.lost-copy a {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lost-he {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  margin-block-start: 20px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--border);
+}
+@media (min-width: 900px) {
+  .lost-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
   }
 }
