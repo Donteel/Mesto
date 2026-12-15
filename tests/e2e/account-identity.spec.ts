@@ -101,7 +101,7 @@ test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", 
   await openHeaderMenu(page);
   await page
     .getByRole("dialog", { name: "Меню", exact: true })
-    .getByRole("link", { name: "Личные данные", exact: true })
+    .getByRole("link", { name: "Настройки аккаунта", exact: true })
     .click();
   await expect(page).toHaveURL(/\/ru\/dashboard\/personal$/);
   await page.locator("#avatar-file").setInputFiles({
