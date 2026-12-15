@@ -10,7 +10,15 @@ export async function openSearchSelect(page: Page, id: string) {
   const box = root.getByRole("combobox");
   // Before hydration the field is a plain <select>; wait for the stand-in
   // (or a search field loaded by an earlier touch) before clicking it.
-  await expect(standIn.or(box)).toBeVisible();
+  // A late navigation (after a language switch, say) can render the page
+  // again with the catalog filters folded, so unfold them while waiting.
+  const folded = page.locator("details.catalog-filter-toggle:not([open])", {
+    has: root,
+  });
+  await expect(async () => {
+    if (await folded.count()) await folded.locator("summary").click();
+    await expect(standIn.or(box)).toBeVisible({ timeout: 1000 });
+  }).toPass();
   if (await standIn.isVisible()) await standIn.click();
   else await box.click();
   // On slow CI runners another field's closing list can keep the focus for a
