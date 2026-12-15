@@ -8,3 +8,9 @@ export function isLocale(value: string): value is Locale {
 export function direction(locale: Locale) {
   return locale === "he" ? "rtl" : "ltr";
 }
+
+/** How each language names itself in the language menu. Add a line per new locale. */
+export const localeNames: Record<Locale, { name: string; short: string }> = {
+  ru: { name: "Русский", short: "RU" },
+  he: { name: "עברית", short: "HE" },
+};
