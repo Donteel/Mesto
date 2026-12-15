@@ -273,6 +273,7 @@ export function ServiceGroupView({
   name,
   data,
   localLinks = [],
+  masterBand = true,
 }: {
   locale: Locale;
   slug: ServiceGroupSlug;
@@ -280,6 +281,8 @@ export function ServiceGroupView({
   data: Awaited<ReturnType<typeof readServiceGroup>>;
   /** Landing pages "category + place" of this section. */
   localLinks?: { href: string; label: string }[];
+  /** False for a specialist who already has a page. */
+  masterBand?: boolean;
 }) {
   const t = serviceMessages[locale];
   const { categories, profiles, extras, cities, directory } = data;
@@ -421,7 +424,7 @@ export function ServiceGroupView({
           </ul>
         </aside>
       </div>
-      <MasterBand locale={locale} />
+      {masterBand && <MasterBand locale={locale} />}
     </div>
   );
 }

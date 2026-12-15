@@ -6,6 +6,7 @@ import { publicMetadata } from "@/features/seo/metadata";
 import { serviceMessages } from "@/features/services/messages";
 import { readServiceDirectory } from "@/features/services/data";
 import { MasterBand, ServicesDirectory } from "@/features/services/view";
+import { viewerKind } from "@/features/auth/viewer";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -46,7 +47,7 @@ export default async function ServicesPage({ params }: Props) {
           {t.unavailable}
         </p>
       )}
-      <MasterBand locale={locale} />
+      {(await viewerKind()) !== "specialist" && <MasterBand locale={locale} />}
     </div>
   );
 }
