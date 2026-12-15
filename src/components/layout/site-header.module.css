@@ -259,3 +259,79 @@
     transform: none;
   }
 }
+/* Language switch in the header. */
+.languageGroup {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.languageOption {
+  display: grid;
+  min-width: 34px;
+  height: 36px;
+  place-items: center;
+  padding-inline: 6px;
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.languageOption[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.languageButton {
+  display: inline-flex;
+  height: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 8px;
+  border-radius: 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.languageButton svg {
+  width: 20px;
+  height: 20px;
+}
+.languageFull {
+  display: none;
+}
+.languageOption:focus-visible,
+.languageButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .languageOption:not([aria-current]):hover {
+    color: var(--foreground);
+  }
+  .languageButton:hover {
+    background: var(--muted);
+  }
+}
+@media (min-width: 640px) {
+  .languageOption {
+    min-width: 40px;
+    font-size: 14px;
+  }
+  .languageButton {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .languageShort {
+    display: none;
+  }
+  .languageFull {
+    display: inline;
+  }
+}
