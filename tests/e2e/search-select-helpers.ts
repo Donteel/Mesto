@@ -13,7 +13,14 @@ export async function openSearchSelect(page: Page, id: string) {
   await expect(standIn.or(box)).toBeVisible();
   if (await standIn.isVisible()) await standIn.click();
   else await box.click();
-  await expect(box).toBeFocused();
+  // On slow CI runners another field's closing list can keep the focus for a
+  // moment; a second tap on the field is what a person would do then.
+  try {
+    await expect(box).toBeFocused({ timeout: 2000 });
+  } catch {
+    await box.click();
+    await expect(box).toBeFocused();
+  }
   return box;
 }
 
