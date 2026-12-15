@@ -24,6 +24,14 @@ export function AskForm({ locale }: { locale: Locale }) {
       >
         <p className="text-lg font-medium">{t.askSent}</p>
         <div className="flex flex-wrap gap-4 text-sm">
+          {state.slug && (
+            <Link
+              href={`/${locale}/questions/${state.slug}`}
+              className="font-medium text-primary underline"
+            >
+              {t.openQuestion}
+            </Link>
+          )}
           <a
             href={`/${locale}/questions/ask`}
             className="text-primary underline"
@@ -110,17 +118,20 @@ export function AnswerForm({
   locale,
   slug,
   questionId,
+  again = false,
 }: {
   locale: Locale;
   slug: string;
   questionId: string;
+  /** The team may answer more than once: show the form again after sending. */
+  again?: boolean;
 }) {
   const t = questionMessages[locale];
   const [state, action, pending] = useActionState(
     answerQuestion.bind(null, locale, slug),
     { status: "idle" } satisfies AnswerState,
   );
-  if (state.status === "sent")
+  if (state.status === "sent" && !again)
     return (
       <p role="status" className="rounded-xl bg-muted p-4 text-sm">
         {t.answerSent}
@@ -128,6 +139,11 @@ export function AnswerForm({
     );
   return (
     <form action={action} className="space-y-4">
+      {state.status === "sent" && (
+        <p role="status" className="rounded-xl bg-muted p-4 text-sm">
+          {t.answerSent}
+        </p>
+      )}
       <input type="hidden" name="questionId" value={questionId} />
       <label className="block text-sm font-medium">
         {t.answerLabel}

@@ -13,18 +13,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Everything is public at once; the team hides (or shows again) afterwards. */
 function StatusButtons({
   locale,
   kind,
   id,
+  current,
 }: {
   locale: Locale;
   kind: "question" | "answer";
   id: string;
+  current: string;
 }) {
+  const targets =
+    current === "pending"
+      ? (["published", "rejected"] as const)
+      : current === "published"
+        ? (["rejected"] as const)
+        : (["published"] as const);
   return (
     <div className="flex flex-wrap gap-2">
-      {(["published", "rejected"] as const).map((status) => (
+      {targets.map((status) => (
         <form key={status} action={setStatus.bind(null, locale)}>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={id} />
@@ -34,7 +43,7 @@ function StatusButtons({
             size="sm"
             variant={status === "published" ? "default" : "outline"}
           >
-            {status === "published" ? "Опубликовать" : "Отклонить"}
+            {status === "published" ? t.show : t.hide}
           </Button>
         </form>
       ))}
@@ -50,13 +59,15 @@ export default async function AdminQuestionsPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { client } = await requireAdmin(locale);
-  const { questions, pendingAnswers } = await readAdminQuestions(client);
-  const groups = (["pending", "published", "rejected"] as const).map(
-    (status) => ({
+  const { questions, pendingAnswers, recentAnswers } =
+    await readAdminQuestions(client);
+  const groups = (["pending", "published", "rejected"] as const)
+    .map((status) => ({
       status,
       rows: questions.filter((row) => row.status === status),
-    }),
-  );
+    }))
+    // Nothing waits for review any more, except items sent before the change.
+    .filter((group) => group.status !== "pending" || group.rows.length > 0);
   const date = (value: string) =>
     new Intl.DateTimeFormat("ru-RU", {
       day: "2-digit",
@@ -80,38 +91,57 @@ export default async function AdminQuestionsPage({
         {t.hint}
       </p>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">
-          {t.pendingAnswers} ({pendingAnswers.length})
-        </h2>
-        {!pendingAnswers.length && (
-          <p className="text-sm text-foreground/60">{t.none}</p>
-        )}
-        {pendingAnswers.map((row) => {
-          const profile = row.profiles as { display_name: string } | null;
-          const question = row.qa_questions as { title: string } | null;
-          return (
-            <article
-              key={row.id}
-              className="space-y-3 rounded-xl border border-border bg-surface p-5"
-            >
-              <p className="text-sm text-foreground/65">
-                {profile?.display_name ?? t.master} · {date(row.created_at)} ·{" "}
-                <Link
-                  href={`/${locale}/admin/questions/${row.question_id}`}
-                  className="underline"
+      {[
+        { title: t.pendingAnswers, rows: pendingAnswers },
+        { title: t.recentAnswers, rows: recentAnswers },
+      ]
+        .filter(
+          (group) => group.rows.length > 0 || group.title === t.recentAnswers,
+        )
+        .map((group) => (
+          <section key={group.title} className="space-y-3">
+            <h2 className="text-xl font-semibold">
+              {group.title} ({group.rows.length})
+            </h2>
+            {!group.rows.length && (
+              <p className="text-sm text-foreground/60">{t.none}</p>
+            )}
+            {group.rows.map((row) => {
+              const profile = row.profiles as { display_name: string } | null;
+              const question = row.qa_questions as {
+                title: string;
+                slug: string;
+                locale: string;
+              } | null;
+              return (
+                <article
+                  key={row.id}
+                  className={`space-y-3 rounded-xl border border-border bg-surface p-5 ${row.status === "rejected" ? "opacity-60" : ""}`}
                 >
-                  {question?.title}
-                </Link>
-              </p>
-              <p dir="auto" className="whitespace-pre-line">
-                {row.body}
-              </p>
-              <StatusButtons locale={locale} kind="answer" id={row.id} />
-            </article>
-          );
-        })}
-      </section>
+                  <p className="text-sm text-foreground/65">
+                    {profile?.display_name ?? t.master} · {date(row.created_at)}{" "}
+                    · {t.status[row.status as keyof typeof t.status]} ·{" "}
+                    <Link
+                      href={`/${locale}/admin/questions/${row.question_id}`}
+                      className="underline"
+                    >
+                      {question?.title}
+                    </Link>
+                  </p>
+                  <p dir="auto" className="whitespace-pre-line">
+                    {row.body}
+                  </p>
+                  <StatusButtons
+                    locale={locale}
+                    kind="answer"
+                    id={row.id}
+                    current={row.status}
+                  />
+                </article>
+              );
+            })}
+          </section>
+        ))}
 
       {groups.map(({ status, rows }) => (
         <section key={status} className="space-y-3">
@@ -139,16 +169,16 @@ export default async function AdminQuestionsPage({
                   <p className="text-xs text-foreground/60">
                     {row.locale.toUpperCase()} · {date(row.created_at)} ·{" "}
                     {t.answers}: {row.answer_count}
+                    {row.asked_by_team ? ` · ${t.team}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  {status === "pending" && (
-                    <StatusButtons
-                      locale={locale}
-                      kind="question"
-                      id={row.id}
-                    />
-                  )}
+                  <StatusButtons
+                    locale={locale}
+                    kind="question"
+                    id={row.id}
+                    current={status}
+                  />
                   <Link
                     href={`/${locale}/admin/questions/${row.id}`}
                     className="text-sm underline"

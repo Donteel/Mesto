@@ -89,14 +89,25 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       typeof id === "string" && /^[0-9a-f-]{36}$/.test(id)
         ? `${origin}/ru/admin/questions${alert.kind === "answer_submitted" ? `/${id}` : ""}`
         : `${origin}/ru/admin/questions`;
+    // Since 2026-12-15 items are public at once; older alerts may be pending.
+    const live = field(p, "status") === "published";
+    const slug = field(p, "slug");
+    const locale = field(p, "locale") === "he" ? "he" : "ru";
+    const publicLink =
+      live && typeof slug === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
+        ? `${origin}/${locale}/questions/${slug}`
+        : null;
     return [
       alert.kind === "question_submitted"
-        ? `❓ <b>Новый вопрос на проверку</b> (${field(p, "locale") === "he" ? "иврит" : "русский"})`
+        ? `❓ <b>${live ? "Новый вопрос на сайте" : "Новый вопрос на проверку"}</b> (${locale === "he" ? "иврит" : "русский"})`
         : `💡 <b>Мастер ответил на вопрос</b>: ${escape(field(p, "name"))}`,
       escape(field(p, "title")),
-      escape(link),
+      publicLink ? escape(publicLink) : null,
+      live ? `Скрыть или удалить: ${escape(link)}` : escape(link),
       when,
-    ].join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
   return `🔔 ${escape(alert.kind)}\n${when}`;
 }

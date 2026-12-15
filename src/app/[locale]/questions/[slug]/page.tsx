@@ -26,6 +26,8 @@ import {
 import { questionMessages } from "@/features/questions/messages";
 import { AnswerText, plainAnswer } from "@/features/questions/answer-text";
 import { AnswerForm } from "@/features/questions/forms";
+import { TeamAvatar } from "@/features/questions/team-avatar";
+import { isAdmin } from "@/features/admin/access";
 import type { Section } from "@/features/questions/schema";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -101,7 +103,8 @@ export default async function QuestionPage({ params }: Props) {
   })}#catalog`;
 
   // Who is reading: decides what the answer box shows.
-  let viewer: "guest" | "no-page" | "master" = "guest";
+  // An administrator answers as the Mesto team.
+  let viewer: "guest" | "no-page" | "master" | "team" = "guest";
   let ownStatus: string | null = null;
   try {
     const client = await createClient(locale);
@@ -109,7 +112,11 @@ export default async function QuestionPage({ params }: Props) {
       data: { user },
     } = await client.auth.getUser();
     if (user && !user.is_anonymous) {
-      viewer = (await hasVisiblePage(client, user.id)) ? "master" : "no-page";
+      viewer = (await isAdmin(client, user.id))
+        ? "team"
+        : (await hasVisiblePage(client, user.id))
+          ? "master"
+          : "no-page";
       if (viewer === "master")
         ownStatus = await readOwnAnswer(client, question.id, user.id);
     }
@@ -185,13 +192,27 @@ export default async function QuestionPage({ params }: Props) {
               {question.title}
             </h1>
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-foreground/65">
-              <span
-                aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-full bg-muted font-semibold"
-              >
-                ?
-              </span>
-              <span>{t.askedBy}</span>
+              {question.asked_by_team ? (
+                <>
+                  <TeamAvatar size="sm" />
+                  <span className="font-semibold text-foreground">
+                    {t.teamName}
+                  </span>
+                  <span className="rounded-full bg-emerald-600/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    ✓ {t.teamMark}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 items-center justify-center rounded-full bg-muted font-semibold"
+                  >
+                    ?
+                  </span>
+                  <span>{t.askedBy}</span>
+                </>
+              )}
               {question.published_at && (
                 <span>· {date(question.published_at)}</span>
               )}
@@ -226,12 +247,7 @@ export default async function QuestionPage({ params }: Props) {
               >
                 <header className="mb-4 flex flex-wrap items-center gap-3">
                   {team ? (
-                    <span
-                      aria-hidden="true"
-                      className="flex size-11 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
-                    >
-                      m
-                    </span>
+                    <TeamAvatar />
                   ) : (
                     <span
                       aria-hidden="true"
@@ -304,8 +320,16 @@ export default async function QuestionPage({ params }: Props) {
             <h2 className="mb-3 text-lg font-semibold">{t.yourAnswer}</h2>
             {!answers.length && <p className="mb-3 text-sm">{t.waiting}</p>}
             <p className="mb-4 rounded-xl bg-muted p-3 text-sm text-foreground/75">
-              {t.answerRules}
+              {viewer === "team" ? t.teamAnswerHint : t.answerRules}
             </p>
+            {viewer === "team" && (
+              <AnswerForm
+                locale={locale}
+                slug={slug}
+                questionId={question.id}
+                again
+              />
+            )}
             {viewer === "guest" && (
               <Link
                 href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/questions/${slug}`)}`}
@@ -327,6 +351,7 @@ export default async function QuestionPage({ params }: Props) {
             )}
             {viewer === "master" &&
               (ownStatus === "pending" ? (
+                // Answers sent before instant publishing may still wait.
                 <p className="text-sm font-medium">{t.ownPending}</p>
               ) : ownStatus === "published" ? null : (
                 <AnswerForm

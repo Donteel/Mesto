@@ -1262,6 +1262,7 @@ export type Database = {
       qa_questions: {
         Row: {
           answer_count: number;
+          asked_by_team: boolean;
           author_id: string | null;
           body: string;
           category_code: string | null;
@@ -1281,6 +1282,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           answer_count?: number;
+          asked_by_team?: boolean;
           author_id?: string | null;
           body?: string;
           category_code?: string | null;
@@ -1299,6 +1301,7 @@ export type Database = {
         };
         Update: {
           answer_count?: number;
+          asked_by_team?: boolean;
           author_id?: string | null;
           body?: string;
           category_code?: string | null;
@@ -1818,7 +1821,7 @@ export type Database = {
           question_section: string;
           question_title: string;
         };
-        Returns: undefined;
+        Returns: string;
       };
       unpublish_profile: {
         Args: Record<PropertyKey, never>;
