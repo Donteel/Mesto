@@ -1,6 +1,6 @@
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import type { Locale } from "@/i18n/config";
 
 // Categories that already have published specialists anywhere in the country,
@@ -12,7 +12,7 @@ export async function readPopularCategories(locale: Locale, limit = 6) {
       .rpc("search_catalog", { search_text: "" })
       .select("category_code")
       .range(0, 499),
-    readReferences(client, "categories", locale),
+    readPublicReferences("categories", locale),
   ]);
   if (profiles.error) throw new Error("Unable to load popular categories");
   const counts = new Map<string, number>();

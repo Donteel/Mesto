@@ -4,7 +4,7 @@ import { parentHref, samePage } from "@/components/layout/back-navigation";
 describe("parentHref", () => {
   it.each([
     ["/ru", "", null],
-    ["/ru/dashboard", "", "/ru"],
+    ["/ru/dashboard", "", null],
     ["/ru/dashboard/profile", "", "/ru/dashboard"],
     ["/he/dashboard/personal", "", "/he/dashboard"],
     ["/ru/messages", "", "/ru/dashboard"],
@@ -13,10 +13,10 @@ describe("parentHref", () => {
     ["/ru/p/anna", "", "/ru?view=catalog#catalog"],
     ["/ru/p/anna", "preview=1&section=works", "/ru/dashboard/profile#works"],
     ["/ru/p/anna", "preview=1&section=<x>", "/ru/dashboard/profile"],
-    ["/ru/masters", "", "/ru?view=catalog#catalog"],
-    ["/ru/services", "", "/ru"],
+    ["/ru/masters", "", null],
+    ["/ru/services", "", null],
     ["/he/services/repair", "", "/he/services"],
-    ["/ru/news", "", "/ru"],
+    ["/ru/news", "", null],
     ["/ru/news/12", "", "/ru/news"],
     ["/ru/c/plumber", "", "/ru/services"],
     ["/ru/c/plumber/haifa", "", "/ru/c/plumber"],

@@ -2,7 +2,7 @@ import "server-only";
 import { publicClient } from "@/lib/supabase/public";
 import type { Locale } from "@/i18n/config";
 import { PAGE_SIZE, type CatalogFilters } from "./schema";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
 import { regionCodes } from "@/features/locations/schema";
 
@@ -25,7 +25,7 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
       .select(profileColumns)
       .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
     readPublicCities(locale),
-    readReferences(client, "categories", locale),
+    readPublicReferences("categories", locale),
   ]);
   // PostgREST returns 416 for an offset beyond the last row. Treat this as an
   // empty page and fetch its count so the visitor can navigate back.

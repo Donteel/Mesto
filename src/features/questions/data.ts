@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import type { createClient } from "@/lib/supabase/server";
 import {
   QUESTIONS_PAGE_SIZE,
@@ -103,10 +103,9 @@ export async function readMastersFor(category: string, city: string | null) {
 }
 
 export const readQuestionLabels = cache(async (locale: Locale) => {
-  const client = publicClient();
   const [categories, cities] = await Promise.all([
-    readReferences(client, "categories", locale),
-    readReferences(client, "cities", locale),
+    readPublicReferences("categories", locale),
+    readPublicReferences("cities", locale),
   ]);
   const label = (row: { name_ru: string; name_he: string }) =>
     locale === "he" ? row.name_he : row.name_ru;

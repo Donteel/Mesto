@@ -7,18 +7,14 @@ import type { Locale } from "@/i18n/config";
 import { parentHref, samePage } from "./back-navigation";
 import styles from "./site-header.module.css";
 
-const previousKey = "mesto-previous-page";
-const currentKey = "mesto-current-page";
-
 const labels = { ru: "Назад", he: "חזרה" };
 
-function read(key: string) {
-  try {
-    return sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+// Pages visited in this app session, newest last. Kept in memory only: after
+// a relaunch or reload the browser history may not hold these pages any more
+// (iOS home-screen apps restore the last page with an empty history), so a
+// stored record would make history.back() silently do nothing.
+let current: string | null = null;
+let previous: string | null = null;
 
 /**
  * App-style back arrow. It is shown only when the site runs as an installed
@@ -37,26 +33,27 @@ export function BackButton({ locale }: { locale: Locale }) {
     // the document without it, so mark it again here.
     if ((navigator as Navigator & { standalone?: boolean }).standalone)
       document.documentElement.dataset.standalone = "1";
-    try {
-      const current = read(currentKey);
-      if (current && !samePage(current, pathname))
-        sessionStorage.setItem(previousKey, current);
-      sessionStorage.setItem(currentKey, pathname);
-    } catch {
-      // Without storage the arrow still opens the parent page.
-    }
+    if (current && !samePage(current, pathname)) previous = current;
+    current = pathname;
   }, [pathname]);
 
   if (!parent) return null;
+  const target = parent;
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
       return;
     event.preventDefault();
-    const previous = read(previousKey);
-    if (previous && parent && samePage(previous, parent) && history.length > 1)
+    if (previous && samePage(previous, target)) {
+      const from = location.href;
       history.back();
-    else router.replace(parent!);
+      // If the history had nothing to go back to, open the parent instead.
+      window.setTimeout(() => {
+        if (location.href === from) router.replace(target);
+      }, 400);
+      return;
+    }
+    router.replace(target);
   }
 
   return (

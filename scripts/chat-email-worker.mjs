@@ -20,8 +20,12 @@ const privateTarget = (value) => {
     throw new Error("Chat email worker requires a private app address");
   return url;
 };
+const reminderEndpoint =
+  process.env.PROFILE_REMINDERS_WORKER_URL ??
+  new URL("/api/internal/profile-reminders", endpoint).href;
 const target = privateTarget(endpoint);
 const ownerTarget = privateTarget(ownerEndpoint);
+const reminderTarget = privateTarget(reminderEndpoint);
 async function poll(url, label) {
   try {
     const response = await fetch(url, {
@@ -51,6 +55,8 @@ while (!stopping) {
   await poll(target, "Chat email");
   // Owner Telegram alerts share this loop; the app skips them when unconfigured.
   if (!stopping) await poll(ownerTarget, "Owner alerts");
+  // Unpublished-page reminders: the app sends nothing unless enabled.
+  if (!stopping) await poll(reminderTarget, "Profile reminders");
   if (!stopping)
     await setTimeout(30_000, undefined, { signal: controller.signal }).catch(
       () => {},

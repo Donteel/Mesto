@@ -2,12 +2,11 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import type { Locale } from "@/i18n/config";
-import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import { visitorCity, VISITOR_CITY_COOKIE } from "./visitor";
 
 export const readPublicCities = cache((locale: Locale) =>
-  readReferences(publicClient(), "cities", locale),
+  readPublicReferences("cities", locale),
 );
 
 export async function readVisitorCity(locale: Locale) {
