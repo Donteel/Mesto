@@ -1,0 +1,115 @@
+/*
+ * Mesto colors and type for Astryx inside /admin. The neutral theme sits in
+ * cascade layers, so these unlayered values win. Every color comes from the
+ * site palette, so light, dark and the palette switch keep working.
+ */
+[data-astryx-theme="neutral"] {
+  --font-family-body: "Rubik Variable", "Segoe UI", Arial, sans-serif;
+  --font-family-heading: "Rubik Variable", "Segoe UI", Arial, sans-serif;
+  --color-background-body: var(--background);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-popover: var(--surface);
+  --color-background-muted: color-mix(
+    in srgb,
+    var(--muted) 55%,
+    var(--surface)
+  );
+  --color-accent: var(--primary);
+  --color-accent-muted: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  --color-on-accent: var(--primary-foreground);
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: color-mix(
+    in srgb,
+    var(--foreground) 78%,
+    var(--surface)
+  );
+  --color-text-accent: var(--primary);
+  --color-icon-accent: var(--primary);
+  --color-icon-primary: var(--foreground);
+  --color-icon-secondary: color-mix(
+    in srgb,
+    var(--foreground) 72%,
+    var(--surface)
+  );
+  --color-border: var(--border);
+  --color-border-emphasized: color-mix(
+    in srgb,
+    var(--foreground) 35%,
+    var(--surface)
+  );
+  --color-border-control: color-mix(
+    in srgb,
+    var(--foreground) 60%,
+    var(--surface)
+  );
+  --color-overlay-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --color-overlay-pressed: color-mix(
+    in srgb,
+    var(--foreground) 11%,
+    transparent
+  );
+  color: var(--foreground);
+  font-family: var(--font-family-body);
+}
+
+.admin-tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  padding: 0;
+  list-style: none;
+}
+.admin-tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.admin-chart {
+  display: grid;
+  gap: 12px;
+}
+.admin-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-chart-readout {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+}
+.admin-chart-plot {
+  display: block;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+.admin-chart-plot .admin-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.admin-chart-plot .admin-axis {
+  stroke: color-mix(in srgb, var(--foreground) 35%, var(--surface));
+  stroke-width: 1;
+}
+.admin-chart-plot .admin-tick {
+  fill: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-chart-plot .admin-hit {
+  fill: transparent;
+}
+.admin-chart-plot .is-active .admin-hit {
+  fill: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.admin-chart-plot .admin-bar {
+  fill: color-mix(in srgb, var(--primary) 70%, var(--surface));
+}
+.admin-chart-plot .is-active .admin-bar {
+  fill: var(--primary);
+}
