@@ -114,7 +114,7 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
         }
         className="flex min-h-11 items-center rounded-2xl px-4 py-3 text-sm font-medium text-foreground/75 hover:bg-primary/5 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
       >
-        {accountMessages[locale].title}
+        {accountMessages[locale].settingsTitle}
       </Link>
       <MessagesLink locale={locale} variant="account" />
       <SettingsLink

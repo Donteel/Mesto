@@ -80,7 +80,8 @@ select set_config('request.jwt.claim.sub','a6000000-0000-4000-8000-000000000001'
 select public.publish_profile((select revision from public.profiles where slug='identity-customer-business'));
 select set_config('request.jwt.claim.sub','a6000000-0000-4000-8000-000000000002',true);
 do $$begin
- if exists(select 1 from public.chat_peer_identities(array['a6300000-0000-4000-8000-000000000001'::uuid]) where avatar_url is not null) then raise exception 'Personal avatar removal exposed business avatar';end if;
+ -- A customer who is a specialist appears with their public profile name and photo.
+ if not exists(select 1 from public.chat_peer_identities(array['a6300000-0000-4000-8000-000000000001'::uuid]) where label='Customer business' and avatar_url='/api/public-images/a6400000-0000-4000-8000-000000000001') then raise exception 'Specialist customer must appear with profile identity';end if;
 end$$;
 reset role;
 delete from public.account_avatar_assets where id='a6100000-0000-4000-8000-000000000001';
