@@ -5,7 +5,8 @@
 #      branch every few minutes, builds it, switches the site and reports to
 #      the owner in Telegram (deploy/auto-deploy.sh on the server).
 # So the server never runs code whose migrations are not applied yet.
-# Needs the repository secret SUPABASE_DB_URL (Supabase "Session pooler" URI).
+# Needs the secret SUPABASE_DB_URL (Supabase "Session pooler" URI). It is kept
+# in the GitHub environment that is also named SUPABASE_DB_URL.
 name: Production release
 on:
   push:
@@ -20,6 +21,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: SUPABASE_DB_URL
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PG_IMAGE: postgres:17
@@ -30,7 +32,7 @@ jobs:
       - name: Check the database secret
         run: |
           if [ -z "$DB_URL" ]; then
-            echo "::error::Add the SUPABASE_DB_URL secret (Supabase Session pooler URI) in Settings > Secrets > Actions."
+            echo "::error::Add the SUPABASE_DB_URL secret (Supabase Session pooler URI) to the SUPABASE_DB_URL environment in Settings > Environments."
             exit 1
           fi
       - name: List new migrations
