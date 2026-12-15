@@ -9,9 +9,10 @@ export async function openSearchSelect(page: Page, id: string) {
   const standIn = root.locator("button.search-select-standin");
   const box = root.getByRole("combobox");
   // Before hydration the field is a plain <select>; wait for the stand-in
-  // (or an already open search field) before deciding what to click.
+  // (or a search field loaded by an earlier touch) before clicking it.
   await expect(standIn.or(box)).toBeVisible();
   if (await standIn.isVisible()) await standIn.click();
+  else await box.click();
   await expect(box).toBeFocused();
   return box;
 }
