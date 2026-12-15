@@ -42,7 +42,7 @@ test("avatar crop is explicit, keeps the selected region and permits replacing o
     await page.locator("#password").fill(password);
     await page.getByRole("button", { name: "Продолжить", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Редактировать профиль" }),
+      page.getByRole("heading", { name: "Настройки профиля" }),
     ).toBeVisible();
     const pixels = Buffer.alloc(800 * 400 * 3);
     for (let y = 0; y < 400; y++)

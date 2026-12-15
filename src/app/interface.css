@@ -978,118 +978,221 @@ body:has(.profile-page) {
   }
 }
 
-/* Owner's dashboard view of the profile: the public layout inside a card,
-   with editing shortcuts on the cover and the avatar. */
-.mesto-interface .profile-owner {
-  color: var(--foreground);
-}
-.profile-owner .profile-hero {
+/* Owner's own page: the public profile as clients see it, with a camera on
+   the cover and the avatar and an "add" tile in works. Everything else lives
+   in the profile settings. */
+.profile-owner-view .profile-hero {
   position: relative;
 }
-.profile-owner-tools {
-  position: absolute;
-  inset-block-start: 14px;
-  inset-inline-end: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.mesto-interface .profile-panel > .profile-cover .profile-owner-tools a {
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 2px 12px -4px rgb(0 0 0 / 0.25);
-}
-.profile-owner-body {
-  padding: 0 20px 28px;
-}
-.profile-owner .profile-avatar {
-  border-color: var(--surface);
-  overflow: visible;
-}
-.profile-avatar-image {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 50%;
-}
-.profile-avatar-badge {
-  position: absolute;
-  inset-inline-end: -2px;
-  bottom: 2px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--surface);
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.profile-avatar-badge svg {
-  width: 16px;
-  height: 16px;
-}
-.profile-owner svg {
+.profile-owner-view svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.profile-avatar-edit:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
+.owner-completion {
+  padding-inline: 16px;
 }
-.mesto-interface .profile-owner-name {
-  margin-block-start: 12px;
-  font-size: clamp(26px, 3vw, 34px);
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+.owner-completion > section {
+  margin-block-end: 16px;
 }
-.profile-owner-bar {
+.owner-cover-button {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 12px -4px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+}
+.owner-cover-button svg,
+.owner-avatar-button svg {
+  width: 18px;
+  height: 18px;
+}
+.owner-avatar {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+}
+.owner-avatar-button {
+  position: absolute;
+  inset-inline-end: 2px;
+  bottom: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+.owner-cover-button:focus-visible,
+.owner-avatar-button:focus-visible,
+.owner-add-work button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.owner-cover-button:disabled,
+.owner-avatar-button:disabled,
+.owner-add-work button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.owner-notice:empty {
+  display: none;
+}
+.owner-notice {
+  display: block;
+  margin-block-start: 8px;
+  font-size: 13px;
+  color: var(--danger);
+}
+.owner-cover-button ~ .owner-notice {
+  position: absolute;
+  inset-block-start: 62px;
+  inset-inline-end: 14px;
+  z-index: 2;
+  max-width: 320px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.owner-avatar .owner-notice {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 2;
+  width: 240px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.owner-status {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-block-start: 10px;
+  font-size: 13px;
+}
+.owner-status span {
+  display: inline-flex;
   align-items: center;
-  gap: 10px 14px;
-  margin-block-start: 20px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
+  gap: 6px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+.owner-status span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.owner-status [data-state="visible"] {
+  color: #15803d;
+}
+:root[data-theme="dark"] .owner-status [data-state="visible"] {
+  color: #4ade80;
+}
+.owner-status [data-state="blocked"] {
+  color: var(--danger);
+}
+.owner-status a,
+.owner-empty {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.owner-add-work {
+  flex: 0 0 auto;
+  width: 112px;
+  scroll-snap-align: start;
+}
+.owner-add-work button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
   border-radius: 16px;
-  background: var(--background);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
 }
-.profile-owner .profile-hours,
-.profile-owner #products > div {
-  background: var(--background);
+.owner-add-plus {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 400;
 }
-@media (min-width: 640px) {
-  .profile-owner-body {
-    padding: 0 28px 32px;
+.owner-add-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.owner-add-row span {
+  font-size: 22px;
+  line-height: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .owner-add-work button:hover,
+  .owner-add-row:hover {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
   }
 }
 @media (min-width: 1024px) {
-  .profile-owner .profile-identity {
-    margin-block-start: -56px;
+  .owner-completion {
+    width: min(1216px, calc(100% - 64px));
+    margin-inline: auto;
+    padding-inline: 0;
   }
-  .profile-owner .profile-avatar {
-    width: 128px;
-    height: 128px;
+  .owner-avatar {
+    margin-inline: 0;
+    flex: none;
   }
-  .profile-owner .profile-identity-text {
-    padding-block-start: 66px;
+  .owner-status {
+    justify-content: flex-start;
   }
-  .mesto-interface .profile-owner-name {
-    margin-block-start: 0;
+  .owner-add-work {
+    width: auto;
+  }
+  .owner-add-work button {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 180px;
+  }
+  .owner-cover-button {
+    inset-block-start: auto;
+    inset-block-end: 16px;
+    inset-inline-end: 16px;
+  }
+  .owner-cover-button ~ .owner-notice {
+    inset-block-start: auto;
+    inset-block-end: 64px;
+    inset-inline-end: 16px;
   }
 }
 

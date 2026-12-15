@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { ThemeSync } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
 import { BackButton } from "./back-button";
+import { HeaderLanguage, MenuLanguage } from "./header-language";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -63,6 +64,9 @@ export function SiteHeader({
         </div>
         <div className={styles.city}>{city}</div>
         <nav aria-label={t.nav} className={styles.actions}>
+          <Suspense>
+            <HeaderLanguage locale={locale} />
+          </Suspense>
           {account}
           <Popover.Root
             open={open}
@@ -195,6 +199,9 @@ export function SiteHeader({
                       </svg>
                     </Link>
                     {accountMenu}
+                    <Suspense>
+                      <MenuLanguage locale={locale} />
+                    </Suspense>
                   </nav>
                 </Popover.Popup>
               </Popover.Positioner>

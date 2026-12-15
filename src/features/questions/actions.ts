@@ -49,12 +49,18 @@ export async function askQuestion(
         error:
           result.error.code === "54000"
             ? "busy"
-            : result.error.code === "22023"
-              ? "invalid"
-              : "unavailable",
+            : result.error.code === "22P02"
+              ? "links"
+              : result.error.code === "22023"
+                ? "invalid"
+                : "unavailable",
       };
-    revalidatePath(`/${locale}/admin/questions`);
-    return { status: "sent" };
+    // Published at once: refresh the list, the page and the sitemap.
+    refresh(typeof result.data === "string" ? result.data : undefined);
+    return {
+      status: "sent",
+      slug: typeof result.data === "string" ? result.data : undefined,
+    };
   } catch {
     return { status: "error", error: "unavailable" };
   }
@@ -94,13 +100,14 @@ export async function answerQuestion(
               ? "duplicate"
               : code === "54000"
                 ? "busy"
-                : code === "22023"
-                  ? "short"
-                  : "unavailable",
+                : code === "22P02"
+                  ? "links"
+                  : code === "22023"
+                    ? "short"
+                    : "unavailable",
       };
     }
-    revalidatePath(`/${locale}/questions/${slug}`);
-    revalidatePath(`/${locale}/admin/questions`);
+    refresh(slug);
     return { status: "sent" };
   } catch {
     return { status: "error", error: "unavailable" };
@@ -187,7 +194,7 @@ export async function saveAnswer(
   return { status: "saved" };
 }
 
-/** Quick moderation from the list: publish or reject one item. */
+/** Quick moderation from the list: show (publish) or hide (reject) one item. */
 export async function setStatus(locale: Locale, form: FormData) {
   if (!isLocale(locale)) return;
   const { client } = await requireAdmin(locale);

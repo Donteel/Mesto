@@ -49,7 +49,9 @@ export const askSchema = z.object({
 });
 export type AskState = {
   status: "idle" | "sent" | "error";
-  error?: "invalid" | "busy" | "unavailable";
+  error?: "invalid" | "links" | "busy" | "unavailable";
+  /** Address of the published question. */
+  slug?: string;
 };
 
 export const answerSchema = z.object({
@@ -58,7 +60,14 @@ export const answerSchema = z.object({
 });
 export type AnswerState = {
   status: "idle" | "sent" | "error";
-  error?: "invalid" | "short" | "page" | "duplicate" | "busy" | "unavailable";
+  error?:
+    | "invalid"
+    | "short"
+    | "links"
+    | "page"
+    | "duplicate"
+    | "busy"
+    | "unavailable";
 };
 
 const optionalCode = z

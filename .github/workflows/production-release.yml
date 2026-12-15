@@ -1,0 +1,64 @@
+# Every push to main becomes a production release:
+#   1. new SQL migrations are applied to the production database (after a
+#      backup), see deploy/apply-migrations.sh;
+#   2. the "production" branch is moved to this commit. The server checks that
+#      branch every few minutes, builds it, switches the site and reports to
+#      the owner in Telegram (deploy/auto-deploy.sh on the server).
+# So the server never runs code whose migrations are not applied yet.
+# Needs the repository secret SUPABASE_DB_URL (Supabase "Session pooler" URI).
+name: Production release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PG_IMAGE: postgres:17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the database secret
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Add the SUPABASE_DB_URL secret (Supabase Session pooler URI) in Settings > Secrets > Actions."
+            exit 1
+          fi
+      - name: List new migrations
+        id: plan
+        run: |
+          docker run --rm -e DB_URL -v "$PWD:/w" -w /w "$PG_IMAGE" \
+            bash deploy/apply-migrations.sh plan > pending.txt
+          cat pending.txt
+          if [ -s pending.txt ]; then echo "pending=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Back up the database
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          mkdir -p backup
+          docker run --rm -e DB_URL -v "$PWD/backup:/backup" "$PG_IMAGE" \
+            bash -c 'pg_dump "$DB_URL" -Fc --no-owner -f /backup/database.dump'
+          ls -la backup
+      - name: Keep the backup for 7 days
+        if: steps.plan.outputs.pending == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.sha }}
+          path: backup/database.dump
+          retention-days: 7
+          if-no-files-found: error
+      - name: Apply new migrations
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          docker run --rm -e DB_URL -v "$PWD:/w" -w /w "$PG_IMAGE" \
+            bash deploy/apply-migrations.sh apply
+      - name: Hand this commit to the server
+        run: git push origin HEAD:refs/heads/production

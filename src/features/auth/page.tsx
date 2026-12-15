@@ -30,12 +30,20 @@ export async function AuthPage({
       : undefined;
   const specialist =
     intent === "specialist" && (mode === "register" || mode === "login");
-  if (specialist || returnTo) {
+  // A signed-in visitor never sees the sign-in or sign-up form again
+  // (for example from the footer link): send them where they meant to go.
+  if (specialist || returnTo || mode === "login" || mode === "register") {
     const client = await createClient();
     const {
       data: { user },
     } = await client.auth.getUser();
-    if (user) redirect(returnTo ?? `/${locale}/dashboard/profile`);
+    if (user && !user.is_anonymous)
+      redirect(
+        returnTo ??
+          (specialist
+            ? `/${locale}/dashboard/profile`
+            : `/${locale}/dashboard`),
+      );
   }
   const google =
     googleSignInEnabled() && (mode === "login" || mode === "register");
