@@ -305,7 +305,7 @@ export function ProfileEditor({
           {editOwner ? t.adminBack : t.back}
         </Link>
         <h1 className="mt-5 text-3xl font-semibold">
-          {editOwner ? t.adminEdit : draft ? t.edit : t.create}
+          {editOwner ? t.adminEdit : draft ? t.settingsTitle : t.create}
         </h1>
         <p className="mt-3 max-w-2xl leading-relaxed text-foreground/70">
           {editOwner ? t.adminIntro : t.intro}

@@ -106,12 +106,15 @@ export function WorkGallery({
   items,
   locale,
   action,
+  leading,
   palette,
   layout = "grid",
 }: {
   items: WorkItem[];
   locale: Locale;
   action?: ReactNode;
+  /** First tile of the strip, e.g. the owner's "add work" button. */
+  leading?: ReactNode;
   palette?: string;
   layout?: "grid" | "strip";
 }) {
@@ -178,7 +181,22 @@ export function WorkGallery({
           hint: "תמונות וסרטונים של איש המקצוע",
           grid: "כל העבודות",
         };
-  if (!items.length) return null;
+  if (!items.length) {
+    if (!leading || layout !== "strip") return null;
+    return (
+      <section
+        className={styles.album}
+        data-layout={layout}
+        aria-label={t.title}
+      >
+        <div className={styles.stripHeading}>
+          <h2>{t.title}</h2>
+          {action && <div className={styles.actions}>{action}</div>}
+        </div>
+        <div className={styles.strip}>{leading}</div>
+      </section>
+    );
+  }
   const active = items[Math.min(index, items.length - 1)];
   const videos = items.filter((item) => item.kind === "video").length;
   const counts = [
@@ -223,6 +241,7 @@ export function WorkGallery({
               </div>
             </div>
             <div className={styles.strip}>
+              {leading}
               {items.slice(0, STRIP_LIMIT).map((item, i) => (
                 <Dialog.Trigger
                   key={item.assetId}
