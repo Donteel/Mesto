@@ -62,8 +62,11 @@ export default function SearchTypeahead({
     if (token) token.click();
     else input()?.focus();
     // Show the list at once, as a click on the field would.
+    // Focus again a frame later too: another field's list closing on this
+    // same tap can pull the focus back to its own input.
     const frame = requestAnimationFrame(() => {
       if (token) input()?.select();
+      else input()?.focus();
       handle.current?.open();
     });
     return () => cancelAnimationFrame(frame);
