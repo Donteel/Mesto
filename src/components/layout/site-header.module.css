@@ -288,6 +288,32 @@
 .languageFull {
   display: none;
 }
+.menuLanguage {
+  display: none;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.menuLanguage .languageTitle {
+  padding-inline: 0;
+}
+.menuNavigation .menuLanguage .languageOption {
+  justify-content: space-between;
+  padding-inline: 12px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.menuNavigation .menuLanguage .languageOption[aria-current] {
+  background: var(--muted);
+}
+/* Narrowest phones: the city needs the room, languages move into the menu. */
+@media (max-width: 359px) {
+  .languageButton {
+    display: none;
+  }
+  .menuLanguage {
+    display: block;
+  }
+}
 .languagePopup {
   min-width: 200px;
   padding: 8px;

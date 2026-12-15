@@ -14,7 +14,6 @@ const labels = {
 
 /** Globe button with a list of every site language; grows with `locales`. */
 export function HeaderLanguage({ locale }: { locale: Locale }) {
-  const href = useLocaleHref(locale);
   const [open, setOpen] = useState(false);
   const t = labels[locale];
   return (
@@ -60,31 +59,54 @@ export function HeaderLanguage({ locale }: { locale: Locale }) {
             <Popover.Title className={styles.languageTitle}>
               {t.title}
             </Popover.Title>
-            <ul className={styles.languageList}>
-              {locales.map((language) => (
-                <li key={language}>
-                  <Link
-                    href={href(language)}
-                    lang={language}
-                    hrefLang={language}
-                    aria-current={locale === language ? "true" : undefined}
-                    onClick={() => {
-                      rememberLocale(language);
-                      setOpen(false);
-                    }}
-                    className={styles.languageOption}
-                  >
-                    <span>{localeNames[language].name}</span>
-                    <span className={styles.languageCode}>
-                      {localeNames[language].short}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LanguageList locale={locale} onPick={() => setOpen(false)} />
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+function LanguageList({
+  locale,
+  onPick,
+}: {
+  locale: Locale;
+  onPick?: () => void;
+}) {
+  const href = useLocaleHref(locale);
+  return (
+    <ul className={styles.languageList}>
+      {locales.map((language) => (
+        <li key={language}>
+          <Link
+            href={href(language)}
+            lang={language}
+            hrefLang={language}
+            aria-current={locale === language ? "true" : undefined}
+            onClick={() => {
+              rememberLocale(language);
+              onPick?.();
+            }}
+            className={styles.languageOption}
+          >
+            <span>{localeNames[language].name}</span>
+            <span className={styles.languageCode}>
+              {localeNames[language].short}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** On the narrowest phones the header has no room, so the menu lists languages. */
+export function MenuLanguage({ locale }: { locale: Locale }) {
+  return (
+    <div className={styles.menuLanguage}>
+      <p className={styles.languageTitle}>{labels[locale].title}</p>
+      <LanguageList locale={locale} />
+    </div>
   );
 }
