@@ -194,7 +194,7 @@ test("account opens the owner's latest profile and offers cover editing without 
 }) => {
   await login(page, emails[0]);
   await expect(
-    page.getByRole("heading", { name: "Мой профиль", exact: true }),
+    page.getByRole("link", { name: "Редактировать профиль", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "My latest profile", exact: true }),
@@ -260,17 +260,19 @@ test("account opens the owner's latest profile and offers cover editing without 
   expect(publicHtml).toContain("Public account fixture");
   expect(publicHtml).not.toContain("Private saved description");
   expect((await request.get(`/api/work-media/${workId}`)).status()).toBe(404);
-  await page
-    .getByRole("link", { name: "Изменить обложку", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/ru\/dashboard\/profile#cover-file$/);
-  await expect(page.locator("#cover-file")).toBeEnabled();
+  // The owner changes the cover right on their page, without the settings.
   const replacement = await sharp({
     create: { width: 1600, height: 900, channels: 3, background: "#824f3c" },
   })
     .jpeg()
     .toBuffer();
-  await page.locator("#cover-file").setInputFiles({
+  const chooser = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Изменить обложку", exact: true })
+    .click();
+  await (
+    await chooser
+  ).setFiles({
     name: "new-cover.jpg",
     mimeType: "image/jpeg",
     buffer: replacement,
@@ -280,10 +282,20 @@ test("account opens the owner's latest profile and offers cover editing without 
     .getByRole("button", { name: "Сохранить обложку", exact: true })
     .click();
   await expect(
-    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
-      exact: true,
-    }),
-  ).toBeVisible();
+    page.getByRole("dialog", { name: "Настроить обложку" }),
+  ).toHaveCount(0);
+  await expect
+    .poll(
+      async () =>
+        (
+          await owner
+            .from("profiles")
+            .select("cover_asset_id")
+            .eq("id", profileId)
+            .single()
+        ).data?.cover_asset_id ?? null,
+    )
+    .not.toBeNull();
   const image = (
     await owner
       .from("profiles")
@@ -291,21 +303,23 @@ test("account opens the owner's latest profile and offers cover editing without 
       .eq("id", profileId)
       .single()
   ).data!.cover_asset_id!;
-  await openHeaderMenu(page);
-  await nav.getByRole("link", { name: "Мой профиль", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/dashboard$/);
   await expect(
     page.getByRole("img", { name: "Обложка профиля", exact: true }),
   ).toHaveAttribute("src", new RegExp(image));
-  expect(
-    (
-      await owner
-        .from("published_profiles")
-        .select("cover_asset_id")
-        .eq("slug", slug)
-        .single()
-    ).data?.cover_asset_id,
-  ).toBeNull();
+  // A visible profile gets the new cover on its public page at once.
+  await expect
+    .poll(
+      async () =>
+        (
+          await owner
+            .from("published_profiles")
+            .select("cover_asset_id")
+            .eq("slug", slug)
+            .single()
+        ).data?.cover_asset_id,
+    )
+    .toBe(image);
   await openHeaderMenu(page);
   await nav.getByRole("link", { name: "Сообщения", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/messages$/);
@@ -350,7 +364,7 @@ test("client account has a useful empty profile; private profile stays isolated 
   await switchSiteLanguage(page, "עברית");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
-    page.getByRole("heading", { name: "הפרופיל שלי", exact: true }),
+    page.getByRole("link", { name: "עריכת הפרופיל", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
