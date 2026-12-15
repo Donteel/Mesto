@@ -28,3 +28,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - A future genuine need for mutating production QA requires a separately designed
   isolated staging environment; release approval alone does not authorize test data
   in the working database. Never reset historical analytics to hide test activity.
+
+## Design plugins and skills
+
+`.claude/settings.json` turns on Astryx, Hallmark and Unslop; Hairline skills are
+vendored in `.claude/skills/`. 21st.dev (UI component search) is installed per
+account from the Claude plugin directory, not from this repo.
+
+- Mesto keeps its own UI stack (Next.js, Tailwind, shadcn) and `DESIGN.md`. Do not
+  migrate pages to Astryx or install `@astryxdesign/*` unless the owner asks.
+- Hallmark and Unslop run only when the owner names them; they must follow
+  `DESIGN.md` and keep RU (LTR) and HE (RTL) both working.
+- Hairline figures and 21st components are opt-in decoration, added on request.
