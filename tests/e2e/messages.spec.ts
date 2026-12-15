@@ -187,6 +187,8 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await page.getByLabel("Действия с диалогом", { exact: true }).click();
     await page.getByRole("link", { name: "Настройки", exact: true }).click();
     await page.getByRole("link", { name: "עברית", exact: true }).click();
+    // Wait for the switch itself; leaving at once can return before it lands.
+    await expect(page.locator("html")).toHaveAttribute("lang", "he");
     await returnFromSettings(page);
     await page.bringToFront();
     await expect(page.getByRole("log")).toContainText(

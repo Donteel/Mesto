@@ -1,0 +1,4 @@
+/* Two time fields fit side by side down to a 320px phone. */
+#working-hours .astryx-time-input {
+  min-width: 0;
+}

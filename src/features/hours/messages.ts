@@ -9,6 +9,8 @@ export const hoursMessages = {
     error:
       "Укажите время в формате ЧЧ:ММ. Окончание должно быть позже начала в тот же день.",
     unset: "График пока не указан",
+    closeAfterOpen: "Позже начала",
+    applyAll: (hours: string) => `${hours} во все рабочие дни`,
     days: [
       "Воскресенье",
       "Понедельник",
@@ -29,6 +31,8 @@ export const hoursMessages = {
     error:
       "הזינו שעה בפורמט HH:MM. שעת הסגירה צריכה להיות מאוחרת משעת הפתיחה באותו יום.",
     unset: "שעות הפעילות טרם הוגדרו",
+    closeAfterOpen: "אחרי שעת הפתיחה",
+    applyAll: (hours: string) => `${hours} בכל ימי העבודה`,
     days: [
       "יום ראשון",
       "יום שני",

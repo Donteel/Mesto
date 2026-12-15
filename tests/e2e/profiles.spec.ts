@@ -1,3 +1,4 @@
+import { chooseSearchOption, openSearchSelect } from "./search-select-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -177,18 +178,20 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
   await openSection(page, "Каталог");
-  await expect(page.locator('select[name="categoryCode"] option')).toHaveCount(
-    categoryCount.count! + 1,
+  await openSearchSelect(page, "categoryCode");
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(
+    categoryCount.count!,
   );
-  await page
-    .getByLabel("Категория", { exact: true })
-    .selectOption("window-repair");
+  await chooseSearchOption(
+    page,
+    "categoryCode",
+    "ремонт окон",
+    "Установка и ремонт окон",
+  );
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Категория", { exact: true })).toHaveValue(
-    "window-repair",
-  );
+  await expect(page.locator("#categoryCode")).toHaveValue("window-repair");
   await expect(page.getByLabel("Телефон", { exact: true })).toHaveValue(
     "+972501234567",
   );

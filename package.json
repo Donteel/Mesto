@@ -48,9 +48,12 @@
     "news:cleanup": "node scripts/cleanup-news-images.mjs"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.25",
+    "@astryxdesign/theme-neutral": "0.7.25",
     "@base-ui/react": "1.9.0",
     "@fontsource-variable/rubik": "^5.3.1",
     "@radix-ui/react-slot": "1.5.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "@tiptap/core": "^3.35.0",
