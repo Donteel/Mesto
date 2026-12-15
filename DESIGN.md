@@ -19,35 +19,35 @@ colors:
   border-dark: "#40533d"
 typography:
   header-label:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "13px"
     fontWeight: 500
   header-label-desktop:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "14px"
     fontWeight: 500
   menu-title:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.025em"
   menu-navigation:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "16px"
     fontWeight: 500
   display:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "clamp(36px, 4.6vw, 64px)"
     fontWeight: 600
     lineHeight: 1.08
     letterSpacing: "-0.035em"
   body:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "16px"
     lineHeight: 1.65
   metadata:
-    fontFamily: '"Segoe UI", Arial, Helvetica, sans-serif'
+    fontFamily: '"Rubik Variable", "Segoe UI", Arial, Helvetica, sans-serif'
     fontSize: "12px"
     lineHeight: 1.6
   catalogue-headline:

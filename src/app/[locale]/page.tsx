@@ -14,7 +14,6 @@ import { ClientIntro } from "@/features/landing/view";
 import { readServiceDirectory } from "@/features/services/data";
 import { serviceMessages } from "@/features/services/messages";
 import {
-  HowItWorks,
   MasterBand,
   ServiceBenefits,
   ServicesDirectory,
@@ -93,7 +92,6 @@ export default async function Home({ params, searchParams }: Props) {
           <Suspense fallback={null}>
             <HomeLocalLinks locale={locale} />
           </Suspense>
-          <HowItWorks locale={locale} />
         </>
       )}
       <section
@@ -105,8 +103,8 @@ export default async function Home({ params, searchParams }: Props) {
           <CatalogHeading id="catalog-title">{t.catalog}</CatalogHeading>
           <p>
             {locale === "ru"
-              ? "Знакомьтесь. Выбирайте. Связывайтесь."
-              : "מכירים. בוחרים. יוצרים קשר."}
+              ? "Профили мастеров с работами и ценами"
+              : "פרופילים של בעלי מקצוע עם עבודות ומחירים"}
           </p>
         </div>
         <Suspense

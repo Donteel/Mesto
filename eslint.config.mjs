@@ -12,5 +12,8 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "next-env.d.ts",
+    // Vendored Hairline kernel and figure (built by the hairline-create skill).
+    "public/hairline/**",
+    "docs/hairline/**",
   ]),
 ]);

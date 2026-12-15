@@ -12,6 +12,8 @@ export const landingMessages = {
       description:
         "Специалисты и услуги в Израиле: работы, цены и контакты. Пишите мастеру напрямую, без посредников.",
       searchLabel: "Что вы ищете?",
+      showcaseCaption: "Страница мастера на Mesto",
+      showcaseAction: "Написать",
       searchPlaceholder: "Например: маникюр, сантехник",
       search: "Найти",
       categoriesLabel: "Популярные категории",
@@ -37,6 +39,7 @@ export const landingMessages = {
       open: "Перейти в кабинет",
       login: "Уже есть аккаунт? Войти",
       benefitsTitle: "Что вы получаете",
+      showcaseCaption: "Настоящая страница мастера на Mesto",
       benefits: [
         [
           "Своя ссылка",
@@ -68,6 +71,8 @@ export const landingMessages = {
       description:
         "אנשי מקצוע ושירותים בישראל: עבודות, מחירים ופרטי קשר. פונים ישירות לבעל המקצוע, בלי מתווכים.",
       searchLabel: "מה אתם מחפשים?",
+      showcaseCaption: "עמוד של בעל מקצוע ב-Mesto",
+      showcaseAction: "שליחת הודעה",
       searchPlaceholder: "לדוגמה: מניקור, אינסטלטור",
       search: "חיפוש",
       categoriesLabel: "קטגוריות פופולריות",
@@ -93,6 +98,7 @@ export const landingMessages = {
       open: "לאזור האישי",
       login: "כבר יש חשבון? התחברו",
       benefitsTitle: "מה מקבלים",
+      showcaseCaption: "עמוד אמיתי של בעל מקצוע ב-Mesto",
       benefits: [
         [
           "קישור משלכם",

@@ -99,7 +99,7 @@ export function ProductGallery({
                   )}
                 </span>
                 {list && (
-                  <span className="shrink-0 whitespace-nowrap text-base font-bold text-primary">
+                  <span className="shrink-0 whitespace-nowrap text-base font-semibold text-primary">
                     {price(item)}
                   </span>
                 )}

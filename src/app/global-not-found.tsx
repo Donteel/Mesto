@@ -1,6 +1,8 @@
-import Link from "next/link";
+import "@fontsource-variable/rubik";
 import "./globals.css";
+import "./interface.css";
 import { ThemeScript } from "@/components/layout/theme-script";
+import { LostPage } from "@/features/lost/page";
 
 export default function GlobalNotFound() {
   return (
@@ -8,13 +10,10 @@ export default function GlobalNotFound() {
       <head>
         <ThemeScript />
       </head>
-      <body className="p-10">
-        <h1 className="text-2xl font-semibold">
-          404 · Страница не найдена · העמוד לא נמצא
-        </h1>
-        <Link href="/ru" className="mt-6 inline-block underline">
-          Mesto
-        </Link>
+      <body className="mesto-interface">
+        <main className="mx-auto max-w-7xl px-4 sm:px-8">
+          <LostPage />
+        </main>
       </body>
     </html>
   );
