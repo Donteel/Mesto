@@ -1,4 +1,8 @@
-import { chooseSearchOption, openSearchSelect } from "./search-select-helpers";
+import {
+  chooseSearchOption,
+  openSearchSelect,
+  waitForSearchResults,
+} from "./search-select-helpers";
 import { openCatalogFilters } from "./catalog-helpers";
 import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
@@ -22,6 +26,7 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
     await openCatalogFilters(page);
     const search = await openSearchSelect(page, "catalog-category");
     await search.fill("тату мастер");
+    await waitForSearchResults(page);
     await search.press("Enter");
     await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
     await search.fill("no-such-category-zzzz");
@@ -46,6 +51,7 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
     await (
       await openSearchSelect(page, "catalog-category")
     ).fill("мануальный терапевт");
+    await waitForSearchResults(page);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -113,8 +119,10 @@ test("profile category search saves the selected reference and restores it on re
   await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/he/dashboard/profile#catalog");
-  await page.locator("#categoryCode-search").fill("мануальный терапевт");
-  await page.locator("#categoryCode-search").press("Enter");
+  const profileSearch = await openSearchSelect(page, "categoryCode");
+  await profileSearch.fill("мануальный терапевт");
+  await waitForSearchResults(page);
+  await profileSearch.press("Enter");
   await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
   expect(
     await page.evaluate(

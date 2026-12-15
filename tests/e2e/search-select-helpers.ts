@@ -28,3 +28,13 @@ export async function chooseSearchOption(
     .click();
   return box;
 }
+
+/**
+ * Waits until the open list shows the results for the typed query rather
+ * than the full list shown on focus, so Enter picks a real match.
+ */
+export async function waitForSearchResults(page: Page) {
+  await expect
+    .poll(() => page.getByRole("listbox").getByRole("option").count())
+    .toBeLessThan(20);
+}
