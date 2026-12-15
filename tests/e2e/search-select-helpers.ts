@@ -7,8 +7,11 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export async function openSearchSelect(page: Page, id: string) {
   const root = page.locator(`[data-search-select="${id}"]`);
   const standIn = root.locator("button.search-select-standin");
-  if (await standIn.isVisible()) await standIn.click();
   const box = root.getByRole("combobox");
+  // Before hydration the field is a plain <select>; wait for the stand-in
+  // (or an already open search field) before deciding what to click.
+  await expect(standIn.or(box)).toBeVisible();
+  if (await standIn.isVisible()) await standIn.click();
   await expect(box).toBeFocused();
   return box;
 }
