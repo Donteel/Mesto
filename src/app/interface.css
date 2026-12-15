@@ -361,7 +361,7 @@
   gap: 8px;
 }
 .site-footer a {
-  color: color-mix(in srgb, var(--foreground) 70%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
 }
 .site-footer a:hover {
   color: var(--foreground);
@@ -656,13 +656,13 @@ body:has(.profile-page) {
   margin-block-start: 12px;
   font-size: clamp(27px, 3vw, 36px);
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .profile-category {
   margin-block-start: 4px;
-  color: color-mix(in srgb, var(--foreground) 68%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
   font-size: 15px;
 }
 .profile-chips {
@@ -770,6 +770,20 @@ body:has(.profile-page) {
 .profile-actions svg {
   width: 20px;
   height: 20px;
+}
+/* Narrow phones (320px): the label and three icons must fit without a
+   sideways scroll. */
+@media (max-width: 359.98px) {
+  .profile-actions {
+    gap: 6px;
+  }
+  .mesto-interface .profile-actions .profile-primary-action {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .mesto-interface .profile-actions .profile-icon-action {
+    width: 44px;
+  }
 }
 .profile-actions [data-whatsapp] {
   color: #1f9d55;
@@ -1430,6 +1444,10 @@ body:has(.profile-page) {
   .profile-page [data-slot="areas"] {
     order: 5;
   }
+  /* Links to other masters come after the master's own content. */
+  .profile-page [data-slot="related"] {
+    order: 6;
+  }
 }
 @media (min-width: 1024px) {
   .profile-page .profile-hero-bar,
@@ -1681,46 +1699,6 @@ body:has(.profile-page) {
 [dir="rtl"] .services-arrow {
   transform: scaleX(-1);
 }
-.how-steps {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  padding: 0;
-  list-style: none;
-  counter-reset: how;
-}
-.how-steps li {
-  display: grid;
-  gap: 4px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--ui-radius, 18px);
-  background: linear-gradient(
-    135deg,
-    var(--hero-start),
-    var(--hero-end, var(--hero-start))
-  );
-  counter-increment: how;
-  font-size: 14px;
-  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
-}
-.how-steps li::before {
-  content: counter(how);
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 700;
-  font-size: 14px;
-}
-.how-steps strong {
-  font-size: 17px;
-  color: var(--foreground);
-}
 .master-band {
   display: flex;
   flex-wrap: wrap;
@@ -1752,15 +1730,6 @@ body:has(.profile-page) {
 @media (max-width: 639px) {
   .services-directory-short li:nth-child(n + 4):not(.services-all) {
     display: none;
-  }
-  .how-steps li {
-    grid-template-columns: 30px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 14px 16px;
-  }
-  .how-steps li::before {
-    grid-row: span 2;
-    margin: 0;
   }
   .specialist-row-works span:nth-child(n + 4) {
     display: none;
@@ -1890,11 +1859,23 @@ body:has(.profile-page) {
   display: grid;
   place-items: center;
   min-height: 40px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
   border-radius: 12px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--surface);
+  color: var(--primary);
   font-size: 14px;
   font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+/* A quiet outline at rest so a list of cards does not shout; the card
+   under the pointer fills its button. */
+@media (hover: hover) and (pointer: fine) {
+  .specialist-row:hover .specialist-row-action {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
 }
 
 /* Section pages. */
@@ -1906,7 +1887,7 @@ body:has(.profile-page) {
   flex-wrap: wrap;
   gap: 6px;
   font-size: 13px;
-  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
 }
 .service-crumbs a {
   text-decoration: underline;
@@ -2057,13 +2038,6 @@ body:has(.profile-page) {
     gap: 0;
     padding-inline-start: 40px;
   }
-  .how-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .how-steps li {
-    padding: 22px;
-  }
   .master-band {
     padding: 36px 44px;
   }
@@ -2103,5 +2077,240 @@ body:has(.profile-page) {
   .service-side {
     position: sticky;
     top: 24px;
+  }
+}
+
+/* Hebrew headlines: final letters (ק ך ן ף ץ) drop below the baseline, so
+   the tight Latin leading lets lines touch; Hebrew takes no tracking. */
+html[lang="he"] .mesto-interface :is(h1, h2) {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+/* A real published page beside the hero text (home and /masters). Wide
+   screens only on home; on /masters it follows the steps on phones too. */
+.intro-showcase {
+  min-width: 0;
+}
+.intro-showcase:empty {
+  display: none;
+}
+.client-intro .intro-showcase {
+  display: none;
+}
+.showcase {
+  display: grid;
+  gap: 10px;
+  max-width: 400px;
+  margin: 0;
+  margin-inline: auto;
+}
+.showcase-caption {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
+}
+.showcase-card {
+  display: grid;
+  gap: 16px;
+  padding: 12px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 24px 48px -32px
+    color-mix(in srgb, var(--foreground) 40%, transparent);
+  transition: border-color 150ms ease;
+}
+.showcase-works {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, 88px);
+  gap: 6px;
+}
+.showcase-works > span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.showcase-works > span:first-child {
+  grid-row: 1 / span 2;
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+}
+.showcase-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.showcase-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.showcase-name {
+  display: grid;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.showcase-name bdi,
+.showcase-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.showcase-name small {
+  font-size: 14px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--surface));
+}
+.showcase-price {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.showcase-price bdi:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.showcase-price b {
+  flex: none;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.showcase-action {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+.showcase-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .showcase-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+}
+@media (min-width: 900px) {
+  .mesto-interface .masters-intro {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+@media (min-width: 1024px) {
+  .mesto-interface .home-intro.client-intro {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+    gap: 48px;
+  }
+  .client-intro .intro-showcase {
+    display: block;
+  }
+}
+
+/* What a specialist gets: a quiet list, not four equal boxes. */
+.mesto-interface .masters-benefits li {
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  padding: 16px 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+.mesto-interface .masters-benefits li > * {
+  grid-column: 2;
+}
+.mesto-interface .masters-benefit-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background: none;
+  color: var(--primary);
+}
+@media (min-width: 900px) {
+  .mesto-interface .masters-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 48px;
+  }
+}
+
+/* 404: a line drawing of a city quarter with one empty lot, then the text
+   in Russian and Hebrew (the locale is not known on this page). */
+.lost-page {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  padding-block: 40px 64px;
+}
+.lost-figure {
+  width: min(100%, 420px);
+  aspect-ratio: 5 / 4;
+  margin-inline: auto;
+  --hairline-plate: var(--background);
+  --hairline-hi: var(--primary);
+  --hairline-edge: color-mix(in srgb, var(--foreground) 45%, var(--background));
+  --hairline-mid: color-mix(in srgb, var(--foreground) 28%, var(--background));
+  --hairline-lo: var(--border);
+}
+.lost-copy {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.lost-code {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--background));
+  font-variant-numeric: tabular-nums;
+}
+.mesto-interface .lost-copy h1,
+.mesto-interface .lost-copy h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lost-copy p {
+  max-width: 42ch;
+}
+.lost-copy a {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lost-he {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  margin-block-start: 20px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--border);
+}
+@media (min-width: 900px) {
+  .lost-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
   }
 }

@@ -52,8 +52,8 @@ export function renderChatEmail(job: ChatEmailJob, config: EmailConfig) {
     .href;
   const subject = he ? "קיבלתם הודעה ב-Mesto" : "Вам написали в Mesto";
   const intro = he
-    ? `${job.customer_name} שלח/ה לכם הודעה חדשה.`
-    : `${job.customer_name} отправил(а) вам новое сообщение.`;
+    ? `יש לכם הודעה חדשה מאת ${job.customer_name}.`
+    : `Новое сообщение от ${job.customer_name}.`;
   const button = he ? "פתיחת השיחה" : "Открыть переписку";
   return {
     from: `Mesto <${config.from}>`,

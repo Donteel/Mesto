@@ -46,7 +46,7 @@ export const consentMessages: Record<
     newsletterOff: "Вы отписаны от рассылки.",
   },
   he: {
-    termsBefore: "אני מסכים/ה ל",
+    termsBefore: "הסכמה ל",
     termsLink: "תנאי השימוש",
     and: " ול",
     privacyLink: "מדיניות הפרטיות",
