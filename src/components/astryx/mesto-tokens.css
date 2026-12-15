@@ -52,3 +52,10 @@
   color: var(--foreground);
   font-family: var(--font-family-body);
 }
+
+/* Astryx draws the focus ring on the whole control; drop the site's ring on
+ * the bare input inside it so there is only one. */
+[data-astryx-theme] :is(input, textarea):focus-visible {
+  outline: none;
+  box-shadow: none;
+}

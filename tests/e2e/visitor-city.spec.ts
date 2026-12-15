@@ -1,3 +1,4 @@
+import { chooseSearchOption } from "./search-select-helpers";
 import { openCatalogFilters } from "./catalog-helpers";
 import { signOutFromMenu, switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
@@ -71,7 +72,12 @@ test.afterAll(async () => {
 
 async function chooseCity(page: Page, code: string) {
   await page.locator("[data-visitor-city-toggle]").click();
-  await page.locator("#visitor-city").selectOption(code);
+  await chooseSearchOption(
+    page,
+    "visitor-city",
+    code === "haifa" ? "Хайфа" : "Тель-Авив",
+    code === "haifa" ? "Хайфа" : "Тель-Авив — Яффо",
+  );
   await page.getByRole("button", { name: "Применить", exact: true }).click();
   await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
     "aria-label",
@@ -136,7 +142,7 @@ test("catalog city selection updates the saved visitor city", async ({
 }) => {
   await page.goto(`/ru?view=catalog&q=${token}`);
   await openCatalogFilters(page);
-  await page.locator("#catalog-city").selectOption("haifa");
+  await chooseSearchOption(page, "catalog-city", "Хайфа", "Хайфа");
   await page.locator("form.catalog-filter button[type=submit]").click();
   await expect(page).toHaveURL(/city=haifa/);
   expect(
@@ -218,7 +224,7 @@ test("a guest can reject Dahi and choose Afula", async ({ page, context }) => {
   await page
     .getByRole("button", { name: "Нет, изменить", exact: true })
     .click();
-  await page.locator("#visitor-city").selectOption("il-7700");
+  await chooseSearchOption(page, "visitor-city", "Афула", "Афула");
   await page.getByRole("button", { name: "Применить", exact: true }).click();
   await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
   await page.reload();
@@ -424,13 +430,13 @@ for (const entry of ["header", "catalog"] as const) {
         await expect.poll(() => started).toBe(true);
         if (entry === "header") {
           await page.locator("[data-visitor-city-toggle]").click();
-          await page.locator("#visitor-city").selectOption("il-7700");
+          await chooseSearchOption(page, "visitor-city", "Афула", "Афула");
           await page
             .getByRole("button", { name: "Применить", exact: true })
             .click();
         } else {
           await openCatalogFilters(page);
-          await page.locator("#catalog-city").selectOption("il-7700");
+          await chooseSearchOption(page, "catalog-city", "Афула", "Афула");
           await page.locator("form.catalog-filter button[type=submit]").click();
           await expect(page).toHaveURL(/city=il-7700/);
         }

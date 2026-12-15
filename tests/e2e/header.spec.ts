@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../../src/types/database";
 import { test, expect } from "@playwright/test";
 import { openHeaderMenu } from "./header-helpers";
 import { openCatalogFilters } from "./catalog-helpers";
@@ -20,20 +22,23 @@ test("mobile header keeps city and labelled account on one row even with a long 
 }) => {
   await page.goto("/ru?view=catalog");
   await openCatalogFilters(page);
-  await expect(page.locator("#catalog-city")).toBeVisible();
-  const longCity = await page.locator("#catalog-city option").evaluateAll(
-    (options) =>
-      options
-        .filter(
-          (option) =>
-            (option as HTMLOptionElement).value &&
-            !(option as HTMLOptionElement).value.startsWith("zone:"),
-        )
-        .sort(
-          (a, b) => (b.textContent?.length ?? 0) - (a.textContent?.length ?? 0),
-        )
-        .map((option) => (option as HTMLOptionElement).value)[0],
-  );
+  await expect(
+    page.locator('[data-search-select="catalog-city"]'),
+  ).toBeVisible();
+  // The longest active city name, straight from the reference table.
+  const cities = await createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  )
+    .from("cities")
+    .select("code,name_ru")
+    .eq("active", true)
+    .limit(5000);
+  expect(cities.error).toBeNull();
+  const longCity = [...cities.data!].sort(
+    (a, b) => b.name_ru.length - a.name_ru.length,
+  )[0].code;
   await context.addCookies([
     {
       name: "mesto-city",

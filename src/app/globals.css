@@ -477,3 +477,33 @@ h2 {
 .catalog-card {
   border-radius: min(var(--profile-radius, 1.5rem), 1rem);
 }
+
+/* Stand-in for an Astryx search field until it loads on first touch
+ * (components/astryx/search-select.tsx); it matches the loaded field. */
+.search-select-standin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 12px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 60%, var(--surface));
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: text;
+}
+.search-select-standin[data-invalid] {
+  border-color: var(--danger);
+}
+.search-select-token {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--muted) 55%, var(--surface));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
