@@ -1,21 +1,17 @@
 import type { Locale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
+import { Suspense } from "react";
 import { legalLabels } from "@/features/legal/content";
+import { viewerKind, type Viewer } from "@/features/auth/viewer";
 
-const columns: Record<
-  Locale,
-  { title: string; links: { label: string; path: string }[] }[]
-> = {
-  ru: [
-    {
-      title: "Клиентам",
-      links: [
-        { label: "Все услуги", path: "/services" },
-        { label: "Каталог специалистов", path: "" },
-        { label: "Вопросы и ответы", path: "/questions" },
-      ],
-    },
-    {
+type Column = { title: string; links: { label: string; path: string }[] };
+
+// The specialists column depends on who is looking: guests are invited to
+// sign up or sign in, a signed-in account without a page is offered to make
+// one, and a specialist who already has a page only sees their own links.
+const specialistColumns: Record<Locale, Record<Viewer, Column>> = {
+  ru: {
+    guest: {
       title: "Специалистам",
       links: [
         { label: "Как это работает", path: "/masters" },
@@ -26,6 +22,61 @@ const columns: Record<
         { label: "Вход", path: "/login" },
       ],
     },
+    member: {
+      title: "Специалистам",
+      links: [
+        { label: "Как это работает", path: "/masters" },
+        { label: "Создать страницу", path: "/dashboard/profile" },
+        { label: "Личный кабинет", path: "/dashboard" },
+      ],
+    },
+    specialist: {
+      title: "Мой аккаунт",
+      links: [
+        { label: "Личный кабинет", path: "/dashboard" },
+        { label: "Сообщения", path: "/messages" },
+      ],
+    },
+  },
+  he: {
+    guest: {
+      title: "לבעלי מקצוע",
+      links: [
+        { label: "איך זה עובד", path: "/masters" },
+        { label: "הרשמה לבעלי מקצוע", path: "/register?intent=specialist" },
+        { label: "כניסה", path: "/login" },
+      ],
+    },
+    member: {
+      title: "לבעלי מקצוע",
+      links: [
+        { label: "איך זה עובד", path: "/masters" },
+        { label: "יצירת עמוד", path: "/dashboard/profile" },
+        { label: "האזור האישי", path: "/dashboard" },
+      ],
+    },
+    specialist: {
+      title: "החשבון שלי",
+      links: [
+        { label: "האזור האישי", path: "/dashboard" },
+        { label: "הודעות", path: "/messages" },
+      ],
+    },
+  },
+};
+
+// "specialists" marks where the account-dependent column goes.
+const columns: Record<Locale, (Column | "specialists")[]> = {
+  ru: [
+    {
+      title: "Клиентам",
+      links: [
+        { label: "Все услуги", path: "/services" },
+        { label: "Каталог специалистов", path: "" },
+        { label: "Вопросы и ответы", path: "/questions" },
+      ],
+    },
+    "specialists",
     {
       title: "Mesto",
       links: [
@@ -44,14 +95,7 @@ const columns: Record<
         { label: "שאלות ותשובות", path: "/questions" },
       ],
     },
-    {
-      title: "לבעלי מקצוע",
-      links: [
-        { label: "איך זה עובד", path: "/masters" },
-        { label: "הרשמה לבעלי מקצוע", path: "/register?intent=specialist" },
-        { label: "כניסה", path: "/login" },
-      ],
-    },
+    "specialists",
     {
       title: "Mesto",
       links: [
@@ -78,18 +122,35 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <p>{t.footer}</p>
         <p className="text-xs">{t.footerContext}</p>
       </div>
-      {columns[locale].map((column) => (
-        <nav key={column.title} aria-label={column.title}>
-          <p className="site-footer-title">{column.title}</p>
-          <ul>
-            {column.links.map((link) => (
-              <li key={link.path}>
-                <a href={`/${locale}${link.path}`}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ))}
+      {columns[locale].map((column) =>
+        column === "specialists" ? (
+          <Suspense key={column} fallback={<nav aria-hidden="true" />}>
+            <SpecialistColumn locale={locale} />
+          </Suspense>
+        ) : (
+          <FooterColumn key={column.title} locale={locale} column={column} />
+        ),
+      )}
     </footer>
+  );
+}
+
+async function SpecialistColumn({ locale }: { locale: Locale }) {
+  const column = specialistColumns[locale][await viewerKind()];
+  return <FooterColumn locale={locale} column={column} />;
+}
+
+function FooterColumn({ locale, column }: { locale: Locale; column: Column }) {
+  return (
+    <nav aria-label={column.title}>
+      <p className="site-footer-title">{column.title}</p>
+      <ul>
+        {column.links.map((link) => (
+          <li key={link.path}>
+            <a href={`/${locale}${link.path}`}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

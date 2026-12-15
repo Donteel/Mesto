@@ -47,9 +47,12 @@ export function LocalLinks({
 export function LocalPageView({
   locale,
   page,
+  masterBand = true,
 }: {
   locale: Locale;
   page: Page;
+  /** False for a specialist who already has a page. */
+  masterBand?: boolean;
 }) {
   const t = localMessages[locale];
   const s = serviceMessages[locale];
@@ -153,7 +156,7 @@ export function LocalPageView({
           </ul>
         </aside>
       </div>
-      <MasterBand locale={locale} />
+      {masterBand && <MasterBand locale={locale} />}
     </div>
   );
 }

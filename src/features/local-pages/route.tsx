@@ -9,6 +9,7 @@ import { specialistCount } from "@/features/services/messages";
 import { localHref, localPath, readLocalPage } from "./data";
 import { localMessages } from "./messages";
 import { LocalPageView } from "./view";
+import { viewerKind } from "@/features/auth/viewer";
 
 // Shared by /c/<category> and /c/<category>/<place>.
 const CODE = /^[a-z0-9][a-z0-9-]{1,59}$/;
@@ -106,7 +107,11 @@ export async function LocalPage({
   return (
     <>
       <JsonLd data={structuredData(lang, page)} />
-      <LocalPageView locale={lang} page={page} />
+      <LocalPageView
+        locale={lang}
+        page={page}
+        masterBand={(await viewerKind()) !== "specialist"}
+      />
     </>
   );
 }
