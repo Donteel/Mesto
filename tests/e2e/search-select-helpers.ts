@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * City and category fields are one Astryx search field that loads on first
@@ -30,11 +30,14 @@ export async function chooseSearchOption(
 }
 
 /**
- * Waits until the open list shows the results for the typed query rather
- * than the full list shown on focus, so Enter picks a real match.
+ * Types a query and waits until the list shows its results, not the full
+ * list or the previous results, so Enter picks a real match. Clearing first
+ * shows the full list, which makes the change to filtered results visible.
  */
-export async function waitForSearchResults(page: Page) {
-  await expect
-    .poll(() => page.getByRole("listbox").getByRole("option").count())
-    .toBeLessThan(20);
+export async function searchFor(page: Page, box: Locator, query: string) {
+  const options = page.getByRole("listbox").getByRole("option");
+  await box.fill("");
+  await expect.poll(() => options.count()).toBeGreaterThanOrEqual(20);
+  await box.fill(query);
+  await expect.poll(() => options.count()).toBeLessThan(20);
 }
