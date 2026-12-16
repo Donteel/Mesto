@@ -60,3 +60,16 @@ export async function searchFor(page: Page, box: Locator, query: string) {
   await box.fill(query);
   await expect.poll(() => options.count()).toBeLessThan(20);
 }
+
+/** Adds a city to "Where I work" (an Astryx Tokenizer) by name. */
+export async function addServiceCity(page: Page, query: string, name = query) {
+  const box = page.locator("#service-cities").getByRole("combobox");
+  await box.fill(query);
+  await page
+    .getByRole("listbox")
+    .getByRole("option", { name, exact: true })
+    .click();
+  await expect(
+    page.locator("#service-areas input[name=serviceCities]"),
+  ).not.toHaveCount(0);
+}

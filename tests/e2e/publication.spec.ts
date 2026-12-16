@@ -1,4 +1,4 @@
-import { chooseSearchOption } from "./search-select-helpers";
+import { chooseSearchOption, addServiceCity } from "./search-select-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -177,9 +177,7 @@ test("publication validates completeness, returns correct SEO and publishes save
     .fill("Опубликованное описание услуг");
   await saveSection(page);
   await openSection(page, "Контактные данные");
-  const area = page.locator("#service-areas");
-  await area.locator("#service-city-search").fill("Хайфа");
-  await area.getByLabel("Хайфа", { exact: true }).check();
+  await addServiceCity(page, "Хайфа");
   await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await saveSection(page);
@@ -348,8 +346,9 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     await mobile.close();
   }
   await publication.getByRole("button", { name: "Скрыть профиль" }).click();
+  // The confirmation is a toast outside the publication panel.
   await expect(
-    publication.getByText(
+    page.getByText(
       "Профиль скрыт от посетителей. Все данные и работы сохранены.",
     ),
   ).toBeVisible();

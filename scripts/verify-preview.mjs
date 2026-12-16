@@ -130,11 +130,14 @@ try {
         ),
       },
     ]);
-  await area
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
+  // The "saved" notice is a toast outside the works block.
+  const worksNotice = page
     .getByRole("status")
     .filter({ hasText: /Работы сохранены|Добавлено:/ })
-    .waitFor({ timeout: 120_000 });
-  assert.match(await area.getByRole("status").innerText(), /Работы сохранены/);
+    .first();
+  await worksNotice.waitFor({ timeout: 120_000 });
+  assert.match(await worksNotice.innerText(), /Работы сохранены/);
   const workRows = await owner
     .from("profile_works")
     .select("asset_id,work_assets(kind)");

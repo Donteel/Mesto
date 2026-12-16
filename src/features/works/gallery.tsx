@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { Locale } from "@/i18n/config";
@@ -14,10 +15,15 @@ const COVER_LIMIT_PHONE = 6;
 // The public profile strip scrolls sideways, so it can show more at once.
 const STRIP_LIMIT = 12;
 
+// The viewer (Astryx Lightbox) loads on the first tap on a work, or when the
+// pointer rests on one, so profiles without a tap never download it.
+const loadLightbox = () => import("./lightbox");
+const WorksLightbox = dynamic(loadLightbox, { ssr: false });
+
 function Icon({
   kind,
 }: {
-  kind: "close" | "previous" | "next" | "play" | "image" | "grid";
+  kind: "close" | "previous" | "next" | "play" | "image";
 }) {
   return (
     <svg
@@ -29,9 +35,7 @@ function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {kind === "grid" ? (
-        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-      ) : kind === "image" ? (
+      {kind === "image" ? (
         <>
           {" "}
           <rect x="3" y="3" width="18" height="18" rx="3" />
@@ -118,28 +122,26 @@ export function WorkGallery({
   palette?: string;
   layout?: "grid" | "strip";
 }) {
-  const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
-  // "grid" is the whole album as large tiles; "photo" is one work at a time.
-  const [view, setView] = useState<"grid" | "photo">("photo");
-  const backRef = useRef<HTMLButtonElement>(null);
+  // The album dialog shows every work as large tiles; one work at a time
+  // opens in the full-screen viewer.
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
+  // A work opened from the album returns to the album when the viewer closes.
+  const fromAlbum = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  // The button that switched views disappears, so focus follows the new view.
-  const focusOnView = useRef(false);
+  const reopenedAt = useRef<number | null>(null);
   useEffect(() => {
-    if (!focusOnView.current) return;
-    focusOnView.current = false;
-    if (view === "photo") backRef.current?.focus();
-    else
+    if (!albumOpen || reopenedAt.current === null) return;
+    const i = reopenedAt.current;
+    reopenedAt.current = null;
+    const frame = requestAnimationFrame(() =>
       gridRef.current
-        ?.querySelector<HTMLElement>(`[data-index="${index}"]`)
-        ?.focus();
-  }, [view, index]);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState<string | null>(null);
-  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(
-    null,
-  );
+        ?.querySelector<HTMLElement>(`[data-index="${i}"]`)
+        ?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [albumOpen]);
   const rtl = locale === "he";
   const t =
     locale === "ru"
@@ -149,16 +151,9 @@ export function WorkGallery({
           album: "Альбом",
           all: "Все",
           close: "Закрыть альбом",
-          previous: "Предыдущая работа",
-          next: "Следующая работа",
           work: "Работа",
-          photo: "Фото работы",
-          video: "Видео работы",
           photos: "фото",
           videos: "видео",
-          failed: "Не удалось загрузить материал.",
-          original: "Открыть оригинал",
-          loading: "Загружаем работу…",
           hint: "Фото и видео специалиста",
           grid: "Все работы",
         }
@@ -168,16 +163,9 @@ export function WorkGallery({
           album: "אלבום",
           all: "הכל",
           close: "סגירת האלבום",
-          previous: "העבודה הקודמת",
-          next: "העבודה הבאה",
           work: "עבודה",
-          photo: "תמונת עבודה",
-          video: "סרטון עבודה",
           photos: "תמונות",
           videos: "סרטונים",
-          failed: "לא ניתן לטעון את החומר.",
-          original: "פתיחת המקור",
-          loading: "טוענים את העבודה…",
           hint: "תמונות וסרטונים של איש המקצוע",
           grid: "כל העבודות",
         };
@@ -197,7 +185,6 @@ export function WorkGallery({
       </section>
     );
   }
-  const active = items[Math.min(index, items.length - 1)];
   const videos = items.filter((item) => item.kind === "video").length;
   const counts = [
     items.length > videos ? `${items.length - videos} ${t.photos}` : null,
@@ -205,153 +192,123 @@ export function WorkGallery({
   ]
     .filter(Boolean)
     .join(" · ");
-  const move = (step: number) =>
-    setIndex((current) =>
-      Math.max(0, Math.min(items.length - 1, current + step)),
-    );
   const label = (item: WorkItem, i: number) =>
     `${t.work} ${i + 1}${item.caption ? `: ${item.caption}` : ""}`;
+  const openWork = (i: number, target: HTMLElement, album = false) => {
+    fromAlbum.current = album;
+    if (!album) opener.current = target;
+    setAlbumOpen(false);
+    setViewing(i);
+  };
   // The album button opens the large grid; a single work has nothing to pick.
-  const openAlbum = () => {
-    setIndex(0);
-    setView(items.length > 1 ? "grid" : "photo");
+  const openAlbum = (target: HTMLElement) => {
+    if (items.length > 1) setAlbumOpen(true);
+    else openWork(0, target);
   };
-  const openWork = (i: number) => {
-    setIndex(i);
-    setView("photo");
+  const closeViewer = () => {
+    const last = viewing ?? 0;
+    setViewing(null);
+    if (fromAlbum.current) {
+      reopenedAt.current = last;
+      setAlbumOpen(true);
+    } else opener.current?.focus();
   };
-  const grid = view === "grid" && items.length > 1;
+  const tileProps = (i: number) => ({
+    type: "button" as const,
+    "aria-label": `${t.open}: ${label(items[i], i)}`,
+    onPointerEnter: () => void loadLightbox(),
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) =>
+      openWork(i, event.currentTarget),
+  });
+  const albumButton = (
+    <button
+      type="button"
+      className={styles.open}
+      aria-label={t.open}
+      onPointerEnter={() => void loadLightbox()}
+      onClick={(event) => openAlbum(event.currentTarget)}
+    >
+      {layout === "strip" ? `${t.all} ${items.length}` : t.album}
+      <Icon kind={rtl ? "previous" : "next"} />
+    </button>
+  );
   return (
     <section className={styles.album} data-layout={layout} aria-label={t.title}>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        {layout === "strip" ? (
-          <>
-            <div className={styles.stripHeading}>
+      {layout === "strip" ? (
+        <>
+          <div className={styles.stripHeading}>
+            <h2>{t.title}</h2>
+            <div className={styles.actions}>
+              {action}
+              {albumButton}
+            </div>
+          </div>
+          <div className={styles.strip}>
+            {leading}
+            {items.slice(0, STRIP_LIMIT).map((item, i) => (
+              <button
+                key={item.assetId}
+                className={styles.stripTile}
+                {...tileProps(i)}
+              >
+                <Preview item={item} locale={locale} />
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.heading}>
+            <div>
               <h2>{t.title}</h2>
-              <div className={styles.actions}>
-                {action}
-                <Dialog.Trigger
-                  className={styles.open}
-                  aria-label={t.open}
-                  onClick={openAlbum}
-                >
-                  {t.all} {items.length}
-                  <Icon kind={rtl ? "previous" : "next"} />
-                </Dialog.Trigger>
-              </div>
+              <p>{counts}</p>
             </div>
-            <div className={styles.strip}>
-              {leading}
-              {items.slice(0, STRIP_LIMIT).map((item, i) => (
-                <Dialog.Trigger
-                  key={item.assetId}
-                  className={styles.stripTile}
-                  aria-label={`${t.open}: ${label(item, i)}`}
-                  onClick={() => openWork(i)}
-                >
-                  <Preview item={item} locale={locale} />
-                </Dialog.Trigger>
-              ))}
+            <div className={styles.actions}>
+              {action}
+              {albumButton}
             </div>
-          </>
-        ) : (
-          <>
-            <div className={styles.heading}>
-              <div>
-                <h2>{t.title}</h2>
-                <p>{counts}</p>
-              </div>
-              <div className={styles.actions}>
-                {action}
-                <Dialog.Trigger
-                  className={styles.open}
-                  aria-label={t.open}
-                  onClick={openAlbum}
-                >
-                  {t.album}
-                  <Icon kind={rtl ? "previous" : "next"} />
-                </Dialog.Trigger>
-              </div>
-            </div>
-            <div className={styles.cover}>
-              {items.slice(0, COVER_LIMIT).map((item, i) => (
-                <Dialog.Trigger
-                  key={item.assetId}
-                  className={styles.tile}
-                  data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
-                  aria-label={`${t.open}: ${label(item, i)}`}
-                  onClick={() => openWork(i)}
-                >
-                  <Preview item={item} locale={locale} />
-                  {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
-                    (limit) =>
-                      i === limit - 1 &&
-                      items.length > limit && (
-                        <span
-                          key={limit}
-                          className={styles.more}
-                          data-limit={limit === COVER_LIMIT ? "wide" : "phone"}
-                          aria-hidden="true"
-                        >
-                          +{items.length - limit}
-                        </span>
-                      ),
-                  )}
-                </Dialog.Trigger>
-              ))}
-            </div>
-          </>
-        )}
+          </div>
+          <div className={styles.cover}>
+            {items.slice(0, COVER_LIMIT).map((item, i) => (
+              <button
+                key={item.assetId}
+                className={styles.tile}
+                data-wide-only={i >= COVER_LIMIT_PHONE ? "" : undefined}
+                {...tileProps(i)}
+              >
+                <Preview item={item} locale={locale} />
+                {[COVER_LIMIT_PHONE, COVER_LIMIT].map(
+                  (limit) =>
+                    i === limit - 1 &&
+                    items.length > limit && (
+                      <span
+                        key={limit}
+                        className={styles.more}
+                        data-limit={limit === COVER_LIMIT ? "wide" : "phone"}
+                        aria-hidden="true"
+                      >
+                        +{items.length - limit}
+                      </span>
+                    ),
+                )}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <Dialog.Root open={albumOpen} onOpenChange={setAlbumOpen}>
         <Dialog.Portal>
           <Dialog.Backdrop className={styles.backdrop} />
           <Dialog.Viewport className={styles.viewport}>
             <Dialog.Popup
               data-palette={palette}
               className={`${styles.popup} profile-skin`}
-              data-view={grid ? "grid" : "photo"}
+              data-view="grid"
               dir={rtl ? "rtl" : "ltr"}
-              onKeyDown={(event) => {
-                if (
-                  event.target instanceof HTMLVideoElement ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey
-                )
-                  return;
-                if (
-                  !grid &&
-                  (event.key === "ArrowRight" || event.key === "ArrowLeft")
-                ) {
-                  event.preventDefault();
-                  move((event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1));
-                }
-              }}
             >
               <div className={styles.toolbar}>
-                {!grid && items.length > 1 && (
-                  <button
-                    ref={backRef}
-                    type="button"
-                    className={styles.iconButton}
-                    aria-label={t.grid}
-                    onClick={() => {
-                      focusOnView.current = true;
-                      setView("grid");
-                    }}
-                  >
-                    <Icon kind="grid" />
-                  </button>
-                )}
                 <Dialog.Title>{t.title}</Dialog.Title>
-                <span
-                  aria-live="polite"
-                  aria-atomic="true"
-                  data-counts={grid ? "" : undefined}
-                >
-                  {grid
-                    ? counts
-                    : `${Math.min(index + 1, items.length)} / ${items.length}`}
-                </span>
+                <span data-counts="">{counts}</span>
                 <Dialog.Close
                   className={styles.iconButton}
                   aria-label={t.close}
@@ -362,133 +319,34 @@ export function WorkGallery({
               <Dialog.Description className="sr-only">
                 {t.hint}
               </Dialog.Description>
-              {grid ? (
-                <div ref={gridRef} className={styles.grid} aria-label={t.grid}>
-                  {items.map((item, i) => (
-                    <button
-                      key={item.assetId}
-                      type="button"
-                      data-index={i}
-                      className={styles.gridTile}
-                      aria-label={label(item, i)}
-                      onClick={() => {
-                        focusOnView.current = true;
-                        openWork(i);
-                      }}
-                    >
-                      <Preview item={item} locale={locale} large />
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <>
-                  <div
-                    className={styles.stage}
-                    onPointerDown={(event) => {
-                      if (
-                        event.pointerType === "touch" &&
-                        active.kind === "image"
-                      )
-                        setTouchStart({ x: event.clientX, y: event.clientY });
-                    }}
-                    onPointerCancel={() => setTouchStart(null)}
-                    onPointerUp={(event) => {
-                      if (touchStart) {
-                        const dx = event.clientX - touchStart.x;
-                        const dy = event.clientY - touchStart.y;
-                        if (Math.abs(dx) > 60 && Math.abs(dy) < 50)
-                          move((dx < 0 ? 1 : -1) * (rtl ? -1 : 1));
-                        setTouchStart(null);
-                      }
-                    }}
+              <div ref={gridRef} className={styles.grid} aria-label={t.grid}>
+                {items.map((item, i) => (
+                  <button
+                    key={item.assetId}
+                    type="button"
+                    data-index={i}
+                    className={styles.gridTile}
+                    aria-label={label(item, i)}
+                    onPointerEnter={() => void loadLightbox()}
+                    onClick={(event) => openWork(i, event.currentTarget, true)}
                   >
-                    {failed === active.assetId ? (
-                      <p className={styles.failure} role="status">
-                        {t.failed}
-                        <a
-                          href={workMediaPath(active.assetId)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {t.original}
-                        </a>
-                      </p>
-                    ) : active.kind === "video" ? (
-                      <video
-                        key={active.assetId}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        poster={workMediaPath(active.assetId, true)}
-                        src={workMediaPath(active.assetId)}
-                        aria-label={active.caption || t.video}
-                        onLoadedMetadata={() => setLoaded(active.assetId)}
-                        onError={() => setFailed(active.assetId)}
-                      />
-                    ) : (
-                      <Image
-                        key={active.assetId}
-                        src={workMediaPath(active.assetId)}
-                        alt={active.caption || t.photo}
-                        width={active.width}
-                        height={active.height}
-                        unoptimized
-                        onLoad={() => setLoaded(active.assetId)}
-                        onError={() => setFailed(active.assetId)}
-                      />
-                    )}
-                    {loaded !== active.assetId && failed !== active.assetId && (
-                      <span className={styles.loading} role="status">
-                        {t.loading}
-                      </span>
-                    )}
-                  </div>
-                  <div className={styles.navigation}>
-                    <button
-                      type="button"
-                      className={styles.iconButton}
-                      aria-label={t.previous}
-                      disabled={index === 0}
-                      onClick={() => move(-1)}
-                    >
-                      <Icon kind={rtl ? "next" : "previous"} />
-                    </button>
-                    <p dir="auto">
-                      {active.caption ||
-                        `${active.kind === "video" ? t.video : t.photo} ${index + 1}`}
-                    </p>
-                    <button
-                      type="button"
-                      className={styles.iconButton}
-                      aria-label={t.next}
-                      disabled={index >= items.length - 1}
-                      onClick={() => move(1)}
-                    >
-                      <Icon kind={rtl ? "previous" : "next"} />
-                    </button>
-                  </div>
-                  {items.length > 1 && (
-                    <div className={styles.thumbnails} aria-label={t.title}>
-                      {items.map((item, i) => (
-                        <button
-                          key={item.assetId}
-                          type="button"
-                          className={styles.thumbnail}
-                          aria-label={label(item, i)}
-                          aria-current={i === index ? "true" : undefined}
-                          onClick={() => setIndex(i)}
-                        >
-                          <Preview item={item} locale={locale} compact />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+                    <Preview item={item} locale={locale} large />
+                  </button>
+                ))}
+              </div>
             </Dialog.Popup>
           </Dialog.Viewport>
         </Dialog.Portal>
       </Dialog.Root>
+      {viewing !== null && (
+        <WorksLightbox
+          items={items}
+          locale={locale}
+          index={viewing}
+          onIndexChange={setViewing}
+          onClose={closeViewer}
+        />
+      )}
     </section>
   );
 }

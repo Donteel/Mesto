@@ -1,0 +1,6 @@
+/* Same height and corners as the site's other fields. */
+#service-cities .astryx-tokenizer,
+#service-cities [data-astryx-field-control] {
+  min-height: 48px;
+  border-radius: 0.75rem;
+}

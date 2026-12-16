@@ -23,7 +23,13 @@ export function cardSummary(text: string, limit = 160) {
     .replace(/,(?=\S)/g, ", ")
     .replace(/^[\s,.;:]+|[\s,;:]+$/g, "")
     .trim();
-  return [...clean].slice(0, limit).join("");
+  const chars = [...clean];
+  if (chars.length <= limit) return clean;
+  // Cut at the last word boundary and mark the cut, never mid-word.
+  const cut = chars.slice(0, limit - 1).join("");
+  const space = cut.lastIndexOf(" ");
+  const head = space > cut.length * 0.6 ? cut.slice(0, space) : cut;
+  return head.replace(/[\s,.;:!?\-–—]+$/u, "") + "…";
 }
 
 /** One or two letters for an avatar placeholder. */
