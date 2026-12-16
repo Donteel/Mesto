@@ -1,0 +1,11 @@
+/* Works viewer: a dark stage so photos read as photos, not over the page. */
+.astryx-lightbox::backdrop {
+  background: rgb(0 0 0 / 0.9);
+}
+/* "2 / 6" stays left-to-right inside Hebrew pages, in the same corner. */
+:root[dir="rtl"] .astryx-lightbox [data-lightbox-chrome] > .astryx-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  right: 12px;
+  left: auto;
+}

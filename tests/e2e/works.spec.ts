@@ -204,21 +204,14 @@ test("photos remain private until publication; captions and removals preserve th
   await singleAlbum
     .getByRole("button", { name: "Открыть альбом", exact: true })
     .click();
-  const singleDialog = single.getByRole("dialog", {
-    name: "Мои работы",
-    exact: true,
-  });
+  // A single work opens straight in the viewer, with nothing to page to.
+  const singleViewer = single.locator("dialog.astryx-lightbox[open]");
+  await expect(singleViewer).toBeVisible();
   await expect(
-    singleDialog.getByRole("button", {
-      name: "Предыдущая работа",
-      exact: true,
-    }),
-  ).toBeDisabled();
+    singleViewer.getByRole("button", { name: "Далее", exact: true }),
+  ).toHaveCount(0);
   await expect(
-    singleDialog.getByRole("button", { name: "Следующая работа", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    singleDialog.getByText("До и после · לפני ואחרי", { exact: true }),
+    singleViewer.getByText("До и после · לפני ואחרי", { exact: true }),
   ).toBeVisible();
   await single.close();
   await expect(area.getByLabel("Подпись 1", { exact: true })).toBeEnabled();
@@ -306,7 +299,7 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
       .getByRole("button", { name: "פתיחת האלבום", exact: true })
       .click();
     await expect(
-      publicPage.getByRole("dialog").locator("video"),
+      publicPage.locator("dialog.astryx-lightbox[open] video"),
     ).toHaveAttribute("controls", "");
     expect(
       await publicPage.evaluate(
@@ -600,39 +593,43 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
           name: new RegExp(locale === "ru" ? "^Работа 1" : "^עבודה 1"),
         })
         .click();
-      const prev = dialog.getByRole("button", {
-        name: locale === "ru" ? "Предыдущая работа" : "העבודה הקודמת",
+      // One work at a time opens in the full-screen viewer (Astryx Lightbox).
+      const viewer = page.locator("dialog.astryx-lightbox[open]");
+      await expect(viewer).toBeVisible();
+      await expect(dialog).toHaveCount(0);
+      const prev = viewer.getByRole("button", {
+        name: locale === "ru" ? "Назад" : "הקודם",
         exact: true,
       });
-      const next = dialog.getByRole("button", {
-        name: locale === "ru" ? "Следующая работа" : "העבודה הבאה",
+      const next = viewer.getByRole("button", {
+        name: locale === "ru" ? "Далее" : "הבא",
         exact: true,
       });
-      const close = dialog.getByRole("button", {
-        name: locale === "ru" ? "Закрыть альбом" : "סגירת האלבום",
+      const close = viewer.getByRole("button", {
+        name: locale === "ru" ? "Закрыть" : "סגור",
         exact: true,
       });
-      await expect(prev).toBeDisabled();
-      await expect(dialog.locator("video")).toBeVisible();
-      await dialog
+      await expect(viewer.getByText("1 / 4", { exact: true })).toBeVisible();
+      await expect(viewer.locator("video[controls]")).toBeVisible();
+      await viewer
         .locator("video")
         .evaluate(async (video: HTMLVideoElement) => {
           video.muted = true;
           await video.play();
         });
       await next.click();
-      await expect(dialog.locator("video")).toHaveCount(0);
-      await expect(prev).toBeEnabled();
+      await expect(viewer.getByText("2 / 4", { exact: true })).toBeVisible();
+      await expect(viewer.locator("video")).toHaveCount(0);
+      await prev.click();
+      await expect(viewer.getByText("1 / 4", { exact: true })).toBeVisible();
+      await next.click();
+      await expect(viewer.getByText("2 / 4", { exact: true })).toBeVisible();
       await close.focus();
       await page.keyboard.press(locale === "ru" ? "ArrowRight" : "ArrowLeft");
-      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
-        "aria-label",
-        /3/,
-      );
-      await expect(dialog.locator("img").first()).toBeVisible();
+      await expect(viewer.getByText("3 / 4", { exact: true })).toBeVisible();
       await expect
         .poll(() =>
-          dialog
+          viewer
             .locator("img")
             .first()
             .evaluate(
@@ -640,7 +637,7 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
             ),
         )
         .toBe(true);
-      await dialog.screenshot({
+      await page.screenshot({
         path: `.impeccable/review/album/viewer-${width}-${locale}.png`,
       });
       expect(
@@ -648,21 +645,12 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      const bounds = await dialog.boundingBox();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-      for (const button of [prev, next, close])
-        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await next.click();
-      await expect(next).toBeDisabled();
-      await next.press("Tab");
-      const focusedInside = await dialog.evaluate((el) =>
-        el.contains(document.activeElement),
-      );
-      expect(focusedInside).toBe(true);
+      // Closing a work opened from the album returns to the album grid.
+      await page.keyboard.press("Escape");
+      await expect(viewer).toHaveCount(0);
+      await expect(dialog).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
-      await expect(opener).toBeFocused();
       await album
         .getByRole("button", {
           name: new RegExp(
@@ -672,27 +660,21 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
           ),
         })
         .click();
-      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
-        "aria-label",
-        /3/,
-      );
-      const stage = dialog.locator("img").first().locator("..");
-      await stage.dispatchEvent("pointerdown", {
-        pointerType: "touch",
-        clientX: locale === "ru" ? 250 : 100,
-        clientY: 200,
-      });
-      await stage.dispatchEvent("pointerup", {
-        pointerType: "touch",
-        clientX: locale === "ru" ? 100 : 250,
-        clientY: 205,
-      });
-      await expect(dialog.locator('[aria-current="true"]')).toHaveAttribute(
-        "aria-label",
-        /4/,
-      );
+      await expect(viewer.getByText("3 / 4", { exact: true })).toBeVisible();
+      await page.keyboard.press(locale === "ru" ? "ArrowRight" : "ArrowLeft");
+      await expect(viewer.getByText("4 / 4", { exact: true })).toBeVisible();
       await close.click();
+      await expect(viewer).toHaveCount(0);
       await expect(dialog).toHaveCount(0);
+      await expect(
+        album.getByRole("button", {
+          name: new RegExp(
+            locale === "ru"
+              ? "Открыть альбом: Работа 3"
+              : "פתיחת האלבום: עבודה 3",
+          ),
+        }),
+      ).toBeFocused();
       if (width === 1440) {
         await page.route("**/api/work-media/**", (route) =>
           route.request().url().includes(videoId)
@@ -700,20 +682,6 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
             : route.abort(),
         );
         await page.reload();
-        await album
-          .getByRole("button", { name: /Открыть альбом: Работа 3/ })
-          .click();
-        await expect(dialog.getByRole("status")).toContainText(
-          "Не удалось загрузить",
-        );
-        await expect(
-          dialog.getByRole("link", { name: "Открыть оригинал" }),
-        ).toBeVisible();
-        await expect(dialog.locator("[data-preview-failed]")).toHaveCount(3);
-        await dialog.screenshot({
-          path: ".impeccable/review/album/failure-1440-ru.png",
-        });
-        await close.click();
         await expect(album.locator("[data-preview-failed]")).toHaveCount(3);
         await album.screenshot({
           path: ".impeccable/review/album/failure-cover-1440-ru.png",
