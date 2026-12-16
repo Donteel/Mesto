@@ -143,12 +143,6 @@ textarea:focus-visible {
   box-shadow: 0 5px 14px -8px
     color-mix(in srgb, var(--primary) 60%, transparent);
 }
-@media (max-width: 639px) {
-  .hero-art {
-    max-width: 270px;
-    margin-top: 0.5rem;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
