@@ -96,11 +96,13 @@ try {
         ),
       },
     ]);
-  await area
+  // The "saved" notice is a toast outside the works block.
+  const worksNotice = page
     .getByRole("status")
     .filter({ hasText: /Работы сохранены|Не удалось добавить/ })
-    .waitFor({ timeout: 150_000 });
-  assert.match(await area.getByRole("status").innerText(), /Работы сохранены/);
+    .first();
+  await worksNotice.waitFor({ timeout: 150_000 });
+  assert.match(await worksNotice.innerText(), /Работы сохранены/);
   const works = await owner
     .from("profile_works")
     .select("asset_id,work_assets(kind)");
