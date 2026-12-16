@@ -1559,6 +1559,10 @@ export type Database = {
         };
         Returns: number;
       };
+      reorder_profile_works: {
+        Args: { asset_ids: string[]; expected_revision: number };
+        Returns: number;
+      };
       chat_email_is_current: {
         Args: { claim_token: string; job_id: string };
         Returns: boolean;

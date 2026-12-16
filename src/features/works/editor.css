@@ -1,0 +1,123 @@
+/* Works editor: files waiting for upload, upload progress, reordering. */
+.works-queue-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.works-queue-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--foreground) 4%, var(--surface));
+}
+.works-queue-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.works-queue-file {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  font-size: 12px;
+  text-align: center;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  overflow-wrap: anywhere;
+}
+.works-queue-badge {
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.works-queue-drop {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+.works-queue-edit {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+}
+.works-queue-edit:hover,
+.works-order-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+.works-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+}
+.works-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 200ms ease-out;
+}
+.works-progress > span[data-processing] {
+  animation: works-processing 1.2s ease-in-out infinite;
+}
+@keyframes works-processing {
+  50% {
+    opacity: 0.55;
+  }
+}
+.works-order-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+.works-order-button:disabled {
+  opacity: 0.35;
+}
+.works-drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.works-card[data-dragging] {
+  border-color: var(--primary);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+  opacity: 0.85;
+}
+.works-card[data-dragging] .works-drag-handle {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .works-progress > span {
+    transition: none;
+    animation: none;
+  }
+}

@@ -11,6 +11,14 @@ export const workChangeSchema = workUploadSchema.extend({
   intent: z.enum(["caption", "remove"]),
   caption: z.string().trim().max(200).default(""),
 });
+export const workOrderSchema = workUploadSchema.extend({
+  intent: z.literal("reorder"),
+  order: z
+    .string()
+    .max(12 * 37)
+    .transform((value) => value.split(","))
+    .pipe(z.array(z.uuid()).min(1).max(MAX_WORKS)),
+});
 export type WorkItem = {
   assetId: string;
   caption: string;

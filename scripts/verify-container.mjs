@@ -96,6 +96,7 @@ try {
         ),
       },
     ]);
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
   // The "saved" notice is a toast outside the works block.
   const worksNotice = page
     .getByRole("status")

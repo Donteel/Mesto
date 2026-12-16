@@ -13,6 +13,10 @@ import {
   type WorkItem,
 } from "./schema";
 import { WorkMedia } from "./media";
+import { sendWorkForm } from "./upload";
+import { isEdited, type PhotoEdit } from "./photo-edit";
+import { WorkPhotoDialog } from "./photo-edit-dialog";
+import "./editor.css";
 import {
   MAX_WORK_PHOTO_BYTES,
   isWorkPhoto,
@@ -24,6 +28,16 @@ const captionValues = (items: WorkItem[]) =>
   Object.fromEntries(items.map((item) => [item.assetId, item.caption]));
 
 import { editorApi, useEditTarget } from "@/features/profiles/edit-target";
+
+type QueuedFile = {
+  id: string;
+  original: File;
+  file: File;
+  preview: string;
+  video: boolean;
+  edit?: PhotoEdit;
+  broken?: boolean;
+};
 
 export function WorksEditor({
   recoveryKey,
@@ -59,7 +73,22 @@ export function WorksEditor({
   const [progress, setProgress] = useState<{
     current: number;
     total: number;
+    share: number;
   } | null>(null);
+  const [queue, setQueue] = useState<QueuedFile[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const queueRef = useRef(queue);
+  useEffect(() => {
+    queueRef.current = queue;
+  }, [queue]);
+  useEffect(
+    () => () => {
+      for (const entry of queueRef.current) URL.revokeObjectURL(entry.preview);
+    },
+    [],
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
   const t =
@@ -89,6 +118,19 @@ export function WorksEditor({
           uploading: "Загружаем",
           uploaded: "Добавлено",
           failed: "Не удалось добавить",
+          chosen: "Выбрано",
+          upload: "Загрузить",
+          cancelUpload: "Отмена",
+          editPhoto: "Изменить фото",
+          dropFile: "Убрать из загрузки",
+          edited: "Изменено",
+          processing: "Обрабатываем на сервере…",
+          order:
+            "Порядок можно менять: перетащите карточку за ручку или используйте стрелки.",
+          drag: "Перетащить работу",
+          earlier: "Переместить раньше",
+          later: "Переместить позже",
+          video: "Видео",
         }
       : {
           title: "העבודות שלי",
@@ -114,6 +156,18 @@ export function WorksEditor({
           uploading: "מעלים",
           uploaded: "נוספו",
           failed: "לא ניתן להוסיף",
+          chosen: "נבחרו",
+          upload: "העלאה",
+          cancelUpload: "ביטול",
+          editPhoto: "עריכת התמונה",
+          dropFile: "הסרה מההעלאה",
+          edited: "נערכה",
+          processing: "מעבדים בשרת…",
+          order: "אפשר לשנות את הסדר: גררו כרטיס בעזרת הידית או השתמשו בחצים.",
+          drag: "גרירת העבודה",
+          earlier: "הזזה קדימה",
+          later: "הזזה אחורה",
+          video: "סרטון",
         };
   useEffect(() => {
     onDirty(
@@ -138,53 +192,86 @@ export function WorksEditor({
     setItems(next);
     recovery.setValue(values, JSON.stringify(baseline));
   }
+  function failure(error?: string) {
+    return error && error in t ? t[error as keyof typeof t] : t.unavailable;
+  }
   async function mutate(
     form: FormData,
     method: "POST" | "PATCH",
     changedId?: string,
   ) {
-    if (busyRef.current || disabled || dirty) return;
+    if (busyRef.current || disabled || dirty) return false;
     busyRef.current = true;
     setPending(true);
     onBusy(true);
     setMessage(null);
     form.set("revision", String(revision));
     try {
-      const response = await fetch(editorApi("/api/works", editOwner), {
+      const { status, data } = await sendWorkForm(
+        editorApi("/api/works", editOwner),
         method,
-        body: form,
-      });
-      const data: { error?: string; revision?: number; works?: WorkItem[] } =
-        await response.json();
-      if (!response.ok || !data.revision || !data.works) {
-        setMessage(
-          data.error && data.error in t
-            ? t[data.error as keyof typeof t]
-            : t.unavailable,
-        );
-        return;
+        form,
+      );
+      if (status < 200 || status > 299 || !data.revision || !data.works) {
+        setMessage(failure(data.error));
+        return false;
       }
       acceptWorks(data.works, changedId);
       onChange(data.revision);
       setSavedCount((count) => count + 1);
+      return true;
     } catch {
       setMessage(t.unavailable);
+      return false;
     } finally {
       busyRef.current = false;
       setPending(false);
       onBusy(false);
     }
   }
-  async function uploadBatch(files: File[]) {
+  function overLimit(files: { video: boolean }[]) {
+    return (
+      items.length + files.length > MAX_WORKS ||
+      items.filter((item) => item.kind === "video").length +
+        files.filter((file) => file.video).length >
+        MAX_VIDEOS
+    );
+  }
+  function choose(files: File[]) {
+    if (!files.length) return;
+    const added = files.map((file) => ({
+      id: crypto.randomUUID(),
+      original: file,
+      file,
+      preview: URL.createObjectURL(file),
+      video: workFileType(file).startsWith("video/"),
+    }));
+    const next = [...queue, ...added];
+    if (overLimit(next)) {
+      for (const entry of added) URL.revokeObjectURL(entry.preview);
+      setMessage(t.limit);
+      return;
+    }
+    setMessage(null);
+    setQueue(next);
+  }
+  function dropQueued(id: string) {
+    setQueue((current) =>
+      current.filter((entry) => {
+        if (entry.id === id) URL.revokeObjectURL(entry.preview);
+        return entry.id !== id;
+      }),
+    );
+  }
+  function clearQueue() {
+    for (const entry of queue) URL.revokeObjectURL(entry.preview);
+    setQueue([]);
+  }
+  async function uploadBatch(entries: QueuedFile[]) {
+    const files = entries.map((entry) => entry.file);
     if (!files.length || busyRef.current || disabled || dirty || revision < 1)
       return;
-    const videos = files.filter((file) =>
-      workFileType(file).startsWith("video/"),
-    ).length;
-    if (
-      items.length + files.length > MAX_WORKS ||
-      items.filter((item) => item.kind === "video").length + videos > MAX_VIDEOS
-    ) {
+    if (overLimit(entries)) {
       setMessage(t.limit);
       return;
     }
@@ -197,7 +284,7 @@ export function WorksEditor({
     const failures: string[] = [];
     try {
       for (const [index, file] of files.entries()) {
-        setProgress({ current: index + 1, total: files.length });
+        setProgress({ current: index + 1, total: files.length, share: 0 });
         const mime = workFileType(file);
         if (
           file.size >
@@ -209,19 +296,16 @@ export function WorksEditor({
         const form = new FormData();
         form.set("revision", String(nextRevision));
         form.set("file", file);
-        const response = await fetch(editorApi("/api/works", editOwner), {
-          method: "POST",
-          body: form,
-        });
-        const data: { error?: string; revision?: number; works?: WorkItem[] } =
-          await response.json();
-        if (!response.ok || !data.revision || !data.works) {
-          const reason =
-            data.error && data.error in t
-              ? t[data.error as keyof typeof t]
-              : t.unavailable;
-          failures.push(`${file.name}: ${reason}`);
-          if ([401, 403, 409, 429, 503].includes(response.status)) break;
+        const { status, data } = await sendWorkForm(
+          editorApi("/api/works", editOwner),
+          "POST",
+          form,
+          (share) =>
+            setProgress({ current: index + 1, total: files.length, share }),
+        );
+        if (status < 200 || status > 299 || !data.revision || !data.works) {
+          failures.push(`${file.name}: ${failure(data.error)}`);
+          if ([401, 403, 409, 429, 503].includes(status)) break;
           continue;
         }
         nextRevision = data.revision;
@@ -237,14 +321,49 @@ export function WorksEditor({
     } catch {
       setMessage(`${t.uploaded}: ${added}/${files.length}. ${t.unavailable}`);
     } finally {
+      for (const entry of entries) URL.revokeObjectURL(entry.preview);
+      setQueue([]);
       busyRef.current = false;
       setProgress(null);
       setPending(false);
       onBusy(false);
     }
   }
+  async function saveOrder(next: string[]) {
+    const before = items;
+    if (next.join() === before.map((item) => item.assetId).join()) return;
+    const byId = new Map(before.map((item) => [item.assetId, item]));
+    setItems(next.map((id) => byId.get(id)!).filter(Boolean));
+    const form = new FormData();
+    form.set("intent", "reorder");
+    form.set("order", next.join(","));
+    if (!(await mutate(form, "PATCH"))) setItems(before);
+  }
+  function move(id: string, step: 1 | -1) {
+    const ids = items.map((item) => item.assetId);
+    const from = ids.indexOf(id);
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= ids.length) return;
+    ids.splice(to, 0, ...ids.splice(from, 1));
+    void saveOrder(ids).then(() =>
+      document
+        .querySelector<HTMLElement>(`[data-work-handle="${id}"]`)
+        ?.focus(),
+    );
+  }
   const blocked =
     disabled || dirty || pending || revision < 1 || recovery.conflict;
+  const byId = new Map(items.map((item) => [item.assetId, item]));
+  const shown = dragOrder
+    ? dragOrder.map((id) => byId.get(id)!).filter(Boolean)
+    : items;
+  const percent = progress
+    ? Math.round(
+        ((progress.current - 1 + progress.share) / progress.total) * 100,
+      )
+    : 0;
+  const editingEntry = queue.find((entry) => entry.id === editing);
+  const rtl = locale === "he";
   return (
     <section
       id="profile-works"
@@ -290,15 +409,146 @@ export function WorksEditor({
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
-          disabled={blocked || items.length >= MAX_WORKS}
+          disabled={blocked || items.length + queue.length >= MAX_WORKS}
           className="mt-3 block max-w-full text-sm file:me-3 file:rounded-lg file:border file:border-border file:bg-background file:px-4 file:py-3 disabled:opacity-50"
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = "";
-            void uploadBatch(files);
+            choose(files);
           }}
         />
       </label>
+      {queue.length > 0 && !pending && (
+        <div
+          role="group"
+          aria-label={`${t.chosen}: ${queue.length}`}
+          className="works-queue space-y-4 rounded-2xl border border-border bg-background p-4"
+        >
+          <p className="text-sm font-medium">
+            {t.chosen}: {queue.length}
+          </p>
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {queue.map((entry) => (
+              <li key={entry.id} className="works-queue-item">
+                <div className="works-queue-thumb">
+                  {entry.video ? (
+                    <span className="works-queue-file">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="size-6"
+                      >
+                        <path d="M8 5.5v13l11-6.5z" />
+                      </svg>
+                      {t.video}
+                    </span>
+                  ) : entry.broken ? (
+                    <span className="works-queue-file">{entry.file.name}</span>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={entry.preview}
+                      alt={entry.file.name}
+                      onError={() =>
+                        setQueue((current) =>
+                          current.map((item) =>
+                            item.id === entry.id
+                              ? { ...item, broken: true }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  )}
+                  {entry.edit && isEdited(entry.edit) && (
+                    <span className="works-queue-badge">{t.edited}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="works-queue-drop"
+                    aria-label={`${t.dropFile}: ${entry.original.name}`}
+                    onClick={() => dropQueued(entry.id)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      className="size-4"
+                    >
+                      <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                </div>
+                {!entry.video && !entry.broken && (
+                  <button
+                    type="button"
+                    className="works-queue-edit"
+                    aria-label={`${t.editPhoto}: ${entry.original.name}`}
+                    onClick={() => setEditing(entry.id)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-4"
+                    >
+                      <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+                      <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+                    </svg>
+                    {t.editPhoto}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              disabled={blocked}
+              onClick={() => void uploadBatch(queue)}
+            >
+              {t.upload} ({queue.length})
+            </Button>
+            <Button type="button" variant="outline" onClick={clearQueue}>
+              {t.cancelUpload}
+            </Button>
+          </div>
+        </div>
+      )}
+      {editingEntry && (
+        <WorkPhotoDialog
+          file={editingEntry.original}
+          edit={editingEntry.edit}
+          locale={locale}
+          onClose={() => setEditing(null)}
+          onApply={({ file, edit, preview }) => {
+            setQueue((current) =>
+              current.map((entry) => {
+                if (entry.id !== editingEntry.id) return entry;
+                URL.revokeObjectURL(entry.preview);
+                return isEdited(edit)
+                  ? { ...entry, file, edit, preview }
+                  : {
+                      ...entry,
+                      file: entry.original,
+                      edit: undefined,
+                      preview:
+                        (URL.revokeObjectURL(preview),
+                        URL.createObjectURL(entry.original)),
+                    };
+              }),
+            );
+            setEditing(null);
+          }}
+        />
+      )}
       <div
         role="status"
         aria-live="polite"
@@ -306,22 +556,168 @@ export function WorksEditor({
       >
         {pending
           ? progress
-            ? `${t.uploading} ${progress.current}/${progress.total}. ${t.pending}`
+            ? `${t.uploading} ${progress.current}/${progress.total}. ${
+                progress.share >= 1 ? t.processing : `${percent}%`
+              }`
             : t.pending
           : message}
       </div>
+      {pending && progress && (
+        <div
+          className="works-progress"
+          role="progressbar"
+          aria-label={t.uploading}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <span
+            style={{ width: `${percent}%` }}
+            data-processing={progress.share >= 1 || undefined}
+          />
+        </div>
+      )}
       <SaveToast message={savedCount ? t.saved : null} trigger={savedCount} />
       {!items.length && (
         <p className="rounded-xl border border-dashed border-border p-7 text-center text-sm text-foreground/70">
           {t.empty}
         </p>
       )}
+      {items.length > 1 && (
+        <p id="works-order-hint" className="text-sm text-foreground/70">
+          {t.order}
+        </p>
+      )}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, index) => (
+        {shown.map((item, index) => (
           <div
             key={item.assetId}
-            className="min-w-0 space-y-3 rounded-xl border border-border p-3"
+            data-work-id={item.assetId}
+            data-dragging={dragging === item.assetId || undefined}
+            className="works-card min-w-0 space-y-3 rounded-xl border border-border p-3"
           >
+            {items.length > 1 && (
+              <div className="flex items-center gap-1">
+                <span className="me-auto text-sm font-medium text-foreground/70">
+                  {index + 1}
+                </span>
+                <button
+                  type="button"
+                  className="works-order-button"
+                  aria-label={`${t.earlier} ${index + 1}`}
+                  disabled={blocked || index === 0}
+                  onClick={() => move(item.assetId, -1)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-4 rtl:-scale-x-100"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="works-order-button"
+                  aria-label={`${t.later} ${index + 1}`}
+                  disabled={blocked || index === shown.length - 1}
+                  onClick={() => move(item.assetId, 1)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-4 rtl:-scale-x-100"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-work-handle={item.assetId}
+                  className="works-order-button works-drag-handle"
+                  aria-label={`${t.drag} ${index + 1}`}
+                  aria-describedby="works-order-hint"
+                  disabled={blocked}
+                  onKeyDown={(event) => {
+                    const back = rtl ? "ArrowRight" : "ArrowLeft";
+                    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+                    if (event.key === back || event.key === "ArrowUp") {
+                      event.preventDefault();
+                      move(item.assetId, -1);
+                    } else if (
+                      event.key === forward ||
+                      event.key === "ArrowDown"
+                    ) {
+                      event.preventDefault();
+                      move(item.assetId, 1);
+                    }
+                  }}
+                  onPointerDown={(event) => {
+                    if (
+                      blocked ||
+                      (event.pointerType === "mouse" && event.button !== 0)
+                    )
+                      return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    setDragging(item.assetId);
+                    setDragOrder(items.map((work) => work.assetId));
+                  }}
+                  onPointerMove={(event) => {
+                    if (dragging !== item.assetId || !dragOrder) return;
+                    // Scroll while the finger is near the screen edge, so a
+                    // card can travel past the visible ones on a phone.
+                    const edge = 72;
+                    if (event.clientY < edge) window.scrollBy(0, -16);
+                    else if (event.clientY > window.innerHeight - edge)
+                      window.scrollBy(0, 16);
+                    const target = document
+                      .elementFromPoint(event.clientX, event.clientY)
+                      ?.closest<HTMLElement>("[data-work-id]")?.dataset.workId;
+                    if (!target || target === item.assetId) return;
+                    const next = [...dragOrder];
+                    const from = next.indexOf(item.assetId);
+                    const to = next.indexOf(target);
+                    if (from < 0 || to < 0) return;
+                    next.splice(to, 0, ...next.splice(from, 1));
+                    setDragOrder(next);
+                  }}
+                  onPointerUp={() => {
+                    const next = dragOrder;
+                    setDragging(null);
+                    setDragOrder(null);
+                    if (next) void saveOrder(next);
+                  }}
+                  onPointerCancel={() => {
+                    setDragging(null);
+                    setDragOrder(null);
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="size-4"
+                  >
+                    <circle cx="9" cy="6" r="1.6" />
+                    <circle cx="15" cy="6" r="1.6" />
+                    <circle cx="9" cy="12" r="1.6" />
+                    <circle cx="15" cy="12" r="1.6" />
+                    <circle cx="9" cy="18" r="1.6" />
+                    <circle cx="15" cy="18" r="1.6" />
+                  </svg>
+                </button>
+              </div>
+            )}
             <WorkMedia item={item} locale={locale} />
             <label
               htmlFor={`work-caption-${item.assetId}`}
