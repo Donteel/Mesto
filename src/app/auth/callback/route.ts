@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { authDestination } from "@/features/auth/redirect";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
+import { REFERRAL_COOKIE, referralCode } from "@/features/referrals/cookie";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
   const origin = getServerEnv().NEXT_PUBLIC_SITE_URL;
   const code = params.get("code");
   let destination = `/${locale}/login?notice=invalid-link`;
+  let clearReferral = false;
   if (code && code.length <= 2048) {
     try {
       const client = await createClient();
@@ -27,6 +29,21 @@ export async function GET(request: NextRequest) {
             await client.auth.updateUser({ data: { locale } });
           } catch {
             // The default language is an acceptable fallback.
+          }
+        }
+        // Google sign-up through an admin referral link: the database links
+        // only a brand-new account, so returning users are never claimed.
+        const referral = referralCode(
+          request.cookies.get(REFERRAL_COOKIE)?.value,
+        );
+        if (user && referral) {
+          try {
+            const claimed = await client.rpc("claim_referral", {
+              referral_code: referral,
+            });
+            if (claimed.data === true) clearReferral = true;
+          } catch {
+            // Never blocks sign-in.
           }
         }
         // Like a password login: profile owners land in their dashboard.
@@ -72,6 +89,8 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(destination, origin));
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
+  if (clearReferral)
+    response.cookies.set(REFERRAL_COOKIE, "", { path: "/", maxAge: 0 });
   if (request.cookies.has(CONSENT_COOKIE))
     response.cookies.set(CONSENT_COOKIE, "", {
       path: "/auth/callback",
