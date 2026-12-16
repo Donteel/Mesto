@@ -31,7 +31,9 @@ export function NewMessage({
   product,
   userId,
   avatarAssetId,
-  initialName = "",
+  knownName = "",
+  nameFromPage = false,
+  suggestedName = "",
 }: {
   locale: Locale;
   slug: string;
@@ -40,16 +42,26 @@ export function NewMessage({
   product?: ProductAttachment | null;
   userId: string;
   avatarAssetId?: string | null;
-  initialName?: string;
+  /** Name the master will see now (own master page or account settings). */
+  knownName?: string;
+  /** knownName comes from the sender's own master page and is edited there. */
+  nameFromPage?: boolean;
+  /** Prefill for an empty account name, e.g. the Google sign-in name. */
+  suggestedName?: string;
 }) {
   const t = chatMessages[locale];
   const router = useRouter();
   const draft = useTabDraft(
     `chat-new:${userId}:${slug}`,
-    { ...empty, name: initialName },
+    { ...empty, name: knownName || suggestedName },
     schema,
     "chat-new-v1",
   );
+  const [editingName, setEditingName] = useState(!knownName);
+  const nameInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (editingName && knownName) nameInput.current?.focus();
+  }, [editingName, knownName]);
   const active = useRef(true);
   useEffect(() => {
     active.current = true;
@@ -57,7 +69,10 @@ export function NewMessage({
       active.current = false;
     };
   }, []);
-  const { name, text } = draft.value;
+  const { text } = draft.value;
+  // A known name is always used as is unless the person chose to change it.
+  const name = editingName || nameFromPage ? draft.value.name : knownName;
+  const sentName = nameFromPage ? knownName : name;
   const [attachment, setAttachment] = useState(product ?? null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -114,13 +129,13 @@ export function NewMessage({
           try {
             const attempt = prepareChatAttempt(
               draft.value.attempt,
-              { name, text, productId: attachment?.id },
+              { name: sentName, text, productId: attachment?.id },
               draft.value.attempt ? crypto.randomUUID() : nonce,
             );
             draft.setValue({ name, text, attempt });
             const data = await jsonFetch("/api/messages", {
               profile: slug,
-              name,
+              name: sentName,
               text,
               nonce: attempt.nonce,
               ...(attachment ? { productId: attachment.id } : {}),
@@ -144,28 +159,52 @@ export function NewMessage({
             <br />
             {t.privacy}
           </p>
-          <div className={styles.nameField}>
-            <label htmlFor="chat-name">{t.name}</label>
-            <input
-              id="chat-name"
-              name="name"
-              required
-              minLength={2}
-              maxLength={80}
-              autoComplete="name"
-              dir="auto"
-              value={name}
-              onChange={(event) =>
-                draft.setValue({
-                  ...draft.value,
-                  name: event.target.value,
-                  text,
-                })
-              }
-              disabled={pending}
-            />
-            <p>{t.nameHint}</p>
-          </div>
+          {editingName && !nameFromPage ? (
+            <div className={styles.nameField}>
+              <label htmlFor="chat-name">{t.name}</label>
+              <input
+                ref={nameInput}
+                id="chat-name"
+                name="name"
+                required
+                minLength={2}
+                maxLength={80}
+                autoComplete="name"
+                dir="auto"
+                value={name}
+                onChange={(event) =>
+                  draft.setValue({
+                    ...draft.value,
+                    name: event.target.value,
+                    text,
+                  })
+                }
+                disabled={pending}
+              />
+              <p>{t.nameSaveHint}</p>
+            </div>
+          ) : (
+            <div className={styles.nameKnown}>
+              <p>
+                {t.nameKnown} <strong dir="auto">{sentName}</strong>
+              </p>
+              {nameFromPage ? (
+                <p className={styles.nameKnownHint}>{t.nameFromPage}</p>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.nameChange}
+                  disabled={pending}
+                  onClick={() => {
+                    draft.setValue({ ...draft.value, name: knownName, text });
+                    setEditingName(true);
+                  }}
+                >
+                  {t.nameChange}
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {error && (
           <p role="alert" className={styles.error}>
@@ -224,7 +263,7 @@ export function NewMessage({
             />
             <button
               className={styles.send}
-              disabled={pending || !name.trim() || !text.trim()}
+              disabled={pending || sentName.trim().length < 2 || !text.trim()}
               aria-label={pending ? t.sending : t.send}
               title={t.send}
             >
