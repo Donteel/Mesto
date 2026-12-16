@@ -1,4 +1,4 @@
-import { chooseSearchOption } from "./search-select-helpers";
+import { chooseSearchOption, addServiceCity } from "./search-select-helpers";
 import { openCatalogFilters } from "./catalog-helpers";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -76,8 +76,7 @@ test("service territory saves and publishes, filters by city/zone/country and wo
   await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   const area = page.locator("#service-areas");
   await area.getByLabel("Север", { exact: true }).check();
-  await area.locator("#service-city-search").fill("Эйлат");
-  await area.getByLabel("Эйлат", { exact: true }).check();
+  await addServiceCity(page, "Эйлат");
   await area.screenshot({ path: test.info().outputPath("areas-desktop.png") });
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   // Saving a section of a visible profile publishes it immediately.
@@ -122,7 +121,7 @@ test("service territory saves and publishes, filters by city/zone/country and wo
   await page.goto("/ru/dashboard/profile#contacts");
   await expect(area.getByLabel("Север", { exact: true })).toBeChecked();
   await expect(
-    area.getByRole("button", { name: "Убрать: Эйлат", exact: true }),
+    area.locator("#service-cities .astryx-token", { hasText: "Эйлат" }),
   ).toBeVisible();
   await area.getByLabel("Вся страна", { exact: true }).check();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();

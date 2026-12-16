@@ -1,4 +1,8 @@
-import { chooseSearchOption, openSearchSelect } from "./search-select-helpers";
+import {
+  chooseSearchOption,
+  openSearchSelect,
+  addServiceCity,
+} from "./search-select-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -170,9 +174,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
   await openSection(page, "Контактные данные");
-  const area = page.locator("#service-areas");
-  await area.locator("#service-city-search").fill("Хайфа");
-  await area.getByLabel("Хайфа", { exact: true }).check();
+  await addServiceCity(page, "Хайфа");
   await page.getByLabel("Телефон", { exact: true }).fill("050-123-4567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
