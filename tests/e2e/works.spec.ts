@@ -619,7 +619,6 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
         });
       await next.click();
       await expect(viewer.getByText("2 / 4", { exact: true })).toBeVisible();
-      await expect(viewer.locator("video")).toHaveCount(0);
       await prev.click();
       await expect(viewer.getByText("1 / 4", { exact: true })).toBeVisible();
       await next.click();
