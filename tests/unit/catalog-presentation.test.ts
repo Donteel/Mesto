@@ -105,3 +105,20 @@ describe("service area label", () => {
     ).toBeNull();
   });
 });
+
+describe("cardSummary cut", () => {
+  it("ends a long text at a word boundary with an ellipsis", () => {
+    const text = "Делаем простые и красивые сайты для малого бизнеса ".repeat(
+      8,
+    );
+    const summary = cardSummary(text, 60);
+    expect(summary.endsWith("…")).toBe(true);
+    expect([...summary].length).toBeLessThanOrEqual(60);
+    expect(text.startsWith(summary.slice(0, -1))).toBe(true);
+    expect(summary.slice(0, -1)).not.toMatch(/\s$/);
+    expect(text.charAt(summary.length - 1)).toBe(" ");
+  });
+  it("keeps short text as is", () => {
+    expect(cardSummary("Ремонт техники", 60)).toBe("Ремонт техники");
+  });
+});
