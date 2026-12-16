@@ -1,10 +1,11 @@
 begin;
 create function pg_temp.check_ref(ok boolean, message text) returns void language plpgsql as $$
 begin if ok is distinct from true then raise exception '%', message; end if; end $$;
-insert into auth.users(id,email) values
- ('ab000000-0000-4000-8000-000000000001','ref-admin@mesto.test'),
- ('ab000000-0000-4000-8000-000000000002','ref-plain@mesto.test'),
- ('ab000000-0000-4000-8000-000000000003','old-account@mesto.test');
+-- Supabase Auth fills created_at itself (the column has no default there).
+insert into auth.users(id,email,created_at) values
+ ('ab000000-0000-4000-8000-000000000001','ref-admin@mesto.test',now()),
+ ('ab000000-0000-4000-8000-000000000002','ref-plain@mesto.test',now()),
+ ('ab000000-0000-4000-8000-000000000003','old-account@mesto.test',now());
 update auth.users set created_at=now()-interval '3 days' where id='ab000000-0000-4000-8000-000000000003';
 insert into public.account_roles(user_id,role) values('ab000000-0000-4000-8000-000000000001','admin');
 
@@ -44,11 +45,11 @@ end $$;
 reset role;
 
 -- Email sign-up with a code in metadata links the account; unknown/inactive codes do not.
-insert into auth.users(id,email,raw_user_meta_data) values
- ('ab000000-0000-4000-8000-000000000011','by-link@mesto.test','{"referral_code":"anna7"}'),
- ('ab000000-0000-4000-8000-000000000012','by-code@mesto.test','{"referral_code":"ANNA7"}'),
- ('ab000000-0000-4000-8000-000000000013','by-off@mesto.test','{"referral_code":"boris"}'),
- ('ab000000-0000-4000-8000-000000000014','by-google@mesto.test','{}');
+insert into auth.users(id,email,raw_user_meta_data,created_at) values
+ ('ab000000-0000-4000-8000-000000000011','by-link@mesto.test','{"referral_code":"anna7"}',now()),
+ ('ab000000-0000-4000-8000-000000000012','by-code@mesto.test','{"referral_code":"ANNA7"}',now()),
+ ('ab000000-0000-4000-8000-000000000013','by-off@mesto.test','{"referral_code":"boris"}',now()),
+ ('ab000000-0000-4000-8000-000000000014','by-google@mesto.test','{}',now());
 select pg_temp.check_ref((select source='link' from public.referral_attributions where user_id='ab000000-0000-4000-8000-000000000011'),'Link sign-up must be linked');
 select pg_temp.check_ref((select source='link' from public.referral_attributions where user_id='ab000000-0000-4000-8000-000000000012'),'Code sign-up must be linked');
 select pg_temp.check_ref(not exists(select 1 from public.referral_attributions where user_id='ab000000-0000-4000-8000-000000000013'),'Inactive link must not get accounts');
