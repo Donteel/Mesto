@@ -64,12 +64,8 @@ export default async function AdminLinkPage({
           </p>
         )}
       </header>
-      <div className={`${card} space-y-4`}>
+      <div className={card}>
         <CopyLink locale={locale} label={t.linkMain} url={url} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <CopyLink locale={locale} label={t.linkRu} url={`${url}?l=ru`} />
-          <CopyLink locale={locale} label={t.linkHe} url={`${url}?l=he`} />
-        </div>
       </div>
       <LinkStats locale={locale} link={link} />
 
