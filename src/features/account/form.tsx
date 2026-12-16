@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveToast } from "@/components/ui/save-toast";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { AvatarPicker } from "@/features/profiles/avatar-picker";
@@ -215,13 +216,7 @@ export function AccountIdentityForm({
             {t.reload}
           </Button>
         )}
-        <p
-          role="status"
-          aria-live="polite"
-          className="empty:hidden text-sm text-primary"
-        >
-          {notice}
-        </p>
+        <SaveToast message={notice} />
       </form>
     </section>
   );

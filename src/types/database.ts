@@ -1731,6 +1731,10 @@ export type Database = {
         Args: { expected_revision: number; target_product_id: string };
         Returns: number;
       };
+      reorder_profile_works: {
+        Args: { asset_ids: string[]; expected_revision: number };
+        Returns: number;
+      };
       resolve_profile_slug: { Args: { old_slug: string }; Returns: string };
       save_account_identity: {
         Args: {

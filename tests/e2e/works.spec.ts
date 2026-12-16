@@ -152,7 +152,8 @@ test("photos remain private until publication; captions and removals preserve th
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "work.jpg", mimeType: "image/jpeg", buffer: photo });
-  await expect(area.getByRole("status")).toContainText("Работы сохранены");
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
+  await expect(page.getByText(/^Работы сохранены/)).toBeVisible();
   const asset = (
     await owner
       .from("profile_works")
@@ -262,7 +263,8 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: video });
-  await expect(area.getByRole("status")).toContainText("Работы сохранены", {
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
+  await expect(page.getByText(/^Работы сохранены/)).toBeVisible({
     timeout: 80_000,
   });
   videoId = (
@@ -439,6 +441,7 @@ test("batch phone photos are sequential, retain successful files and report indi
     },
     { name: "IMG_0003.JPG", mimeType: "image/jpeg", buffer: photo },
   ]);
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
   await expect(area.getByRole("status")).toContainText("Добавлено: 3/4", {
     timeout: 90_000,
   });
@@ -477,6 +480,31 @@ test("batch phone photos are sequential, retain successful files and report indi
         .eq("profile_id", profileId)
     ).data,
   ).toEqual(count.data);
+  // Reorder: move the first work one place later and check the saved order.
+  const order = async () =>
+    (
+      await owner
+        .from("profile_works")
+        .select("asset_id")
+        .eq("profile_id", profileId)
+        .order("position")
+        .order("asset_id")
+    ).data!.map((row) => row.asset_id);
+  const initialOrder = await order();
+  const reordered = currentRevision();
+  await area
+    .getByRole("button", { name: "Переместить позже 1", exact: true })
+    .click();
+  await expect(page.getByText(/^Работы сохранены/)).toBeVisible();
+  await expect
+    .poll(order)
+    .toEqual([initialOrder[1], initialOrder[0], ...initialOrder.slice(2)]);
+  expect(await currentRevision()).toBe((await reordered) + 1);
+  // Restore the order: the album test below expects the original first work.
+  await area
+    .getByRole("button", { name: "Переместить раньше 2", exact: true })
+    .click();
+  await expect.poll(order).toEqual(initialOrder);
 });
 
 test("work album opens compactly, navigates mixed media, restores focus and supports mobile RTL", async ({

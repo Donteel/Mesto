@@ -4,6 +4,7 @@ import { palettes, paletteForColor } from "@/features/appearance/palettes";
 import { useActionState, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { SaveToast } from "@/components/ui/save-toast";
 import type { Locale } from "@/i18n/config";
 import { saveProfileSection } from "./section-actions";
 import { EditTargetProvider, editorApi } from "./edit-target";
@@ -694,14 +695,19 @@ export function ProfileEditor({
                     {activeDirty ? t.unsavedSection : t.noChanges}
                   </p>
                 )}
-              <div role="status" aria-live="polite">
-                {resultSection === section &&
+              <SaveToast
+                message={
+                  resultSection === section &&
                   state.status === "saved" &&
-                  !activeDirty && (
-                    <p className="text-sm text-primary">
-                      {publishedSlug ? t.savedPublished : t.saved}
-                    </p>
-                  )}
+                  !activeDirty
+                    ? publishedSlug
+                      ? t.savedPublished
+                      : t.saved
+                    : null
+                }
+                trigger={state}
+              />
+              <div role="status" aria-live="polite">
                 {resultSection === section &&
                   state.status === "error" &&
                   state.error && (
