@@ -1,8 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useMemo } from "react";
+import { Tokenizer } from "@astryxdesign/core/Tokenizer";
+import type { SearchSource } from "@astryxdesign/core/Typeahead";
+import { MestoAstryx } from "@/components/astryx/provider";
 import type { Locale } from "@/i18n/config";
 import { locationMessages } from "./messages";
 import { regionCodes, type LocationOption, type ServiceArea } from "./schema";
+import { matchesLocation } from "./search";
+import "./editor.css";
+
+type CityItem = { id: string; label: string };
 
 export function ServiceAreaEditor({
   locale,
@@ -18,13 +25,22 @@ export function ServiceAreaEditor({
   invalid: boolean;
 }) {
   const t = locationMessages[locale];
-  const [query, setQuery] = useState("");
-  const needle = query.trim().toLocaleLowerCase();
-  const matches = cities.filter(
-    (c) =>
-      !needle ||
-      `${c.label} ${c.search ?? ""}`.toLocaleLowerCase().includes(needle),
+  const byCode = useMemo(
+    () => new Map(cities.map((city) => [city.code, city])),
+    [cities],
   );
+  const source = useMemo<SearchSource<CityItem>>(() => {
+    const all = cities.map((city) => ({ id: city.code, label: city.label }));
+    return {
+      search: (query) =>
+        all.filter((item) => matchesLocation(byCode.get(item.id)!, query)),
+      bootstrap: () => all,
+    };
+  }, [cities, byCode]);
+  const chosen = area.serviceCities.map((code) => ({
+    id: code,
+    label: byCode.get(code)?.label ?? code,
+  }));
   const toggle = (key: "serviceCities" | "serviceRegions", code: string) =>
     onChange({
       ...area,
@@ -87,65 +103,27 @@ export function ServiceAreaEditor({
               ))}
             </div>
           </fieldset>
-          <div>
-            <label
-              htmlFor="service-city-search"
-              className="text-sm font-medium"
-            >
-              {t.cities}
-            </label>
-            <input
-              id="service-city-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.search}
-              dir="auto"
-              className="mt-2 w-full rounded-xl border border-border bg-surface px-3 py-2"
-            />
-            <p role="status" className="mt-2 text-xs text-foreground/70">
-              {t.selected}: {area.serviceCities.length}
-            </p>
-            {area.serviceCities.length > 0 && (
-              <div className="mt-2 flex max-h-36 flex-wrap gap-2 overflow-y-auto">
-                {area.serviceCities.map((code) => (
-                  <button
-                    type="button"
-                    key={code}
-                    onClick={() => toggle("serviceCities", code)}
-                    aria-label={`${t.remove}: ${cities.find((c) => c.code === code)?.label ?? code}`}
-                    className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs"
-                  >
-                    {cities.find((c) => c.code === code)?.label ?? code} ×
-                  </button>
-                ))}
-              </div>
-            )}
-            <div
-              tabIndex={0}
-              role="group"
-              aria-label={t.cities}
-              className="mt-3 max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {matches.length ? (
-                matches.map((c) => (
-                  <label
-                    key={c.code}
-                    className="flex items-center gap-2 rounded-lg p-2 text-sm hover:bg-background"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={area.serviceCities.includes(c.code)}
-                      onChange={() => toggle("serviceCities", c.code)}
-                      className="size-4 shrink-0 accent-primary"
-                    />
-                    {c.label}
-                  </label>
-                ))
-              ) : (
-                <p className="p-2 text-sm">{t.empty}</p>
-              )}
-            </div>
+          <div id="service-cities">
+            <MestoAstryx locale={locale}>
+              <Tokenizer<CityItem>
+                label={t.cities}
+                description={`${t.selected}: ${area.serviceCities.length}`}
+                placeholder={t.search}
+                searchSource={source}
+                value={chosen}
+                onChange={(items) =>
+                  onChange({
+                    ...area,
+                    serviceCities: items.map((item) => item.id),
+                  })
+                }
+                hasEntriesOnFocus
+                maxMenuItems={50}
+                emptySearchText={t.empty}
+                startIcon="search"
+                width="100%"
+              />
+            </MestoAstryx>
           </div>
         </>
       )}
