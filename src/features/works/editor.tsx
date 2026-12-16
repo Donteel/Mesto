@@ -1,4 +1,5 @@
 "use client";
+import { SaveToast } from "@/components/ui/save-toast";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
@@ -60,6 +61,7 @@ export function WorksEditor({
     total: number;
   } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [savedCount, setSavedCount] = useState(0);
   const t =
     locale === "ru"
       ? {
@@ -164,7 +166,7 @@ export function WorksEditor({
       }
       acceptWorks(data.works, changedId);
       onChange(data.revision);
-      setMessage(t.saved);
+      setSavedCount((count) => count + 1);
     } catch {
       setMessage(t.unavailable);
     } finally {
@@ -227,11 +229,11 @@ export function WorksEditor({
         onChange(nextRevision);
         added++;
       }
-      setMessage(
-        failures.length
-          ? `${t.uploaded}: ${added}/${files.length}. ${t.failed}: ${failures.join("; ")}`
-          : t.saved,
-      );
+      if (failures.length)
+        setMessage(
+          `${t.uploaded}: ${added}/${files.length}. ${t.failed}: ${failures.join("; ")}`,
+        );
+      else setSavedCount((count) => count + 1);
     } catch {
       setMessage(`${t.uploaded}: ${added}/${files.length}. ${t.unavailable}`);
     } finally {
@@ -308,6 +310,7 @@ export function WorksEditor({
             : t.pending
           : message}
       </div>
+      <SaveToast message={savedCount ? t.saved : null} trigger={savedCount} />
       {!items.length && (
         <p className="rounded-xl border border-dashed border-border p-7 text-center text-sm text-foreground/70">
           {t.empty}

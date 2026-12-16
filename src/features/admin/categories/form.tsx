@@ -1,4 +1,5 @@
 "use client";
+import { SaveToast } from "@/components/ui/save-toast";
 import { useActionState, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Database } from "@/types/database";
@@ -129,7 +130,10 @@ export function CategoryForm({
           {t[state.error]}
         </p>
       )}
-      {saved && !state.error && <p role="status">{t.saved}</p>}
+      <SaveToast
+        message={saved && !state.error ? t.saved : null}
+        trigger={state}
+      />
       <Button type="submit" disabled={pending}>
         {pending ? t.pending : t.save}
       </Button>

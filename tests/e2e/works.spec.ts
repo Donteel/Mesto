@@ -152,7 +152,7 @@ test("photos remain private until publication; captions and removals preserve th
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "work.jpg", mimeType: "image/jpeg", buffer: photo });
-  await expect(area.getByRole("status")).toContainText("Работы сохранены");
+  await expect(page.getByText(/^Работы сохранены/)).toBeVisible();
   const asset = (
     await owner
       .from("profile_works")
@@ -269,7 +269,7 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: video });
-  await expect(area.getByRole("status")).toContainText("Работы сохранены", {
+  await expect(page.getByText(/^Работы сохранены/)).toBeVisible({
     timeout: 80_000,
   });
   videoId = (
