@@ -1335,6 +1335,113 @@ export type Database = {
           },
         ];
       };
+      referral_attributions: {
+        Row: {
+          created_at: string;
+          link_id: string;
+          source: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          link_id: string;
+          source: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          link_id?: string;
+          source?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "referral_attributions_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "referral_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      referral_clicks: {
+        Row: {
+          created_at: string;
+          link_id: string;
+          visitor: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          link_id: string;
+          visitor: string;
+        };
+        Update: {
+          created_at?: string;
+          link_id?: string;
+          visitor?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "referral_clicks_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "referral_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      referral_events: {
+        Row: {
+          created_at: string;
+          id: number;
+          kind: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          kind: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      referral_links: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          note: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          note?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          note?: string;
+        };
+        Relationships: [];
+      };
       service_regions: {
         Row: {
           code: string;
@@ -1451,6 +1558,10 @@ export type Database = {
         Args: { target_profile_id: string };
         Returns: undefined;
       };
+      admin_assign_referral: {
+        Args: { account_email: string; target_link: string };
+        Returns: string;
+      };
       admin_begin_news_upload: {
         Args: {
           asset_id: string;
@@ -1476,6 +1587,53 @@ export type Database = {
           target_news_id: string;
         };
         Returns: undefined;
+      };
+      admin_referral_accounts: {
+        Args: { target_link: string };
+        Returns: {
+          blocked: boolean;
+          display_name: string;
+          email: string;
+          email_confirmed_at: string;
+          first_published_at: string;
+          linked_at: string;
+          page_created_at: string;
+          phone: string;
+          profile_id: string;
+          profile_name: string;
+          profile_slug: string;
+          published: boolean;
+          registered_at: string;
+          source: string;
+          user_id: string;
+        }[];
+      };
+      admin_referral_activity: {
+        Args: { max_rows?: number; target_link: string };
+        Returns: {
+          email: string;
+          happened_at: string;
+          kind: string;
+          profile_slug: string;
+          user_id: string;
+        }[];
+      };
+      admin_referral_links: {
+        Args: { period_end?: string; period_start?: string };
+        Returns: {
+          accounts: number;
+          active: boolean;
+          clicks: number;
+          code: string;
+          confirmed: number;
+          created_at: string;
+          ever_published: number;
+          link_id: string;
+          name: string;
+          note: string;
+          published_now: number;
+          with_page: number;
+        }[];
       };
       admin_save_category: {
         Args: {
@@ -1521,6 +1679,16 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_save_referral_link: {
+        Args: {
+          is_active: boolean;
+          link_code: string;
+          link_name: string;
+          link_note: string;
+          target_link?: string;
+        };
+        Returns: string;
+      };
       admin_search_accounts: {
         Args: { list_status?: string; search_text?: string };
         Returns: {
@@ -1541,6 +1709,10 @@ export type Database = {
           published: boolean;
           slug: string;
         }[];
+      };
+      admin_unassign_referral: {
+        Args: { target_user: string };
+        Returns: undefined;
       };
       admin_unpublish_profile: {
         Args: { target_profile_id: string };
@@ -1643,6 +1815,7 @@ export type Database = {
           title: string;
         }[];
       };
+      claim_referral: { Args: { referral_code: string }; Returns: boolean };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -1726,6 +1899,10 @@ export type Database = {
       record_profile_view: {
         Args: { language: string; target_slug: string };
         Returns: undefined;
+      };
+      record_referral_click: {
+        Args: { referral_code: string; visitor_id: string };
+        Returns: boolean;
       };
       remove_product: {
         Args: { expected_revision: number; target_product_id: string };

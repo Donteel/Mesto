@@ -11,6 +11,7 @@ import { googleSignInEnabled } from "./providers";
 import { cookies } from "next/headers";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
+import { REFERRAL_COOKIE, referralCode } from "@/features/referrals/cookie";
 
 export async function submitAuth(
   mode: AuthMode,
@@ -85,6 +86,9 @@ export async function submitAuth(
       if (data.user && !(await hasCurrentConsent(client, data.user.id)))
         loginDestination = consentPath(locale, loginDestination);
     } else if (mode === "register") {
+      const referral = referralCode(
+        (await cookies()).get(REFERRAL_COOKIE)?.value,
+      );
       const { error } = await client.auth.signUp({
         email: email!,
         password: password!,
@@ -95,6 +99,8 @@ export async function submitAuth(
             locale,
             consent_version: CONSENT_VERSION,
             marketing_opt_in: form.get("marketing") === "yes",
+            // Admin-only referral link the visitor arrived through, if any.
+            ...(referral ? { referral_code: referral } : {}),
           },
         },
       });

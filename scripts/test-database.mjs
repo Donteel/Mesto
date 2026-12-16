@@ -103,6 +103,12 @@ try {
     await read("tests/database/profile-reminders.sql"),
   );
   console.log("One-time reminder for unpublished pages: PASS");
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/referral-links.sql"),
+  );
+  console.log(
+    "Referral links: visits, sign-ups, activity, admin-only access: PASS",
+  );
   const deletionSql = await read("tests/database/account-deletion.sql");
   const deletionResults = integration
     ? await db.query(deletionSql)

@@ -29,6 +29,7 @@ export default async function AdminPage({
             ["news", t.news, t.newsHint],
             ["categories", t.categories, t.categoriesHint],
             ["analytics", t.analytics, t.analyticsHint],
+            ["links", t.links, t.linksHint],
           ] as const
         ).map(([path, title, hint]) => (
           <Link
