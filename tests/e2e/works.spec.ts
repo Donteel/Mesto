@@ -507,6 +507,11 @@ test("batch phone photos are sequential, retain successful files and report indi
     .poll(order)
     .toEqual([initialOrder[1], initialOrder[0], ...initialOrder.slice(2)]);
   expect(await currentRevision()).toBe((await reordered) + 1);
+  // Restore the order: the album test below expects the original first work.
+  await area
+    .getByRole("button", { name: "Переместить раньше 2", exact: true })
+    .click();
+  await expect.poll(order).toEqual(initialOrder);
 });
 
 test("work album opens compactly, navigates mixed media, restores focus and supports mobile RTL", async ({
