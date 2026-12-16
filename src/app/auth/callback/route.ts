@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { adoptProviderName } from "@/features/account/data";
 import { authDestination } from "@/features/auth/redirect";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
@@ -27,6 +28,14 @@ export async function GET(request: NextRequest) {
             await client.auth.updateUser({ data: { locale } });
           } catch {
             // The default language is an acceptable fallback.
+          }
+        }
+        // Google gives a name: use it as the account name if none is set.
+        if (user) {
+          try {
+            await adoptProviderName(client, user.id, user.user_metadata);
+          } catch {
+            // The chat asks for a name later if this did not work.
           }
         }
         // Like a password login: profile owners land in their dashboard.

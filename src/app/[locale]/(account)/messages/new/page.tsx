@@ -10,7 +10,11 @@ import { NewMessage } from "@/features/messages/client";
 import { chatMessages } from "@/features/messages/messages";
 import { readContactProduct } from "@/features/products/data";
 import { z } from "zod";
-import { readAccountIdentity } from "@/features/account/data";
+import {
+  readAccountIdentity,
+  readOwnPageName,
+  providerName,
+} from "@/features/account/data";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Contact({
   params,
@@ -71,6 +75,9 @@ export default async function Contact({
   if (!profile.data) notFound();
   const product = await readContactProduct(slug.data, query.product);
   const identity = await readAccountIdentity(client, user.id);
+  // What the master will see: the sender's own visible master page name wins,
+  // then the account name. Google sign-in name is only a suggestion.
+  const pageName = await readOwnPageName(client, user.id);
   return (
     <NewMessage
       key={product?.id ?? "plain"}
@@ -81,7 +88,9 @@ export default async function Contact({
       nonce={randomUUID()}
       product={product}
       userId={user.id}
-      initialName={identity.displayName}
+      knownName={pageName || identity.displayName}
+      nameFromPage={!!pageName}
+      suggestedName={providerName(user.user_metadata)}
     />
   );
 }

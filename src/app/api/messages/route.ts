@@ -7,6 +7,7 @@ import {
   validChatOrigin,
   chatFailure,
 } from "@/features/messages/server";
+import { readAccountIdentity, readOwnPageName } from "@/features/account/data";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
@@ -61,10 +62,30 @@ export async function POST(request: Request) {
       request_nonce: data.data.nonce,
       ...(data.data.productId ? { target_product: data.data.productId } : {}),
     });
-    return result.error
-      ? chatFailure(result.error.code)
-      : chatJson({ id: result.data });
+    if (result.error) return chatFailure(result.error.code);
+    // The name typed for the master becomes the account name, so the next
+    // chat does not ask again. Masters keep the name of their own page.
+    try {
+      await rememberChatName(client, user.id, data.data.name);
+    } catch {
+      // The chat is already started; the name stays on this conversation.
+    }
+    return chatJson({ id: result.data });
   } catch {
     return chatJson({ error: "unavailable" }, 503);
   }
+}
+
+async function rememberChatName(
+  client: Awaited<ReturnType<typeof chatUser>>["client"],
+  userId: string,
+  name: string,
+) {
+  if (await readOwnPageName(client, userId)) return;
+  const identity = await readAccountIdentity(client, userId);
+  if (identity.displayName === name) return;
+  await client.rpc("save_account_identity", {
+    expected_revision: identity.revision,
+    new_display_name: name,
+  });
 }

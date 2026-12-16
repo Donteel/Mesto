@@ -26,3 +26,14 @@ export type AccountIdentity = {
   avatarUrl: string | null;
   revision: number;
 };
+
+/** Name the sign-in provider (Google) gave the account, or "". */
+export function providerName(metadata: unknown): string {
+  const meta = (metadata ?? {}) as Record<string, unknown>;
+  const value = [meta.full_name, meta.name].find(
+    (item): item is string => typeof item === "string" && !!item.trim(),
+  );
+  const name =
+    value?.trim().replace(/[\u0000-\u001f\u007f-\u009f]/gu, "") ?? "";
+  return Array.from(name).slice(0, 80).join("").trim();
+}
