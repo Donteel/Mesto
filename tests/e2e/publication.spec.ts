@@ -348,8 +348,9 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     await mobile.close();
   }
   await publication.getByRole("button", { name: "Скрыть профиль" }).click();
+  // The confirmation is a toast outside the publication panel.
   await expect(
-    publication.getByText(
+    page.getByText(
       "Профиль скрыт от посетителей. Все данные и работы сохранены.",
     ),
   ).toBeVisible();
