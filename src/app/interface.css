@@ -2465,8 +2465,8 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
 }
 .howto-play {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: var(--play-y, 50%);
+  left: var(--play-x, 50%);
   display: grid;
   place-items: center;
   width: 64px;
