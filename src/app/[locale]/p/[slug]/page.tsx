@@ -195,7 +195,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     areas.length > 2
       ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
       : areas.join(", ");
-  const profileUrl = `${siteOrigin()}/${locale}/p/${profile.slug}`;
+  // Shared links carry no language: /p/<slug> opens in the visitor's language.
+  const profileUrl = `${siteOrigin()}/p/${profile.slug}`;
   // Landing pages "other masters of this category here"; optional.
   const related = category?.trim()
     ? await profileLocalLinks(locale, profile).catch(() => [])
