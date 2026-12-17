@@ -59,6 +59,10 @@ export const landingMessages = {
       finalTitle: "Бесплатно. Без скрытых платежей.",
       finalText: "Создание страницы займёт около 5 минут.",
       video: {
+        id: "75SOKzs7zYo",
+        poster: "/masters/how-to-video.webp",
+        thumb: "/masters/how-to-video-640.webp",
+        playAt: ["50%", "50%"] as const,
         caption: "Видео-инструкция",
         title: "Как создать страницу",
         note: "Пошагово, на русском",
@@ -123,10 +127,15 @@ export const landingMessages = {
       finalTitle: "בחינם. בלי תשלומים נסתרים.",
       finalText: "יצירת העמוד לוקחת כ־5 דקות.",
       video: {
+        id: "_hA5PFhnew4",
+        poster: "/masters/how-to-video-he.webp",
+        thumb: "/masters/how-to-video-he-640.webp",
+        // Play button spot on this poster, clear of its headline.
+        playAt: ["39%", "40%"] as const,
         caption: "מדריך וידאו",
         title: "איך יוצרים עמוד",
-        note: "שלב אחר שלב, ברוסית",
-        rowLabel: "מדריך וידאו (ברוסית)",
+        note: "שלב אחר שלב",
+        rowLabel: "מדריך וידאו",
         rowTitle: "איך יוצרים עמוד ב־5 דקות",
         play: "צפייה בסרטון: איך יוצרים עמוד",
         close: "סגירת הסרטון",

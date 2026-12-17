@@ -1,19 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 
 // The how-to video on /masters. Nothing from YouTube loads until the visitor
 // presses play: before that it is our own poster, then a youtube-nocookie
 // player starts in place. Wide screens show a card in the hero; phones show a
 // small row that opens the player over the page.
-const VIDEO_ID = "75SOKzs7zYo";
-const WATCH_URL = `https://youtu.be/${VIDEO_ID}`;
-const EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0&playsinline=1`;
-const POSTER = "/masters/how-to-video.webp";
-const THUMB = "/masters/how-to-video-640.webp";
-
+// Each language has its own video and poster (set in landing messages).
 type Copy = {
+  id: string;
+  poster: string;
+  thumb: string;
+  playAt: readonly [string, string];
   caption: string;
   title: string;
   note: string;
@@ -32,10 +31,10 @@ function PlayIcon() {
   );
 }
 
-function Player({ title }: { title: string }) {
+function Player({ id, title }: { id: string; title: string }) {
   return (
     <iframe
-      src={EMBED_URL}
+      src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
       title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
@@ -61,6 +60,10 @@ export function HowToVideo({
     dialog.current?.showModal();
   };
   const closeSheet = () => dialog.current?.close();
+  const playSpot = {
+    "--play-x": copy.playAt[0],
+    "--play-y": copy.playAt[1],
+  } as CSSProperties;
 
   if (mode === "card") {
     return (
@@ -68,16 +71,17 @@ export function HowToVideo({
         <figcaption className="howto-caption">{copy.caption}</figcaption>
         <div className="howto-screen">
           {playing ? (
-            <Player title={copy.frameTitle} />
+            <Player id={copy.id} title={copy.frameTitle} />
           ) : (
             <button
               type="button"
               className="howto-poster"
+              style={playSpot}
               aria-label={copy.play}
               onClick={() => setPlaying(true)}
             >
               <Image
-                src={POSTER}
+                src={copy.poster}
                 alt=""
                 fill
                 unoptimized
@@ -95,7 +99,11 @@ export function HowToVideo({
             <strong>{copy.title}</strong>
             <small>{copy.note}</small>
           </span>
-          <a href={WATCH_URL} target="_blank" rel="noopener noreferrer">
+          <a
+            href={`https://youtu.be/${copy.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             YouTube <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -106,8 +114,14 @@ export function HowToVideo({
   return (
     <>
       <button type="button" className="howto-row" onClick={openSheet}>
-        <span className="howto-thumb" aria-hidden="true">
-          <Image src={THUMB} alt="" fill unoptimized className="object-cover" />
+        <span className="howto-thumb" aria-hidden="true" style={playSpot}>
+          <Image
+            src={copy.thumb}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover"
+          />
           <span className="howto-play">
             <PlayIcon />
           </span>
@@ -145,7 +159,7 @@ export function HowToVideo({
           </svg>
         </button>
         <div className="howto-screen">
-          {sheetOpen && <Player title={copy.frameTitle} />}
+          {sheetOpen && <Player id={copy.id} title={copy.frameTitle} />}
         </div>
       </dialog>
     </>
