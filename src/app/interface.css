@@ -2435,7 +2435,10 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
-  background: #0b1219;
+  /* clip-path also clips the YouTube iframe on iOS Safari; no dark
+     background, or it shows as a thin rim around the rounded corners. */
+  clip-path: inset(0 round 12px);
+  isolation: isolate;
 }
 .howto-screen iframe {
   position: absolute;
@@ -2451,6 +2454,7 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   width: 100%;
   padding: 0;
   border: 0;
+  background: transparent;
   cursor: pointer;
 }
 .howto-poster:focus-visible,
@@ -2532,6 +2536,7 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 10px;
+  clip-path: inset(0 round 10px);
 }
 .howto-thumb .howto-play {
   width: 32px;
@@ -2572,6 +2577,8 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
 }
 .howto-sheet .howto-screen {
   border-radius: 14px;
+  clip-path: inset(0 round 14px);
+  background: #000;
 }
 .howto-close {
   display: grid;
