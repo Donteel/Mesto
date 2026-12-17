@@ -133,7 +133,7 @@ export async function ProfileHome({
     categoryCode: profile.categoryCode,
   };
   const publicUrl = visible
-    ? `${siteOrigin()}/${locale}/p/${profile.publishedSlug}`
+    ? `${siteOrigin()}/p/${profile.publishedSlug}`
     : null;
   const description = profile.description.trim();
   return (
