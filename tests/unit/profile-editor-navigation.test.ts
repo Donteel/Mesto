@@ -202,7 +202,7 @@ function links(node: ReactNode): { href: string; children: ReactNode }[] {
 }
 
 it.each(["ru", "he"] as const)(
-  "shows every service city beyond the first forty (%s)",
+  "shows chosen service cities beyond the first forty as tokens (%s)",
   (locale) => {
     const cities = Array.from({ length: 45 }, (_, i) => ({
       code: `city-${i}`,
@@ -213,13 +213,22 @@ it.each(["ru", "he"] as const)(
       createElement(ServiceAreaEditor, {
         locale,
         cities,
-        area: { serviceCountry: false, serviceCities: [], serviceRegions: [] },
+        area: {
+          serviceCountry: false,
+          serviceCities: ["city-44", "haifa"],
+          serviceRegions: [],
+        },
         onChange: () => {},
         invalid: false,
       }),
     );
+    // Cities are found by search; the chosen ones show as tokens and travel
+    // in hidden inputs, however far down the list they are.
     expect(html).toContain(cities.at(-1)!.label);
-    expect(html.match(/type="checkbox"/g)).toHaveLength(54);
+    expect(html).toContain("А 44");
+    expect(html.match(/name="serviceCities"/g)).toHaveLength(2);
+    // "Whole country" and the seven zones.
+    expect(html.match(/type="checkbox"/g)).toHaveLength(8);
   },
 );
 

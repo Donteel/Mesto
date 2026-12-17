@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { authDestination } from "@/features/auth/redirect";
 import { afterGoogleSignIn } from "@/features/auth/after-google";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
+import { REFERRAL_COOKIE, referralCode } from "@/features/referrals/cookie";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -13,18 +14,22 @@ export async function GET(request: NextRequest) {
   const origin = getServerEnv().NEXT_PUBLIC_SITE_URL;
   const code = params.get("code");
   let destination = `/${locale}/login?notice=invalid-link`;
+  let clearReferral = false;
   if (code && code.length <= 2048) {
     try {
       const client = await createClient();
       const { data, error } = await client.auth.exchangeCodeForSession(code);
       if (!error) {
-        destination = await afterGoogleSignIn(
+        const result = await afterGoogleSignIn(
           client,
           data.user,
           authDestination(params.get("next"), locale),
           locale,
           readSignupChoice(request.cookies.get(CONSENT_COOKIE)?.value),
+          referralCode(request.cookies.get(REFERRAL_COOKIE)?.value),
         );
+        destination = result.destination;
+        if (result.referralClaimed) clearReferral = true;
       } else if (
         error.code === "pkce_code_verifier_not_found" ||
         error.code === "bad_code_verifier"
@@ -44,6 +49,8 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(destination, origin));
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
+  if (clearReferral)
+    response.cookies.set(REFERRAL_COOKIE, "", { path: "/", maxAge: 0 });
   if (request.cookies.has(CONSENT_COOKIE))
     response.cookies.set(CONSENT_COOKIE, "", {
       path: "/auth/callback",

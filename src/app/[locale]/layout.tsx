@@ -11,6 +11,7 @@ import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { SiteFooter } from "@/components/layout/site-footer";
+import "@fontsource-variable/rubik";
 import "../globals.css";
 import "../interface.css";
 

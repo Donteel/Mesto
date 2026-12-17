@@ -1,3 +1,8 @@
+import {
+  chooseSearchOption,
+  openSearchSelect,
+  searchFor,
+} from "./search-select-helpers";
 import { openCatalogFilters } from "./catalog-helpers";
 import { switchSiteLanguage } from "./header-helpers";
 import { randomUUID } from "node:crypto";
@@ -19,19 +24,19 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`/${locale}?view=catalog`);
     await openCatalogFilters(page);
-    const search = page.locator("#catalog-category-search");
-    await search.fill("тату мастер");
+    const search = await openSearchSelect(page, "catalog-category");
+    await searchFor(page, search, "тату мастер");
     await search.press("Enter");
     await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
     await search.fill("no-such-category-zzzz");
-    await expect(page.locator("#catalog-category-results")).toContainText(
+    await expect(page.getByRole("listbox")).toContainText(
       locale === "ru" ? "Категории не найдены" : "לא נמצאו תחומים",
     );
     await expect(page.locator("#catalog-category")).toHaveValue("tattoo");
     await search.press("Escape");
-    await expect(page.locator("#catalog-category-results")).toBeHidden();
+    await expect(page.getByRole("listbox")).toBeHidden();
     await search.fill("הסרת קעקועים");
-    await page.locator("#catalog-category-results").getByRole("option").click();
+    await page.getByRole("listbox").getByRole("option").click();
     await expect(page.locator("#catalog-category")).toHaveValue(
       "tattoo-removal",
     );
@@ -42,13 +47,20 @@ test("category search supports aliases, keyboard, RTL and preserves catalog filt
     await expect(page.locator("#catalog-category")).toHaveValue(
       "tattoo-removal",
     );
-    await search.fill("мануальный терапевт");
+    await searchFor(
+      page,
+      await openSearchSelect(page, "catalog-category"),
+      "мануальный терапевт",
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await search.press("Enter");
+    await page
+      .locator('[data-search-select="catalog-category"]')
+      .getByRole("combobox")
+      .press("Enter");
     await expect(page.locator("#catalog-category")).toHaveValue(
       "manual-therapy",
     );
@@ -91,11 +103,12 @@ test("profile category search saves the selected reference and restores it on re
     .getByRole("link", { name: "Каталог", exact: true })
     .click();
   await expect(page.locator("#categoryCode")).toBeEnabled();
-  await page.locator("#categoryCode-search").fill("сведение тату");
-  await page
-    .locator("#categoryCode-results")
-    .getByRole("option", { name: "Удаление татуировок", exact: true })
-    .click();
+  await chooseSearchOption(
+    page,
+    "categoryCode",
+    "сведение тату",
+    "Удаление татуировок",
+  );
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
     page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
@@ -106,8 +119,9 @@ test("profile category search saves the selected reference and restores it on re
   await expect(page.locator("#categoryCode")).toHaveValue("tattoo-removal");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/he/dashboard/profile#catalog");
-  await page.locator("#categoryCode-search").fill("мануальный терапевт");
-  await page.locator("#categoryCode-search").press("Enter");
+  const profileSearch = await openSearchSelect(page, "categoryCode");
+  await searchFor(page, profileSearch, "мануальный терапевт");
+  await profileSearch.press("Enter");
   await expect(page.locator("#categoryCode")).toHaveValue("manual-therapy");
   expect(
     await page.evaluate(
@@ -188,11 +202,14 @@ test("city search picks exact names and offers clickable and keyboard suggestion
 }) => {
   await page.goto(`/ru?q=${token}&city=`);
   await openCatalogFilters(page);
-  const search = page.locator("#catalog-city-search");
-  // Typing only filters suggestions; Enter picks the exact name.
+  let search = await openSearchSelect(page, "catalog-city");
+  // Typing only filters suggestions; a click or Enter picks one.
   await search.fill("Хайфа");
   await expect(page.locator("#catalog-city")).toHaveValue("");
-  await search.press("Enter");
+  await page
+    .getByRole("listbox")
+    .getByRole("option", { name: "Хайфа", exact: true })
+    .click();
   await expect(page.locator("#catalog-city")).toHaveValue("haifa");
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
@@ -200,30 +217,36 @@ test("city search picks exact names and offers clickable and keyboard suggestion
   await expect(page).toHaveURL(/city=haifa/);
   await expect(page.locator("article")).toHaveCount(1);
   await openCatalogFilters(page);
+  search = await openSearchSelect(page, "catalog-city");
   await search.fill("Нага");
   await page
-    .locator("#catalog-city-results")
+    .getByRole("listbox")
     .screenshot({ path: test.info().outputPath("city-suggestions.png") });
   await page
-    .locator("#catalog-city-results")
+    .getByRole("listbox")
     .getByRole("option", { name: "Нагария", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Найти специалиста", exact: true })
     .click();
   await expect(page).toHaveURL(/city=il-9100/);
-  // Without an exact Russian label, Enter takes the first suggestion: the zone.
+  // Enter takes the first suggestion: the zone comes before the city.
   await openCatalogFilters(page);
+  search = await openSearchSelect(page, "catalog-city");
   await search.fill("חיפה");
+  await expect(
+    page.getByRole("listbox").getByRole("option").first(),
+  ).toHaveText("Хайфа и окрестности");
   await search.press("Enter");
   await expect(page.locator("#catalog-city")).toHaveValue("zone-haifa");
-  // Clearing the text keeps the choice; the list's "all" option resets it.
+  // Clearing the text keeps the choice; the clear button resets it.
   await search.fill("");
   await expect(page.locator("#catalog-city")).toHaveValue("zone-haifa");
-  await page.locator("#catalog-city").selectOption("");
+  await page
+    .locator('[data-search-select="catalog-city"]')
+    .getByRole("button", { name: "Очистить" })
+    .click();
   await expect(page.locator("#catalog-city")).toHaveValue("");
-  await expect(search).toHaveValue("");
-  await expect(search).not.toHaveAttribute("aria-activedescendant", /.+/);
 });
 
 test("catalog searches snapshots, combines filters and paginates without duplicate cards", async ({
@@ -237,12 +260,7 @@ test("catalog searches snapshots, combines filters and paginates without duplica
     .eq("active", true);
   expect(categoryCount.error).toBeNull();
   expect(categoryCount.count).toBeGreaterThanOrEqual(230);
-  await expect(page.locator("#catalog-category option")).toHaveCount(
-    categoryCount.count! + 1,
-  );
-  await expect(
-    page.locator('#catalog-category option[value="legal-services"]'),
-  ).toHaveText("Юридические услуги");
+
   await expect(page.getByRole("status")).toContainText("14");
   await expect(page.locator("article")).toHaveCount(12);
   const first = await page
@@ -255,8 +273,20 @@ test("catalog searches snapshots, combines filters and paginates without duplica
     .evaluateAll((rows) => rows.map((r) => r.getAttribute("href")));
   expect(second.some((href) => first.includes(href))).toBe(false);
   await openCatalogFilters(page);
-  await page.locator("#catalog-city").selectOption("haifa");
-  await page.locator("#catalog-category").selectOption("beauty");
+  await openSearchSelect(page, "catalog-category");
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(
+    categoryCount.count!,
+  );
+  await expect(
+    page.getByRole("option", { name: "Юридические услуги", exact: true }),
+  ).toBeVisible();
+  await chooseSearchOption(page, "catalog-city", "Хайфа", "Хайфа");
+  await chooseSearchOption(
+    page,
+    "catalog-category",
+    "Красота",
+    "Красота и уход",
+  );
   await page.getByRole("button", { name: "Найти специалиста" }).click();
   await expect(page.locator("article")).toHaveCount(1);
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
@@ -302,9 +332,12 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
   await page.goto(`/ru?q=${token}&city=tel-aviv&category=beauty&page=2`);
   await switchSiteLanguage(page, "עברית");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await openCatalogFilters(page);
+  await openSearchSelect(page, "catalog-category");
   await expect(
-    page.locator('#catalog-category option[value="legal-services"]'),
-  ).toHaveText("שירותים משפטיים");
+    page.getByRole("option", { name: "שירותים משפטיים", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(new URL(page.url()).searchParams.get("q")).toBe(token);
   expect(new URL(page.url()).searchParams.get("page")).toBe("2");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -321,4 +354,55 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
   await expect(
     page.getByRole("link", { name: "Назад", exact: true }),
   ).toBeVisible();
+});
+
+test("a city typed into the text search finds masters of its whole zone", async ({
+  page,
+}) => {
+  const user = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
+    email: `${token}-north@mesto.test`,
+    password: "Local-Catalog-123!",
+    email_confirm: true,
+  });
+  if (!user.data.user) throw new Error("Unable to create zone fixture");
+  ids.push(user.data.user.id);
+  const row = {
+    slug: `${token}-north`,
+    display_name: `${token} Север`,
+    description: "Работаю по всему северу",
+    service_region_codes: ["north", "center"],
+    category_code: "beauty",
+    theme_color: "#245C46",
+  };
+  expect(
+    (
+      await admin
+        .from("profiles")
+        .insert({ ...row, owner_id: user.data.user.id })
+    ).error,
+  ).toBeNull();
+  expect(
+    (
+      await admin
+        .from("published_profiles")
+        .insert({ ...row, published_at: "2026-01-02T00:00:00Z" })
+    ).error,
+  ).toBeNull();
+  // Afula is not named anywhere in the profile: only its zone (North) is.
+  // «красота» is only in the category name (Красота и уход).
+  for (const [locale, typed] of [
+    ["ru", `${token} красота в Афуле`],
+    ["he", `${token} בעפולה`],
+  ]) {
+    await page.goto(`/${locale}?view=catalog&city=`);
+    await page.locator("#intro-q").fill(typed);
+    await page.locator(".intro-search button[type=submit]").click();
+    await page.waitForURL((url) => url.searchParams.get("q") === typed);
+    await expect(page.locator("article")).toHaveCount(1);
+    await expect(page.locator("article")).toContainText(`${token} Север`);
+    await openCatalogFilters(page);
+    await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  }
+  await admin.from("published_profiles").delete().eq("slug", row.slug);
 });

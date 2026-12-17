@@ -109,6 +109,9 @@ test("profile contact returns after login, keeps phone/WhatsApp and starts one p
   await expect(page).toHaveURL(
     new RegExp(`/ru/messages/new\\?profile=${slug}`),
   );
+  await expect(
+    page.getByText("Имя сохранится в настройках аккаунта", { exact: false }),
+  ).toBeVisible();
   await page
     .getByLabel("Ваше имя для мастера", { exact: true })
     .fill("Тестовый клиент");
@@ -118,6 +121,14 @@ test("profile contact returns after login, keeps phone/WhatsApp and starts one p
   await page.getByRole("button", { name: "Отправить", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/messages\/[0-9a-f-]{36}$/);
   threadId = page.url().split("/").at(-1)!;
+  // The typed name became the account name, so the next chat skips the field.
+  await expect
+    .poll(
+      async () =>
+        (await customer.from("account_identities").select("display_name"))
+          .data?.[0]?.display_name,
+    )
+    .toBe("Тестовый клиент");
   const initialResponse = await page.request.get(`/api/messages/${threadId}`);
   expect(initialResponse.status()).toBe(200);
   expect((await initialResponse.json()).messages).toHaveLength(1);
@@ -187,6 +198,8 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     await page.getByLabel("Действия с диалогом", { exact: true }).click();
     await page.getByRole("link", { name: "Настройки", exact: true }).click();
     await page.getByRole("link", { name: "עברית", exact: true }).click();
+    // Wait for the switch itself; leaving at once can return before it lands.
+    await expect(page.locator("html")).toHaveAttribute("lang", "he");
     await returnFromSettings(page);
     await page.bringToFront();
     await expect(page.getByRole("log")).toContainText(

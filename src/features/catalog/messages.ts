@@ -34,6 +34,11 @@ export const catalogMessages = {
     works: "Работ: {count}",
     priceFrom: "от {price}",
     profile: "Профиль",
+    openProfile: "Открыть профиль",
+    share: "Поделиться",
+    linkCopied: "Ссылка скопирована",
+    copyLink: "Скопируйте ссылку: ",
+    moreWorks: "Ещё работ: {count}",
   },
   he: {
     search: "שם או תיאור",
@@ -70,5 +75,10 @@ export const catalogMessages = {
     works: "עבודות: {count}",
     priceFrom: "החל מ־{price}",
     profile: "לפרופיל",
+    openProfile: "לפרופיל",
+    share: "שיתוף",
+    linkCopied: "הקישור הועתק",
+    copyLink: "העתיקו את הקישור: ",
+    moreWorks: "עוד עבודות: {count}",
   },
 } as const;

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
 import { locationMessages } from "@/features/locations/messages";
 import {
@@ -41,7 +41,7 @@ export const readLocalIndex = cache(async (locale: Locale) => {
       .select(profileColumns)
       .range(0, MAX_PROFILES - 1),
     readPublicCities(locale),
-    readReferences(client, "categories", locale),
+    readPublicReferences("categories", locale),
   ]);
   if (profiles.error) throw new Error("Unable to load landing pages");
   const rows = profiles.data ?? [];
@@ -156,19 +156,29 @@ export async function readLocalPage(
       href: localHref(locale, category, other.slug),
       label: index.placeName(other),
     }));
-  // Other categories in the same place.
-  const otherCategories: LocalLink[] = place
-    ? [...index.pages.entries()]
-        .filter(([code, set]) => code !== category && set.has(place.slug))
-        .map(([code]) => ({
-          href: localHref(locale, code, place.slug),
-          label: index.categoryName(code) ?? code,
-        }))
-        .sort((a, b) => a.label.localeCompare(b.label, locale))
-    : [];
+  // Other categories in the same place; on a whole-country page, the other
+  // categories of the same section that have a page of their own.
+  const group = groupOfCategory(category);
+  const otherCategories: LocalLink[] = (
+    place
+      ? [...index.pages.entries()]
+          .filter(([code, set]) => code !== category && set.has(place.slug))
+          .map(([code]) => ({
+            href: localHref(locale, code, place.slug),
+            label: index.categoryName(code) ?? code,
+          }))
+      : [...index.pages.keys()]
+          .filter(
+            (code) => code !== category && groupOfCategory(code) === group,
+          )
+          .map((code) => ({
+            href: localHref(locale, code),
+            label: index.categoryName(code) ?? code,
+          }))
+  ).sort((a, b) => a.label.localeCompare(b.label, locale));
   return {
     category: { code: category, name: categoryLabel },
-    group: groupOfCategory(category) as ServiceGroupSlug,
+    group: group as ServiceGroupSlug,
     place: place
       ? { slug: place.slug, name: placeLabel!, zone: place.kind === "region" }
       : null,

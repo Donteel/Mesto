@@ -86,7 +86,7 @@ test("new specialist completes six optional setup screens and retains unfinished
     expect(profile.data).toEqual({ onboarding_step: 6, phone: null });
     await page.goto("/ru/dashboard/profile");
     await expect(
-      page.getByRole("heading", { name: "Редактировать профиль" }),
+      page.getByRole("heading", { name: "Настройки профиля" }),
     ).toBeVisible();
   } finally {
     const deleted = await admin.auth.admin.deleteUser(data.user.id);

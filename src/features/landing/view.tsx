@@ -5,6 +5,8 @@ import type { Locale } from "@/i18n/config";
 import { catalogHref } from "@/features/catalog/schema";
 import { landingMessages } from "./messages";
 import { readPopularCategories } from "./categories";
+import { ProfileShowcase } from "./showcase";
+import { HowToVideo } from "./how-to-video";
 
 export function ClientIntro({
   locale,
@@ -50,6 +52,11 @@ export function ClientIntro({
         </form>
         <Suspense fallback={null}>
           <PopularCategories locale={locale} />
+        </Suspense>
+      </div>
+      <div className="intro-showcase">
+        <Suspense fallback={null}>
+          <ProfileShowcase locale={locale} caption={t.showcaseCaption} />
         </Suspense>
       </div>
     </section>
@@ -130,11 +137,15 @@ export function MastersLanding({
               <Link href={start}>{label}</Link>
             </Button>
           </div>
+          <HowToVideo copy={t.video} mode="row" />
           {!signedIn && (
             <div className="intro-meta">
               <Link href={`/${locale}/login`}>{t.login}</Link>
             </div>
           )}
+        </div>
+        <div className="intro-showcase howto">
+          <HowToVideo copy={t.video} mode="card" />
         </div>
       </section>
       <section aria-labelledby="masters-benefits" className="masters-section">

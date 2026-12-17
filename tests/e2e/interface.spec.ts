@@ -26,7 +26,9 @@ test("guest introduction appears before the catalog and keeps palette fonts", as
   );
   await expect(page.locator(".catalog-filter")).toBeHidden();
   await page.locator(".catalog-filter-toggle summary").click();
-  await expect(page.locator("#catalog-city")).toBeVisible();
+  await expect(
+    page.locator('[data-search-select="catalog-city"]'),
+  ).toBeVisible();
   for (const [palette, family] of [
     ["sky", "Segoe UI"],
     ["tea", "Segoe UI"],
@@ -61,8 +63,8 @@ test("compact catalogue and authentication remain usable at 320px in both direct
     await openCatalogFilters(page);
     for (const selector of [
       "#intro-q",
-      "#catalog-city",
-      "#catalog-category",
+      '[data-search-select="catalog-city"]',
+      '[data-search-select="catalog-category"]',
       "form.catalog-filter button[type=submit]",
     ]) {
       const box = await page.locator(selector).boundingBox();

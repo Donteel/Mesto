@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 .workspace button:disabled {
-  cursor: default;
+  cursor: not-allowed;
   opacity: 0.5;
 }
 .workspace svg {
@@ -687,6 +687,25 @@
   color: var(--chat-muted);
   font-size: 12px;
   line-height: 1.6;
+}
+.nameKnown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.nameKnownHint {
+  flex-basis: 100%;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+.nameChange {
+  color: var(--accent, currentColor);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .newForm {
   display: flex;

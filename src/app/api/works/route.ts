@@ -12,6 +12,7 @@ import { isWorkPhoto, workFileType } from "@/features/works/photo-limits";
 import {
   workUploadSchema,
   workChangeSchema,
+  workOrderSchema,
   MAX_VIDEO_BYTES,
   MAX_WORKS,
   MAX_VIDEOS,
@@ -57,9 +58,12 @@ async function handle(request: Request, upload: boolean) {
     if (profile.error) return reply("unavailable", 503);
     if (!profile.data) return reply("saveFirst", 409);
     const form = await readImageForm(request, upload ? MAX_VIDEO_BYTES : 2048);
+    const reorder = !upload && form.get("intent") === "reorder";
     const allowed = upload
       ? ["file", "revision"]
-      : ["assetId", "intent", "caption", "revision"];
+      : reorder
+        ? ["intent", "order", "revision"]
+        : ["assetId", "intent", "caption", "revision"];
     if (
       [...form.keys()].some(
         (key) => !allowed.includes(key) || form.getAll(key).length !== 1,
@@ -68,7 +72,9 @@ async function handle(request: Request, upload: boolean) {
       return reply("invalidFile", 400);
     const parsed = upload
       ? workUploadSchema.safeParse(Object.fromEntries(form))
-      : workChangeSchema.safeParse(Object.fromEntries(form));
+      : reorder
+        ? workOrderSchema.safeParse(Object.fromEntries(form))
+        : workChangeSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return reply("invalidFile", 400);
     if (parsed.data.revision !== profile.data.revision)
       return reply("conflict", 409);
@@ -157,6 +163,18 @@ async function handle(request: Request, upload: boolean) {
         );
       revision = result.data;
       created = null;
+    } else if (reorder) {
+      const order = workOrderSchema.parse(Object.fromEntries(form));
+      const result = await client.rpc("reorder_profile_works", {
+        asset_ids: order.order,
+        expected_revision: order.revision,
+      });
+      if (result.error)
+        return reply(
+          result.error.code === "40001" ? "conflict" : "unavailable",
+          result.error.code === "40001" ? 409 : 422,
+        );
+      revision = result.data;
     } else {
       const change = workChangeSchema.parse(Object.fromEntries(form));
       const result = await client.rpc("change_profile_work", {

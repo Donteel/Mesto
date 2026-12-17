@@ -695,6 +695,63 @@ export type Database = {
           },
         ];
       };
+      profile_reminders: {
+        Row: {
+          attempts: number;
+          closed_at: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          email: string;
+          last_attempt_at: string | null;
+          lease_token: string | null;
+          lease_until: string | null;
+          locale: string;
+          name: string;
+          profile_id: string;
+          provider_payload: Json | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale: string;
+          name?: string;
+          profile_id: string;
+          provider_payload?: Json | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email?: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale?: string;
+          name?: string;
+          profile_id?: string;
+          provider_payload?: Json | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_reminders_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_slug_redirects: {
         Row: {
           created_at: string;
@@ -968,6 +1025,7 @@ export type Database = {
           display_name: string;
           phone: string | null;
           published_at: string;
+          search_document: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
@@ -986,6 +1044,7 @@ export type Database = {
           display_name: string;
           phone?: string | null;
           published_at?: string;
+          search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -1003,6 +1062,7 @@ export type Database = {
           display_name?: string;
           phone?: string | null;
           published_at?: string;
+          search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -1153,9 +1213,59 @@ export type Database = {
           },
         ];
       };
+      qa_question_emails: {
+        Row: {
+          answer_id: string | null;
+          attempts: number;
+          created_at: string;
+          id: number;
+          kind: string;
+          lease_until: string | null;
+          question_id: string;
+          sent_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_id?: string | null;
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          lease_until?: string | null;
+          question_id: string;
+          sent_at?: string | null;
+        };
+        Update: {
+          answer_id?: string | null;
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          lease_until?: string | null;
+          question_id?: string;
+          sent_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "qa_question_emails_answer_id_fkey";
+            columns: ["answer_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_answers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "qa_question_emails_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       qa_questions: {
         Row: {
           answer_count: number;
+          asked_by_team: boolean;
           author_id: string | null;
           body: string;
           category_code: string | null;
@@ -1175,6 +1285,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           answer_count?: number;
+          asked_by_team?: boolean;
           author_id?: string | null;
           body?: string;
           category_code?: string | null;
@@ -1193,6 +1304,7 @@ export type Database = {
         };
         Update: {
           answer_count?: number;
+          asked_by_team?: boolean;
           author_id?: string | null;
           body?: string;
           category_code?: string | null;
@@ -1225,6 +1337,113 @@ export type Database = {
             referencedColumns: ["code"];
           },
         ];
+      };
+      referral_attributions: {
+        Row: {
+          created_at: string;
+          link_id: string;
+          source: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          link_id: string;
+          source: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          link_id?: string;
+          source?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "referral_attributions_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "referral_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      referral_clicks: {
+        Row: {
+          created_at: string;
+          link_id: string;
+          visitor: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          link_id: string;
+          visitor: string;
+        };
+        Update: {
+          created_at?: string;
+          link_id?: string;
+          visitor?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "referral_clicks_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "referral_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      referral_events: {
+        Row: {
+          created_at: string;
+          id: number;
+          kind: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          kind: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      referral_links: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          note: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          note?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          note?: string;
+        };
+        Relationships: [];
       };
       service_regions: {
         Row: {
@@ -1342,6 +1561,10 @@ export type Database = {
         Args: { target_profile_id: string };
         Returns: undefined;
       };
+      admin_assign_referral: {
+        Args: { account_email: string; target_link: string };
+        Returns: string;
+      };
       admin_begin_news_upload: {
         Args: {
           asset_id: string;
@@ -1367,6 +1590,53 @@ export type Database = {
           target_news_id: string;
         };
         Returns: undefined;
+      };
+      admin_referral_accounts: {
+        Args: { target_link: string };
+        Returns: {
+          blocked: boolean;
+          display_name: string;
+          email: string;
+          email_confirmed_at: string;
+          first_published_at: string;
+          linked_at: string;
+          page_created_at: string;
+          phone: string;
+          profile_id: string;
+          profile_name: string;
+          profile_slug: string;
+          published: boolean;
+          registered_at: string;
+          source: string;
+          user_id: string;
+        }[];
+      };
+      admin_referral_activity: {
+        Args: { max_rows?: number; target_link: string };
+        Returns: {
+          email: string;
+          happened_at: string;
+          kind: string;
+          profile_slug: string;
+          user_id: string;
+        }[];
+      };
+      admin_referral_links: {
+        Args: { period_end?: string; period_start?: string };
+        Returns: {
+          accounts: number;
+          active: boolean;
+          clicks: number;
+          code: string;
+          confirmed: number;
+          created_at: string;
+          ever_published: number;
+          link_id: string;
+          name: string;
+          note: string;
+          published_now: number;
+          with_page: number;
+        }[];
       };
       admin_save_category: {
         Args: {
@@ -1412,6 +1682,16 @@ export type Database = {
         };
         Returns: number;
       };
+      admin_save_referral_link: {
+        Args: {
+          is_active: boolean;
+          link_code: string;
+          link_name: string;
+          link_note: string;
+          target_link?: string;
+        };
+        Returns: string;
+      };
       admin_search_accounts: {
         Args: { list_status?: string; search_text?: string };
         Returns: {
@@ -1433,6 +1713,10 @@ export type Database = {
           slug: string;
         }[];
       };
+      admin_unassign_referral: {
+        Args: { target_user: string };
+        Returns: undefined;
+      };
       admin_unpublish_profile: {
         Args: { target_profile_id: string };
         Returns: undefined;
@@ -1440,6 +1724,10 @@ export type Database = {
       attach_profile_work: {
         Args: { expected_revision: number; target_asset_id: string };
         Returns: number;
+      };
+      catalog_search_patterns: {
+        Args: { search_text: string };
+        Returns: string[];
       };
       change_profile_work: {
         Args: {
@@ -1511,6 +1799,30 @@ export type Database = {
         }[];
       };
       claim_owner_digest: { Args: { send_hour?: number }; Returns: string };
+      claim_profile_reminder: {
+        Args: { daily_limit?: number; min_age_days?: number };
+        Returns: {
+          claim_token: string;
+          job_id: string;
+          locale: string;
+          name: string;
+          provider_payload: Json;
+          recipient_email: string;
+        }[];
+      };
+      claim_qa_question_emails: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          has_answers: boolean;
+          id: number;
+          kind: string;
+          locale: string;
+          recipient_email: string;
+          slug: string;
+          title: string;
+        }[];
+      };
+      claim_referral: { Args: { referral_code: string }; Returns: boolean };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -1518,6 +1830,14 @@ export type Database = {
       finish_owner_alert: { Args: { alert_id: number }; Returns: undefined };
       finish_owner_digest: {
         Args: { delivered: boolean; digest_day: string };
+        Returns: undefined;
+      };
+      finish_profile_reminder: {
+        Args: { claim_token: string; delivered: boolean; job_id: string };
+        Returns: undefined;
+      };
+      finish_qa_question_email: {
+        Args: { email_id: number };
         Returns: undefined;
       };
       list_chat_threads: {
@@ -1542,9 +1862,17 @@ export type Database = {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
       };
+      prepare_profile_reminder: {
+        Args: { claim_token: string; frozen_payload: Json; job_id: string };
+        Returns: Json;
+      };
       profile_pending_sections: {
         Args: Record<PropertyKey, never>;
         Returns: string[];
+      };
+      profile_reminder_count: {
+        Args: { min_age_days?: number };
+        Returns: number;
       };
       publish_profile: {
         Args: { expected_revision: number };
@@ -1579,8 +1907,16 @@ export type Database = {
         Args: { language: string; target_slug: string };
         Returns: undefined;
       };
+      record_referral_click: {
+        Args: { referral_code: string; visitor_id: string };
+        Returns: boolean;
+      };
       remove_product: {
         Args: { expected_revision: number; target_product_id: string };
+        Returns: number;
+      };
+      reorder_profile_works: {
+        Args: { asset_ids: string[]; expected_revision: number };
         Returns: number;
       };
       resolve_profile_slug: { Args: { old_slug: string }; Returns: string };
@@ -1619,6 +1955,7 @@ export type Database = {
           display_name: string;
           phone: string | null;
           published_at: string;
+          search_document: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
@@ -1673,7 +2010,7 @@ export type Database = {
           question_section: string;
           question_title: string;
         };
-        Returns: undefined;
+        Returns: string;
       };
       unpublish_profile: {
         Args: Record<PropertyKey, never>;

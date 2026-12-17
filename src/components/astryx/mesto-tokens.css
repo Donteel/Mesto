@@ -1,0 +1,61 @@
+/*
+ * Mesto colors and type for Astryx widgets. The neutral theme sits in
+ * cascade layers, so these unlayered values win. Every color comes from the
+ * site palette, so light, dark and the palette switch keep working.
+ */
+[data-astryx-theme="neutral"] {
+  --font-family-body: "Rubik Variable", "Segoe UI", Arial, sans-serif;
+  --font-family-heading: "Rubik Variable", "Segoe UI", Arial, sans-serif;
+  --color-background-body: var(--background);
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-popover: var(--surface);
+  --color-background-muted: color-mix(
+    in srgb,
+    var(--muted) 55%,
+    var(--surface)
+  );
+  --color-accent: var(--primary);
+  --color-accent-muted: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  --color-on-accent: var(--primary-foreground);
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: color-mix(
+    in srgb,
+    var(--foreground) 78%,
+    var(--surface)
+  );
+  --color-text-accent: var(--primary);
+  --color-icon-accent: var(--primary);
+  --color-icon-primary: var(--foreground);
+  --color-icon-secondary: color-mix(
+    in srgb,
+    var(--foreground) 72%,
+    var(--surface)
+  );
+  --color-border: var(--border);
+  --color-border-emphasized: color-mix(
+    in srgb,
+    var(--foreground) 35%,
+    var(--surface)
+  );
+  --color-border-control: color-mix(
+    in srgb,
+    var(--foreground) 60%,
+    var(--surface)
+  );
+  --color-overlay-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --color-overlay-pressed: color-mix(
+    in srgb,
+    var(--foreground) 11%,
+    transparent
+  );
+  color: var(--foreground);
+  font-family: var(--font-family-body);
+}
+
+/* Astryx draws the focus ring on the whole control; drop the site's ring on
+ * the bare input inside it so there is only one. */
+[data-astryx-theme] :is(input, textarea):focus-visible {
+  outline: none;
+  box-shadow: none;
+}

@@ -47,9 +47,12 @@ export function LocalLinks({
 export function LocalPageView({
   locale,
   page,
+  masterBand = true,
 }: {
   locale: Locale;
   page: Page;
+  /** False for a specialist who already has a page. */
+  masterBand?: boolean;
 }) {
   const t = localMessages[locale];
   const s = serviceMessages[locale];
@@ -124,13 +127,15 @@ export function LocalPageView({
             title={page.place ? t.otherPlaces(page.category.name) : t.places}
             links={page.otherPlaces}
           />
-          {page.place && (
-            <LocalLinks
-              id="local-categories"
-              title={t.otherCategories(page.place.name)}
-              links={page.otherCategories}
-            />
-          )}
+          <LocalLinks
+            id="local-categories"
+            title={
+              page.place
+                ? t.otherCategories(page.place.name)
+                : t.sameSection(group?.[locale] ?? s.otherSections)
+            }
+            links={page.otherCategories}
+          />
         </div>
         <aside className="service-side">
           <p className="service-side-title">{s.otherSections}</p>
@@ -153,7 +158,7 @@ export function LocalPageView({
           </ul>
         </aside>
       </div>
-      <MasterBand locale={locale} />
+      {masterBand && <MasterBand locale={locale} />}
     </div>
   );
 }

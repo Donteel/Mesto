@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveToast } from "@/components/ui/save-toast";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { AvatarPicker } from "@/features/profiles/avatar-picker";
@@ -12,10 +13,14 @@ import { accountMessages } from "./messages";
 export function AccountIdentityForm({
   locale,
   initial,
+  level = 1,
 }: {
   locale: Locale;
   initial: AccountIdentity;
+  /** 2 when the form sits under the page's own heading. */
+  level?: 1 | 2;
 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   const t = accountMessages[locale];
   const p = profileMessages[locale];
   const [identity, setIdentity] = useState(initial);
@@ -92,12 +97,16 @@ export function AccountIdentityForm({
   }
   return (
     <section aria-labelledby="personal-data-title" className="max-w-2xl">
-      <h1
+      <Heading
         id="personal-data-title"
-        className="text-2xl font-semibold tracking-tight sm:text-3xl"
+        className={
+          level === 1
+            ? "text-2xl font-semibold tracking-tight sm:text-3xl"
+            : "text-xl font-semibold"
+        }
       >
         {t.title}
-      </h1>
+      </Heading>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/70">
         {t.hint}
       </p>
@@ -207,13 +216,7 @@ export function AccountIdentityForm({
             {t.reload}
           </Button>
         )}
-        <p
-          role="status"
-          aria-live="polite"
-          className="empty:hidden text-sm text-primary"
-        >
-          {notice}
-        </p>
+        <SaveToast message={notice} />
       </form>
     </section>
   );

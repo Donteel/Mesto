@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
-import { readReferences } from "@/features/references/data";
+import { readPublicReferences } from "@/features/references/data";
 import type { createClient } from "@/lib/supabase/server";
 import {
   QUESTIONS_PAGE_SIZE,
@@ -42,7 +42,7 @@ export const readQuestion = cache(async (slug: string) => {
   const { data, error } = await publicClient()
     .from("qa_questions")
     .select(
-      "id,slug,locale,topic,section,title,body,category_code,city_code,answer_count,published_at,updated_at",
+      "id,slug,locale,topic,section,title,body,category_code,city_code,answer_count,asked_by_team,published_at,updated_at",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -103,10 +103,9 @@ export async function readMastersFor(category: string, city: string | null) {
 }
 
 export const readQuestionLabels = cache(async (locale: Locale) => {
-  const client = publicClient();
   const [categories, cities] = await Promise.all([
-    readReferences(client, "categories", locale),
-    readReferences(client, "cities", locale),
+    readPublicReferences("categories", locale),
+    readPublicReferences("cities", locale),
   ]);
   const label = (row: { name_ru: string; name_he: string }) =>
     locale === "he" ? row.name_he : row.name_ru;
@@ -157,20 +156,29 @@ export async function readAdminQuestions(client: Client) {
   const { data, error } = await client
     .from("qa_questions")
     .select(
-      "id,slug,locale,section,title,status,answer_count,created_at,published_at",
+      "id,slug,locale,section,title,status,answer_count,asked_by_team,created_at,published_at",
     )
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error("Unable to load questions");
+  // Masters' answers: the ones still waiting from before instant publishing,
+  // then the latest published and hidden ones, so the team can hide spam.
   const answers = await client
     .from("qa_answers")
     .select(
-      "id,question_id,body,created_at,profiles(display_name,slug),qa_questions(title,slug)",
+      "id,question_id,body,status,created_at,profiles(display_name,slug),qa_questions(title,slug,locale)",
     )
-    .eq("status", "pending")
-    .order("created_at");
+    .eq("author_kind", "master")
+    .order("created_at", { ascending: false })
+    .limit(100);
   if (answers.error) throw new Error("Unable to load answers");
-  return { questions: data, pendingAnswers: answers.data };
+  return {
+    questions: data,
+    pendingAnswers: answers.data.filter((row) => row.status === "pending"),
+    recentAnswers: answers.data
+      .filter((row) => row.status !== "pending")
+      .slice(0, 30),
+  };
 }
 
 export async function readAdminQuestion(client: Client, id: string) {

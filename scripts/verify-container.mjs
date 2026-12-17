@@ -96,11 +96,14 @@ try {
         ),
       },
     ]);
-  await area
+  await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
+  // The "saved" notice is a toast outside the works block.
+  const worksNotice = page
     .getByRole("status")
     .filter({ hasText: /Работы сохранены|Не удалось добавить/ })
-    .waitFor({ timeout: 150_000 });
-  assert.match(await area.getByRole("status").innerText(), /Работы сохранены/);
+    .first();
+  await worksNotice.waitFor({ timeout: 150_000 });
+  assert.match(await worksNotice.innerText(), /Работы сохранены/);
   const works = await owner
     .from("profile_works")
     .select("asset_id,work_assets(kind)");
@@ -142,19 +145,19 @@ try {
   assert.equal(await page.locator("video").count(), 0);
   await page.getByRole("button", { name: "פתיחת האלבום", exact: true }).click();
   const album = page.getByRole("dialog");
-  // The album opens as a grid; the first tile opens the viewer.
+  // The album opens as a grid; the first tile opens the full-screen viewer.
   await album
     .getByLabel("כל העבודות", { exact: true })
     .getByRole("button")
     .first()
     .click();
+  const viewer = page.locator("dialog.astryx-lightbox[open]");
+  await viewer.waitFor();
   for (let step = 0; step < 3; step++) {
-    if (await album.locator("video").count()) break;
-    await album
-      .getByRole("button", { name: "העבודה הבאה", exact: true })
-      .click();
+    if (await viewer.locator("video").count()) break;
+    await viewer.getByRole("button", { name: "הבא", exact: true }).click();
   }
-  assert.equal(await album.locator("video[controls]").count(), 1);
+  assert.equal(await viewer.locator("video[controls]").count(), 1);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(

@@ -233,25 +233,6 @@ export function ServiceBenefits({ locale }: { locale: Locale }) {
   );
 }
 
-export function HowItWorks({ locale }: { locale: Locale }) {
-  const t = serviceMessages[locale];
-  return (
-    <section aria-labelledby="how-title" className="home-block">
-      <h2 id="how-title" className="home-block-title">
-        {t.howTitle}
-      </h2>
-      <ol className="how-steps">
-        {t.how.map(([title, text]) => (
-          <li key={title}>
-            <strong>{title}</strong>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 export function MasterBand({ locale }: { locale: Locale }) {
   const t = serviceMessages[locale];
   return (
@@ -273,6 +254,7 @@ export function ServiceGroupView({
   name,
   data,
   localLinks = [],
+  masterBand = true,
 }: {
   locale: Locale;
   slug: ServiceGroupSlug;
@@ -280,6 +262,8 @@ export function ServiceGroupView({
   data: Awaited<ReturnType<typeof readServiceGroup>>;
   /** Landing pages "category + place" of this section. */
   localLinks?: { href: string; label: string }[];
+  /** False for a specialist who already has a page. */
+  masterBand?: boolean;
 }) {
   const t = serviceMessages[locale];
   const { categories, profiles, extras, cities, directory } = data;
@@ -421,7 +405,7 @@ export function ServiceGroupView({
           </ul>
         </aside>
       </div>
-      <MasterBand locale={locale} />
+      {masterBand && <MasterBand locale={locale} />}
     </div>
   );
 }

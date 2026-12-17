@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
@@ -13,6 +14,7 @@ export function ProductGallery({
   palette,
   layout = "cards",
   title,
+  footer,
 }: {
   items: ProductItem[];
   locale: Locale;
@@ -21,8 +23,10 @@ export function ProductGallery({
   /** "list" joins rows in one surface with the price at the end. */
   layout?: "cards" | "list";
   title?: string;
+  /** Last row of the list, e.g. the owner's "add service" button. */
+  footer?: ReactNode;
 }) {
-  if (!items.length) return null;
+  if (!items.length && !footer) return null;
   const t = productMessages[locale];
   const money = new Intl.NumberFormat(locale === "he" ? "he-IL" : "ru-RU", {
     style: "currency",
@@ -95,7 +99,7 @@ export function ProductGallery({
                   )}
                 </span>
                 {list && (
-                  <span className="shrink-0 whitespace-nowrap text-base font-bold text-primary">
+                  <span className="shrink-0 whitespace-nowrap text-base font-semibold text-primary">
                     {price(item)}
                   </span>
                 )}
@@ -205,6 +209,7 @@ export function ProductGallery({
             </Dialog.Root>
           </article>
         ))}
+        {footer}
       </div>
     </section>
   );

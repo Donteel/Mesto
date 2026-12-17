@@ -1,11 +1,45 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireAdmin } from "@/features/admin/access";
-import {
-  analyticsEvents,
-  summarizeAnalytics,
-} from "@/features/analytics/schema";
+import { analyticsEvents } from "@/features/analytics/schema";
 import { analyticsMessages } from "@/features/analytics/messages";
+import {
+  DailyChart,
+  EventsTable,
+  TrendTiles,
+  type EventRow,
+} from "@/features/analytics/dashboard";
+import {
+  percentChange,
+  summarizeTrends,
+  trendWindowStart,
+  type DailyRow,
+} from "@/features/analytics/trends";
+
+type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["client"];
+
+/** Reads 60 days page by page: the API caps how many rows one request returns. */
+async function readDailyRows(client: AdminClient, today: string) {
+  const rows: DailyRow[] = [];
+  for (let page = 0; page < 40; page++) {
+    const { data, error } = await client
+      .from("analytics_daily")
+      .select("day,event,locale,count,has_query,has_city,has_category")
+      .gte("day", trendWindowStart(today))
+      .lte("day", today)
+      .order("day")
+      .order("event")
+      .order("locale")
+      .order("has_query")
+      .order("has_city")
+      .order("has_category")
+      .range(rows.length, rows.length + 999);
+    if (error) return { rows, error };
+    if (!data?.length) break;
+    rows.push(...(data as DailyRow[]));
+  }
+  return { rows, error: null };
+}
 
 export default async function AnalyticsPage({
   params,
@@ -22,15 +56,21 @@ export default async function AnalyticsPage({
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-  const start = new Date(`${today}T12:00:00Z`);
-  start.setUTCDate(start.getUTCDate() - 29);
-  const { data, error } = await client
-    .from("analytics_daily")
-    .select("event,locale,count,has_query,has_city,has_category")
-    .gte("day", start.toISOString().slice(0, 10))
-    .lte("day", today)
-    .limit(1000);
-  const stats = summarizeAnalytics(data ?? []);
+  const { rows, error } = await readDailyRows(client, today);
+  const trends = summarizeTrends(rows, today);
+  const stats = trends.now;
+  const eventRows: EventRow[] = analyticsEvents.map((event) => ({
+    id: event,
+    label: t.events[event],
+    ru: stats.events[event].ru,
+    he: stats.events[event].he,
+    total: stats.events[event].total,
+    previous: trends.before.events[event].total,
+    change: percentChange(
+      stats.events[event].total,
+      trends.before.events[event].total,
+    ),
+  }));
   const number = new Intl.NumberFormat(locale === "he" ? "he-IL" : "ru-RU");
   return (
     <section className="space-y-6 py-8 sm:py-12">
@@ -40,38 +80,14 @@ export default async function AnalyticsPage({
         <p role="status">{t.unavailable}</p>
       ) : (
         <>
-          {!data?.length && <p>{t.empty}</p>}
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-start text-sm">
-              <thead className="bg-surface">
-                <tr>
-                  {[t.action, t.ru, t.he, t.total].map((label) => (
-                    <th
-                      key={label}
-                      scope="col"
-                      className="p-3 text-start font-medium"
-                    >
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {analyticsEvents.map((event) => (
-                  <tr key={event} className="border-t border-border">
-                    <th scope="row" className="p-3 text-start font-normal">
-                      {t.events[event]}
-                    </th>
-                    {(["ru", "he", "total"] as const).map((key) => (
-                      <td key={key} className="p-3 tabular-nums">
-                        {number.format(stats.events[event][key])}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {!rows.length && <p>{t.empty}</p>}
+          <TrendTiles locale={locale} metrics={trends.metrics} />
+          <DailyChart
+            locale={locale}
+            days={trends.days}
+            metrics={trends.metrics}
+          />
+          <EventsTable locale={locale} rows={eventRows} />
           <div className="space-y-3">
             <h2 className="text-xl font-semibold">{t.search}</h2>
             <dl className="grid gap-3 sm:grid-cols-2">

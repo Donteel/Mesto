@@ -66,6 +66,30 @@ it("links questions and answers to the review page", () => {
   expect(question).toContain("&lt;i&gt;Сколько стоит&lt;/i&gt;");
   expect(question).toContain("иврит");
   expect(question).toContain("https://mesto.test/ru/admin/questions");
+  expect(question).toContain("на проверку");
+  // Since instant publishing the alert links the public question too.
+  const live = renderAlert(
+    {
+      id: 5,
+      kind: "question_submitted",
+      payload: {
+        id: "a9000000-0000-4000-8000-000000000001",
+        title: "Сколько стоит маникюр?",
+        locale: "ru",
+        slug: "skolko-stoit-manikyur",
+        status: "published",
+      },
+      created_at: "2026-12-15T10:00:00Z",
+    },
+    origin,
+  );
+  expect(live).toContain("Новый вопрос на сайте");
+  expect(live).toContain(
+    "https://mesto.test/ru/questions/skolko-stoit-manikyur",
+  );
+  expect(live).toContain(
+    "Скрыть или удалить: https://mesto.test/ru/admin/questions",
+  );
   const answer = renderAlert(
     {
       id: 4,

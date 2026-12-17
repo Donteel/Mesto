@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/config";
 import type { createClient } from "@/lib/supabase/server";
 import { CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
+import { adoptProviderName } from "@/features/account/data";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -11,6 +12,8 @@ type Client = Awaited<ReturnType<typeof createClient>>;
  * Shared by the redirect callback and the popup sign-in: remember the
  * language for Google accounts, send profile owners to their dashboard, and
  * record the register-page consent (or send to the consent page without it).
+ * Also adopts the Google name and claims an admin referral code; returns
+ * whether the referral was claimed so the caller can clear its cookie.
  */
 export async function afterGoogleSignIn(
   client: Client,
@@ -18,8 +21,10 @@ export async function afterGoogleSignIn(
   destination: string,
   locale: Locale,
   signupChoice: { marketing: boolean } | null,
-) {
-  if (!user) return destination;
+  referral: string | null = null,
+): Promise<{ destination: string; referralClaimed: boolean }> {
+  let referralClaimed = false;
+  if (!user) return { destination, referralClaimed };
   // Google accounts are created without our locale; remember the
   // language the person signed up in for emails and alerts.
   if (!user.user_metadata?.locale) {
@@ -27,6 +32,24 @@ export async function afterGoogleSignIn(
       await client.auth.updateUser({ data: { locale } });
     } catch {
       // The default language is an acceptable fallback.
+    }
+  }
+  // Google gives a name: use it as the account name if none is set.
+  try {
+    await adoptProviderName(client, user.id, user.user_metadata);
+  } catch {
+    // The chat asks for a name later if this did not work.
+  }
+  // Google sign-up through an admin referral link: the database links
+  // only a brand-new account, so returning users are never claimed.
+  if (referral) {
+    try {
+      const claimed = await client.rpc("claim_referral", {
+        referral_code: referral,
+      });
+      if (claimed.data === true) referralClaimed = true;
+    } catch {
+      // Never blocks sign-in.
     }
   }
   // Like a password login: profile owners land in their dashboard.
@@ -50,5 +73,5 @@ export async function afterGoogleSignIn(
       : { error: true };
     if (error) destination = consentPath(locale, destination);
   }
-  return destination;
+  return { destination, referralClaimed };
 }

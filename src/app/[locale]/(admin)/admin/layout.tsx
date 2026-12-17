@@ -5,6 +5,7 @@ import { isLocale } from "@/i18n/config";
 import { requireAdmin } from "@/features/admin/access";
 import { AdminNavigation } from "@/features/admin/navigation";
 import { centerMessages } from "@/features/admin/center-messages";
+import { AdminAstryx } from "@/features/admin/astryx/provider";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function AdminLayout({
@@ -30,7 +31,9 @@ export default async function AdminLayout({
         </Link>
       </div>
       <AdminNavigation locale={locale} />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <AdminAstryx locale={locale}>{children}</AdminAstryx>
+      </div>
     </div>
   );
 }

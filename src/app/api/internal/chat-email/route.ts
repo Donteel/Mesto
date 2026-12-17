@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { runChatEmails } from "@/features/messages/email.server";
+import { runQuestionEmails } from "@/features/questions/question-email.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,15 +19,28 @@ export async function POST(request: Request) {
     !timingSafeEqual(received, expected)
   )
     return json({ error: "unauthorized" }, 401);
-  try {
-    const result = await runChatEmails();
-    if (result.failed)
-      console.error("Chat email delivery requires retry", {
-        count: result.failed,
-      });
-    return json(result);
-  } catch {
+  // Emails to question askers share this poll and the email
+  // settings; a failure there must not hold back chat emails, or the reverse.
+  const [chat, questions] = await Promise.allSettled([
+    runChatEmails(),
+    runQuestionEmails(),
+  ]);
+  if (questions.status === "rejected")
+    console.error("Question email worker unavailable");
+  else if (questions.value.failed)
+    console.error("Question email delivery requires retry", {
+      count: questions.value.failed,
+    });
+  if (chat.status === "rejected") {
     console.error("Chat email worker unavailable");
     return json({ error: "unavailable" }, 503);
   }
+  if (chat.value.failed)
+    console.error("Chat email delivery requires retry", {
+      count: chat.value.failed,
+    });
+  return json({
+    ...chat.value,
+    questions: questions.status === "fulfilled" ? questions.value : null,
+  });
 }

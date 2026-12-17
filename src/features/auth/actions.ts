@@ -12,6 +12,7 @@ import { afterGoogleSignIn } from "./after-google";
 import { cookies } from "next/headers";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
+import { REFERRAL_COOKIE, referralCode } from "@/features/referrals/cookie";
 
 export async function submitAuth(
   mode: AuthMode,
@@ -86,6 +87,9 @@ export async function submitAuth(
       if (data.user && !(await hasCurrentConsent(client, data.user.id)))
         loginDestination = consentPath(locale, loginDestination);
     } else if (mode === "register") {
+      const referral = referralCode(
+        (await cookies()).get(REFERRAL_COOKIE)?.value,
+      );
       const { error } = await client.auth.signUp({
         email: email!,
         password: password!,
@@ -96,6 +100,8 @@ export async function submitAuth(
             locale,
             consent_version: CONSENT_VERSION,
             marketing_opt_in: form.get("marketing") === "yes",
+            // Admin-only referral link the visitor arrived through, if any.
+            ...(referral ? { referral_code: referral } : {}),
           },
         },
       });
@@ -237,6 +243,7 @@ export async function signInWithGoogleToken(
     (input.specialist === true ? `/${locale}/dashboard/profile` : `/${locale}`);
   try {
     const client = await createClient();
+    const cookieStore = await cookies();
     const { data, error } = await client.auth.signInWithIdToken({
       provider: "google",
       token: credential,
@@ -249,9 +256,11 @@ export async function signInWithGoogleToken(
       destination,
       locale,
       input.consent ? { marketing: input.consent.marketing === true } : null,
+      referralCode(cookieStore.get(REFERRAL_COOKIE)?.value),
     );
+    if (next.referralClaimed) cookieStore.delete(REFERRAL_COOKIE);
     revalidatePath(`/${locale}`, "layout");
-    return next;
+    return next.destination;
   } catch {
     // Tokens and provider details never reach the page.
     return null;

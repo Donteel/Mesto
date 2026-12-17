@@ -200,12 +200,13 @@ test("dark account, editor and messages retain readable surfaces and preference"
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
   await page.waitForURL("**/ru/dashboard");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("article.surface-card")).toHaveCSS(
-    "background-color",
-    "rgb(58, 45, 37)",
-  );
+  // The owner's page is the profile itself, not a card: its text stays
+  // readable on the dark page background.
+  const ownerPage = page.locator("article.profile-owner-view");
+  await expect(ownerPage).toBeVisible();
+  expect(await textContrast(ownerPage)).toBeGreaterThanOrEqual(4.5);
   expect(
-    await textContrast(page.locator("article.surface-card")),
+    await textContrast(ownerPage.locator("#profile-name")),
   ).toBeGreaterThanOrEqual(4.5);
   await page
     .getByRole("link", { name: "Редактировать профиль", exact: true })

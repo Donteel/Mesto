@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveToast } from "@/components/ui/save-toast";
 import { useActionState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -229,11 +230,16 @@ export function PublicationPanel({
           !(state.error === "incomplete" && serverMissing?.length) && (
             <p className="text-sm text-danger">{t[state.error]}</p>
           )}
-        {!pending &&
-          (state.status === "published" || state.status === "unpublished") && (
-            <p className="text-sm text-primary">{t[state.status]}</p>
-          )}
       </div>
+      <SaveToast
+        message={
+          !pending &&
+          (state.status === "published" || state.status === "unpublished")
+            ? t[state.status]
+            : null
+        }
+        trigger={state}
+      />
     </section>
   );
 }
