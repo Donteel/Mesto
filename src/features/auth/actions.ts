@@ -7,7 +7,8 @@ import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { authModes, authSchema, type AuthMode, type AuthState } from "./schema";
 import { authDestination } from "./redirect";
-import { googleSignInEnabled } from "./providers";
+import { googleClientId, googleSignInEnabled } from "./providers";
+import { afterGoogleSignIn } from "./after-google";
 import { cookies } from "next/headers";
 import { CONSENT_COOKIE, CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
@@ -204,6 +205,66 @@ export async function continueWithGoogle(locale: Locale, form: FormData) {
   }
   if (!url) redirect(`/${locale}/login?notice=provider-unavailable`);
   redirect(url);
+}
+
+/**
+ * Finishes Google sign-in from Google's popup on our own domain: the ID token
+ * is verified by Supabase Auth (audience = our client ID, hashed nonce).
+ * Returns where to go next, or null when sign-in did not succeed.
+ */
+export async function signInWithGoogleToken(
+  locale: Locale,
+  input: {
+    credential: string;
+    nonce: string;
+    specialist: boolean;
+    next?: string;
+    consent?: { marketing: boolean };
+  },
+): Promise<string | null> {
+  if (!isLocale(locale) || !googleSignInEnabled() || !googleClientId())
+    return null;
+  const { credential, nonce } = input ?? {};
+  if (
+    typeof credential !== "string" ||
+    typeof nonce !== "string" ||
+    credential.length > 8192 ||
+    nonce.length < 16 ||
+    nonce.length > 128
+  )
+    return null;
+  const returnTo =
+    typeof input.next === "string" &&
+    authDestination(input.next, locale) !== `/${locale}`
+      ? authDestination(input.next, locale)
+      : undefined;
+  const destination =
+    returnTo ??
+    (input.specialist === true ? `/${locale}/dashboard/profile` : `/${locale}`);
+  try {
+    const client = await createClient();
+    const cookieStore = await cookies();
+    const { data, error } = await client.auth.signInWithIdToken({
+      provider: "google",
+      token: credential,
+      nonce,
+    });
+    if (error) return null;
+    const next = await afterGoogleSignIn(
+      client,
+      data.user,
+      destination,
+      locale,
+      input.consent ? { marketing: input.consent.marketing === true } : null,
+      referralCode(cookieStore.get(REFERRAL_COOKIE)?.value),
+    );
+    if (next.referralClaimed) cookieStore.delete(REFERRAL_COOKIE);
+    revalidatePath(`/${locale}`, "layout");
+    return next.destination;
+  } catch {
+    // Tokens and provider details never reach the page.
+    return null;
+  }
 }
 
 export async function signOut(locale: Locale) {

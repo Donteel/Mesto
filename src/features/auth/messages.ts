@@ -42,6 +42,7 @@ export const authMessages = {
     accountDeleted: "Учётная запись удалена. Спасибо, что были с Mesto.",
     google: "Продолжить с Google",
     googlePending: "Открываем Google…",
+    googleSigningIn: "Входим…",
     orEmail: "или по почте",
     providerUnavailable:
       "Вход через Google сейчас недоступен. Попробуйте позже или войдите по почте.",
@@ -86,6 +87,7 @@ export const authMessages = {
     accountDeleted: "החשבון נמחק. תודה שהייתם עם Mesto.",
     google: "המשך עם Google",
     googlePending: "פותחים את Google…",
+    googleSigningIn: "מתחברים…",
     orEmail: "או באמצעות אימייל",
     providerUnavailable:
       "הכניסה עם Google אינה זמינה כרגע. נסו שוב מאוחר יותר או היכנסו עם אימייל.",

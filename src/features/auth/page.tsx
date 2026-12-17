@@ -7,7 +7,7 @@ import { requireUser } from "./session";
 import type { AuthMode } from "./schema";
 import { authDestination } from "./redirect";
 import { GoogleSignIn } from "./google-button";
-import { googleSignInEnabled } from "./providers";
+import { googleClientId, googleSignInEnabled } from "./providers";
 import { ConsentScope } from "@/features/consent/fields";
 
 export async function AuthPage({
@@ -54,6 +54,7 @@ export async function AuthPage({
           locale={locale}
           specialist={specialist}
           returnTo={returnTo}
+          clientId={googleClientId()}
         />
       )}
       <AuthForm
