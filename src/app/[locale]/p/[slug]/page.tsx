@@ -1,4 +1,5 @@
 import { paletteForColor } from "@/features/appearance/palettes";
+import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -194,7 +195,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     areas.length > 2
       ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
       : areas.join(", ");
-  const profileUrl = `${siteOrigin()}/${locale}/p/${profile.slug}`;
+  // Shared links carry no language: /p/<slug> opens in the visitor's language.
+  const profileUrl = `${siteOrigin()}/p/${profile.slug}`;
   // Landing pages "other masters of this category here"; optional.
   const related = category?.trim()
     ? await profileLocalLinks(locale, profile).catch(() => [])
@@ -341,7 +343,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           )}
           {profile.whatsapp && (
             <a
-              href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+              href={whatsappContactUrl(profile.whatsapp, locale)}
               data-analytics-event="whatsapp_clicked"
               target="_blank"
               rel="noopener noreferrer"
