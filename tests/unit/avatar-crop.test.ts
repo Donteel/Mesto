@@ -228,3 +228,25 @@ it("applies EXIF orientation before interpreting the selected crop", async () =>
   expect(stats.channels[0].mean).toBeLessThan(15);
   expect((await sharp(result.bytes).metadata()).orientation).toBeUndefined();
 });
+
+it("keeps full-height cover frames valid on images wider than 16:9", async () => {
+  const width = 1774;
+  const height = 887;
+  const wide = await sharp({
+    create: { width, height, channels: 3, background: "#4b7bb5" },
+  })
+    .png()
+    .toBuffer();
+  for (const zoom of [1, 1.3, 2, 3])
+    for (const pan of [-1, -0.4, 0, 0.37, 1]) {
+      const crop = avatarCrop(width, height, zoom, pan, pan, 16 / 9);
+      expect(avatarCropSchema.safeParse(crop).success).toBe(true);
+    }
+  const result = await processImage(
+    wide,
+    "image/png",
+    "cover",
+    avatarCrop(width, height, 1, 0, 0, 16 / 9),
+  );
+  expect([result.width, result.height]).toEqual([1600, 900]);
+});
