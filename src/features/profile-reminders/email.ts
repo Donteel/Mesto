@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  emailParagraph,
+  emailSteps,
+  renderEmailLayout,
+} from "@/features/email/layout";
 
 // One-time reminder to finish and publish a specialist page that was started
 // but never made visible. Sent through the same provider as chat emails.
@@ -57,15 +62,6 @@ export function reminderConfig(
   };
 }
 
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        character
-      ]!,
-  );
-
 export const reminderCopy = {
   ru: {
     subject: "Ваша страница в Mesto ещё не видна клиентам",
@@ -102,12 +98,6 @@ export const reminderCopy = {
   },
 } as const;
 
-// Site palette "sky" (the default theme) and the header logo. Email clients
-// ignore SVG and web fonts, so the logo is a PNG served from /email/.
-const ink = "#283e50";
-const primary = "#376b94";
-const font = `'Segoe UI',Arial,Helvetica,sans-serif`;
-
 export function renderProfileReminder(
   job: ProfileReminderJob,
   config: Pick<ReminderConfig, "from" | "siteUrl">,
@@ -117,21 +107,20 @@ export function renderProfileReminder(
   const locale = job.locale === "he" ? "he" : "ru";
   const copy = reminderCopy[locale];
   const name = job.name.replace(/\s+/g, " ").trim().slice(0, 100);
-  const site = new URL(config.siteUrl);
-  const url = new URL(`/${locale}/dashboard`, site).href;
-  const home = new URL(`/${locale}`, site).href;
-  const logo = new URL("/email/mesto-logo.png", site).href;
+  const url = new URL(`/${locale}/dashboard`, config.siteUrl).href;
   const greeting = copy.greeting(name);
-  const dir = locale === "he" ? "rtl" : "ltr";
-  const align = locale === "he" ? "right" : "left";
-  const e = escapeHtml;
-  const steps = copy.steps
-    .map(
-      (step, index) =>
-        `<tr><td width="36" valign="top" style="padding:0 0 12px"><div style="width:26px;height:26px;border-radius:13px;background:#e4eff7;color:${primary};font:600 14px/26px ${font};text-align:center">${index + 1}</div></td><td valign="top" style="padding:3px 0 12px;font:15px/1.45 ${font};color:${ink};text-align:${align}">${e(step)}</td></tr>`,
-    )
-    .join("");
-  const html = `<!doctype html><html lang="${locale}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${e(copy.subject)}</title></head><body style="margin:0;padding:0;background:#f3f8fc;-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${e(copy.preheader)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f8fc"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir}" style="max-width:560px"><tr><td style="padding:0 8px 20px;text-align:${align}"><a href="${e(home)}" style="text-decoration:none"><img src="${e(logo)}" width="120" height="32" alt="mesto." style="display:inline-block;border:0;width:120px;height:32px"></a></td></tr><tr><td style="background:#ffffff;border:1px solid #d4e2ed;border-radius:20px;padding:32px 28px;text-align:${align}"><h1 style="margin:0 0 20px;font:600 26px/1.2 ${font};letter-spacing:-0.02em;color:${ink}">${e(copy.title)}</h1><p style="margin:0 0 12px;font:16px/1.6 ${font};color:${ink}">${e(greeting)}</p><p style="margin:0 0 24px;font:16px/1.6 ${font};color:${ink}">${e(copy.intro)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f8fc;border-radius:16px"><tr><td style="padding:20px 20px 8px"><p style="margin:0 0 14px;font:600 15px/1.4 ${font};color:${ink};text-align:${align}">${e(copy.stepsTitle)}</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${dir}">${steps}</table></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0"><tr><td style="border-radius:12px;background:${primary}"><a href="${e(url)}" style="display:inline-block;padding:14px 28px;font:600 16px/1.2 ${font};color:#ffffff;text-decoration:none;border-radius:12px">${e(copy.button)}</a></td></tr></table></td></tr><tr><td style="padding:20px 8px 0;text-align:center;font:13px/1.5 ${font};color:#6b8094"><a href="${e(home)}" style="color:#6b8094;text-decoration:none">${e(site.host)}</a></td></tr></table></td></tr></table></body></html>`;
+  const html = renderEmailLayout({
+    locale,
+    siteUrl: config.siteUrl,
+    subject: copy.subject,
+    preheader: copy.preheader,
+    title: copy.title,
+    body:
+      emailParagraph(greeting) +
+      emailParagraph(copy.intro) +
+      emailSteps(locale, copy.stepsTitle, copy.steps),
+    button: { label: copy.button, url },
+  });
   const text = [
     greeting,
     copy.intro,
