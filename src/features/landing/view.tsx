@@ -6,6 +6,7 @@ import { catalogHref } from "@/features/catalog/schema";
 import { landingMessages } from "./messages";
 import { readPopularCategories } from "./categories";
 import { ProfileShowcase } from "./showcase";
+import { HowToVideo } from "./how-to-video";
 
 export function ClientIntro({
   locale,
@@ -136,16 +137,15 @@ export function MastersLanding({
               <Link href={start}>{label}</Link>
             </Button>
           </div>
+          <HowToVideo copy={t.video} mode="row" />
           {!signedIn && (
             <div className="intro-meta">
               <Link href={`/${locale}/login`}>{t.login}</Link>
             </div>
           )}
         </div>
-        <div className="intro-showcase">
-          <Suspense fallback={null}>
-            <ProfileShowcase locale={locale} caption={t.showcaseCaption} />
-          </Suspense>
+        <div className="intro-showcase howto">
+          <HowToVideo copy={t.video} mode="card" />
         </div>
       </section>
       <section aria-labelledby="masters-benefits" className="masters-section">
