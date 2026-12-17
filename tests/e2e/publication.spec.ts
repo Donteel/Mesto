@@ -319,7 +319,7 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
     );
     await expect(
       publicPage.locator('a[data-profile-contact][href^="https://wa.me/"]'),
-    ).toHaveAttribute("href", "https://wa.me/972501234567");
+    ).toHaveAttribute("href", /^https:\/\/wa\.me\/972501234567\?text=/);
     // Link previews use the generated profile card, not the raw cover.
     const ogImage = await publicPage
       .locator('meta[property="og:image"]')
