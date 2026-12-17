@@ -38,7 +38,6 @@ export const landingMessages = {
       open: "Перейти в кабинет",
       login: "Уже есть аккаунт? Войти",
       benefitsTitle: "Что вы получаете",
-      showcaseCaption: "Настоящая страница мастера на Mesto",
       benefits: [
         [
           "Своя ссылка",
@@ -59,6 +58,16 @@ export const landingMessages = {
       ],
       finalTitle: "Бесплатно. Без скрытых платежей.",
       finalText: "Создание страницы займёт около 5 минут.",
+      video: {
+        caption: "Видео-инструкция",
+        title: "Как создать страницу",
+        note: "Пошагово, на русском",
+        rowLabel: "Видео-инструкция",
+        rowTitle: "Как создать страницу за 5 минут",
+        play: "Смотреть видео: как создать страницу",
+        close: "Закрыть видео",
+        frameTitle: "Как создать страницу на Mesto",
+      },
     },
   },
   he: {
@@ -96,7 +105,6 @@ export const landingMessages = {
       open: "לאזור האישי",
       login: "כבר יש חשבון? התחברו",
       benefitsTitle: "מה מקבלים",
-      showcaseCaption: "עמוד אמיתי של בעל מקצוע ב-Mesto",
       benefits: [
         [
           "קישור משלכם",
@@ -114,6 +122,16 @@ export const landingMessages = {
       ],
       finalTitle: "בחינם. בלי תשלומים נסתרים.",
       finalText: "יצירת העמוד לוקחת כ־5 דקות.",
+      video: {
+        caption: "מדריך וידאו",
+        title: "איך יוצרים עמוד",
+        note: "שלב אחר שלב, ברוסית",
+        rowLabel: "מדריך וידאו (ברוסית)",
+        rowTitle: "איך יוצרים עמוד ב־5 דקות",
+        play: "צפייה בסרטון: איך יוצרים עמוד",
+        close: "סגירת הסרטון",
+        frameTitle: "איך יוצרים עמוד ב־Mesto",
+      },
     },
   },
 } satisfies Record<Locale, unknown>;
