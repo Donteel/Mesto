@@ -1,4 +1,5 @@
 import { paletteForColor } from "@/features/appearance/palettes";
+import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -341,7 +342,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           )}
           {profile.whatsapp && (
             <a
-              href={`https://wa.me/${profile.whatsapp.slice(1)}`}
+              href={whatsappContactUrl(profile.whatsapp, locale)}
               data-analytics-event="whatsapp_clicked"
               target="_blank"
               rel="noopener noreferrer"
