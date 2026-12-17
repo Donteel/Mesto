@@ -64,14 +64,22 @@ export function avatarCrop(
   const cropWidth =
     Math.min(width, height * aspect) / Math.min(3, Math.max(1, zoom));
   const cropHeight = cropWidth / aspect;
+  // Floating point can leave a full-height frame at 1.0000000000000002 or a
+  // tiny negative offset (wide covers); keep every value inside the image.
+  const fit = (value: number) => Math.min(1, Math.max(0, value));
+  const cropW = fit(cropWidth / width);
+  const cropH = fit(cropHeight / height);
+  const pan = (value: number) => 1 - Math.max(-1, Math.min(1, value));
   return {
-    x:
-      (((width - cropWidth) / 2) * (1 - Math.max(-1, Math.min(1, panX)))) /
-      width,
-    y:
-      (((height - cropHeight) / 2) * (1 - Math.max(-1, Math.min(1, panY)))) /
-      height,
-    width: cropWidth / width,
-    height: cropHeight / height,
+    x: Math.min(
+      1 - cropW,
+      fit((((width - cropWidth) / 2) * pan(panX)) / width),
+    ),
+    y: Math.min(
+      1 - cropH,
+      fit((((height - cropHeight) / 2) * pan(panY)) / height),
+    ),
+    width: cropW,
+    height: cropH,
   };
 }
