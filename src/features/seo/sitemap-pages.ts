@@ -7,6 +7,7 @@ import { serviceGroups } from "@/features/services/groups";
 export const staticPaths = [
   "",
   "/masters",
+  "/about",
   "/services",
   ...serviceGroups.map((group) => `/services/${group.slug}`),
   "/news",

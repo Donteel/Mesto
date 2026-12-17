@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { submitToIndexNow } from "@/features/seo/indexnow";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { cleanupProfileAssets } from "@/features/uploads/storage.server";
@@ -83,6 +85,9 @@ export async function changePublication(
         revalidatePath(`/${language}/admin/profiles/${own.data.id}/edit`);
     }
     revalidatePath("/sitemap.xml");
+    // Tell Bing and other IndexNow engines the page appeared or went away.
+    const slug = publication.data.published_slug ?? own.data.slug;
+    after(() => submitToIndexNow([`/ru/p/${slug}`, `/he/p/${slug}`]));
     return {
       status: publishing ? "published" : "unpublished",
       publishedSlug: publication.data.published_slug,

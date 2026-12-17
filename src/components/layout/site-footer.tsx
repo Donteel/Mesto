@@ -80,6 +80,7 @@ const columns: Record<Locale, (Column | "specialists")[]> = {
     {
       title: "Mesto",
       links: [
+        { label: "О Mesto", path: "/about" },
         { label: "Новости", path: "/news" },
         { label: legalLabels.ru.privacy, path: "/privacy" },
         { label: legalLabels.ru.terms, path: "/terms" },
@@ -99,6 +100,7 @@ const columns: Record<Locale, (Column | "specialists")[]> = {
     {
       title: "Mesto",
       links: [
+        { label: "אודות", path: "/about" },
         { label: "חדשות", path: "/news" },
         { label: legalLabels.he.privacy, path: "/privacy" },
         { label: legalLabels.he.terms, path: "/terms" },

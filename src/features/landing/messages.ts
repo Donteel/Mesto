@@ -56,6 +56,7 @@ export const landingMessages = {
           "Клиенты ищут по городу и категории на главной Mesto.",
         ],
       ],
+      faqTitle: "Частые вопросы",
       finalTitle: "Бесплатно. Без скрытых платежей.",
       finalText: "Создание страницы займёт около 5 минут.",
       video: {
@@ -124,6 +125,7 @@ export const landingMessages = {
           "לקוחות מחפשים לפי עיר וקטגוריה בעמוד הבית של Mesto.",
         ],
       ],
+      faqTitle: "שאלות נפוצות",
       finalTitle: "בחינם. בלי תשלומים נסתרים.",
       finalText: "יצירת העמוד לוקחת כ־5 דקות.",
       video: {
