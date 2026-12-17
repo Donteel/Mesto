@@ -355,3 +355,53 @@ test("empty and invalid queries, reset and mobile Hebrew preserve URL state", as
     page.getByRole("link", { name: "Назад", exact: true }),
   ).toBeVisible();
 });
+
+test("a city typed into the text search finds masters of its whole zone", async ({
+  page,
+}) => {
+  const user = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
+    email: `${token}-north@mesto.test`,
+    password: "Local-Catalog-123!",
+    email_confirm: true,
+  });
+  if (!user.data.user) throw new Error("Unable to create zone fixture");
+  ids.push(user.data.user.id);
+  const row = {
+    slug: `${token}-north`,
+    display_name: `${token} Север`,
+    description: "Работаю по всему северу",
+    service_region_codes: ["north", "center"],
+    category_code: "beauty",
+    theme_color: "#245C46",
+  };
+  expect(
+    (
+      await admin
+        .from("profiles")
+        .insert({ ...row, owner_id: user.data.user.id })
+    ).error,
+  ).toBeNull();
+  expect(
+    (
+      await admin
+        .from("published_profiles")
+        .insert({ ...row, published_at: "2026-01-02T00:00:00Z" })
+    ).error,
+  ).toBeNull();
+  // Afula is not named anywhere in the profile: only its zone (North) is.
+  for (const [locale, typed] of [
+    ["ru", `${token} в Афуле`],
+    ["he", `${token} בעפולה`],
+  ]) {
+    await page.goto(`/${locale}?view=catalog&city=`);
+    await page.locator("#intro-q").fill(typed);
+    await page.locator(".intro-search button[type=submit]").click();
+    await page.waitForURL((url) => url.searchParams.get("q") === typed);
+    await expect(page.locator("article")).toHaveCount(1);
+    await expect(page.locator("article")).toContainText(`${token} Север`);
+    await openCatalogFilters(page);
+    await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
+  }
+  await admin.from("published_profiles").delete().eq("slug", row.slug);
+});
