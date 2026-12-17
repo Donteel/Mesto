@@ -390,8 +390,9 @@ test("a city typed into the text search finds masters of its whole zone", async 
     ).error,
   ).toBeNull();
   // Afula is not named anywhere in the profile: only its zone (North) is.
+  // «красота» is only in the category name (Красота и уход).
   for (const [locale, typed] of [
-    ["ru", `${token} в Афуле`],
+    ["ru", `${token} красота в Афуле`],
     ["he", `${token} בעפולה`],
   ]) {
     await page.goto(`/${locale}?view=catalog&city=`);

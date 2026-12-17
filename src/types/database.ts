@@ -1025,6 +1025,7 @@ export type Database = {
           display_name: string;
           phone: string | null;
           published_at: string;
+          search_document: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
@@ -1043,6 +1044,7 @@ export type Database = {
           display_name: string;
           phone?: string | null;
           published_at?: string;
+          search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -1060,6 +1062,7 @@ export type Database = {
           display_name?: string;
           phone?: string | null;
           published_at?: string;
+          search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -1722,6 +1725,10 @@ export type Database = {
         Args: { expected_revision: number; target_asset_id: string };
         Returns: number;
       };
+      catalog_search_patterns: {
+        Args: { search_text: string };
+        Returns: string[];
+      };
       change_profile_work: {
         Args: {
           expected_revision: number;
@@ -1948,6 +1955,7 @@ export type Database = {
           display_name: string;
           phone: string | null;
           published_at: string;
+          search_document: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
