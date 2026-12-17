@@ -116,13 +116,17 @@ Google возвращает подписанный ID token, сервер пер
    при необходимости и `https://www.mesto-dev.com`).
 2. Supabase → Authentication → Providers → Google: Client ID этого клиента
    должен быть в списке Client IDs (уже так, если вставлен при настройке).
-3. На сервере добавить `AUTH_GOOGLE_CLIENT_ID=<id>.apps.googleusercontent.com`
-   в `.env.production` и пересоздать контейнер app (пересборка не нужна).
+3. Для `NEXT_PUBLIC_SITE_URL=https://mesto-dev.com` Client ID нашего клиента
+   уже записан в коде (`src/features/auth/providers.ts`, он публичный), на
+   сервере ничего задавать не нужно. `AUTH_GOOGLE_CLIENT_ID=<id>` в
+   `.env.production` заменяет его, `AUTH_GOOGLE_CLIENT_ID=off` возвращает
+   прежний переход через Supabase. На других адресах (локально, тесты) без
+   переменной работает прежний вариант.
 4. Google Auth Platform → Branding: название Mesto, логотип, домашняя страница,
    политика конфиденциальности, Authorized domains `mesto-dev.com`.
    После проверки бренда Google показывает «Mesto» и логотип вместо домена.
 
-Без `AUTH_GOOGLE_CLIENT_ID` работает прежний вариант. Полностью убрать адрес
+Если окно Google не загрузилось, работает прежний вариант. Полностью убрать адрес
 supabase.co и из прежнего варианта можно только платным custom domain в Supabase.
 
 ## Проверки
