@@ -11,7 +11,11 @@ import { LocationSelect } from "@/features/locations/select";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
 import { CategorySelect } from "@/features/categories/select";
-import { readVisitorCity } from "@/features/locations/public-data";
+import {
+  readPublicCities,
+  readVisitorCity,
+} from "@/features/locations/public-data";
+import { placeFromQuery } from "@/features/locations/query-place";
 import { DEFAULT_VISITOR_CITY } from "@/features/locations/visitor";
 import { CatalogFilterForm } from "./filter-form";
 import {
@@ -48,12 +52,22 @@ export async function Catalog({
   } catch {
     /* Public shell handles unavailable reference data below. */
   }
-  const filters = {
+  let filters = {
     ...baseFilters,
     city: Object.hasOwn(searchParams, "city")
       ? baseFilters.city
       : preferredCity,
   };
+  // «электрик Афула»: a typed city or zone filters by service area (a master
+  // working in the whole North is found from Afula) instead of being looked
+  // for in names and descriptions.
+  if (filters.q)
+    try {
+      const typed = placeFromQuery(filters.q, await readPublicCities(locale));
+      if (typed) filters = { ...filters, q: typed.rest, city: typed.place };
+    } catch {
+      /* Without the city list the text is searched as typed. */
+    }
   let result: Awaited<ReturnType<typeof readCatalog>>;
   try {
     result = await readCatalog(filters, locale);

@@ -85,7 +85,7 @@ try {
   for (const [sql, expected] of [
     [
       "select slug from public.search_catalog('needlecatalog', null, null)",
-      "published_profiles_search_idx",
+      "published_profiles_document_idx",
     ],
     [
       "select slug from public.search_catalog('', 'haifa', 'beauty')",
@@ -103,6 +103,38 @@ try {
     );
     console.log(`Query plan: ${expected} PASS`);
   }
+  // Category names count as text: «ремонт компьютеров» finds the category
+  // even when the master's own text never says so; Russian endings vary.
+  await db.exec("reset role");
+  await db.exec(
+    "update public.published_profiles set category_code='computer-repair' where slug='catalog-2'",
+  );
+  await db.exec("set role anon");
+  for (const query of [
+    "ремонт компьютеров",
+    "Ремонт компьютера",
+    "компьютеры мастер 2",
+    "תיקון מחשבים",
+  ]) {
+    const found = await db.query(
+      "select slug from public.search_catalog($1, null, null)",
+      [query],
+    );
+    assert.deepEqual(found.rows, [{ slug: "catalog-2" }], query);
+  }
+  await db.exec("reset role");
+  await db.exec(
+    "update public.categories set name_ru='Починка ПК' where code='computer-repair'",
+  );
+  await db.exec("set role anon");
+  assert.deepEqual(
+    (
+      await db.query(
+        "select slug from public.search_catalog('починка', null, null)",
+      )
+    ).rows,
+    [{ slug: "catalog-2" }],
+  );
   console.log(
     "Catalog literal/multilingual search, filters, pagination and RLS: PASS (4999 snapshots)",
   );
