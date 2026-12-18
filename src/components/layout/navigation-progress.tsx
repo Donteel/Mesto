@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import styles from "./navigation-progress.module.css";
@@ -10,7 +10,7 @@ const labels = { ru: "Загружаем страницу…", he: "טוענים
 // A quick (prefetched) page change finishes before this, so nothing flashes.
 const SHOW_DELAY = 150;
 // If a page never arrives (offline, a link that only looked internal), stop.
-const GIVE_UP_AFTER = 15_000;
+const GIVE_UP_AFTER = 8_000;
 
 type Listener = (busy: boolean) => void;
 const listeners = new Set<Listener>();
@@ -24,8 +24,25 @@ function stopNavigationProgress() {
   for (const listener of listeners) listener(false);
 }
 
-function pageKey(url: URL) {
+function pageKey(url: URL | Location) {
   return url.pathname + url.search;
+}
+
+// Next.js writes the address bar when a page change is committed, also when
+// it lands on the page it started from (a redirect back, a failed load).
+// Treat every history write as "the page change is over".
+let historyPatched = false;
+function stopOnHistoryWrites() {
+  if (historyPatched) return;
+  historyPatched = true;
+  for (const name of ["pushState", "replaceState"] as const) {
+    const original = history[name];
+    history[name] = function (...args: Parameters<History["pushState"]>) {
+      const result = original.apply(this, args);
+      window.setTimeout(stopNavigationProgress);
+      return result;
+    };
+  }
 }
 
 /** The address an anchor click will open in this tab, or null if none. */
@@ -57,8 +74,11 @@ export function NavigationProgress({ locale }: { locale: Locale }) {
   const search = useSearchParams().toString();
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
+  // The page on screen; "back" within it (settings #sections) loads nothing.
+  const shown = useRef("");
 
   useEffect(() => {
+    stopOnHistoryWrites();
     const listener: Listener = (next) => {
       setBusy(next);
       if (!next) setVisible(false);
@@ -79,7 +99,9 @@ export function NavigationProgress({ locale }: { locale: Locale }) {
         if (!event.defaultPrevented) setBusy(true);
       });
     };
-    const onPopState = () => setBusy(true);
+    const onPopState = () => {
+      if (pageKey(location) !== shown.current) setBusy(true);
+    };
     // Capture phase: Next's <Link> cancels the click in its own handler.
     document.addEventListener("click", onClick, true);
     document.addEventListener("submit", onSubmit);
@@ -98,6 +120,7 @@ export function NavigationProgress({ locale }: { locale: Locale }) {
 
   // The new page is on screen.
   useEffect(() => {
+    shown.current = pageKey(location);
     stopNavigationProgress();
   }, [pathname, search]);
 
