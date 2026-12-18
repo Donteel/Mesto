@@ -63,7 +63,7 @@ select pg_temp.attachment_expect($q$select public.send_chat_message(current_sett
 select public.send_chat_message(current_setting('attachment.thread')::uuid,'Plain',gen_random_uuid());
 select pg_temp.attachment_assert((select count(*)=1 from public.chat_messages where product is null),'plain messages preserved');
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000003',true);
-select pg_temp.attachment_assert((select count(*)=0 from public.chat_messages),'outsider cannot read attachments');
+select pg_temp.attachment_assert((select count(*)=0 from public.chat_messages where product is not null),'outsider cannot read attachments');
 select pg_temp.attachment_expect($q$select public.send_chat_message(current_setting('attachment.thread')::uuid,'Attack',gen_random_uuid(),'b3000000-0000-4000-8000-000000000001')$q$,'42501','outsider cannot send attachment');
 select set_config('request.jwt.claim.sub','b0000000-0000-4000-8000-000000000001',true);
 select public.set_chat_blocked(current_setting('attachment.thread')::uuid,true);

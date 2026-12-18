@@ -26,7 +26,7 @@ export async function readAnalyticsRequest(request: Request, origin: string) {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > 256) {
+      if (length > 4096) {
         await reader.cancel();
         return null;
       }

@@ -48,7 +48,10 @@ export function SpecialistRow({
   const works = extras?.works ?? [];
   const moreWorks = (extras?.workCount ?? 0) - works.length;
   return (
-    <article className="specialist-row catalog-card group relative">
+    <article
+      className="specialist-row catalog-card group relative"
+      data-impression={profile.slug}
+    >
       <div className="specialist-row-photo-wrap">
         <div
           className="specialist-row-photo catalog-avatar"

@@ -6,6 +6,13 @@ import { saveVisitorCity } from "@/features/locations/visitor-actions";
 import { preferManualCity } from "@/features/locations/visitor-preference";
 import { track } from "@/features/analytics/client";
 
+// Only well-formed codes are sent; anything else is left out.
+function code(key: "category" | "city", value: FormDataEntryValue | null) {
+  return typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,69}$/.test(value)
+    ? { [key]: value }
+    : {};
+}
+
 export function CatalogFilterForm({
   locale,
   children,
@@ -33,6 +40,8 @@ export function CatalogFilterForm({
           has_query: Boolean(String(values.get("q") ?? "").trim()),
           has_city: Boolean(values.get("city")),
           has_category: Boolean(values.get("category")),
+          ...code("category", values.get("category")),
+          ...code("city", values.get("city")),
         });
         setSubmitting(true);
         const city = values.get("city");

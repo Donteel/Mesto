@@ -13,27 +13,36 @@ export const analyticsEvents = [
 ] as const;
 export type AnalyticsEvent = (typeof analyticsEvents)[number];
 const locale = z.enum(["ru", "he"]);
+const slug = z
+  .string()
+  .min(3)
+  .max(60)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+// Category codes and city/zone codes as used in catalog links.
+const code = z
+  .string()
+  .max(70)
+  .regex(/^[a-z0-9][a-z0-9-]*$/);
 export const browserEventSchema = z.discriminatedUnion("event", [
   z
     .object({
-      event: z.enum([
-        "registration_started",
-        "whatsapp_clicked",
-        "phone_clicked",
-      ]),
+      event: z.literal("registration_started"),
       locale,
+    })
+    .strict(),
+  z
+    .object({
+      event: z.enum(["whatsapp_clicked", "phone_clicked"]),
+      locale,
+      // The page's public slug: counts the click for that master too.
+      profile: slug.optional(),
     })
     .strict(),
   z
     .object({
       event: z.literal("profile_viewed"),
       locale,
-      profile: z
-        .string()
-        .min(3)
-        .max(60)
-        .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-        .optional(),
+      profile: slug.optional(),
     })
     .strict(),
   z
@@ -43,6 +52,16 @@ export const browserEventSchema = z.discriminatedUnion("event", [
       has_query: z.boolean(),
       has_city: z.boolean(),
       has_category: z.boolean(),
+      // Chosen category and place: demand in a master's category and areas.
+      category: code.optional(),
+      city: code.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      // Master cards that were actually on screen in a catalog list.
+      event: z.literal("catalog_shown"),
+      profiles: z.array(slug).min(1).max(60),
     })
     .strict(),
 ]);

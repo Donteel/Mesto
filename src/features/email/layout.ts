@@ -58,6 +58,32 @@ export function emailSteps(
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${emailSoft};border-radius:16px"><tr><td style="padding:20px 20px 8px"><p style="margin:0 0 14px;font:600 15px/1.4 ${emailFont};color:${emailInk};text-align:${align(locale)}">${escapeHtml(title)}</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${dir(locale)}">${rows}</table></td></tr></table>`;
 }
 
+/** Big numbers: the first one wide, the rest side by side underneath. */
+export function emailStats(
+  locale: EmailLocale,
+  items: readonly { value: number; label: string; delta?: string | null }[],
+) {
+  const a = align(locale);
+  const delta = (text?: string | null, size = 13) =>
+    text
+      ? `<p style="margin:2px 0 0;font:600 ${size}px/1.4 ${emailFont};color:#2f7a4f">${escapeHtml(text)}</p>`
+      : "";
+  const [main, ...rest] = items;
+  const wide = main
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#e4eff7;border-radius:16px;margin:0 0 8px"><tr><td style="padding:16px 18px;text-align:${a}"><p style="margin:0;font:700 36px/1.1 ${emailFont};color:${emailInk}">${main.value}</p><p style="margin:2px 0 0;font:14px/1.4 ${emailFont};color:#6b8094">${escapeHtml(main.label)}</p>${delta(main.delta)}</td></tr></table>`
+    : "";
+  const cells = rest
+    .map(
+      (item, index) =>
+        `<td width="${Math.floor(100 / rest.length)}%" valign="top" style="padding:0;${index ? (locale === "he" ? "padding-right:8px;" : "padding-left:8px;") : ""}"><div style="background:${emailSoft};border-radius:14px;padding:12px;text-align:${a}"><p style="margin:0;font:700 26px/1.1 ${emailFont};color:${emailInk}">${item.value}</p><p style="margin:2px 0 0;font:13px/1.35 ${emailFont};color:#6b8094">${escapeHtml(item.label)}</p>${delta(item.delta, 12)}</div></td>`,
+    )
+    .join("");
+  const row = rest.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir(locale)}"><tr>${cells}</tr></table>`
+    : "";
+  return `<div style="margin:0 0 20px">${wide}${row}</div>`;
+}
+
 /** Small grey note under the main content. */
 export function emailNote(text: string) {
   return `<p style="margin:20px 0 0;font:14px/1.55 ${emailFont};color:#6b8094">${escapeHtml(text)}</p>`;

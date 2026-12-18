@@ -73,7 +73,7 @@ export async function readThread(
   const { data, error } = await client
     .from("chat_threads")
     .select(
-      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id",
+      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id,team",
     )
     .eq("id", id)
     .maybeSingle();
@@ -101,6 +101,7 @@ export async function readThread(
     blockedByOther: professional
       ? data.customer_blocked
       : data.professional_blocked,
+    team: data.team,
   };
 }
 export function chatFailure(code: string) {

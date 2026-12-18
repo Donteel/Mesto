@@ -266,6 +266,20 @@ try {
   console.log(
     `${analyticsSummary.rows[0].analytics_passed} analytics assertions: PASS`,
   );
+  const teamSql = await read("tests/database/team-chat.sql");
+  const teamResults = integration
+    ? await db.query(teamSql)
+    : await db.exec(teamSql);
+  const teamSummary = teamResults.find(
+    (result) => result.rows?.[0]?.team_passed !== undefined,
+  );
+  if (!teamSummary || teamSummary.rows[0].team_passed < 44)
+    throw new Error(
+      `Team chat and weekly report checks incomplete: ${teamSummary?.rows[0].team_passed}`,
+    );
+  console.log(
+    `${teamSummary.rows[0].team_passed} team chat and weekly report assertions: PASS`,
+  );
   const ownerSql = await read("tests/database/owner-alerts.sql");
   const ownerResults = integration
     ? await db.query(ownerSql)

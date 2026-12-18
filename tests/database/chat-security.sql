@@ -20,6 +20,12 @@ insert into public.profiles(id,owner_id,slug,display_name,description,city_code,
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-000000000001',true);
 select public.publish_profile(1);
+select pg_temp.chat_assert((select count(*)=1 and bool_and(team) from public.chat_threads),'first publication opens the team conversation');
+reset role;
+-- Team conversations are covered in team-chat.sql; keep this file about client chats.
+delete from public.chat_threads where team;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-000000000001',true);
 select pg_temp.chat_expect($q$select public.start_chat('chat-owner','Self','Hello','a2000000-0000-4000-8000-000000000001')$q$,'23514','self contact rejected');
 select set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-000000000002',true);
 select pg_temp.chat_expect($q$select public.start_chat('missing','Client','Hello','a2000000-0000-4000-8000-000000000001')$q$,'P0002','unknown profile rejected');
@@ -42,7 +48,7 @@ select pg_temp.chat_assert((select count(*)=0 from public.chat_messages),'outsid
 reset role;
 insert into public.account_roles(user_id,role) values('a0000000-0000-4000-8000-000000000003','admin');
 set local role authenticated;
-select pg_temp.chat_assert((select count(*)=0 from public.chat_messages),'administrator has no blanket access to private chats');
+select pg_temp.chat_assert((select count(*)=0 from public.chat_messages m where not exists(select 1 from public.chat_threads t where t.id=m.thread_id and t.team)),'administrator has no blanket access to private chats');
 select pg_temp.chat_assert((select count(*)=0 from public.list_chat_threads()),'list scoped to caller');
 select pg_temp.chat_expect($q$select public.send_chat_message(current_setting('chat.test.thread')::uuid,'Attack',gen_random_uuid())$q$,'42501','outsider cannot send');
 select pg_temp.chat_expect($q$select public.set_chat_blocked(current_setting('chat.test.thread')::uuid,true)$q$,'42501','outsider cannot block');

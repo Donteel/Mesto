@@ -10,6 +10,8 @@ import { chatDate, chatDay, chatTime } from "./presentation";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
 import { jsonFetch } from "./transport";
 import styles from "./messenger.module.css";
+import { teamAvatar, teamMessages } from "./team";
+import { TeamBadge } from "./team-card";
 
 export function ThreadList({ locale }: { locale: Locale }) {
   const t = chatMessages[locale];
@@ -51,7 +53,12 @@ export function ThreadList({ locale }: { locale: Locale }) {
             new Map(
               results
                 .flatMap((result) => result.threads)
-                .map((item) => [item.id, item]),
+                .map((item) => [
+                  item.id,
+                  item.team
+                    ? { ...item, label: teamMessages[locale].name }
+                    : item,
+                ]),
             ).values(),
           ).sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
         );
@@ -80,7 +87,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("mesto-chat-change", load);
     };
-  }, [pages, reload]);
+  }, [pages, reload, locale]);
 
   const normalized = query
     .trim()
@@ -145,12 +152,15 @@ export function ThreadList({ locale }: { locale: Locale }) {
               >
                 <ChatAvatar
                   label={item.label}
-                  assetId={item.avatar_asset_id}
-                  src={item.avatar_url}
+                  assetId={item.team ? null : item.avatar_asset_id}
+                  src={item.team ? teamAvatar : item.avatar_url}
                 />
                 <div className={styles.threadCopy}>
                   <div className={styles.threadTop}>
-                    <h2 dir="auto">{item.label}</h2>
+                    <h2 dir="auto">
+                      {item.label}
+                      {item.team && <TeamBadge locale={locale} />}
+                    </h2>
                     <time
                       dateTime={item.updated_at}
                       title={chatDate(item.updated_at, locale)}

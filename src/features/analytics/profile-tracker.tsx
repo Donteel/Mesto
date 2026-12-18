@@ -26,7 +26,7 @@ export function ProfileTracker({
       const anchor = event.target.closest("a[data-analytics-event]");
       const action = anchor?.getAttribute("data-analytics-event");
       if (action === "phone_clicked" || action === "whatsapp_clicked")
-        track({ event: action, locale });
+        track({ event: action, locale, profile });
     }
     document.addEventListener("click", contact);
     return () => document.removeEventListener("click", contact);
