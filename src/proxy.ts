@@ -3,7 +3,9 @@ import { updateSession } from "@/lib/supabase/proxy";
 import { localeCookie, preferredLocale } from "@/i18n/preference";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/p/")) {
+  const path = request.nextUrl.pathname;
+  // Language-free share links: /p/<slug> and /masters go to the visitor's language.
+  if (path.startsWith("/p/") || path === "/masters") {
     const locale = preferredLocale(
       request.cookies.get(localeCookie)?.value,
       request.headers.get("accept-language"),
@@ -26,5 +28,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/p/:path*", "/ru/:path*", "/he/:path*"],
+  matcher: ["/", "/p/:path*", "/masters", "/ru/:path*", "/he/:path*"],
 };

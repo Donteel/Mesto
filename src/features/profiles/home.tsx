@@ -17,6 +17,8 @@ import {
   openStatus,
 } from "@/features/catalog/presentation";
 import { ClampedText, ShareProfileButton } from "./public-actions";
+import { InviteFriendsCard } from "./invite-friends";
+import { mastersInviteUrl } from "./invite";
 import {
   OwnerAddWorks,
   OwnerImageButton,
@@ -363,6 +365,11 @@ export async function ProfileHome({
                 <p className="profile-areas">{areas.join(" · ")}</p>
               </section>
             )}
+            <InviteFriendsCard
+              locale={locale}
+              mastersUrl={mastersInviteUrl(siteOrigin())}
+              pageUrl={publicUrl}
+            />
           </div>
         </div>
       </div>
