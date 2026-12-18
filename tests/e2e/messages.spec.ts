@@ -72,6 +72,23 @@ test.beforeAll(async () => {
       })
     ).error,
   ).toBeNull();
+  // Publishing greets the master from «Команда Mesto»; read it so the unread
+  // counts below only reflect the customer conversation.
+  const team = await owner
+    .from("chat_threads")
+    .select("id, last_message_id")
+    .eq("team", true)
+    .single();
+  expect(team.data?.last_message_id).toBeTruthy();
+  expect(
+    (
+      await owner.rpc("mark_chat_read", {
+        target_thread: team.data!.id,
+        message_id: team.data!.last_message_id!,
+      })
+    ).error,
+  ).toBeNull();
+  expect((await owner.rpc("chat_unread_count")).data).toBe(0);
 });
 test.afterAll(async () => {
   if (!service) return;
