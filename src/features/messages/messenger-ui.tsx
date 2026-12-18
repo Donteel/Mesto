@@ -58,7 +58,8 @@ export function ChatIcon({
     | "down"
     | "check"
     | "read"
-    | "close";
+    | "close"
+    | "settings";
 }) {
   const paths: Record<typeof name, ReactNode> = {
     back: <path d="m14 6-6 6 6 6M8 12h12" />,
@@ -91,6 +92,13 @@ export function ChatIcon({
       </>
     ),
     close: <path d="m6 6 12 12M6 18 18 6" />,
+    settings: (
+      <>
+        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </>
+    ),
   };
   return (
     <svg

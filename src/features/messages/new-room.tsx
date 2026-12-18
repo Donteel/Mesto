@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { ProductAttachment } from "@/features/products/schema";
 import { AttachedProduct } from "@/features/products/attachment";
 import { productMessages } from "@/features/products/messages";
-import { SettingsLink } from "@/features/settings/link";
+import type { PaletteId } from "@/features/appearance/palettes";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
 import { announce, jsonFetch } from "./transport";
 import { chatMessages } from "./messages";
@@ -32,6 +32,7 @@ export function NewMessage({
   product,
   userId,
   avatarAssetId,
+  palette = null,
   knownName = "",
   nameFromPage = false,
   suggestedName = "",
@@ -43,6 +44,8 @@ export function NewMessage({
   product?: ProductAttachment | null;
   userId: string;
   avatarAssetId?: string | null;
+  /** Colors of the master's page; the conversation wears them. */
+  palette?: PaletteId | null;
   /** Name the master will see now (own master page or account settings). */
   knownName?: string;
   /** knownName comes from the sender's own master page and is edited there. */
@@ -85,7 +88,7 @@ export function NewMessage({
     textarea.current.style.height = `${Math.min(textarea.current.scrollHeight, 144)}px`;
   }, [text]);
   return (
-    <div className={styles.room}>
+    <div className={styles.room} data-palette={palette ?? undefined}>
       <header className={styles.roomHeader}>
         <Link
           href={`/${locale}/messages`}
@@ -113,9 +116,6 @@ export function NewMessage({
           </summary>
           <div className={styles.actionPanel}>
             <Link href={`/${locale}/p/${slug}`}>{t.profile}</Link>
-            <div className={styles.chatSettings}>
-              <SettingsLink locale={locale} />
-            </div>
           </div>
         </details>
       </header>
