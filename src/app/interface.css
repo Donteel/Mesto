@@ -2712,3 +2712,22 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
     background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   }
 }
+.mesto-interface .invite-friends-actions .invite-friends-share {
+  flex-basis: 100%;
+  justify-content: center;
+  min-height: 48px;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mesto-interface .invite-friends-actions .invite-friends-share:hover {
+    background: var(--primary);
+    opacity: 0.92;
+  }
+}
+.invite-friends-actions a {
+  flex: 1 1 0;
+  justify-content: center;
+}

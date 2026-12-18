@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import {
   inviteMessage,
@@ -16,8 +16,7 @@ const messages = {
     hintNoPage:
       "Отправьте друзьям-мастерам приглашение на Mesto. Текст уже готов.",
     share: "Поделиться",
-    copy: "Скопировать текст",
-    copied: "Текст скопирован",
+    copied: "Текст скопирован, вставьте его в сообщение",
     manual: "Скопируйте текст: ",
   },
   he: {
@@ -25,13 +24,10 @@ const messages = {
     hint: "שלחו לחברים את הדף שלכם והזמנה ל-Mesto. ההודעה כבר מוכנה.",
     hintNoPage: "שלחו לחברים בעלי מקצוע הזמנה ל-Mesto. ההודעה כבר מוכנה.",
     share: "שיתוף",
-    copy: "העתקת ההודעה",
-    copied: "ההודעה הועתקה",
+    copied: "ההודעה הועתקה, הדביקו אותה בצ׳אט",
     manual: "העתיקו את ההודעה: ",
   },
 };
-
-const noSubscription = () => () => {};
 
 export function InviteFriendsCard({
   locale,
@@ -45,21 +41,11 @@ export function InviteFriendsCard({
   const t = messages[locale];
   const text = inviteMessage(locale, mastersUrl, pageUrl);
   const [status, setStatus] = useState("");
-  const canShare = useSyncExternalStore(
-    noSubscription,
-    () => typeof navigator.share === "function",
-    () => false,
-  );
   useEffect(() => {
     if (!status) return;
     const timer = window.setTimeout(() => setStatus(""), 2600);
     return () => window.clearTimeout(timer);
   }, [status]);
-  const run = async (preferCopy: boolean) => {
-    const result = await shareInvite(text, navigator, preferCopy);
-    if (result === "copied") setStatus(t.copied);
-    else if (result === "manual") setStatus(t.manual + text);
-  };
   return (
     <section
       className="profile-section invite-friends"
@@ -70,6 +56,20 @@ export function InviteFriendsCard({
       </h2>
       <p className="invite-friends-hint">{pageUrl ? t.hint : t.hintNoPage}</p>
       <div className="invite-friends-actions">
+        <button
+          type="button"
+          className="invite-friends-share"
+          onClick={async () => {
+            const result = await shareInvite(text, navigator);
+            if (result === "copied") setStatus(t.copied);
+            else if (result === "manual") setStatus(t.manual + text);
+          }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+          </svg>
+          {t.share}
+        </button>
         <a
           href={whatsappInviteUrl(text)}
           target="_blank"
@@ -94,19 +94,6 @@ export function InviteFriendsCard({
           </svg>
           Telegram
         </a>
-        <button type="button" onClick={() => run(!canShare)}>
-          {canShare ? (
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-            </svg>
-          ) : (
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <rect x="8" y="8" width="12" height="12" rx="2" />
-              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-            </svg>
-          )}
-          {canShare ? t.share : t.copy}
-        </button>
       </div>
       <p role="status" aria-live="polite" className="profile-toast">
         {status}
