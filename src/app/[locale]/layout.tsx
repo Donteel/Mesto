@@ -11,6 +11,7 @@ import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "@fontsource-variable/rubik";
 import "../globals.css";
 import "../interface.css";
@@ -68,6 +69,9 @@ export default async function LocaleLayout({
       </head>
       <body className="mesto-interface">
         <GoogleTag />
+        <Suspense>
+          <NavigationProgress locale={locale} />
+        </Suspense>
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
           <SiteHeader
             locale={locale}

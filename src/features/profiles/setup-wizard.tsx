@@ -10,6 +10,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
@@ -161,6 +162,7 @@ export function ProfileSetupWizard({
         setImageMessage(null);
         if (target === 6) {
           recovery.clear();
+          startNavigationProgress();
           router.push(`/${locale}/dashboard`);
           router.refresh();
         } else setStep(target);

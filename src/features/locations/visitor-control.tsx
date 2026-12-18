@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import type { Locale } from "@/i18n/config";
 import type { LocationOption } from "./schema";
 import { LocationSelect } from "./select";
@@ -135,6 +136,7 @@ export function VisitorCityControl({
           query.set("view", "catalog");
           query.set("city", value);
           query.delete("page");
+          if (query.toString() !== params.toString()) startNavigationProgress();
           router.replace(`${pathname}?${query}`, { scroll: false });
         } else router.refresh();
       } catch {

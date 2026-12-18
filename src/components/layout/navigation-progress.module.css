@@ -1,0 +1,115 @@
+.root {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* Thin bar along the top edge, growing from the reading start (RTL aware). */
+.bar {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  height: 3px;
+  width: 0;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+  animation: grow 9s cubic-bezier(0.1, 0.75, 0.25, 1) forwards;
+}
+
+/* Round badge in the middle of the screen with the turning "M". */
+.badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--primary);
+  box-shadow:
+    0 10px 30px -12px color-mix(in srgb, var(--foreground) 35%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--primary) 8%, transparent);
+  backdrop-filter: blur(6px);
+  animation: appear 0.2s ease-out both;
+}
+
+.mark {
+  width: 2.1rem;
+  height: auto;
+  animation: half-turns 1.5s infinite;
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 88%;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Two half-turns per cycle. Each one starts slow and speeds up, overshoots a
+   little and settles before the next. */
+@keyframes half-turns {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.4);
+  }
+  40% {
+    transform: rotate(180deg);
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: rotate(192deg);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    transform: rotate(180deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.4);
+  }
+  90% {
+    transform: rotate(360deg);
+    animation-timing-function: ease-out;
+  }
+  95% {
+    transform: rotate(372deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: breathe 1.4s ease-in-out infinite;
+  }
+  .bar {
+    animation-duration: 0.01s;
+    width: 88%;
+  }
+}
