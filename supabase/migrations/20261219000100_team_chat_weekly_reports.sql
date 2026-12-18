@@ -393,10 +393,9 @@ revoke all on function private.profile_serves_place(public.published_profiles, t
 -- facts the app uses to pick one tip.
 create function private.weekly_profile_stats(target_profile uuid, week_start date)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare pp public.published_profiles; pr public.profiles; result jsonb;
+declare pp public.published_profiles; result jsonb;
   week_end date := week_start + 6; prev_start date := week_start - 7;
 begin
-  select * into pr from public.profiles where id = target_profile;
   select p.* into pp from public.published_profiles p
     join public.profile_publications l on l.published_slug = p.slug
     where l.profile_id = target_profile;
