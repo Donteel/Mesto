@@ -65,6 +65,16 @@ export const chatMessages = {
     profile: "Профиль специалиста",
     polling:
       "Новые сообщения появляются автоматически, пока эта вкладка открыта.",
+    dialogSettings: "Настройки диалога",
+    dialogSettingsHint: "Фон видите только вы. Собеседник выбирает свой.",
+    backgroundTitle: "Фон переписки",
+    colorsTitle: "Цвета",
+    colorsFromPage: "Цвета диалога взяты со страницы мастера.",
+    colorsDefault:
+      "У страницы мастера нет своих цветов, поэтому используются цвета сайта.",
+    backgroundSaving: "Сохраняем…",
+    backgroundFailed: "Не удалось сохранить фон. Попробуйте ещё раз.",
+    close: "Закрыть",
   },
   he: {
     dashboard: "לאזור האישי",
@@ -129,5 +139,34 @@ export const chatMessages = {
     catalog: "חיפוש אנשי מקצוע",
     profile: "פרופיל איש המקצוע",
     polling: "הודעות חדשות מופיעות אוטומטית כל עוד הלשונית פתוחה.",
+    dialogSettings: "הגדרות השיחה",
+    dialogSettingsHint: "רק אתם רואים את הרקע. הצד השני בוחר רקע משלו.",
+    backgroundTitle: "רקע השיחה",
+    colorsTitle: "צבעים",
+    colorsFromPage: "צבעי השיחה נלקחים מהעמוד של איש המקצוע.",
+    colorsDefault: "לעמוד של איש המקצוע אין צבעים משלו, לכן משמשים צבעי האתר.",
+    backgroundSaving: "שומרים…",
+    backgroundFailed: "לא הצלחנו לשמור את הרקע. נסו שוב.",
+    close: "סגירה",
+  },
+} as const;
+
+// Kept apart from chatMessages so error-code lookups there stay plain strings.
+export const chatBackgroundNames = {
+  ru: {
+    none: "Без фона",
+    gradient: "Градиент",
+    dots: "Точки",
+    lines: "Линии",
+    grid: "Клетка",
+    waves: "Волны",
+  },
+  he: {
+    none: "ללא רקע",
+    gradient: "מעבר צבע",
+    dots: "נקודות",
+    lines: "קווים",
+    grid: "משבצות",
+    waves: "גלים",
   },
 } as const;

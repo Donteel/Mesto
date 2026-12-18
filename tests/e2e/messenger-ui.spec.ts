@@ -524,3 +524,46 @@ test("touch Enter inserts a line and the composer remains visible when the viewp
     await context.close();
   }
 });
+
+test("dialog settings replace site settings, save a background and wear the master's colors", async ({
+  page,
+}) => {
+  await page.goto(`/ru/messages/${threadId}`);
+  const room = page.locator("div[data-palette]").filter({
+    has: page.getByRole("log"),
+  });
+  // The fixture master's page is lavender, so the conversation is too.
+  await expect(room).toHaveAttribute("data-palette", "lavender");
+  await page.getByLabel("Действия с диалогом", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Настройки", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Настройки диалога", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Настройки диалога",
+    exact: true,
+  });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Цвета диалога взяты со страницы мастера");
+  await expect(dialog.getByRole("radio", { name: "Без фона" })).toBeChecked();
+  await dialog.getByText("Точки", { exact: true }).click();
+  const history = page.locator("[data-background]").filter({
+    has: page.getByRole("log"),
+  });
+  await expect(history).toHaveAttribute("data-background", "dots");
+  await expect.poll(() => fixture.background).toBe("dots");
+  await page.screenshot({ path: join(evidence, "dialog-settings-ru.png") });
+  // A failed save returns to the previous background and says so.
+  fixture.failBackground = true;
+  await dialog.getByText("Волны", { exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Не удалось сохранить фон",
+  );
+  await expect(history).toHaveAttribute("data-background", "dots");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(history).toHaveAttribute("data-background", "dots");
+});

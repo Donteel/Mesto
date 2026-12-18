@@ -115,10 +115,15 @@ export async function POST(request: Request, { params }: Context) {
               target_thread: id,
               message_id: action.messageId,
             })
-          : await client.rpc("set_chat_blocked", {
-              target_thread: id,
-              blocked: action.blocked,
-            });
+          : action.intent === "block"
+            ? await client.rpc("set_chat_blocked", {
+                target_thread: id,
+                blocked: action.blocked,
+              })
+            : await client.rpc("set_chat_background", {
+                target_thread: id,
+                background: action.background,
+              });
     return result.error
       ? chatFailure(result.error.code)
       : chatJson({

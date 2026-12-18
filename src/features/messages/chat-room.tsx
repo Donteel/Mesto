@@ -15,9 +15,9 @@ import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { AttachedProduct } from "@/features/products/attachment";
 import type { ProductAttachment } from "@/features/products/schema";
 import { productMessages } from "@/features/products/messages";
-import { SettingsLink } from "@/features/settings/link";
 import { chatMessages } from "./messages";
-import type { ChatMessage, ChatThread } from "./schema";
+import type { ChatBackground, ChatMessage, ChatThread } from "./schema";
+import { ChatSettings } from "./chat-settings";
 import { announce, jsonFetch } from "./transport";
 import { chatDate, chatDay, chatTime } from "./presentation";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
@@ -65,6 +65,9 @@ export function ChatRoom({
   const [error, setError] = useState("");
   const [readingOlder, setReadingOlder] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [savingBackground, setSavingBackground] = useState(false);
+  const [backgroundError, setBackgroundError] = useState("");
   const latest = useRef(0),
     read = useRef(0);
   const inFlight = useRef<{ signal?: AbortSignal; done: Promise<void> } | null>(
@@ -234,6 +237,33 @@ export function ChatRoom({
   }, []);
 
   const blocked = thread.blockedByMe || thread.blockedByOther;
+  const background = thread.background ?? "none";
+  const changeBackground = async (next: ChatBackground) => {
+    if (next === background) return;
+    const previous = background;
+    setBackgroundError("");
+    setSavingBackground(true);
+    // The choice shows at once; a poll that started earlier must not undo it.
+    revision.current++;
+    setThread((old) => ({ ...old, background: next }));
+    try {
+      await jsonFetch(`/api/messages/${thread.id}`, {
+        intent: "background",
+        background: next,
+      });
+    } catch (e) {
+      if (!active.current) return;
+      setThread((old) => ({ ...old, background: previous }));
+      setBackgroundError(
+        e instanceof Error && e.message === "unauthorized"
+          ? t.unauthorized
+          : t.backgroundFailed,
+      );
+    } finally {
+      revision.current++;
+      if (active.current) setSavingBackground(false);
+    }
+  };
   const send = async () => {
     if (sending.current || blocked || !text.trim()) return;
     sending.current = true;
@@ -296,7 +326,7 @@ export function ChatRoom({
   };
 
   return (
-    <div className={styles.room}>
+    <div className={styles.room} data-palette={thread.palette ?? undefined}>
       <header className={styles.roomHeader}>
         <Link
           className={`${styles.iconButton} ${styles.mobileBack}`}
@@ -343,6 +373,18 @@ export function ChatRoom({
             <ChatIcon name="more" />
           </summary>
           <div className={styles.actionPanel}>
+            <button
+              type="button"
+              className={styles.neutralAction}
+              onClick={() => {
+                if (menu.current) menu.current.open = false;
+                setBackgroundError("");
+                setSettingsOpen(true);
+              }}
+            >
+              <ChatIcon name="settings" />
+              {t.dialogSettings}
+            </button>
             {!thread.team && (
               <Link
                 href={`/${locale}/p/${thread.profileSlug}`}
@@ -385,12 +427,19 @@ export function ChatRoom({
             >
               {thread.blockedByMe ? t.unblock : t.block}
             </button>
-            <div className={styles.chatSettings}>
-              <SettingsLink locale={locale} />
-            </div>
           </div>
         </details>
       </header>
+      <ChatSettings
+        locale={locale}
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        palette={thread.palette ?? null}
+        background={background}
+        onBackground={(next) => void changeBackground(next)}
+        pending={savingBackground}
+        error={backgroundError}
+      />
       {error && (
         <div role="alert" className={styles.error}>
           {error}
@@ -405,7 +454,7 @@ export function ChatRoom({
           </button>
         </div>
       )}
-      <div className={styles.history}>
+      <div className={styles.history} data-background={background}>
         <div
           ref={log}
           role="log"

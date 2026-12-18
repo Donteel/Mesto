@@ -49,7 +49,6 @@ export async function ProfileHome({
     locale === "ru"
       ? {
           cover: "Обложка профиля",
-          public: "Как видят клиенты",
           blocked: "Видимость ограничена модератором",
           visibleNow: "Виден клиентам",
           hiddenNow: "Скрыт от клиентов",
@@ -67,7 +66,6 @@ export async function ProfileHome({
         }
       : {
           cover: "תמונת הנושא של הפרופיל",
-          public: "איך הלקוחות רואים",
           blocked: "נראות הפרופיל הוגבלה על ידי מנהל",
           visibleNow: "גלוי ללקוחות",
           hiddenNow: "מוסתר מלקוחות",
@@ -256,20 +254,6 @@ export async function ProfileHome({
                 ? setupMessages[locale].continue
                 : p.edit}
             </Link>
-            {visible && (
-              <Link
-                href={`/${locale}/p/${profile.publishedSlug}?preview=1`}
-                prefetch={false}
-                className="profile-icon-action"
-                aria-label={t.public}
-                title={t.public}
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </Link>
-            )}
             {publicUrl && (
               <ShareProfileButton
                 locale={locale}

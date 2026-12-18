@@ -5,7 +5,8 @@ import { getServerEnv } from "@/lib/env";
 import type { Locale } from "@/i18n/config";
 import type { Database } from "@/types/database";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ChatThread } from "./schema";
+import { paletteForColor } from "@/features/appearance/palettes";
+import { chatBackground, type ChatThread } from "./schema";
 
 export const chatJson = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -73,7 +74,7 @@ export async function readThread(
   const { data, error } = await client
     .from("chat_threads")
     .select(
-      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id,team",
+      "id,customer_id,professional_id,customer_name,professional_name,profile_slug,customer_blocked,professional_blocked,customer_read_id,professional_read_id,customer_background,professional_background,team",
     )
     .eq("id", id)
     .maybeSingle();
@@ -84,6 +85,13 @@ export async function readThread(
     target_threads: [id],
   });
   if (identities.error) throw new Error("Chat identity unavailable");
+  // The conversation wears the colors of the master's page. A hidden page or
+  // a failed read simply keeps the site's own colors.
+  const page = await client
+    .from("published_profiles")
+    .select("theme_color")
+    .eq("slug", data.profile_slug)
+    .maybeSingle();
   return {
     id: data.id,
     label:
@@ -92,6 +100,12 @@ export async function readThread(
     profileSlug: data.profile_slug,
     isProfessional: professional,
     avatarUrl: identities.data?.[0]?.avatar_url ?? null,
+    background: chatBackground(
+      professional ? data.professional_background : data.customer_background,
+    ),
+    palette: page.data?.theme_color
+      ? paletteForColor(page.data.theme_color).id
+      : null,
     blockedByMe: professional
       ? data.professional_blocked
       : data.customer_blocked,

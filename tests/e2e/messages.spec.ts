@@ -195,8 +195,10 @@ test("unread inbox, replies, mobile RTL, blocking and independent unblock work f
     expect((await customer.rpc("chat_unread_count")).data).toBe(1);
     await login(page, emails[1], `/ru/messages/${threadId}`);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByLabel("Действия с диалогом", { exact: true }).click();
-    await page.getByRole("link", { name: "Настройки", exact: true }).click();
+    // Site settings are no longer in the conversation menu; open them directly.
+    await page.goto(
+      `/ru/settings?${new URLSearchParams({ next: `/ru/messages/${threadId}` })}`,
+    );
     await page.getByRole("link", { name: "עברית", exact: true }).click();
     // Wait for the switch itself; leaving at once can return before it lands.
     await expect(page.locator("html")).toHaveAttribute("lang", "he");
