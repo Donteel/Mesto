@@ -1,5 +1,5 @@
 "use client";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { SearchTypeaheadProps } from "./search-typeahead";
 
@@ -18,7 +18,7 @@ const useHydrated = () =>
 
 export type SearchSelectProps = Omit<
   SearchTypeaheadProps,
-  "value" | "onChange" | "hidden" | "onReady"
+  "value" | "onChange" | "hidden" | "takeFocus" | "onReady"
 > & {
   value?: string;
   defaultValue?: string;
@@ -42,6 +42,9 @@ export function SearchSelect({
   const [current, setCurrent] = useState(defaultValue ?? value ?? "");
   const [wanted, setWanted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [takeFocus, setTakeFocus] = useState(false);
+  // Set when the focus moves from the stand-in to another element.
+  const left = useRef(false);
   const selected = value ?? current;
   const change = (code: string) => {
     setCurrent(code);
@@ -79,7 +82,13 @@ export function SearchSelect({
             type="button"
             onPointerEnter={() => void load()}
             onPointerDown={want}
-            onFocus={want}
+            onFocus={() => {
+              left.current = false;
+              want();
+            }}
+            onBlur={(event) => {
+              left.current = event.relatedTarget !== null;
+            }}
             onClick={want}
             aria-label={`${field.label}: ${chosen?.label ?? emptyLabel}`}
             data-invalid={field.invalid || undefined}
@@ -112,7 +121,14 @@ export function SearchSelect({
           value={selected}
           onChange={change}
           hidden={!ready}
-          onReady={() => setReady(true)}
+          takeFocus={takeFocus}
+          onReady={() => {
+            if (ready) return;
+            // The field loads in the background. Take the focus unless the
+            // person has moved on, e.g. tabbed further through a dialog.
+            setTakeFocus(!left.current);
+            setReady(true);
+          }}
         />
       )}
     </>

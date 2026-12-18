@@ -322,6 +322,9 @@
   min-width: 0;
   height: 100%;
   min-height: 0;
+  /* Re-read here so a master palette set on the room takes effect. */
+  background: var(--background);
+  color: var(--foreground);
 }
 .roomHeader {
   display: flex;
@@ -402,21 +405,14 @@
 .actionPanel button {
   color: var(--danger);
 }
-.chatSettings {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 6px 4px;
-  border-top: 1px solid var(--border);
-}
-.chatSettings a {
-  padding: 8px;
-  font-size: 12px;
-}
-.chatSettings button {
-  padding: 8px;
+.actionPanel .neutralAction {
+  gap: 10px;
   color: var(--foreground);
+}
+.actionPanel .neutralAction svg {
+  width: 18px;
+  height: 18px;
+  color: var(--chat-muted);
 }
 .mobileSettings {
   display: none;
@@ -713,6 +709,229 @@
   flex: 1;
   min-height: 0;
 }
+/* Conversation backgrounds follow the palette, so they suit any master color. */
+:is(.history, .backgroundSwatch)[data-background="gradient"] {
+  background: linear-gradient(160deg, var(--hero-start), var(--hero-end));
+}
+:is(.history, .backgroundSwatch)[data-background="dots"] {
+  background-color: var(--background);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--primary) 22%, transparent) 1.3px,
+    transparent 1.8px
+  );
+  background-size: 18px 18px;
+}
+:is(.history, .backgroundSwatch)[data-background="lines"] {
+  background-color: var(--background);
+  background-image: repeating-linear-gradient(
+    125deg,
+    transparent 0 20px,
+    color-mix(in srgb, var(--primary) 12%, transparent) 20px 21.5px
+  );
+}
+:is(.history, .backgroundSwatch)[data-background="grid"] {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--primary) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--primary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+:is(.history, .backgroundSwatch)[data-background="waves"] {
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--background));
+  background-image: radial-gradient(
+    circle at 50% 0,
+    transparent 9px,
+    color-mix(in srgb, var(--primary) 11%, transparent) 9.5px 10.8px,
+    transparent 11.5px
+  );
+  background-size: 28px 14px;
+}
+
+/* Dialog settings (rendered in a portal, outside .workspace). */
+.settingsBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 48%));
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.settingsViewport {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.settingsPopup {
+  --chat-muted: color-mix(in srgb, var(--foreground) 70%, var(--surface));
+  outline: none;
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 20px 22px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--foreground) 16%, transparent);
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.settingsPopup[data-starting-style],
+.settingsPopup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.settingsBackdrop[data-starting-style],
+.settingsBackdrop[data-ending-style] {
+  opacity: 0;
+}
+.settingsPopup :where(button, input):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.settingsPopup button {
+  cursor: pointer;
+}
+.settingsPopup svg {
+  width: 21px;
+  height: 21px;
+}
+.settingsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline-end: -10px;
+}
+.settingsTitle {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.settingsHint {
+  margin-top: 2px;
+  color: var(--chat-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.settingsGroup {
+  margin-top: 18px;
+  min-width: 0;
+}
+.settingsGroup legend,
+.settingsGroup h3 {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.backgroundGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.backgroundOption {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+.backgroundOption input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.backgroundSwatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 72px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.backgroundSwatch i {
+  display: block;
+  width: 58%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.backgroundSwatch i[data-mine="true"] {
+  align-self: flex-end;
+  width: 46%;
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+}
+.backgroundOption:hover .backgroundSwatch {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+.backgroundOption input:checked + .backgroundSwatch {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.backgroundOption input:focus-visible + .backgroundSwatch {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.backgroundOption input:disabled + .backgroundSwatch {
+  cursor: progress;
+}
+.backgroundName {
+  font-size: 12px;
+  text-align: center;
+}
+.backgroundOption input:checked ~ .backgroundName {
+  color: var(--primary);
+  font-weight: 600;
+}
+.colorsNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--background);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.colorsChip {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    var(--primary) 0 50%,
+    var(--hero-end) 50% 100%
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.settingsStatus {
+  min-height: 18px;
+  margin-top: 12px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+.settingsStatus [role="alert"] {
+  color: var(--danger);
+}
+
 @media (max-width: 900px) and (min-width: 701px) {
   .workspace {
     grid-template-columns: 280px minmax(0, 1fr);
@@ -823,6 +1042,15 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .settingsPopup,
+  .settingsBackdrop,
+  .backgroundSwatch {
+    transition: none;
+  }
+  .settingsPopup[data-starting-style],
+  .settingsPopup[data-ending-style] {
+    transform: none;
+  }
   .workspace * {
     transition: none;
     scroll-behavior: auto;

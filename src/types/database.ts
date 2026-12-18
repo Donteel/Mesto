@@ -260,12 +260,14 @@ export type Database = {
       chat_threads: {
         Row: {
           created_at: string;
+          customer_background: string;
           customer_blocked: boolean;
           customer_id: string;
           customer_name: string;
           customer_read_id: number;
           id: string;
           last_message_id: number;
+          professional_background: string;
           professional_blocked: boolean;
           professional_id: string;
           professional_name: string;
@@ -277,12 +279,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          customer_background?: string;
           customer_blocked?: boolean;
           customer_id: string;
           customer_name: string;
           customer_read_id?: number;
           id?: string;
           last_message_id?: number;
+          professional_background?: string;
           professional_blocked?: boolean;
           professional_id: string;
           professional_name: string;
@@ -293,12 +297,14 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          customer_background?: string;
           customer_blocked?: boolean;
           customer_id?: string;
           customer_name?: string;
           customer_read_id?: number;
           id?: string;
           last_message_id?: number;
+          professional_background?: string;
           professional_blocked?: boolean;
           professional_id?: string;
           professional_name?: string;
@@ -1979,6 +1985,10 @@ export type Database = {
           target_thread: string;
         };
         Returns: number;
+      };
+      set_chat_background: {
+        Args: { background: string; target_thread: string };
+        Returns: undefined;
       };
       set_chat_blocked: {
         Args: { blocked: boolean; target_thread: string };

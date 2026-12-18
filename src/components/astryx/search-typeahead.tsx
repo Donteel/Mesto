@@ -25,6 +25,8 @@ export type SearchTypeaheadProps = {
   onChange: (value: string) => void;
   invalid: boolean;
   hidden: boolean;
+  /** Move the focus in when shown (the person is still on the stand-in). */
+  takeFocus: boolean;
   onReady: () => void;
 };
 
@@ -45,6 +47,7 @@ export default function SearchTypeahead({
   onChange,
   invalid,
   hidden,
+  takeFocus,
   onReady,
 }: SearchTypeaheadProps) {
   // The native select stays until this field can take over.
@@ -53,7 +56,7 @@ export default function SearchTypeahead({
   const box = useRef<HTMLDivElement>(null);
   const handle = useRef<BaseTypeaheadHandle>(null);
   useEffect(() => {
-    if (hidden) return;
+    if (hidden || !takeFocus) return;
     // With a choice made, a click on its token starts editing (the input
     // fills with the label, all selected), so typing replaces it visibly.
     const token = box.current?.querySelector<HTMLElement>(".astryx-token");
@@ -70,7 +73,7 @@ export default function SearchTypeahead({
       handle.current?.open();
     });
     return () => cancelAnimationFrame(frame);
-  }, [hidden]);
+  }, [hidden, takeFocus]);
   const byId = useMemo(
     () => new Map(items.map((item) => [item.code, item])),
     [items],

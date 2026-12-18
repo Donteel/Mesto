@@ -26,6 +26,8 @@ type Row = {
 };
 export const fixture = {
   blocked: false,
+  background: "none",
+  failBackground: false,
   older: false,
   failSend: false,
   failAfterCommit: false,
@@ -39,6 +41,8 @@ export const fixture = {
   accountPhotos: new Map<string, Buffer>(),
   reset() {
     this.blocked = false;
+    this.background = "none";
+    this.failBackground = false;
     this.older = false;
     this.failSend = false;
     this.failAfterCommit = false;
@@ -158,6 +162,8 @@ export async function startMessengerFixture(): Promise<Server> {
             professional_blocked: false,
             customer_read_id: 4,
             professional_read_id: 3,
+            customer_background: fixture.background,
+            professional_background: "none",
           }
         : null;
     } else if (url.pathname.endsWith("/chat_messages")) {
@@ -254,6 +260,14 @@ export async function startMessengerFixture(): Promise<Server> {
     } else if (url.pathname.endsWith("/rpc/set_chat_blocked")) {
       fixture.blocked = body.blocked;
       data = null;
+    } else if (url.pathname.endsWith("/rpc/set_chat_background")) {
+      if (fixture.failBackground) {
+        status = 503;
+        data = { code: "XX000", message: "fixture unavailable" };
+      } else {
+        fixture.background = body.background;
+        data = null;
+      }
     } else if (url.pathname.endsWith("/rpc/mark_chat_read")) data = null;
     else if (url.pathname.endsWith("/rpc/start_chat")) {
       fixture.requests.push(body);
@@ -263,6 +277,7 @@ export async function startMessengerFixture(): Promise<Server> {
         slug: "anna-fixture",
         display_name: "Анна Леви",
         avatar_asset_id: avatarId,
+        theme_color: "#7C3AED",
       };
     else if (url.pathname.endsWith("/profiles")) data = null;
     else if (url.pathname.endsWith("/published_products")) {

@@ -1,4 +1,20 @@
 import { z } from "zod";
+import type { PaletteId } from "@/features/appearance/palettes";
+// Order is the order of the swatches in dialog settings.
+export const chatBackgrounds = [
+  "none",
+  "gradient",
+  "dots",
+  "lines",
+  "grid",
+  "waves",
+] as const;
+export type ChatBackground = (typeof chatBackgrounds)[number];
+export function chatBackground(value: unknown): ChatBackground {
+  return chatBackgrounds.includes(value as ChatBackground)
+    ? (value as ChatBackground)
+    : "none";
+}
 export const contactSlug = z
   .string()
   .min(3)
@@ -39,6 +55,12 @@ export const chatActionSchema = z.discriminatedUnion("intent", [
     })
     .strict(),
   z.object({ intent: z.literal("block"), blocked: z.boolean() }).strict(),
+  z
+    .object({
+      intent: z.literal("background"),
+      background: z.enum(chatBackgrounds),
+    })
+    .strict(),
 ]);
 export type ChatThread = {
   id: string;
@@ -50,6 +72,10 @@ export type ChatThread = {
   otherReadId?: number;
   avatarAssetId?: string | null;
   avatarUrl?: string | null;
+  /** This viewer's own background for the conversation. */
+  background?: ChatBackground;
+  /** Palette of the master's page the conversation belongs to. */
+  palette?: PaletteId | null;
 };
 export type ChatMessage = {
   id: number;

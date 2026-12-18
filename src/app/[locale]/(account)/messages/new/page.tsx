@@ -10,6 +10,7 @@ import { NewMessage } from "@/features/messages/client";
 import { chatMessages } from "@/features/messages/messages";
 import { readContactProduct } from "@/features/products/data";
 import { z } from "zod";
+import { paletteForColor } from "@/features/appearance/palettes";
 import {
   readAccountIdentity,
   readOwnPageName,
@@ -68,7 +69,7 @@ export default async function Contact({
     );
   const profile = await publicClient()
     .from("published_profiles")
-    .select("slug,display_name,avatar_asset_id")
+    .select("slug,display_name,avatar_asset_id,theme_color")
     .eq("slug", slug.data)
     .maybeSingle();
   if (profile.error) throw new Error("Profile unavailable");
@@ -85,6 +86,11 @@ export default async function Contact({
       slug={slug.data}
       label={profile.data.display_name}
       avatarAssetId={profile.data.avatar_asset_id}
+      palette={
+        profile.data.theme_color
+          ? paletteForColor(profile.data.theme_color).id
+          : null
+      }
       nonce={randomUUID()}
       product={product}
       userId={user.id}
