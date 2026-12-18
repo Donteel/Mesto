@@ -2656,3 +2656,78 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
     display: none;
   }
 }
+
+/* "Tell friends" card on the specialist's own page (profiles/invite-friends.tsx). */
+.invite-friends-hint {
+  margin-block-start: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+}
+.invite-friends-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+.invite-friends-actions a,
+.invite-friends-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.invite-friends-actions svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.invite-friends-actions [data-network="whatsapp"] svg {
+  color: #25a35a;
+}
+.invite-friends-actions [data-network="telegram"] svg {
+  color: #229ed9;
+}
+.invite-friends-actions a:focus-visible,
+.invite-friends-actions button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .invite-friends-actions a:hover,
+  .invite-friends-actions button:hover {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  }
+}
+.mesto-interface .invite-friends-actions .invite-friends-share {
+  flex-basis: 100%;
+  justify-content: center;
+  min-height: 48px;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mesto-interface .invite-friends-actions .invite-friends-share:hover {
+    background: var(--primary);
+    opacity: 0.92;
+  }
+}
+.invite-friends-actions a {
+  flex: 1 1 0;
+  justify-content: center;
+}
