@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  emailHighlight,
+  emailNote,
+  renderEmailLayout,
+} from "@/features/email/layout";
 
 export type ChatEmailJob = {
   job_id: string;
@@ -31,14 +36,27 @@ export function chatEmailConfig(env: Record<string, unknown>): EmailConfig {
     siteUrl: parsed.data.NEXT_PUBLIC_SITE_URL,
   };
 }
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        character
-      ]!,
-  );
+const chatCopy = {
+  ru: {
+    subject: "Вам написали в Mesto",
+    preheader: (name: string) =>
+      `Новое сообщение от ${name}. Ответьте в Mesto.`,
+    title: "У вас новое сообщение",
+    intro: (name: string) => `Новое сообщение от ${name}.`,
+    from: "Кто написал",
+    note: "Клиенты чаще выбирают того, кто отвечает первым.",
+    button: "Открыть переписку",
+  },
+  he: {
+    subject: "קיבלתם הודעה ב-Mesto",
+    preheader: (name: string) => `יש לכם הודעה חדשה מאת ${name}.`,
+    title: "יש לכם הודעה חדשה",
+    intro: (name: string) => `יש לכם הודעה חדשה מאת ${name}.`,
+    from: "מי כתב",
+    note: "לקוחות בוחרים לרוב במי שעונה ראשון.",
+    button: "פתיחת השיחה",
+  },
+} as const;
 
 export function renderChatEmail(job: ChatEmailJob, config: EmailConfig) {
   if (
@@ -46,21 +64,31 @@ export function renderChatEmail(job: ChatEmailJob, config: EmailConfig) {
     !z.email().safeParse(job.recipient_email).success
   )
     throw new Error("Invalid chat email target");
-  const he = job.locale === "he";
-  const locale = he ? "he" : "ru";
+  const locale = job.locale === "he" ? "he" : "ru";
+  const copy = chatCopy[locale];
   const url = new URL(`/${locale}/messages/${job.thread_id}`, config.siteUrl)
     .href;
-  const subject = he ? "קיבלתם הודעה ב-Mesto" : "Вам написали в Mesto";
-  const intro = he
-    ? `יש לכם הודעה חדשה מאת ${job.customer_name}.`
-    : `Новое сообщение от ${job.customer_name}.`;
-  const button = he ? "פתיחת השיחה" : "Открыть переписку";
+  const name = job.customer_name.replace(/\s+/g, " ").trim().slice(0, 100);
+  const intro = copy.intro(name);
+  const html = renderEmailLayout({
+    locale,
+    siteUrl: config.siteUrl,
+    subject: copy.subject,
+    preheader: copy.preheader(name),
+    title: copy.title,
+    body:
+      emailHighlight(locale, name, {
+        label: copy.from,
+        initial: Array.from(name)[0]?.toUpperCase() ?? "",
+      }) + emailNote(copy.note),
+    button: { label: copy.button, url },
+  });
   return {
     from: `Mesto <${config.from}>`,
     to: [job.recipient_email],
-    subject,
-    text: `${intro}\n\n${button}: ${url}`,
-    html: `<!doctype html><html lang="${locale}" dir="${he ? "rtl" : "ltr"}"><body><p>${escapeHtml(intro)}</p><p><a href="${escapeHtml(url)}">${button}</a></p></body></html>`,
+    subject: copy.subject,
+    text: `${intro}\n\n${copy.button}: ${url}`,
+    html,
   };
 }
 

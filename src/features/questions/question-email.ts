@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  emailHighlight,
+  emailParagraph,
+  renderEmailLayout,
+} from "@/features/email/layout";
 
 /** One claimed email to the person who asked a question. */
 export type QuestionEmailJob = {
@@ -12,25 +17,18 @@ export type QuestionEmailJob = {
 };
 type EmailConfig = { apiKey: string; from: string; siteUrl: string };
 
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        character
-      ]!,
-  );
-
 const copy = {
   ru: {
     published: {
       subject: "Ваш вопрос опубликован в Mesto",
+      title: "Ваш вопрос опубликован",
       intro: "Ваш вопрос прошёл проверку и появился на сайте:",
       withAnswer: "На него уже есть ответ.",
       button: "Открыть вопрос",
     },
     answered: {
       subject: "На ваш вопрос ответили в Mesto",
+      title: "На ваш вопрос ответили",
       intro: "На ваш вопрос опубликован новый ответ:",
       button: "Посмотреть ответ",
     },
@@ -38,12 +36,14 @@ const copy = {
   he: {
     published: {
       subject: "השאלה שלכם פורסמה ב-Mesto",
+      title: "השאלה שלכם פורסמה",
       intro: "השאלה שלכם עברה בדיקה ופורסמה באתר:",
       withAnswer: "כבר יש לה תשובה.",
       button: "לצפייה בשאלה",
     },
     answered: {
       subject: "קיבלתם תשובה לשאלה שלכם ב-Mesto",
+      title: "קיבלתם תשובה לשאלה שלכם",
       intro: "פורסמה תשובה חדשה לשאלה שלכם:",
       button: "לקריאת התשובה",
     },
@@ -78,7 +78,18 @@ export function renderQuestionEmail(
     to: [job.recipient_email],
     subject: text.subject,
     text: `${text.intro}\n«${title}»\n${extra ? `\n${extra}\n` : ""}\n${text.button}: ${url}`,
-    html: `<!doctype html><html lang="${locale}" dir="${he ? "rtl" : "ltr"}"><body><p>${escapeHtml(text.intro)}</p><p><strong>${escapeHtml(title)}</strong></p>${extra ? `<p>${escapeHtml(extra)}</p>` : ""}<p><a href="${escapeHtml(url)}">${text.button}</a></p></body></html>`,
+    html: renderEmailLayout({
+      locale,
+      siteUrl: config.siteUrl,
+      subject: text.subject,
+      preheader: `${text.intro} ${title}`,
+      title: text.title,
+      body:
+        emailParagraph(text.intro) +
+        emailHighlight(locale, title) +
+        (extra ? emailParagraph(extra, true) : ""),
+      button: { label: text.button, url },
+    }),
   };
 }
 
