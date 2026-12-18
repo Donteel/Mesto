@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import type { Locale } from "@/i18n/config";
@@ -143,6 +144,7 @@ export function NewMessage({
             announce();
             if (!active.current) return;
             draft.clear();
+            startNavigationProgress();
             router.push(`/${locale}/messages/${data.id}`);
           } catch (e) {
             if (!active.current) return;

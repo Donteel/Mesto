@@ -11,6 +11,7 @@ import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "@fontsource-variable/rubik";
 import "../globals.css";
 import "../interface.css";
@@ -91,6 +92,9 @@ export default async function LocaleLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter locale={locale} />
         </div>
+        <Suspense>
+          <NavigationProgress locale={locale} />
+        </Suspense>
       </body>
     </html>
   );

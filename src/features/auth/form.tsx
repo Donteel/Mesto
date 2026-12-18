@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import Link from "next/link";
 import { unstable_rethrow, useRouter } from "next/navigation";
+import { startNavigationProgress } from "@/components/layout/navigation-progress";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import type { Locale } from "@/i18n/config";
@@ -53,6 +54,7 @@ export function AuthForm({
             const query = new URLSearchParams({ notice: "check-email" });
             if (returnTo) query.set("next", returnTo);
             else if (specialist) query.set("intent", "specialist");
+            startNavigationProgress();
             router.replace(`/${locale}/login?${query}`);
           }
         }
