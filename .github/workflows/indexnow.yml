@@ -1,0 +1,25 @@
+# Tells Bing (and other IndexNow engines) about new or changed pages once a
+# day, so they show up in Bing and in ChatGPT/Copilot answers sooner.
+# Run it by hand with "all" once after the first deploy of the key file.
+name: IndexNow
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Send every page from the sitemap"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/indexnow-submit.mjs https://mesto-dev.com ${{ inputs.all && '--all' || '' }}

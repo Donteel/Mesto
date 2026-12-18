@@ -101,10 +101,11 @@ it("builds reciprocal sitemap entries only from published views", async () => {
     "qa_questions",
   ]);
   // 10 pages + all services, 14 section pages, 2 landing pages, Q&A list
-  // and rules, privacy/terms in both languages + 2 answered questions.
-  expect(entries).toHaveLength(54);
+  // and rules, privacy/terms, about in both languages + 2 answered questions.
+  expect(entries).toHaveLength(56);
   for (const path of [
     "/ru/masters",
+    "/he/about",
     "/he/masters",
     "/ru/news",
     "/he",

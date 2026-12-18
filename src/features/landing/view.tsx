@@ -7,6 +7,10 @@ import { landingMessages } from "./messages";
 import { readPopularCategories } from "./categories";
 import { ProfileShowcase } from "./showcase";
 import { HowToVideo } from "./how-to-video";
+import { masterFaq } from "@/features/about/content";
+import { JsonLd } from "@/components/seo/json-ld";
+import { faqStructuredData } from "@/features/seo/structured-data";
+import { siteOrigin } from "@/lib/site";
 
 export function ClientIntro({
   locale,
@@ -161,6 +165,25 @@ export function MastersLanding({
             </li>
           ))}
         </ul>
+      </section>
+      <section aria-labelledby="masters-faq" className="masters-section">
+        <JsonLd
+          data={faqStructuredData(
+            siteOrigin(),
+            locale,
+            "/masters",
+            masterFaq[locale],
+          )}
+        />
+        <h2 id="masters-faq">{t.faqTitle}</h2>
+        <div className="masters-faq">
+          {masterFaq[locale].map((item) => (
+            <details key={item.question}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
       </section>
       <section className="masters-section masters-final">
         <h2>{t.finalTitle}</h2>

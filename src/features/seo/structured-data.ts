@@ -1,20 +1,28 @@
 import type { Locale } from "../../i18n/config";
+import { mestoSummary, officialProfiles, type Faq } from "../about/content";
 
 export function serializeJsonLd(data: Record<string, unknown>) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-const organization = (origin: string) => ({
+// Who Mesto is, for search engines and AI assistants: what it does, where,
+// in which languages, and its official accounts (sameAs).
+const organization = (origin: string, locale: Locale = "ru") => ({
   "@type": "Organization",
   "@id": `${origin}/#organization`,
   name: "Mesto",
+  alternateName: ["Место", "מקום", "mesto-dev.com"],
   url: origin,
+  description: mestoSummary[locale],
   logo: {
     "@type": "ImageObject",
     url: `${origin}/icons/icon-512.png`,
     width: 512,
     height: 512,
   },
+  areaServed: { "@type": "Country", name: "Israel" },
+  knowsLanguage: ["ru", "he"],
+  sameAs: officialProfiles.map((profile) => profile.url),
 });
 
 export function websiteStructuredData(
@@ -34,7 +42,7 @@ export function websiteStructuredData(
         inLanguage: ["ru", "he"],
         publisher: { "@id": `${origin}/#organization` },
       },
-      organization(origin),
+      organization(origin, locale),
       {
         "@type": "CollectionPage",
         "@id": `${origin}/${locale}#webpage`,
@@ -45,6 +53,62 @@ export function websiteStructuredData(
         isPartOf: { "@id": `${origin}/#website` },
       },
     ],
+  };
+}
+
+function faqPage(id: string, url: string, locale: Locale, faq: Faq) {
+  return {
+    "@type": "FAQPage",
+    "@id": id,
+    url,
+    inLanguage: locale,
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+/** About page: AboutPage about the organization, with its visible FAQ. */
+export function aboutStructuredData(
+  origin: string,
+  locale: Locale,
+  title: string,
+  description: string,
+  faq: Faq,
+) {
+  const url = `${origin}/${locale}/about`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: locale,
+        isPartOf: { "@id": `${origin}/#website` },
+        about: { "@id": `${origin}/#organization` },
+      },
+      organization(origin, locale),
+      faqPage(`${url}#faq`, url, locale, faq),
+    ],
+  };
+}
+
+/** FAQ block shown on a page (only questions visible on that page). */
+export function faqStructuredData(
+  origin: string,
+  locale: Locale,
+  path: string,
+  faq: Faq,
+) {
+  const url = `${origin}/${locale}${path}`;
+  return {
+    "@context": "https://schema.org",
+    ...faqPage(`${url}#faq`, url, locale, faq),
   };
 }
 
