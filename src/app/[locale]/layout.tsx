@@ -69,9 +69,6 @@ export default async function LocaleLayout({
       </head>
       <body className="mesto-interface">
         <GoogleTag />
-        <Suspense>
-          <NavigationProgress locale={locale} />
-        </Suspense>
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
           <SiteHeader
             locale={locale}
@@ -95,6 +92,9 @@ export default async function LocaleLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter locale={locale} />
         </div>
+        <Suspense>
+          <NavigationProgress locale={locale} />
+        </Suspense>
       </body>
     </html>
   );

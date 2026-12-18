@@ -112,10 +112,14 @@ export function NavigationProgress({ locale }: { locale: Locale }) {
   }, [busy]);
 
   return (
-    <div className={styles.root} role="status" aria-live="polite">
+    // The live region exists only while loading, so a page's own status
+    // message stays the first one the rest of the time.
+    <div className={styles.root}>
       {busy && visible ? (
         <>
-          <span className="sr-only">{labels[locale]}</span>
+          <span role="status" className="sr-only">
+            {labels[locale]}
+          </span>
           <span className={styles.bar} aria-hidden="true" />
           <span className={styles.badge} aria-hidden="true">
             <svg className={styles.mark} viewBox="0 0 96 64">
