@@ -29,6 +29,11 @@ import type { ProductItem } from "@/features/products/schema";
 import { ProfileCompletionCard } from "./completion-card";
 import { needsProfileSetup } from "./onboarding";
 import { setupMessages } from "./setup-messages";
+import { feedViewer, readOwnPosts } from "@/features/feed/data";
+import { feedMessages } from "@/features/feed/messages";
+import { OwnPostCard } from "@/features/feed/post-card";
+import { WriteToFeedButton } from "@/features/feed/composer";
+import "@/features/feed/feed.css";
 
 export async function ProfileHome({
   locale,
@@ -103,6 +108,13 @@ export async function ProfileHome({
     ? `${siteOrigin()}/p/${profile.publishedSlug}`
     : null;
   const description = profile.description.trim();
+  // The feed block shows once the feed is open (or to administrators); a
+  // hidden page keeps its old posts listed but cannot write new ones.
+  const feed = await feedViewer(locale);
+  const ownPosts = feed.visible
+    ? await readOwnPosts(feed.client).catch(() => [])
+    : [];
+  const f = feedMessages[locale];
   return (
     <article
       data-palette={palette}
@@ -275,6 +287,35 @@ export async function ProfileHome({
                 }
               />
             </div>
+            {feed.visible && (visible || ownPosts.length > 0) && (
+              <section
+                className="profile-section"
+                data-slot="posts"
+                aria-labelledby="owner-posts-title"
+              >
+                <div className="feed-own-head">
+                  <h2 id="owner-posts-title" className="profile-section-title">
+                    {f.myPosts}
+                  </h2>
+                  {visible && <WriteToFeedButton locale={locale} />}
+                </div>
+                {ownPosts.length > 0 ? (
+                  <div className="feed-list">
+                    {ownPosts.map((post) => (
+                      <OwnPostCard
+                        key={post.id}
+                        locale={locale}
+                        post={post}
+                        slug={profile.publishedSlug}
+                        ownerQuery=""
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="feed-hint">{f.myPostsEmpty}</p>
+                )}
+              </section>
+            )}
             <div data-slot="products">
               <ProductGallery
                 items={products}

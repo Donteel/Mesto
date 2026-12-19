@@ -112,6 +112,10 @@ vi.mock("@/features/profiles/public-data", () => ({
   }),
   publicImagePath: (id: string) => `/api/public-images/${id}`,
 }));
+vi.mock("@/features/feed/data", () => ({
+  feedViewer: async () => ({ visible: false, user: null, admin: false }),
+  readProfilePosts: async () => [],
+}));
 import PublicProfile from "../../src/app/[locale]/p/[slug]/page";
 
 it("keeps section saves disabled until browser recovery is ready", () => {

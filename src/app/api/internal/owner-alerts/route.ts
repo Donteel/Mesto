@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { runOwnerAlerts } from "@/features/owner-alerts/run.server";
+import { runFeedCleanup } from "@/features/feed/cleanup.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,7 +9,8 @@ const json = (data: unknown, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
-// Polled by the private worker with the same secret as chat email.
+// Polled by the private worker with the same secret as chat email; also
+// runs the feed photo cleanup.
 export async function POST(request: Request) {
   const secret = process.env.CHAT_EMAIL_CRON_SECRET;
   if (!secret || secret.length < 32) return json({ error: "unavailable" }, 503);
@@ -19,6 +21,10 @@ export async function POST(request: Request) {
     !timingSafeEqual(received, expected)
   )
     return json({ error: "unauthorized" }, 401);
+  // Feed photo cleanup shares this poll; its failure must not block alerts.
+  await runFeedCleanup().catch(() =>
+    console.error("Feed media cleanup requires retry"),
+  );
   try {
     const result = await runOwnerAlerts();
     if (result.failed)

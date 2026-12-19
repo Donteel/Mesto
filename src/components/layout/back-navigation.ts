@@ -23,7 +23,7 @@ export function parentHref(
   if (path.length === 0) return null;
   if (
     path.length === 1 &&
-    ["dashboard", "services", "news", "masters"].includes(path[0])
+    ["dashboard", "services", "news", "masters", "feed"].includes(path[0])
   )
     return null;
   const query = new URLSearchParams(search);
@@ -38,6 +38,11 @@ export function parentHref(
     case "settings":
       return settingsReturnHref(locale, query.get("next"));
     case "p": {
+      // A post returns to the master's posts, the posts list to the page.
+      if (path[2] === "posts")
+        return path.length > 3
+          ? `${home}/p/${second}/posts`
+          : `${home}/p/${second}`;
       if (query.get("preview") !== "1") return catalog;
       const part = query.get("section");
       return `${home}/dashboard/profile${part && profileSections.test(part) ? `#${part}` : ""}`;

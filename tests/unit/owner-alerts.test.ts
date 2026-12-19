@@ -196,3 +196,44 @@ it("answers /links only for the owner chat, with tappable code links", async () 
   expect(secret).toMatch(/^[0-9a-f]{48}$/);
   expect(secret).not.toContain("abcdefghij");
 });
+
+it("links feed posts and reports to the post and moderation", () => {
+  const published = renderAlert(
+    {
+      id: 7,
+      kind: "post_published",
+      payload: {
+        name: "Анна <b>",
+        slug: "anna-nails",
+        code: "ab12cd34",
+        kind: "work",
+        body: "Новый маникюр",
+        photos: 2,
+      },
+      created_at: "2026-12-20T10:00:00Z",
+    },
+    origin,
+  );
+  expect(published).toContain("Пост в ленте</b> (работа, фото: 2)");
+  expect(published).toContain("Анна &lt;b&gt;");
+  expect(published).toContain(`${origin}/ru/p/anna-nails/posts/ab12cd34`);
+  const reported = renderAlert(
+    {
+      id: 8,
+      kind: "post_reported",
+      payload: {
+        name: "Анна",
+        slug: "anna-nails",
+        code: "bad/code",
+        reason: "stolen",
+        body: "x",
+        hidden: false,
+      },
+      created_at: "2026-12-20T10:00:00Z",
+    },
+    origin,
+  );
+  expect(reported).toContain("Жалоба на пост</b> (чужие фото)");
+  expect(reported).not.toContain("/posts/");
+  expect(reported).toContain("/ru/admin/feed?filter=reported");
+});
