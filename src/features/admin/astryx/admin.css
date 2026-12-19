@@ -59,3 +59,62 @@
 .admin-chart-plot .is-active .admin-bar {
   fill: var(--primary);
 }
+
+/* Merged accounts + pages list. */
+.admin-tab-count {
+  min-width: 1.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  padding: 0 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.admin-users {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.admin-user {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  padding: 14px 16px;
+}
+.admin-user-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+  font-weight: 600;
+}
+.admin-user-main {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.admin-user-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .admin-user {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .admin-user-actions {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}

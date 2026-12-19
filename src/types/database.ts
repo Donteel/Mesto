@@ -1719,6 +1719,27 @@ export type Database = {
           slug: string;
         }[];
       };
+      admin_search_users: {
+        Args: {
+          list_status?: string;
+          page_limit?: number;
+          page_offset?: number;
+          search_text?: string;
+        };
+        Returns: {
+          account_name: string;
+          email: string;
+          last_sign_in_at: string | null;
+          profile_id: string | null;
+          profile_name: string | null;
+          profile_updated_at: string | null;
+          registered_at: string;
+          slug: string | null;
+          status: string;
+          total_count: number;
+          user_id: string;
+        }[];
+      };
       admin_unassign_referral: {
         Args: { target_user: string };
         Returns: undefined;
@@ -1726,6 +1747,10 @@ export type Database = {
       admin_unpublish_profile: {
         Args: { target_profile_id: string };
         Returns: undefined;
+      };
+      admin_user_counts: {
+        Args: { search_text?: string };
+        Returns: { status: string; total: number }[];
       };
       attach_profile_work: {
         Args: { expected_revision: number; target_asset_id: string };
