@@ -6,13 +6,15 @@ import type { Locale } from "@/i18n/config";
 import { saveNewsletter, type NewsletterState } from "./actions";
 import { consentMessages } from "./messages";
 
-/** Personal data page: the newsletter opt-in can be changed at any time. */
+/** Settings page: the newsletter opt-in can be changed at any time. */
 export function NewsletterSetting({
   locale,
   subscribed,
+  className,
 }: {
   locale: Locale;
   subscribed: boolean;
+  className?: string;
 }) {
   const t = consentMessages[locale];
   const [checked, setChecked] = useState(subscribed);
@@ -24,7 +26,10 @@ export function NewsletterSetting({
   return (
     <section
       aria-labelledby="newsletter-title"
-      className="mt-10 max-w-2xl rounded-3xl border border-border p-5 sm:p-8"
+      className={
+        className ??
+        "mt-10 max-w-2xl rounded-3xl border border-border p-5 sm:p-8"
+      }
     >
       <h2
         id="newsletter-title"

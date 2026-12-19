@@ -59,6 +59,9 @@
   background: var(--surface);
   scroll-margin-top: 24px;
 }
+.danger {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}
 .sectionHeading {
   margin-bottom: 24px;
 }

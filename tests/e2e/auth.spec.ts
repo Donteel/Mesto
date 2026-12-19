@@ -561,7 +561,7 @@ test("accounts without consent accept the terms once and manage the newsletter",
       },
     ]);
 
-    await page.goto("/ru/dashboard/personal");
+    await page.goto("/ru/settings#account");
     const box = page.getByLabel("Получать рассылку на почту", { exact: true });
     await expect(box).not.toBeChecked();
     await box.check();

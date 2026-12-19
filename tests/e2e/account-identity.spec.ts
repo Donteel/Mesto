@@ -84,8 +84,12 @@ test("ordinary user saves name and photo without a professional profile", async 
     page.getByRole("img", { name: "Аватар", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Создать профиль", exact: true }),
+    page.getByRole("link", { name: "Создать профиль мастера", exact: true }),
   ).toBeVisible();
+  // The cabinet only offers a specialist page; the setup form stays behind it.
+  await expect(
+    page.getByRole("heading", { name: "Ваш профиль начинается здесь" }),
+  ).toHaveCount(0);
   await page.goto("/ru/messages/new?profile=anna-fixture");
   await expect(page.locator("input[name=name], #chat-name")).toHaveValue(
     "Мария Коэн",
@@ -97,13 +101,14 @@ test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", 
   page,
   context,
 }) => {
-  await page.goto("/ru/dashboard");
+  await page.goto("/ru");
   await openHeaderMenu(page);
-  await page
-    .getByRole("dialog", { name: "Меню", exact: true })
-    .getByRole("link", { name: "Настройки аккаунта", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/ru\/dashboard\/personal$/);
+  const menu = page.getByRole("dialog", { name: "Меню", exact: true });
+  await expect(
+    menu.getByRole("link", { name: "Настройки аккаунта", exact: true }),
+  ).toHaveCount(0);
+  await menu.getByRole("link", { name: "Личный кабинет", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/dashboard$/);
   await page.locator("#avatar-file").setInputFiles({
     name: "bad.jpg",
     mimeType: "image/jpeg",
@@ -137,7 +142,7 @@ test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", 
     page.getByLabel("Имя или название компании", { exact: true }),
   ).toHaveValue("Другая вкладка");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/he/dashboard/personal");
+  await page.goto("/he/dashboard");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await page.getByLabel("שם או שם החברה", { exact: true }).fill("אנה לוי");
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
@@ -151,7 +156,16 @@ test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", 
     path: test.info().outputPath("personal-data-he-mobile.png"),
     fullPage: true,
   });
-  await context.clearCookies();
+  // Account settings moved to the settings page; old links land there.
   await page.goto("/ru/dashboard/personal");
+  await expect(page).toHaveURL(/\/ru\/settings\?next=.*#account$/);
+  await expect(
+    page.getByRole("heading", { name: "Настройки аккаунта", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Удаление учётной записи", exact: true }),
+  ).toBeVisible();
+  await context.clearCookies();
+  await page.goto("/ru/dashboard");
   await expect(page).toHaveURL(/\/ru\/login/);
 });

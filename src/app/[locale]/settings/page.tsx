@@ -10,6 +10,24 @@ import { SettingsSection } from "@/features/settings/section";
 import { settingsMessages } from "@/features/settings/messages";
 import { settingsReturnHref } from "@/features/settings/navigation";
 import styles from "@/features/settings/settings.module.css";
+import { authenticated } from "@/features/auth/authenticated";
+import { createClient } from "@/lib/supabase/server";
+import { readMarketingConsent } from "@/features/consent/server";
+import { NewsletterSetting } from "@/features/consent/newsletter";
+import { AccountDeletion } from "@/features/account/deletion";
+import { accountMessages } from "@/features/account/messages";
+
+/** The signed-in account behind the settings page, if any. */
+async function readAccount() {
+  if (!(await authenticated())) return null;
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user || user.is_anonymous) return null;
+  const subscribed = await readMarketingConsent(client, user.id);
+  return { email: user.email ?? null, subscribed };
+}
 
 export async function generateMetadata({
   params,
@@ -35,6 +53,8 @@ export default async function SettingsPage({
   if (!isLocale(locale)) notFound();
   const { next } = await searchParams;
   const t = settingsMessages[locale];
+  const account = await readAccount();
+  const a = accountMessages[locale];
   return (
     <div className={styles.page}>
       <Link
@@ -54,6 +74,7 @@ export default async function SettingsPage({
         <nav aria-label={t.navigation} className={styles.navigation}>
           <a href="#language">{t.language}</a>
           <a href="#appearance">{t.appearance}</a>
+          {account && <a href="#account">{t.account}</a>}
         </nav>
         <div className={styles.content}>
           <SettingsSection
@@ -85,6 +106,33 @@ export default async function SettingsPage({
             </div>
           </SettingsSection>
           <p className={styles.note}>{t.saved}</p>
+          {account && (
+            <>
+              <SettingsSection
+                id="account"
+                title={a.settingsTitle}
+                description={a.settingsHint}
+              >
+                {account.email && (
+                  <p className="text-sm">
+                    {a.signedInAs}{" "}
+                    <bdi dir="ltr" className="font-semibold">
+                      {account.email}
+                    </bdi>
+                  </p>
+                )}
+              </SettingsSection>
+              <NewsletterSetting
+                locale={locale}
+                subscribed={account.subscribed}
+                className={styles.section}
+              />
+              <AccountDeletion
+                locale={locale}
+                className={`${styles.section} ${styles.danger}`}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>
