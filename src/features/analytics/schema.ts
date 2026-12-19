@@ -23,6 +23,7 @@ const code = z
   .string()
   .max(70)
   .regex(/^[a-z0-9][a-z0-9-]*$/);
+const postCode = z.string().regex(/^[a-z0-9]{8}$/);
 export const browserEventSchema = z.discriminatedUnion("event", [
   z
     .object({
@@ -62,6 +63,20 @@ export const browserEventSchema = z.discriminatedUnion("event", [
       // Master cards that were actually on screen in a catalog list.
       event: z.literal("catalog_shown"),
       profiles: z.array(slug).min(1).max(60),
+    })
+    .strict(),
+  z
+    .object({
+      // Feed posts that were actually on screen (short post codes).
+      event: z.literal("post_shown"),
+      posts: z.array(postCode).min(1).max(30),
+    })
+    .strict(),
+  z
+    .object({
+      // A post's own page was opened.
+      event: z.literal("post_opened"),
+      post: postCode,
     })
     .strict(),
 ]);

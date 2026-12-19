@@ -89,6 +89,12 @@ try {
   );
   console.log("Questions and answers: review, masters, privacy: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/master-feed.sql"),
+  );
+  console.log(
+    "Masters' feed: limits, visibility, likes, reports, moderation: PASS",
+  );
+  await db[integration ? "query" : "exec"](
     await read("tests/database/question-emails.sql"),
   );
   console.log(

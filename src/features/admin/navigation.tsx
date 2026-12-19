@@ -18,6 +18,7 @@ export function AdminNavigation({ locale }: { locale: Locale }) {
           ["/profiles", t.users],
           ["/news", t.news],
           ["/questions", t.questions],
+          ["/feed", t.feed],
           ["/team", t.team],
           ["/categories", t.categories],
           ["/analytics", t.analytics],

@@ -122,6 +122,45 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       .filter(Boolean)
       .join("\n");
   }
+  if (alert.kind === "post_published" || alert.kind === "post_reported") {
+    const slug = field(p, "slug");
+    const code = field(p, "code");
+    const postLink =
+      typeof slug === "string" &&
+      /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) &&
+      typeof code === "string" &&
+      /^[a-z0-9]{8}$/.test(code)
+        ? `${origin}/ru/p/${slug}/posts/${code}`
+        : null;
+    const kinds: Record<string, string> = {
+      work: "работа",
+      offer: "акция",
+      news: "новость",
+    };
+    const reasons: Record<string, string> = {
+      spam: "спам",
+      abuse: "оскорбления",
+      stolen: "чужие фото",
+      fraud: "обман",
+      other: "другое",
+    };
+    const photos = Number(field(p, "photos")) || 0;
+    const head =
+      alert.kind === "post_published"
+        ? `📰 <b>Пост в ленте</b> (${escape(kinds[String(field(p, "kind"))] ?? "пост")}${photos ? `, фото: ${photos}` : ""}): ${escape(field(p, "name"))}`
+        : field(p, "hidden") === true
+          ? `🚫 <b>Пост скрыт по жалобам</b>: ${escape(field(p, "name"))}`
+          : `⚠️ <b>Жалоба на пост</b> (${escape(reasons[String(field(p, "reason"))] ?? "другое")}): ${escape(field(p, "name"))}`;
+    return [
+      head,
+      `«${escape(field(p, "body"))}»`,
+      postLink ? escape(postLink) : null,
+      `Модерация: ${escape(`${origin}/ru/admin/feed${alert.kind === "post_reported" ? "?filter=reported" : ""}`)}`,
+      when,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   return `🔔 ${escape(alert.kind)}\n${when}`;
 }
 

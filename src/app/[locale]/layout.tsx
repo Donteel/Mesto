@@ -1,3 +1,4 @@
+import { FeedMenuLink } from "@/features/feed/menu-link";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -104,6 +105,11 @@ export default async function LocaleLayout({
             accountMenu={
               <Suspense>
                 <AccountMenu locale={locale} />
+              </Suspense>
+            }
+            feedLink={
+              <Suspense>
+                <FeedMenuLink locale={locale} />
               </Suspense>
             }
           />

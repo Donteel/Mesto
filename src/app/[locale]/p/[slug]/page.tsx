@@ -46,6 +46,11 @@ import { regionCodes } from "@/features/locations/schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProfileTracker } from "@/features/analytics/profile-tracker";
 import { viewerManagesProfile } from "@/features/analytics/viewer.server";
+import { feedViewer, readProfilePosts } from "@/features/feed/data";
+import { feedMessages } from "@/features/feed/messages";
+import { PostList } from "@/features/feed/post-list";
+import { PostImpressions } from "@/features/feed/trackers";
+import "@/features/feed/feed.css";
 import {
   settingsSections,
   type SettingsSection,
@@ -202,6 +207,12 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     ? await profileLocalLinks(locale, profile).catch(() => [])
     : [];
   const description = profile.description.trim();
+  // Latest posts of the master; the block is left out while the feed is off
+  // or the master has written nothing.
+  const feed = await feedViewer(locale);
+  const posts = feed.visible
+    ? await readProfilePosts(feed.client, profile.slug, null, 4).catch(() => [])
+    : [];
 
   return (
     <article
@@ -390,6 +401,31 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 layout="strip"
               />
             </div>
+            {posts.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="posts"
+                aria-labelledby="profile-posts-title"
+              >
+                <PostImpressions enabled={countVisit} />
+                <h2 id="profile-posts-title" className="profile-section-title">
+                  {feedMessages[locale].news}
+                </h2>
+                <PostList
+                  locale={locale}
+                  posts={posts.slice(0, 3)}
+                  signedIn={Boolean(feed.user)}
+                  fold={false}
+                />
+                {posts.length > 3 && (
+                  <p className="feed-more">
+                    <Link href={`/${locale}/p/${profile.slug}/posts`}>
+                      {feedMessages[locale].allNews}
+                    </Link>
+                  </p>
+                )}
+              </section>
+            )}
             <div data-slot="products">
               <ProductGallery
                 palette={palette}

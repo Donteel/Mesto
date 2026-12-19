@@ -36,11 +36,13 @@ export function SiteHeader({
   city,
   account,
   accountMenu,
+  feedLink,
 }: {
   locale: Locale;
   city: ReactNode;
   account: ReactNode;
   accountMenu: ReactNode;
+  feedLink?: ReactNode;
 }) {
   const t = labels[locale];
   const [open, setOpen] = useState(false);
@@ -183,6 +185,7 @@ export function SiteHeader({
                         <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
                       </svg>
                     </Link>
+                    {feedLink}
                     <Link
                       href={`/${locale}/questions`}
                       className={styles.catalogLink}

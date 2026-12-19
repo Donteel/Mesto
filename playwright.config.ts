@@ -24,6 +24,7 @@ export default defineConfig({
     "**/news.spec.ts",
     "**/news-editor.spec.ts",
     "**/works.spec.ts",
+    "**/feed.spec.ts",
     "**/products.spec.ts",
     "**/messages.spec.ts",
     "**/account.spec.ts",

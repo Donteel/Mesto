@@ -1,0 +1,253 @@
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { test, expect, type Page } from "@playwright/test";
+import type { Database } from "../../src/types/database";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
+
+test.describe.configure({ mode: "serial" });
+const api = "http://127.0.0.1:54321";
+const suffix = randomUUID().slice(0, 8);
+const slug = `feed-${suffix}`;
+const password = "Local-Feed-12345!";
+const emails = {
+  owner: `${slug}@mesto.test`,
+  reader: `reader-${slug}@mesto.test`,
+  admin: `admin-${slug}@mesto.test`,
+};
+const newsText = `Уходим в отпуск с 1 по 7 января, запись на после праздников открыта ${suffix}`;
+const workText = `Свежая работа: покраска стены в гостиной ${suffix}`;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+let service: SupabaseClient<Database>;
+let owner: SupabaseClient<Database>;
+let reader: SupabaseClient<Database>;
+const ids: string[] = [];
+let profileId = "";
+
+test.beforeAll(async () => {
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== api ||
+    process.env.NEXT_PUBLIC_SITE_URL !== "http://127.0.0.1:3000"
+  )
+    throw new Error("Feed tests only accept local Supabase");
+  service = createClient<Database>(
+    api,
+    process.env.SUPABASE_SECRET_KEY!,
+    options,
+  );
+  for (const email of Object.values(emails)) {
+    const created = await service.auth.admin.createUser({
+      user_metadata: { consent_version: CONSENT_VERSION },
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (!created.data.user) throw new Error("Unable to create feed fixture");
+    ids.push(created.data.user.id);
+  }
+  if (
+    (
+      await service
+        .from("account_roles")
+        .insert({ user_id: ids[2], role: "admin" })
+    ).error
+  )
+    throw new Error("Unable to assign fixture role");
+  owner = createClient<Database>(
+    api,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  reader = createClient<Database>(
+    api,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    options,
+  );
+  await owner.auth.signInWithPassword({ email: emails.owner, password });
+  await reader.auth.signInWithPassword({ email: emails.reader, password });
+  const draft = await owner
+    .from("profiles")
+    .insert({
+      slug,
+      display_name: `Мастер ${suffix}`,
+      description: "Feed fixture",
+      city_code: "haifa",
+      category_code: "beauty",
+    })
+    .select("id,revision")
+    .single();
+  if (!draft.data) throw new Error("Unable to create feed profile");
+  profileId = draft.data.id;
+  const published = await owner.rpc("publish_profile", {
+    expected_revision: draft.data.revision,
+  });
+  if (published.error) throw new Error("Unable to publish feed fixture");
+});
+
+test.afterAll(async () => {
+  if (!service) return;
+  const media = await service
+    .from("feed_post_media")
+    .select("object_path")
+    .eq("profile_id", profileId);
+  const paths = (media.data ?? []).map((row) => row.object_path);
+  if (paths.length) await service.storage.from("post-media").remove(paths);
+  for (const id of ids)
+    if ((await service.auth.admin.deleteUser(id)).error)
+      throw new Error("Unable to remove feed fixture");
+});
+
+async function login(page: Page, email: string) {
+  await page.goto("/ru/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
+
+test("a master writes a news post and a photo post from their page", async ({
+  page,
+}) => {
+  await login(page, emails.owner);
+  await page.goto("/ru/dashboard");
+  const section = page.locator('[data-slot="posts"]');
+  await expect(
+    section.getByRole("heading", { name: "Мои посты в ленте" }),
+  ).toBeVisible();
+
+  await section.getByRole("button", { name: "Написать в ленту" }).click();
+  const dialog = page.getByRole("dialog", { name: "Пост в ленту" });
+  await dialog.getByRole("radio", { name: "Новость" }).click();
+  await dialog.locator("textarea").fill(newsText);
+  await dialog.getByRole("button", { name: "Опубликовать" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(section.locator("[data-own-post]").first()).toContainText(
+    newsText,
+  );
+
+  // A work needs a photo: publishing stays off until one is uploaded.
+  await section.getByRole("button", { name: "Написать в ленту" }).click();
+  await dialog.getByRole("radio", { name: "Работа" }).click();
+  await dialog.locator("textarea").fill(workText);
+  await expect(
+    dialog.getByRole("button", { name: "Опубликовать" }),
+  ).toBeDisabled();
+  const photo = await sharp({
+    create: { width: 900, height: 700, channels: 3, background: "#2d6a4f" },
+  })
+    .jpeg()
+    .toBuffer();
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "work.jpg",
+    mimeType: "image/jpeg",
+    buffer: photo,
+  });
+  await expect(
+    dialog.getByRole("button", { name: "Опубликовать" }),
+  ).toBeEnabled({
+    timeout: 30_000,
+  });
+  await dialog.getByRole("button", { name: "Опубликовать" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(section.locator("[data-own-post]")).toHaveCount(2);
+  await expect(section.locator("[data-own-post]").first()).toContainText(
+    workText,
+  );
+});
+
+test("posts are plain: no contact buttons, the author leads to the page, likes work", async ({
+  page,
+}) => {
+  await page.goto(`/ru/p/${slug}`);
+  const block = page.locator('[data-slot="posts"]');
+  await expect(block.getByRole("heading", { name: "Новости" })).toBeVisible();
+  const news = block.locator("[data-post]", { hasText: newsText });
+  await expect(news).toBeVisible();
+  await expect(news.locator('a[href*="wa.me"], a[href^="tel:"]')).toHaveCount(
+    0,
+  );
+  await expect(news.getByRole("link", { name: /Написать/ })).toHaveCount(0);
+
+  // A guest sees the feed; the photo is served and the author opens the page.
+  await page.goto("/ru/feed");
+  const card = page.locator("[data-post]", { hasText: workText });
+  await expect(card).toBeVisible();
+  const image = card.locator("img").last();
+  await expect(image).toHaveJSProperty("complete", true);
+  expect(
+    await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toBeGreaterThan(0);
+  await card
+    .getByRole("link", { name: `Мастер ${suffix}` })
+    .first()
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/ru/p/${slug}$`));
+
+  await login(page, emails.reader);
+  await page.goto("/ru/feed");
+  const like = page
+    .locator("[data-post]", { hasText: workText })
+    .getByRole("button", { name: "Нравится" });
+  await like.click();
+  await expect(
+    page
+      .locator("[data-post]", { hasText: workText })
+      .getByRole("button", { name: "Убрать отметку" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  // The heart turns at once; the count follows the server.
+  await expect
+    .poll(async () => {
+      const own = await owner.rpc("own_feed_posts", { page_size: 10 });
+      return own.data?.find((post) => post.body === workText)?.like_count;
+    })
+    .toBe(1);
+});
+
+test("an admin hides a reported post and the master is told why", async ({
+  page,
+}) => {
+  const own = await owner.rpc("own_feed_posts", { page_size: 10 });
+  const target = own.data!.find((post) => post.body === newsText)!;
+  expect(
+    (
+      await reader.rpc("report_feed_post", {
+        target_post: target.id,
+        report_reason: "spam",
+        report_note: "",
+      })
+    ).error,
+  ).toBeNull();
+
+  await login(page, emails.admin);
+  await page.goto("/ru/admin/feed?filter=reported");
+  const row = page.locator(`[data-admin-post="${target.short_id}"]`);
+  await expect(row).toContainText("жалоб: 1");
+  await row.getByLabel("Причина для мастера").fill("Реклама не по теме");
+  await row.getByRole("button", { name: "Скрыть" }).click();
+  await expect(
+    page.locator(`[data-admin-post="${target.short_id}"]`),
+  ).toHaveCount(0);
+
+  await page.goto(`/ru/p/${slug}`);
+  await expect(page.locator("[data-post]", { hasText: newsText })).toHaveCount(
+    0,
+  );
+  const hidden = await owner.rpc("own_feed_posts", { page_size: 10 });
+  expect(hidden.data?.find((post) => post.id === target.id)?.status).toBe(
+    "hidden",
+  );
+  const team = await owner
+    .from("chat_threads")
+    .select("id")
+    .eq("team", true)
+    .single();
+  const messages = await owner
+    .from("chat_messages")
+    .select("body")
+    .eq("thread_id", team.data!.id);
+  expect(
+    messages.data?.some((message) =>
+      message.body.includes("Реклама не по теме"),
+    ),
+  ).toBe(true);
+});

@@ -144,6 +144,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_post_events: {
+        Row: {
+          count: number;
+          day: string;
+          event: string;
+          post_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count: number;
+          day?: string;
+          event: string;
+          post_id: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          event?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_post_events_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "feed_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       analytics_profile_events: {
         Row: {
           count: number;
@@ -428,6 +458,231 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "service_regions";
             referencedColumns: ["code"];
+          },
+        ];
+      };
+      feed_media_trash: {
+        Row: {
+          object_path: string;
+          queued_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          object_path: string;
+          queued_at?: string;
+        };
+        Update: {
+          object_path?: string;
+          queued_at?: string;
+        };
+        Relationships: [];
+      };
+      feed_post_likes: {
+        Row: {
+          created_at: string;
+          post_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          post_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          post_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_post_likes_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "feed_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      feed_post_media: {
+        Row: {
+          byte_size: number;
+          created_at: string;
+          height: number;
+          id: string;
+          kind: string;
+          object_path: string;
+          position: number;
+          post_id: string | null;
+          profile_id: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size: number;
+          created_at?: string;
+          height: number;
+          id: string;
+          kind?: string;
+          object_path: string;
+          position?: number;
+          post_id?: string | null;
+          profile_id: string;
+          width: number;
+        };
+        Update: {
+          byte_size?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          kind?: string;
+          object_path?: string;
+          position?: number;
+          post_id?: string | null;
+          profile_id?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_post_media_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "feed_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feed_post_media_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      feed_post_reports: {
+        Row: {
+          created_at: string;
+          id: number;
+          note: string;
+          post_id: string;
+          reason: string;
+          reporter_id: string | null;
+          reporter_key: string;
+          resolved_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          note?: string;
+          post_id: string;
+          reason: string;
+          reporter_id?: string | null;
+          reporter_key: string;
+          resolved_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          note?: string;
+          post_id?: string;
+          reason?: string;
+          reporter_id?: string | null;
+          reporter_key?: string;
+          resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_post_reports_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "feed_posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      feed_posts: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          category_code: string | null;
+          deleted_at: string | null;
+          edited_at: string | null;
+          hidden_at: string | null;
+          hidden_by: string | null;
+          hidden_reason: string | null;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          nonce: string;
+          offer_price_agorot: number | null;
+          offer_until: string | null;
+          profile_id: string;
+          published_at: string;
+          report_count: number;
+          short_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body?: string;
+          category_code?: string | null;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          kind: string;
+          lang: string;
+          like_count?: number;
+          nonce: string;
+          offer_price_agorot?: number | null;
+          offer_until?: string | null;
+          profile_id: string;
+          published_at?: string;
+          report_count?: number;
+          short_id: string;
+          status?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          category_code?: string | null;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          kind?: string;
+          lang?: string;
+          like_count?: number;
+          nonce?: string;
+          offer_price_agorot?: number | null;
+          offer_until?: string | null;
+          profile_id?: string;
+          published_at?: string;
+          report_count?: number;
+          short_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_posts_category_code_fkey";
+            columns: ["category_code"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "feed_posts_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1734,6 +1989,31 @@ export type Database = {
         Returns: number;
       };
       admin_create_profile: { Args: { target_owner: string }; Returns: string };
+      admin_dismiss_feed_reports: {
+        Args: { target_post: string };
+        Returns: undefined;
+      };
+      admin_feed_posts: {
+        Args: { filter?: string; page_number?: number };
+        Returns: {
+          body: string;
+          display_name: string;
+          hidden_reason: string;
+          id: string;
+          kind: string;
+          lang: string;
+          last_reason: string;
+          like_count: number;
+          media: Json;
+          open_reports: number;
+          owner_id: string;
+          profile_slug: string;
+          published_at: string;
+          report_count: number;
+          short_id: string;
+          status: string;
+        }[];
+      };
       admin_finish_news_upload: {
         Args: {
           asset_id: string;
@@ -1741,6 +2021,10 @@ export type Database = {
           image_height: number;
           image_width: number;
         };
+        Returns: undefined;
+      };
+      admin_hide_feed_post: {
+        Args: { reason: string; target_post: string };
         Returns: undefined;
       };
       admin_manage_news: {
@@ -1797,6 +2081,10 @@ export type Database = {
           published_now: number;
           with_page: number;
         }[];
+      };
+      admin_restore_feed_post: {
+        Args: { target_post: string };
+        Returns: undefined;
       };
       admin_save_category: {
         Args: {
@@ -1985,6 +2273,10 @@ export type Database = {
           thread_id: string;
         }[];
       };
+      claim_feed_media_trash: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       claim_news_asset_cleanup: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2049,6 +2341,105 @@ export type Database = {
           stats: Json;
         }[];
       };
+      create_feed_post: {
+        Args: {
+          media_ids: string[];
+          post_body: string;
+          post_kind: string;
+          post_lang: string;
+          price_agorot: number;
+          request_nonce: string;
+          until_date: string;
+        };
+        Returns: string;
+      };
+      delete_feed_post: { Args: { target_post: string }; Returns: undefined };
+      feed_media_access: {
+        Args: { target_media: string };
+        Returns: {
+          kind: string;
+          object_path: string;
+          public_file: boolean;
+        }[];
+      };
+      feed_page: {
+        Args: {
+          before_at?: string;
+          before_id?: string;
+          kind_filter: string;
+          local_only: boolean;
+          page_size?: number;
+          place: string;
+        };
+        Returns: {
+          avatar_asset_id: string;
+          body: string;
+          category_code: string;
+          display_name: string;
+          edited_at: string;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          liked: boolean;
+          media: Json;
+          offer_price_agorot: number;
+          offer_until: string;
+          profile_slug: string;
+          published_at: string;
+          short_id: string;
+          theme_color: string;
+        }[];
+      };
+      feed_post: {
+        Args: { post_code: string; target_slug: string };
+        Returns: {
+          avatar_asset_id: string;
+          body: string;
+          category_code: string;
+          display_name: string;
+          edited_at: string;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          liked: boolean;
+          media: Json;
+          offer_price_agorot: number;
+          offer_until: string;
+          profile_slug: string;
+          published_at: string;
+          short_id: string;
+          theme_color: string;
+        }[];
+      };
+      feed_profile_posts: {
+        Args: {
+          before_at?: string;
+          before_id?: string;
+          page_size?: number;
+          target_slug: string;
+        };
+        Returns: {
+          avatar_asset_id: string;
+          body: string;
+          category_code: string;
+          display_name: string;
+          edited_at: string;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          liked: boolean;
+          media: Json;
+          offer_price_agorot: number;
+          offer_until: string;
+          profile_slug: string;
+          published_at: string;
+          short_id: string;
+          theme_color: string;
+        }[];
+      };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -2086,6 +2477,26 @@ export type Database = {
       mark_chat_read: {
         Args: { message_id: number; target_thread: string };
         Returns: undefined;
+      };
+      own_feed_posts: {
+        Args: { page_size?: number };
+        Returns: {
+          body: string;
+          edited_at: string;
+          hidden_reason: string;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          media: Json;
+          offer_price_agorot: number;
+          offer_until: string;
+          opened: number;
+          published_at: string;
+          short_id: string;
+          shown: number;
+          status: string;
+        }[];
       };
       owner_digest: { Args: { digest_day: string }; Returns: Json };
       prepare_chat_email: {
@@ -2156,6 +2567,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      record_post_events: {
+        Args: { action: string; post_codes: string[] };
+        Returns: undefined;
+      };
       record_profile_contact: {
         Args: { action: string; language: string; target_slug: string };
         Returns: undefined;
@@ -2175,6 +2590,27 @@ export type Database = {
       reorder_profile_works: {
         Args: { asset_ids: string[]; expected_revision: number };
         Returns: number;
+      };
+      report_feed_post: {
+        Args: {
+          report_note: string;
+          report_reason: string;
+          target_post: string;
+        };
+        Returns: undefined;
+      };
+      report_feed_post_guest: {
+        Args: {
+          guest_key: string;
+          report_note: string;
+          report_reason: string;
+          target_post: string;
+        };
+        Returns: undefined;
+      };
+      requeue_feed_media_trash: {
+        Args: { paths: string[] };
+        Returns: undefined;
       };
       resolve_profile_slug: { Args: { old_slug: string }; Returns: string };
       save_account_identity: {
@@ -2273,8 +2709,18 @@ export type Database = {
         };
         Returns: string;
       };
+      toggle_feed_like: { Args: { target_post: string }; Returns: boolean };
       unpublish_profile: {
         Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      update_feed_post: {
+        Args: {
+          post_body: string;
+          price_agorot: number;
+          target_post: string;
+          until_date: string;
+        };
         Returns: undefined;
       };
     };
