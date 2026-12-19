@@ -1729,12 +1729,12 @@ export type Database = {
         Returns: {
           account_name: string;
           email: string;
-          last_sign_in_at: string | null;
-          profile_id: string | null;
-          profile_name: string | null;
-          profile_updated_at: string | null;
+          last_sign_in_at: string;
+          profile_id: string;
+          profile_name: string;
+          profile_updated_at: string;
           registered_at: string;
-          slug: string | null;
+          slug: string;
           status: string;
           total_count: number;
           user_id: string;
@@ -1750,7 +1750,10 @@ export type Database = {
       };
       admin_user_counts: {
         Args: { search_text?: string };
-        Returns: { status: string; total: number }[];
+        Returns: {
+          status: string;
+          total: number;
+        }[];
       };
       attach_profile_work: {
         Args: { expected_revision: number; target_asset_id: string };
