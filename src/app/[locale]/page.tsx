@@ -8,6 +8,7 @@ import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
+import { latestCatalogUpdate } from "@/features/seo/catalog-date";
 import { JsonLd } from "@/components/seo/json-ld";
 import { landingMessages } from "@/features/landing/messages";
 import { ClientIntro } from "@/features/landing/view";
@@ -72,6 +73,7 @@ export default async function Home({ params, searchParams }: Props) {
           locale,
           t.catalog,
           landingMessages[locale].client.metaDescription,
+          await latestCatalogUpdate(),
         )}
       />
       {!signedIn && (

@@ -9,6 +9,9 @@ import type { Locale } from "@/i18n/config";
 
 export type Faq = { question: string; answer: string }[];
 
+/** Date the About/FAQ texts last changed. Update it when you edit them. */
+export const ABOUT_UPDATED = "2026-12-19";
+
 /** Official Mesto accounts, also listed as sameAs in the Organization markup. */
 export const officialProfiles = [
   { label: "Facebook", url: "https://www.facebook.com/61596692287501" },

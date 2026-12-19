@@ -5,7 +5,13 @@ import { serviceGroups } from "@/features/services/groups";
 import { JsonLd } from "@/components/seo/json-ld";
 import { aboutStructuredData } from "@/features/seo/structured-data";
 import { siteOrigin } from "@/lib/site";
-import { aboutCopy, clientFaq, officialProfiles } from "./content";
+import { TeamByline } from "@/components/seo/team-byline";
+import {
+  ABOUT_UPDATED,
+  aboutCopy,
+  clientFaq,
+  officialProfiles,
+} from "./content";
 
 /** Live number of published specialist pages; null when unavailable. */
 async function publishedCount() {
@@ -37,12 +43,14 @@ export async function AboutPage({ locale }: { locale: Locale }) {
           t.metaTitle,
           t.metaDescription,
           faq,
+          ABOUT_UPDATED,
         )}
       />
       <header className="space-y-4">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t.title}
         </h1>
+        <TeamByline locale={locale} updated={ABOUT_UPDATED} />
         {t.intro.map((line) => (
           <p key={line} className="text-lg leading-relaxed text-foreground/80">
             {line}

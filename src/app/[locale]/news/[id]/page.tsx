@@ -5,11 +5,13 @@ import { isLocale } from "@/i18n/config";
 import { readPublishedNews } from "@/features/news/data";
 import { newsMessages } from "@/features/news/messages";
 import { newsIdSchema } from "@/features/news/schema";
-import { NewsDate } from "@/features/news/view";
 import { NewsArticle } from "@/features/news/article";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { summary } from "@/features/profiles/presentation";
+import { JsonLd } from "@/components/seo/json-ld";
+import { TeamByline } from "@/components/seo/team-byline";
+import { newsStructuredData } from "@/features/seo/structured-data";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -32,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: post.title,
       publishedTime: post.published_at,
       modifiedTime: post.updated_at,
+      authors: [`${siteOrigin()}/${locale}/about`],
     },
   };
 }
@@ -49,8 +52,21 @@ export default async function NewsDetail({ params }: Props) {
       >
         {t.back}
       </Link>
+      <JsonLd
+        data={newsStructuredData(siteOrigin(), locale, {
+          id,
+          title: post.title,
+          description: summary(post.body),
+          published_at: post.published_at,
+          updated_at: post.updated_at,
+        })}
+      />
       <article className="space-y-6">
-        <NewsDate value={post.published_at} locale={locale} />
+        <TeamByline
+          locale={locale}
+          published={post.published_at}
+          updated={post.updated_at}
+        />
         <h1
           dir="auto"
           className="wrap-anywhere text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"

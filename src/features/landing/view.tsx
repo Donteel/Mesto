@@ -9,7 +9,10 @@ import { ProfileShowcase } from "./showcase";
 import { HowToVideo } from "./how-to-video";
 import { masterFaq } from "@/features/about/content";
 import { JsonLd } from "@/components/seo/json-ld";
-import { faqStructuredData } from "@/features/seo/structured-data";
+import {
+  faqStructuredData,
+  teamPageStructuredData,
+} from "@/features/seo/structured-data";
 import { siteOrigin } from "@/lib/site";
 
 export function ClientIntro({
@@ -127,6 +130,13 @@ export function MastersLanding({
   const label = signedIn ? t.open : t.create;
   return (
     <div className="masters-page">
+      <JsonLd
+        data={teamPageStructuredData(siteOrigin(), locale, {
+          path: "/masters",
+          name: t.metaTitle,
+          description: t.metaDescription,
+        })}
+      />
       <section className="hero-panel home-intro masters-intro">
         <div className="intro-copy">
           <h1 className="intro-title">{t.title}</h1>

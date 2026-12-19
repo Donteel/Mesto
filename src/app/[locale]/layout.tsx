@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
+import { teamName } from "@/features/seo/structured-data";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { ImpressionTracker } from "@/features/analytics/impression-tracker";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: "Mesto",
   description: "Специалисты в Израиле · אנשי מקצוע בישראל",
@@ -53,6 +54,22 @@ export const metadata: Metadata = {
     ],
   },
 };
+
+// Every page names its author (the Mesto team, linked to the About page)
+// and publisher, for search engines and AI assistants.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return baseMetadata;
+  return {
+    ...baseMetadata,
+    authors: [{ name: teamName[locale], url: `/${locale}/about` }],
+    publisher: "Mesto",
+  };
+}
 
 export default async function LocaleLayout({
   children,
