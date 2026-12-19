@@ -1873,6 +1873,27 @@ export type Database = {
           slug: string;
         }[];
       };
+      admin_search_users: {
+        Args: {
+          list_status?: string;
+          page_limit?: number;
+          page_offset?: number;
+          search_text?: string;
+        };
+        Returns: {
+          account_name: string;
+          email: string;
+          last_sign_in_at: string;
+          profile_id: string;
+          profile_name: string;
+          profile_updated_at: string;
+          registered_at: string;
+          slug: string;
+          status: string;
+          total_count: number;
+          user_id: string;
+        }[];
+      };
       admin_team_mark_read: {
         Args: { message_id: number; target_thread: string };
         Returns: undefined;
@@ -1903,6 +1924,13 @@ export type Database = {
       admin_unpublish_profile: {
         Args: { target_profile_id: string };
         Returns: undefined;
+      };
+      admin_user_counts: {
+        Args: { search_text?: string };
+        Returns: {
+          status: string;
+          total: number;
+        }[];
       };
       admin_weekly_report_preview: {
         Args: { target_slug: string };

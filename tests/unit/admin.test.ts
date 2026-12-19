@@ -25,9 +25,11 @@ it("accepts only moderation actions with UUID targets", () => {
 it("validates list state and bounds paginated search", () => {
   expect(adminFilters.parse({})).toEqual({
     q: "",
-    status: "published",
+    status: "all",
     page: 1,
   });
+  for (const status of ["without_profile", "draft", "published", "blocked"])
+    expect(adminFilters.parse({ status }).status).toBe(status);
   for (const value of [
     { status: "all-private" },
     { q: ["a", "b"] },

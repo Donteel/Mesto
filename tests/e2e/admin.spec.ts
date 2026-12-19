@@ -128,10 +128,25 @@ test("only a protected admin can read the panel, search snapshots and access mod
     .getByRole("link", { name: "Управление сайтом", exact: true })
     .click();
   await page
-    .getByRole("link", { name: "Профили", exact: true })
+    .getByRole("link", { name: "Пользователи", exact: true })
     .first()
     .click();
+  // Email search finds both fixture accounts; the page name finds one.
   await page.locator('input[name="q"]').fill(slug);
+  await page.getByRole("button", { name: "Найти", exact: true }).click();
+  await expect(page.locator("article")).toHaveCount(2);
+  await page.getByRole("link", { name: /Без страницы/ }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("article")).toContainText(moderatorEmail);
+  await expect(
+    page.getByRole("button", { name: "Создать страницу", exact: true }),
+  ).toBeVisible();
+  await page.goto("/ru/admin/accounts");
+  await expect(page).toHaveURL(
+    /\/ru\/admin\/profiles\?status=without_profile$/,
+  );
+  await page.goto("/ru/admin/profiles");
+  await page.locator('input[name="q"]').fill(`Мастер ${slug}`);
   await page.getByRole("button", { name: "Найти", exact: true }).click();
   await expect(page.locator("article")).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
@@ -143,15 +158,15 @@ test("only a protected admin can read the panel, search snapshots and access mod
   ).toBeVisible();
   await page.goto(`/ru/admin/profiles?q=${encodeURIComponent(slug + "%")}`);
   await expect(
-    page.getByText("Профили не найдены", { exact: true }),
+    page.getByText("Никого не нашли", { exact: true }),
   ).toBeVisible();
   await page.goto(`/ru/admin/profiles?q=${slug}&page=10000`);
   await expect(
-    page.getByText("Профили не найдены", { exact: true }),
+    page.getByText("Никого не нашли", { exact: true }),
   ).toBeVisible();
   await page.goto(`/ru/admin/profiles?q=${slug}&status=blocked`);
   await expect(
-    page.getByText("Профили не найдены", { exact: true }),
+    page.getByText("Никого не нашли", { exact: true }),
   ).toBeVisible();
   await page.goto("/ru/admin/profiles?page=0");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -170,14 +185,15 @@ test("block removes public access, direct actions recheck rights and allow requi
     (r) => r.method() === "POST" && Boolean(r.headers()["next-action"]),
   );
   await page
-    .getByRole("button", {
-      name: "Скрыть профиль и заблокировать",
-      exact: true,
-    })
+    .getByRole("button", { name: "Заблокировать", exact: true })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Заблокировать", exact: true })
     .click();
   const actionRequest = await posted;
-  await expect(page.getByRole("status")).toContainText(
-    "Профиль скрыт и заблокирован.",
+  await expect(page.locator(".save-toast")).toContainText(
+    "Страница скрыта и заблокирована.",
   );
   expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
   expect(await (await request.get(`/ru?q=${slug}`)).text()).not.toContain(
@@ -227,7 +243,7 @@ test("block removes public access, direct actions recheck rights and allow requi
     await page.goto(`/ru/admin/profiles?status=blocked&q=${slug}`);
     await service.from("account_roles").delete().eq("user_id", ids[1]);
     await page
-      .getByRole("button", { name: "Разрешить видимость", exact: true })
+      .getByRole("button", { name: "Разблокировать", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: /Страница не найдена/ }),
@@ -252,10 +268,8 @@ test("block removes public access, direct actions recheck rights and allow requi
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page
-      .getByRole("button", { name: "אישור נראות מחדש", exact: true })
-      .click();
-    await expect(page.getByRole("status")).toContainText("החסימה הוסרה");
+    await page.getByRole("button", { name: "הסרת חסימה", exact: true }).click();
+    await expect(page.locator(".save-toast")).toContainText("החסימה הוסרה");
     expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
     await ownerPage.reload();
     await ownerPage
@@ -299,9 +313,7 @@ test("an admin edits any specialist profile while others cannot act for its owne
   }
   await login(page, moderatorEmail);
   await page.goto(`/ru/admin/profiles?q=${slug}&status=all`);
-  await page
-    .getByRole("link", { name: "Редактировать профиль", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Редактировать", exact: true }).click();
   await expect(page).toHaveURL(
     new RegExp(`/ru/admin/profiles/${profileId}/edit$`),
   );
