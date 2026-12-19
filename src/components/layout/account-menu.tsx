@@ -11,6 +11,7 @@ import { SettingsLink } from "@/features/settings/link";
 import { settingsMessages } from "@/features/settings/messages";
 import { Button } from "@/components/ui/button";
 import { AccountNavigation } from "./account-navigation";
+import { viewerKind } from "@/features/auth/viewer";
 import styles from "./site-header.module.css";
 
 function GuestSettings({ locale }: { locale: Locale }) {
@@ -39,10 +40,13 @@ export async function AccountMenu({ locale }: { locale: Locale }) {
     data: { user },
   } = await client.auth.getUser();
   if (!user || user.is_anonymous) return <GuestSettings locale={locale} />;
-  const administrator = await isAdmin(client, user.id);
+  const [administrator, viewer] = await Promise.all([
+    isAdmin(client, user.id),
+    viewerKind(),
+  ]);
   return (
     <div className="account-menu border-t border-border pt-4">
-      <AccountNavigation locale={locale} />
+      <AccountNavigation locale={locale} specialist={viewer === "specialist"} />
       {administrator && (
         <Link
           href={`/${locale}/admin`}

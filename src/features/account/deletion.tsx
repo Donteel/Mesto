@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { accountMessages } from "./messages";
 
-export function AccountDeletion({ locale }: { locale: Locale }) {
+export function AccountDeletion({
+  locale,
+  className,
+}: {
+  locale: Locale;
+  className?: string;
+}) {
   const t = accountMessages[locale];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -51,7 +57,10 @@ export function AccountDeletion({ locale }: { locale: Locale }) {
   return (
     <section
       aria-labelledby="account-deletion-title"
-      className="mt-10 max-w-2xl rounded-3xl border border-danger/40 p-5 sm:p-8"
+      className={
+        className ??
+        "mt-10 max-w-2xl rounded-3xl border border-danger/40 p-5 sm:p-8"
+      }
     >
       <h2
         id="account-deletion-title"

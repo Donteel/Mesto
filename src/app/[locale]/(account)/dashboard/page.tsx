@@ -8,6 +8,7 @@ import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
 import { AccountIdentityForm } from "@/features/account/form";
+import { SpecialistOffer } from "@/features/account/specialist-offer";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Dashboard({
@@ -23,18 +24,19 @@ export default async function Dashboard({
     client,
     user.id,
   );
-  const identity = !draft ? await readAccountIdentity(client, user.id) : null;
+  // People without a specialist page are clients: their cabinet is their
+  // name and photo, with only an offer to open a page of their own.
+  if (!draft) {
+    const identity = await readAccountIdentity(client, user.id);
+    return (
+      <AccountShell locale={locale} user={user}>
+        <AccountIdentityForm key={user.id} locale={locale} initial={identity} />
+        <SpecialistOffer locale={locale} />
+      </AccountShell>
+    );
+  }
   return (
     <AccountShell locale={locale} user={user}>
-      {identity && (
-        <div className="mb-10">
-          <AccountIdentityForm
-            key={user.id}
-            locale={locale}
-            initial={identity}
-          />
-        </div>
-      )}
       <ProfileHome
         locale={locale}
         profile={draft}

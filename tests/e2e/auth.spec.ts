@@ -59,7 +59,9 @@ test("clients keep the catalog while profile owners enter their dashboard", asyn
     // creation starts from the dashboard.
     await expect(page.locator(".home-intro")).toHaveCount(0);
     await page.goto("/he/dashboard");
-    await page.getByRole("link", { name: "יצירת פרופיל", exact: true }).click();
+    await page
+      .getByRole("link", { name: "יצירת פרופיל מקצועי", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/he\/dashboard\/profile$/);
     const draft = await admin
       .from("profiles")
@@ -561,7 +563,7 @@ test("accounts without consent accept the terms once and manage the newsletter",
       },
     ]);
 
-    await page.goto("/ru/dashboard/personal");
+    await page.goto("/ru/settings#account");
     const box = page.getByLabel("Получать рассылку на почту", { exact: true });
     await expect(box).not.toBeChecked();
     await box.check();

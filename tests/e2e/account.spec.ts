@@ -343,12 +343,12 @@ test("client account has a useful empty profile; private profile stays isolated 
   await login(page, emails[1]);
   await expect(
     page.getByRole("heading", {
-      name: "Ваш профиль начинается здесь",
+      name: "Вы мастер или специалист?",
       exact: true,
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Создать профиль", exact: true }),
+    page.getByRole("link", { name: "Создать профиль мастера", exact: true }),
   ).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain(
     "Private saved description",

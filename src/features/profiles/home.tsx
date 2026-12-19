@@ -2,7 +2,6 @@ import { paletteForColor } from "@/features/appearance/palettes";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
-import { Button } from "@/components/ui/button";
 import { profileMessages } from "./messages";
 import type { Draft } from "./schema";
 import { WorkGallery } from "@/features/works/gallery";
@@ -39,7 +38,7 @@ export async function ProfileHome({
   category,
 }: {
   locale: Locale;
-  profile: Draft | null;
+  profile: Draft;
   works: WorkItem[];
   products: ProductItem[];
   category: string;
@@ -55,9 +54,6 @@ export async function ProfileHome({
           makeVisible: "Сделать видимым",
           account: "Настройки аккаунта",
           addProduct: "Добавить услугу",
-          emptyTitle: "Ваш профиль начинается здесь",
-          emptyHint:
-            "Расскажите об услугах, добавьте фото и контакты. После этого вы сможете сделать профиль видимым для клиентов.",
           about: "О себе",
           products: "Товары и услуги",
           openUntil: "Открыто · до {time}",
@@ -72,9 +68,6 @@ export async function ProfileHome({
           makeVisible: "להפוך לגלוי",
           account: "הגדרות החשבון",
           addProduct: "הוספת שירות",
-          emptyTitle: "הפרופיל שלכם מתחיל כאן",
-          emptyHint:
-            "ספרו על השירותים שלכם והוסיפו תמונות ופרטי קשר. לאחר מכן תוכלו להפוך את הפרופיל לגלוי ללקוחות.",
           about: "אודות",
           products: "מוצרים ושירותים",
           openUntil: "פתוח עכשיו · עד {time}",
@@ -82,32 +75,6 @@ export async function ProfileHome({
           closedNow: "סגור עכשיו",
         };
   const edit = `/${locale}/dashboard/profile`;
-  if (!profile)
-    return (
-      <section>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {locale === "ru" ? "Профиль специалиста" : "פרופיל מקצועי"}
-        </h2>
-        <div className="surface-card mt-6 overflow-hidden rounded-[1.75rem] border border-border bg-surface">
-          <div aria-hidden="true" className="profile-cover h-24 sm:h-32" />
-          <div className="px-6 pb-9 sm:px-9">
-            <div
-              aria-hidden="true"
-              className="-mt-10 mb-6 grid size-20 place-items-center rounded-full border-4 border-surface bg-primary text-3xl font-semibold text-primary-foreground"
-            >
-              m.
-            </div>
-            <h2 className="text-2xl font-semibold">{t.emptyTitle}</h2>
-            <p className="mt-3 max-w-xl leading-relaxed text-foreground/70">
-              {t.emptyHint}
-            </p>
-            <Button asChild className="mt-6">
-              <Link href={edit}>{p.create}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-    );
   const palette = paletteForColor(profile.themeColor).id;
   const now = new Date();
   const status = openStatus(profile.workingHours, now);
@@ -262,7 +229,7 @@ export async function ProfileHome({
               />
             )}
             <Link
-              href={`/${locale}/dashboard/personal`}
+              href={`/${locale}/settings?next=${encodeURIComponent(`/${locale}/dashboard`)}#account`}
               className="profile-icon-action"
               aria-label={t.account}
               title={t.account}

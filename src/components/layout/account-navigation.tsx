@@ -6,7 +6,6 @@ import { profileMessages } from "@/features/profiles/messages";
 import { authMessages } from "@/features/auth/messages";
 import { MessagesLink } from "@/features/messages/client";
 import { SettingsLink } from "@/features/settings/link";
-import { accountMessages } from "@/features/account/messages";
 
 export function AccountLinks({
   locale,
@@ -77,7 +76,14 @@ export function AccountLinks({
   );
 }
 
-export function AccountNavigation({ locale }: { locale: Locale }) {
+export function AccountNavigation({
+  locale,
+  specialist,
+}: {
+  locale: Locale;
+  /** Clients see their cabinet; specialists see their own profile. */
+  specialist: boolean;
+}) {
   const pathname = usePathname();
   return (
     <nav
@@ -105,16 +111,9 @@ export function AccountNavigation({ locale }: { locale: Locale }) {
           <circle cx="12" cy="8" r="3.5" />
           <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
         </svg>
-        {profileMessages[locale].title}
-      </Link>
-      <Link
-        href={`/${locale}/dashboard/personal`}
-        aria-current={
-          pathname === `/${locale}/dashboard/personal` ? "page" : undefined
-        }
-        className="flex min-h-11 items-center rounded-2xl px-4 py-3 text-sm font-medium text-foreground/75 hover:bg-primary/5 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
-      >
-        {accountMessages[locale].settingsTitle}
+        {specialist
+          ? profileMessages[locale].title
+          : authMessages[locale].dashboard}
       </Link>
       <MessagesLink locale={locale} variant="account" />
       <SettingsLink
