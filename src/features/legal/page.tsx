@@ -1,4 +1,8 @@
 import type { Locale } from "@/i18n/config";
+import { JsonLd } from "@/components/seo/json-ld";
+import { TeamByline } from "@/components/seo/team-byline";
+import { teamPageStructuredData } from "@/features/seo/structured-data";
+import { siteOrigin } from "@/lib/site";
 import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_UPDATED,
@@ -10,19 +14,25 @@ import {
 export function LegalPage({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
   const d = legalDocs[doc][locale];
   const t = legalLabels[locale];
-  const updated = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "ru-RU", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${LEGAL_UPDATED}T00:00:00Z`));
   return (
     <article className="mx-auto max-w-3xl space-y-8 py-10 sm:py-16">
+      <JsonLd
+        data={teamPageStructuredData(siteOrigin(), locale, {
+          path: `/${doc}`,
+          name: d.title,
+          description: d.intro,
+          modified: LEGAL_UPDATED,
+        })}
+      />
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {d.title}
         </h1>
-        <p className="text-sm text-foreground/60">
-          {t.updated}: <time dateTime={LEGAL_UPDATED}>{updated}</time>
-        </p>
+        <TeamByline
+          locale={locale}
+          updated={LEGAL_UPDATED}
+          className="text-sm text-foreground/60"
+        />
         <p className="text-lg leading-relaxed text-foreground/80">{d.intro}</p>
       </header>
       {d.sections.map((section) => (

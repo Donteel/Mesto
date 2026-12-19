@@ -25,11 +25,110 @@ const organization = (origin: string, locale: Locale = "ru") => ({
   sameAs: officialProfiles.map((profile) => profile.url),
 });
 
+/** Byline for texts Mesto itself writes (news, About, answers). */
+export const teamName: Record<Locale, string> = {
+  ru: "Команда Mesto",
+  he: "צוות Mesto",
+};
+
+/** Author of site texts: the Mesto team, a part of the organization. */
+export const teamAuthor = (origin: string, locale: Locale) => ({
+  "@type": "Organization",
+  name: teamName[locale],
+  url: `${origin}/${locale}/about`,
+  parentOrganization: { "@id": `${origin}/#organization` },
+});
+
+/** Who wrote and when: shared fields for pages written by the team. */
+const authored = (
+  origin: string,
+  locale: Locale,
+  dates: { published?: string | null; modified?: string | null },
+) => ({
+  author: teamAuthor(origin, locale),
+  publisher: { "@id": `${origin}/#organization` },
+  ...(dates.published ? { datePublished: dates.published } : {}),
+  ...(dates.modified ? { dateModified: dates.modified } : {}),
+});
+
+/**
+ * A plain page the team wrote (About, rules, terms, landing pages): WebPage
+ * with author, publisher and the date its text last changed.
+ */
+export function teamPageStructuredData(
+  origin: string,
+  locale: Locale,
+  page: {
+    path: string;
+    name: string;
+    description: string;
+    type?: "WebPage" | "AboutPage";
+    /** ISO date the page text last changed; only a real date. */
+    modified?: string | null;
+  },
+) {
+  const url = `${origin}/${locale}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": page.type ?? "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: page.name,
+        description: page.description,
+        inLanguage: locale,
+        isPartOf: { "@id": `${origin}/#website` },
+        ...authored(origin, locale, { modified: page.modified }),
+      },
+      organization(origin, locale),
+    ],
+  };
+}
+
+/** One news post: NewsArticle by the Mesto team with real dates. */
+export function newsStructuredData(
+  origin: string,
+  locale: Locale,
+  post: {
+    id: string;
+    title: string;
+    description: string;
+    published_at: string;
+    updated_at: string;
+  },
+) {
+  const url = `${origin}/${locale}/news/${post.id}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NewsArticle",
+        "@id": `${url}#article`,
+        url,
+        mainEntityOfPage: url,
+        headline: post.title.slice(0, 110),
+        description: post.description,
+        inLanguage: locale,
+        image: [`${origin}/og/home-${locale}.jpg`],
+        isPartOf: { "@id": `${origin}/#website` },
+        ...authored(origin, locale, {
+          published: post.published_at,
+          modified: post.updated_at,
+        }),
+      },
+      organization(origin, locale),
+    ],
+  };
+}
+
 export function websiteStructuredData(
   origin: string,
   locale: Locale,
   title: string,
   description: string,
+  /** When the catalog last changed (newest published page). */
+  modified?: string | null,
 ) {
   return {
     "@context": "https://schema.org",
@@ -51,6 +150,8 @@ export function websiteStructuredData(
         description,
         inLanguage: locale,
         isPartOf: { "@id": `${origin}/#website` },
+        publisher: { "@id": `${origin}/#organization` },
+        ...(modified ? { dateModified: modified } : {}),
       },
     ],
   };
@@ -77,6 +178,7 @@ export function aboutStructuredData(
   title: string,
   description: string,
   faq: Faq,
+  modified?: string,
 ) {
   const url = `${origin}/${locale}/about`;
   return {
@@ -91,6 +193,7 @@ export function aboutStructuredData(
         inLanguage: locale,
         isPartOf: { "@id": `${origin}/#website` },
         about: { "@id": `${origin}/#organization` },
+        ...authored(origin, locale, { modified }),
       },
       organization(origin, locale),
       faqPage(`${url}#faq`, url, locale, faq),

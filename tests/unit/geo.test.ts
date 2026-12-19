@@ -50,3 +50,50 @@ describe("AI assistant visibility (GEO)", () => {
     expect(aboutCopy.ru.count(44)).toContain("44 опубликованные страницы");
   });
 });
+
+describe("authorship and dates", () => {
+  it("signs news as the Mesto team with real dates", async () => {
+    const { newsStructuredData } =
+      await import("../../src/features/seo/structured-data");
+    const data = newsStructuredData(origin, "ru", {
+      id: "abc",
+      title: "Что нового",
+      description: "Кратко",
+      published_at: "2026-12-15T09:27:24Z",
+      updated_at: "2026-12-15T09:27:49Z",
+    });
+    expect(data["@graph"][0]).toMatchObject({
+      "@type": "NewsArticle",
+      headline: "Что нового",
+      datePublished: "2026-12-15T09:27:24Z",
+      dateModified: "2026-12-15T09:27:49Z",
+      author: { "@type": "Organization", name: "Команда Mesto" },
+      publisher: { "@id": `${origin}/#organization` },
+    });
+  });
+  it("adds author and date to team pages only when a date is given", async () => {
+    const { teamPageStructuredData } =
+      await import("../../src/features/seo/structured-data");
+    const withDate = teamPageStructuredData(origin, "he", {
+      path: "/terms",
+      name: "תנאי שימוש",
+      description: "x",
+      modified: "2026-12-16",
+    })["@graph"][0];
+    expect(withDate).toMatchObject({
+      author: { name: "צוות Mesto", url: `${origin}/he/about` },
+      dateModified: "2026-12-16",
+    });
+    const noDate = teamPageStructuredData(origin, "ru", {
+      path: "/masters",
+      name: "n",
+      description: "d",
+    })["@graph"][0];
+    expect(noDate).not.toHaveProperty("dateModified");
+    expect(
+      websiteStructuredData(origin, "ru", "t", "d", "2026-12-18T10:00:00Z")[
+        "@graph"
+      ][2],
+    ).toMatchObject({ dateModified: "2026-12-18T10:00:00Z" });
+  });
+});

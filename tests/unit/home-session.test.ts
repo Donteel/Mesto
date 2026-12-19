@@ -17,6 +17,9 @@ vi.mock("@/features/landing/showcase", () => ({ ProfileShowcase: () => null }));
 vi.mock("@/features/local-pages/data", () => ({
   popularLocalLinks: async () => [],
 }));
+vi.mock("@/features/seo/catalog-date", () => ({
+  latestCatalogUpdate: async () => null,
+}));
 vi.mock("@/features/services/data", () => ({
   readServiceDirectory: async () => [],
 }));
