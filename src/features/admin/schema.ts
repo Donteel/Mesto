@@ -2,8 +2,17 @@ import { z } from "zod";
 import { catalogSchema } from "../catalog/schema";
 
 export const ADMIN_PAGE_SIZE = 20;
+export const userStatuses = [
+  "all",
+  "without_profile",
+  "draft",
+  "published",
+  "blocked",
+] as const;
+export type UserStatus = (typeof userStatuses)[number];
+/** Filters of the merged accounts + pages list. */
 export const adminFilters = catalogSchema.pick({ q: true, page: true }).extend({
-  status: z.enum(["published", "blocked", "all"]).default("published"),
+  status: z.enum(userStatuses).default("all"),
 });
 export const moderationSchema = z.object({
   profileId: z.uuid(),
@@ -13,11 +22,6 @@ export type ModerationState = {
   status: "idle" | "blocked" | "allowed" | "error";
   error?: "invalid" | "missing" | "unavailable";
 };
-export const accountFilters = catalogSchema
-  .pick({ q: true, page: true })
-  .extend({
-    status: z.enum(["without_profile", "all"]).default("without_profile"),
-  });
 export const createProfileSchema = z.object({ ownerId: z.uuid() });
 export type CreateProfileState = {
   status: "idle" | "error";

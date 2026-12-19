@@ -1,50 +1,58 @@
 import "server-only";
 import type { z } from "zod";
 import type { requireAdmin } from "./access";
-import { accountFilters, adminFilters, ADMIN_PAGE_SIZE } from "./schema";
+import {
+  adminFilters,
+  ADMIN_PAGE_SIZE,
+  userStatuses,
+  type UserStatus,
+} from "./schema";
 
-export async function readModeration(
-  client: Awaited<ReturnType<typeof requireAdmin>>["client"],
+type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["client"];
+
+export type AdminUserRow = {
+  user_id: string;
+  email: string;
+  account_name: string;
+  registered_at: string;
+  last_sign_in_at: string | null;
+  profile_id: string | null;
+  slug: string | null;
+  profile_name: string | null;
+  status: Exclude<UserStatus, "all">;
+  profile_updated_at: string | null;
+};
+
+/**
+ * One page of accounts with their pages, plus the count for every status tab.
+ * Two calls in parallel: the list already carries its own total, so nothing
+ * is read twice.
+ */
+export async function readUsers(
+  client: AdminClient,
   filters: z.infer<typeof adminFilters>,
 ) {
-  const args = { search_text: filters.q, list_status: filters.status };
-  const result = await client
-    .rpc("admin_search_profiles", args, { count: "exact" })
-    .range(
-      (filters.page - 1) * ADMIN_PAGE_SIZE,
-      filters.page * ADMIN_PAGE_SIZE - 1,
-    );
-  if (result.error?.code === "PGRST103") {
-    const total = await client.rpc("admin_search_profiles", args, {
-      count: "exact",
-      head: true,
-    });
-    if (total.error) throw new Error("Unable to read moderation list");
-    return { rows: [], count: total.count ?? 0 };
+  const [list, counts] = await Promise.all([
+    client.rpc("admin_search_users", {
+      search_text: filters.q,
+      list_status: filters.status,
+      page_limit: ADMIN_PAGE_SIZE,
+      page_offset: (filters.page - 1) * ADMIN_PAGE_SIZE,
+    }),
+    client.rpc("admin_user_counts", { search_text: filters.q }),
+  ]);
+  if (list.error || counts.error) throw new Error("Unable to read users");
+  const totals = Object.fromEntries(userStatuses.map((s) => [s, 0])) as Record<
+    UserStatus,
+    number
+  >;
+  for (const row of counts.data ?? []) {
+    if (row.status in totals) totals[row.status as UserStatus] = row.total;
+    totals.all += row.total;
   }
-  if (result.error) throw new Error("Unable to read moderation list");
-  return { rows: result.data ?? [], count: result.count ?? 0 };
-}
-
-export async function readAccounts(
-  client: Awaited<ReturnType<typeof requireAdmin>>["client"],
-  filters: z.infer<typeof accountFilters>,
-) {
-  const args = { search_text: filters.q, list_status: filters.status };
-  const result = await client
-    .rpc("admin_search_accounts", args, { count: "exact" })
-    .range(
-      (filters.page - 1) * ADMIN_PAGE_SIZE,
-      filters.page * ADMIN_PAGE_SIZE - 1,
-    );
-  if (result.error?.code === "PGRST103") {
-    const total = await client.rpc("admin_search_accounts", args, {
-      count: "exact",
-      head: true,
-    });
-    if (total.error) throw new Error("Unable to read accounts");
-    return { rows: [], count: total.count ?? 0 };
-  }
-  if (result.error) throw new Error("Unable to read accounts");
-  return { rows: result.data ?? [], count: result.count ?? 0 };
+  // total_count rides along on every row; the list component ignores it.
+  const rows = (list.data ?? []) as AdminUserRow[];
+  // Past the last page the list is empty, so take the total from the tabs.
+  const count = list.data?.[0]?.total_count ?? totals[filters.status];
+  return { rows, count, totals };
 }

@@ -48,7 +48,6 @@ export async function moderateProfile(
     for (const language of ["ru", "he"]) {
       for (const route of [
         "",
-        "/admin",
         "/admin/profiles",
         "/dashboard",
         "/dashboard/profile",
@@ -88,7 +87,6 @@ export async function createProfileForAccount(
     return { status: "error", error: "unavailable" };
   }
   for (const language of ["ru", "he"])
-    for (const route of ["/admin/accounts", "/admin/profiles"])
-      revalidatePath(`/${language}${route}`);
+    revalidatePath(`/${language}/admin/profiles`);
   redirect(`/${locale}/admin/profiles/${profileId}/edit`);
 }
