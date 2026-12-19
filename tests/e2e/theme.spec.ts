@@ -5,6 +5,7 @@ import {
   switchSiteLanguage,
 } from "./header-helpers";
 import { textContrast } from "./contrast";
+import { readTeamWelcome } from "./team-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -121,6 +122,7 @@ test.beforeAll(async () => {
   expect(
     (await owner.rpc("publish_profile", { expected_revision: 1 })).error,
   ).toBeNull();
+  await readTeamWelcome(owner);
 });
 test.afterAll(async () => {
   if (id) expect((await service.auth.admin.deleteUser(id)).error).toBeNull();

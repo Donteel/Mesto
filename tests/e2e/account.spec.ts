@@ -1,4 +1,5 @@
 import { openHeaderMenu, switchSiteLanguage } from "./header-helpers";
+import { readTeamWelcome } from "./team-helpers";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { test, expect, type Page } from "@playwright/test";
@@ -67,6 +68,7 @@ test.beforeAll(async () => {
       })
     ).error,
   ).toBeNull();
+  await readTeamWelcome(owner);
   const assets: { avatar?: string; cover?: string } = {};
   for (const kind of ["avatar", "cover"] as const) {
     const id = randomUUID(),

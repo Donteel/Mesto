@@ -53,7 +53,7 @@ select pg_temp.deletion_assert((select count(*)=0 from public.account_avatar_ass
 select pg_temp.deletion_assert((select count(*)=0 from public.chat_threads where id=current_setting('deletion.thread')::uuid),'seller chats removed');
 select pg_temp.deletion_assert((select count(*)=0 from public.chat_messages where thread_id=current_setting('deletion.thread')::uuid),'seller chat messages removed');
 select pg_temp.deletion_assert((select count(*)=1 from public.published_profiles where slug='deletion-other'),'other specialist untouched');
-select pg_temp.deletion_assert((select count(*)=1 from public.chat_threads where profile_slug='deletion-other'),'buyer chat with other specialist untouched');
+select pg_temp.deletion_assert((select count(*)=1 from public.chat_threads where profile_slug='deletion-other' and not team),'buyer chat with other specialist untouched');
 select pg_temp.deletion_assert((select count(*)=1 from public.account_identities where user_id='c0000000-0000-4000-8000-000000000002'),'buyer identity untouched');
 
 delete from auth.users where id='c0000000-0000-4000-8000-000000000002';

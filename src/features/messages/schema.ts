@@ -72,6 +72,8 @@ export type ChatThread = {
   otherReadId?: number;
   avatarAssetId?: string | null;
   avatarUrl?: string | null;
+  /** The site's own «Команда Mesto» conversation. */
+  team?: boolean;
   /** This viewer's own background for the conversation. */
   background?: ChatBackground;
   /** Palette of the master's page the conversation belongs to. */
@@ -83,6 +85,7 @@ export type ChatMessage = {
   mine: boolean;
   createdAt: string;
   product?: import("@/features/products/schema").ProductAttachment | null;
+  card?: import("./team").TeamCard | null;
 };
 export type ThreadSummary = {
   id: string;
@@ -95,4 +98,5 @@ export type ThreadSummary = {
   unread_count: number;
   avatar_asset_id?: string | null;
   avatar_url?: string | null;
+  team?: boolean;
 };

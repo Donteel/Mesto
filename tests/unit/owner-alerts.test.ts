@@ -141,7 +141,7 @@ it("sends HTML to the configured chat and hides the token on failure", async () 
   expect(String(error)).not.toContain("secret_token");
 });
 
-it("accepts only a slug for profile views", () => {
+it("accepts only a slug for profile views and contact clicks", () => {
   expect(
     browserEventSchema.safeParse({
       event: "profile_viewed",
@@ -152,6 +152,13 @@ it("accepts only a slug for profile views", () => {
   expect(
     browserEventSchema.safeParse({
       event: "phone_clicked",
+      locale: "ru",
+      profile: "anna-nails",
+    }).success,
+  ).toBe(true);
+  expect(
+    browserEventSchema.safeParse({
+      event: "registration_started",
       locale: "ru",
       profile: "anna-nails",
     }).success,

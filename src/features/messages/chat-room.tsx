@@ -22,6 +22,8 @@ import { announce, jsonFetch } from "./transport";
 import { chatDate, chatDay, chatTime } from "./presentation";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
 import styles from "./messenger.module.css";
+import { teamAvatar, teamMessages } from "./team";
+import { TeamBadge, TeamCardView } from "./team-card";
 
 import { chatAttemptSchema, prepareChatAttempt } from "./attempt";
 
@@ -54,6 +56,7 @@ export function ChatRoom({
   const text = draft.value.text;
   const [attachment, setAttachment] = useState(product ?? null);
   const [thread, setThread] = useState(initial);
+  const label = thread.team ? teamMessages[locale].name : thread.label;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasOlder, setHasOlder] = useState(false);
@@ -333,18 +336,23 @@ export function ChatRoom({
           <ChatIcon name="back" />
         </Link>
         <ChatAvatar
-          label={thread.label}
-          assetId={thread.avatarAssetId}
-          src={thread.avatarUrl}
+          label={label}
+          assetId={thread.team ? null : thread.avatarAssetId}
+          src={thread.team ? teamAvatar : thread.avatarUrl}
         />
         <div className={styles.roomIdentity}>
-          <h1 dir="auto">{thread.label}</h1>
+          <h1 dir="auto">
+            {label}
+            {thread.team && <TeamBadge locale={locale} />}
+          </h1>
           <p>
             {blocked
               ? t.chatBlocked
-              : thread.isProfessional
-                ? t.client
-                : t.professional}
+              : thread.team
+                ? teamMessages[locale].subtitle
+                : thread.isProfessional
+                  ? t.client
+                  : t.professional}
           </p>
         </div>
         <details
@@ -377,14 +385,16 @@ export function ChatRoom({
               <ChatIcon name="settings" />
               {t.dialogSettings}
             </button>
-            <Link
-              href={`/${locale}/p/${thread.profileSlug}`}
-              onClick={() => {
-                if (menu.current) menu.current.open = false;
-              }}
-            >
-              {t.profile}
-            </Link>
+            {!thread.team && (
+              <Link
+                href={`/${locale}/p/${thread.profileSlug}`}
+                onClick={() => {
+                  if (menu.current) menu.current.open = false;
+                }}
+              >
+                {t.profile}
+              </Link>
+            )}
             <button
               disabled={pending}
               onClick={async () => {
@@ -507,13 +517,24 @@ export function ChatRoom({
                   className={styles.bubble}
                   data-mine={message.mine}
                   data-grouped={grouped}
+                  data-team-card={Boolean(message.card) || undefined}
                 >
                   <span className="sr-only">
-                    {message.mine ? t.you : thread.label}:{" "}
+                    {message.mine ? t.you : label}:{" "}
                   </span>
-                  <p dir="auto" className={styles.messageText}>
-                    {message.text}
-                  </p>
+                  {thread.team && !message.mine && !grouped && (
+                    <p className={styles.teamFrom} aria-hidden="true">
+                      {label}
+                      <TeamBadge locale={locale} />
+                    </p>
+                  )}
+                  {message.card ? (
+                    <TeamCardView card={message.card} locale={locale} />
+                  ) : (
+                    <p dir="auto" className={styles.messageText}>
+                      {message.text}
+                    </p>
+                  )}
                   {message.product && (
                     <div className={styles.messageProduct}>
                       <AttachedProduct

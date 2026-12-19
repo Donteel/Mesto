@@ -23,9 +23,13 @@ const privateTarget = (value) => {
 const reminderEndpoint =
   process.env.PROFILE_REMINDERS_WORKER_URL ??
   new URL("/api/internal/profile-reminders", endpoint).href;
+const weeklyEndpoint =
+  process.env.WEEKLY_REPORTS_WORKER_URL ??
+  new URL("/api/internal/weekly-reports", endpoint).href;
 const target = privateTarget(endpoint);
 const ownerTarget = privateTarget(ownerEndpoint);
 const reminderTarget = privateTarget(reminderEndpoint);
+const weeklyTarget = privateTarget(weeklyEndpoint);
 async function poll(url, label) {
   try {
     const response = await fetch(url, {
@@ -57,6 +61,8 @@ while (!stopping) {
   if (!stopping) await poll(ownerTarget, "Owner alerts");
   // Unpublished-page reminders: the app sends nothing unless enabled.
   if (!stopping) await poll(reminderTarget, "Profile reminders");
+  // Weekly master reports: the app sends nothing unless enabled.
+  if (!stopping) await poll(weeklyTarget, "Weekly reports");
   if (!stopping)
     await setTimeout(30_000, undefined, { signal: controller.signal }).catch(
       () => {},

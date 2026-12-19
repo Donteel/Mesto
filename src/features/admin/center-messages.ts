@@ -17,6 +17,7 @@ export const centerMessages = {
     categories: "Категории",
     analytics: "Аналитика",
     links: "Ссылки",
+    team: "Команда Mesto",
     linksHint:
       "Свои ссылки с названием: сколько людей по ним зашло, зарегистрировалось и создало страницу.",
     analyticsHint: "Регистрации, публикации и обращения за последние 30 дней.",
@@ -38,6 +39,7 @@ export const centerMessages = {
     categories: "תחומי שירות",
     analytics: "נתוני שימוש",
     links: "קישורים",
+    team: "צוות Mesto",
     linksHint: "קישורים עם שם משלכם: כמה אנשים נכנסו דרכם, נרשמו ויצרו עמוד.",
     analyticsHint: "הרשמות, פרסומים ופניות ב־30 הימים האחרונים.",
     categoriesHint: "הוספת תחומים, עריכת שמות וניהול הזמינות שלהם.",

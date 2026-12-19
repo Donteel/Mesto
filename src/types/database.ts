@@ -83,6 +83,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_category_searches: {
+        Row: {
+          category_code: string;
+          city: string;
+          count: number;
+          day: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_code: string;
+          city?: string;
+          count: number;
+          day?: string;
+        };
+        Update: {
+          category_code?: string;
+          city?: string;
+          count?: number;
+          day?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_category_searches_category_code_fkey";
+            columns: ["category_code"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
       analytics_daily: {
         Row: {
           count: number;
@@ -113,6 +143,36 @@ export type Database = {
           locale?: string;
         };
         Relationships: [];
+      };
+      analytics_profile_events: {
+        Row: {
+          count: number;
+          day: string;
+          event: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count: number;
+          day?: string;
+          event: string;
+          profile_id: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          event?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_profile_events_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       analytics_profile_views: {
         Row: {
@@ -221,30 +281,36 @@ export type Database = {
       chat_messages: {
         Row: {
           body: string;
+          card: Json | null;
           created_at: string;
           id: number;
           nonce: string;
           product: Json | null;
           sender_id: string;
+          sent_by: string | null;
           thread_id: string;
         };
         ComputedFields: never;
         Insert: {
           body: string;
+          card?: Json | null;
           created_at?: string;
           id?: never;
           nonce: string;
           product?: Json | null;
           sender_id: string;
+          sent_by?: string | null;
           thread_id: string;
         };
         Update: {
           body?: string;
+          card?: Json | null;
           created_at?: string;
           id?: never;
           nonce?: string;
           product?: Json | null;
           sender_id?: string;
+          sent_by?: string | null;
           thread_id?: string;
         };
         Relationships: [
@@ -274,6 +340,7 @@ export type Database = {
           professional_read_id: number;
           profile_id: string;
           profile_slug: string;
+          team: boolean;
           updated_at: string;
         };
         ComputedFields: never;
@@ -293,6 +360,7 @@ export type Database = {
           professional_read_id?: number;
           profile_id: string;
           profile_slug: string;
+          team?: boolean;
           updated_at?: string;
         };
         Update: {
@@ -311,6 +379,7 @@ export type Database = {
           professional_read_id?: number;
           profile_id?: string;
           profile_slug?: string;
+          team?: boolean;
           updated_at?: string;
         };
         Relationships: [
@@ -1504,6 +1573,91 @@ export type Database = {
         };
         Relationships: [];
       };
+      weekly_report_runs: {
+        Row: {
+          queued_at: string;
+          reports: number;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          queued_at?: string;
+          reports?: number;
+          week_start: string;
+        };
+        Update: {
+          queued_at?: string;
+          reports?: number;
+          week_start?: string;
+        };
+        Relationships: [];
+      };
+      weekly_reports: {
+        Row: {
+          attempts: number;
+          closed_at: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          email: string | null;
+          id: string;
+          last_attempt_at: string | null;
+          lease_token: string | null;
+          lease_until: string | null;
+          locale: string;
+          message_id: number | null;
+          profile_id: string;
+          provider_payload: Json | null;
+          stats: NonNullable<Json>;
+          user_id: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email?: string | null;
+          id?: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale: string;
+          message_id?: number | null;
+          profile_id: string;
+          provider_payload?: Json | null;
+          stats: NonNullable<Json>;
+          user_id: string;
+          week_start: string;
+        };
+        Update: {
+          attempts?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email?: string | null;
+          id?: string;
+          last_attempt_at?: string | null;
+          lease_token?: string | null;
+          lease_until?: string | null;
+          locale?: string;
+          message_id?: number | null;
+          profile_id?: string;
+          provider_payload?: Json | null;
+          stats?: NonNullable<Json>;
+          user_id?: string;
+          week_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "weekly_reports_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       work_assets: {
         Row: {
           byte_size: number;
@@ -1719,6 +1873,29 @@ export type Database = {
           slug: string;
         }[];
       };
+      admin_team_mark_read: {
+        Args: { message_id: number; target_thread: string };
+        Returns: undefined;
+      };
+      admin_team_reply: {
+        Args: {
+          message_body: string;
+          request_nonce: string;
+          target_thread: string;
+        };
+        Returns: number;
+      };
+      admin_team_threads: {
+        Args: { page_number?: number };
+        Returns: {
+          id: string;
+          last_body: string;
+          master_name: string;
+          profile_slug: string;
+          unread_count: number;
+          updated_at: string;
+        }[];
+      };
       admin_unassign_referral: {
         Args: { target_user: string };
         Returns: undefined;
@@ -1726,6 +1903,10 @@ export type Database = {
       admin_unpublish_profile: {
         Args: { target_profile_id: string };
         Returns: undefined;
+      };
+      admin_weekly_report_preview: {
+        Args: { target_slug: string };
+        Returns: Json;
       };
       attach_profile_work: {
         Args: { expected_revision: number; target_asset_id: string };
@@ -1829,6 +2010,17 @@ export type Database = {
         }[];
       };
       claim_referral: { Args: { referral_code: string }; Returns: boolean };
+      claim_weekly_report: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          claim_token: string;
+          job_id: string;
+          locale: string;
+          provider_payload: Json;
+          recipient_email: string;
+          stats: Json;
+        }[];
+      };
       finish_chat_email: {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
@@ -1844,6 +2036,10 @@ export type Database = {
       };
       finish_qa_question_email: {
         Args: { email_id: number };
+        Returns: undefined;
+      };
+      finish_weekly_report: {
+        Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
       };
       list_chat_threads: {
@@ -1869,6 +2065,10 @@ export type Database = {
         Returns: Json;
       };
       prepare_profile_reminder: {
+        Args: { claim_token: string; frozen_payload: Json; job_id: string };
+        Returns: Json;
+      };
+      prepare_weekly_report: {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
       };
@@ -1899,6 +2099,10 @@ export type Database = {
           published_at: string;
         }[];
       };
+      queue_weekly_reports: {
+        Args: { at_time?: string; send_hour?: number };
+        Returns: number;
+      };
       record_browser_event: {
         Args: {
           action: string;
@@ -1907,6 +2111,25 @@ export type Database = {
           language: string;
           query_used?: boolean;
         };
+        Returns: undefined;
+      };
+      record_catalog_impressions: {
+        Args: { target_slugs: string[] };
+        Returns: undefined;
+      };
+      record_catalog_search: {
+        Args: {
+          category?: string;
+          category_used: boolean;
+          city?: string;
+          city_used: boolean;
+          language: string;
+          query_used: boolean;
+        };
+        Returns: undefined;
+      };
+      record_profile_contact: {
+        Args: { action: string; language: string; target_slug: string };
         Returns: undefined;
       };
       record_profile_view: {

@@ -31,6 +31,18 @@ export async function GET(request: Request) {
         })
       : { data: [], error: null };
     if (identities.error) return chatFailure(identities.error.code);
+    const teamRows = items.length
+      ? await client
+          .from("chat_threads")
+          .select("id")
+          .eq("team", true)
+          .in(
+            "id",
+            items.map((item) => item.id),
+          )
+      : { data: [], error: null };
+    if (teamRows.error) return chatJson({ error: "unavailable" }, 503);
+    const team = new Set(teamRows.data.map((row) => row.id));
     const peers = new Map(
       identities.data?.map((item) => [item.thread_id, item]),
     );
@@ -39,6 +51,7 @@ export async function GET(request: Request) {
         ...item,
         label: peers.get(item.id)?.label ?? item.label,
         avatar_url: peers.get(item.id)?.avatar_url ?? null,
+        team: team.has(item.id),
       })),
       hasMore: list.data.length > 20,
     });
