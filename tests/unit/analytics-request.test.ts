@@ -44,7 +44,7 @@ describe("analytics boundary", () => {
       ),
     ).toBeNull();
     expect(
-      await readAnalyticsRequest(request({ text: "x".repeat(300) }), origin),
+      await readAnalyticsRequest(request({ text: "x".repeat(5000) }), origin),
     ).toBeNull();
     expect(
       await readAnalyticsRequest(
@@ -58,6 +58,38 @@ describe("analytics boundary", () => {
       body: "{",
     });
     expect(await readAnalyticsRequest(broken, origin)).toBeNull();
+  });
+  it("accepts per-page contacts, catalog impressions and search demand", async () => {
+    for (const body of [
+      { event: "whatsapp_clicked", locale: "he", profile: "anna-levi" },
+      { event: "catalog_shown", profiles: ["anna-levi", "david-cohen"] },
+      {
+        event: "catalog_searched",
+        locale: "ru",
+        has_query: false,
+        has_city: true,
+        has_category: true,
+        category: "beauty",
+        city: "zone-north",
+      },
+    ])
+      expect(await readAnalyticsRequest(request(body), origin)).toEqual(body);
+    for (const body of [
+      { event: "catalog_shown", profiles: [] },
+      { event: "catalog_shown", profiles: Array(61).fill("anna-levi") },
+      { event: "catalog_shown", profiles: ["Not A Slug"] },
+      { event: "catalog_shown", profiles: ["anna-levi"], locale: "ru" },
+      { event: "phone_clicked", locale: "ru", profile: "../x" },
+      {
+        event: "catalog_searched",
+        locale: "ru",
+        has_query: false,
+        has_city: false,
+        has_category: true,
+        category: "<script>",
+      },
+    ])
+      expect(await readAnalyticsRequest(request(body), origin)).toBeNull();
   });
   it("throttles repeated actions, expires keys and bounds memory", () => {
     const allow = createAnalyticsLimiter();

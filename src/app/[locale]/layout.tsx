@@ -10,6 +10,7 @@ import { VisitorCityHeader } from "@/features/locations/visitor-header";
 import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { GoogleTag } from "@/features/analytics/google-tag";
+import { ImpressionTracker } from "@/features/analytics/impression-tracker";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "@fontsource-variable/rubik";
@@ -69,6 +70,7 @@ export default async function LocaleLayout({
       </head>
       <body className="mesto-interface">
         <GoogleTag />
+        <ImpressionTracker />
         <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
           <SiteHeader
             locale={locale}

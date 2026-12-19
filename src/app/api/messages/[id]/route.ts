@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { chatActionSchema } from "@/features/messages/schema";
 import { productAttachmentSchema } from "@/features/products/schema";
+import { teamCardSchema } from "@/features/messages/team";
 import {
   chatUser,
   chatJson,
@@ -33,7 +34,7 @@ export async function GET(request: Request, { params }: Context) {
       return chatJson({ error: "invalid" }, 400);
     let select = client
       .from("chat_messages")
-      .select("id,body,sender_id,created_at,product")
+      .select("id,body,sender_id,created_at,product,card")
       .eq("thread_id", id)
       .order("id", { ascending: !!after })
       .limit(41);
@@ -49,6 +50,9 @@ export async function GET(request: Request, { params }: Context) {
         mine: m.sender_id === user.id,
         createdAt: m.created_at,
         product: productAttachmentSchema.safeParse(m.product).data ?? null,
+        card: thread.team
+          ? (teamCardSchema.safeParse(m.card).data ?? null)
+          : null,
       }))
       .sort((a, b) => a.id - b.id);
     // Legacy snapshots lack descriptions. A fallback reads only published data

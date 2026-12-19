@@ -27,7 +27,8 @@ try {
     db = new pg.Client({ connectionString });
     await db.connect();
     const existing = await db.query(
-      "select exists(select 1 from public.profiles) or exists(select 1 from auth.users) as occupied",
+      // The «Команда Mesto» system account is created by a migration.
+      "select exists(select 1 from public.profiles) or exists(select 1 from auth.users where id <> '00000000-0000-4000-a000-00000000e570') as occupied",
     );
     if (existing.rows[0].occupied)
       throw new Error(
@@ -269,6 +270,20 @@ try {
     throw new Error("Analytics security checks incomplete");
   console.log(
     `${analyticsSummary.rows[0].analytics_passed} analytics assertions: PASS`,
+  );
+  const teamSql = await read("tests/database/team-chat.sql");
+  const teamResults = integration
+    ? await db.query(teamSql)
+    : await db.exec(teamSql);
+  const teamSummary = teamResults.find(
+    (result) => result.rows?.[0]?.team_passed !== undefined,
+  );
+  if (!teamSummary || teamSummary.rows[0].team_passed < 44)
+    throw new Error(
+      `Team chat and weekly report checks incomplete: ${teamSummary?.rows[0].team_passed}`,
+    );
+  console.log(
+    `${teamSummary.rows[0].team_passed} team chat and weekly report assertions: PASS`,
   );
   const ownerSql = await read("tests/database/owner-alerts.sql");
   const ownerResults = integration

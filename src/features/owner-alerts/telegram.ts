@@ -77,6 +77,19 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       .filter(Boolean)
       .join("\n");
   }
+  if (alert.kind === "team_message") {
+    const thread = field(p, "thread");
+    const link =
+      typeof thread === "string" && /^[0-9a-f-]{36}$/.test(thread)
+        ? `${origin}/ru/admin/team/${thread}`
+        : `${origin}/ru/admin/team`;
+    return [
+      `🙋 <b>Мастер написал Команде Mesto</b>: ${escape(field(p, "name"))}`,
+      `«${escape(field(p, "body"))}»`,
+      `Ответить: ${escape(link)}`,
+      when,
+    ].join("\n");
+  }
   if (
     alert.kind === "question_submitted" ||
     alert.kind === "answer_submitted"

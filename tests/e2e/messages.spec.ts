@@ -1,4 +1,5 @@
 import { switchSiteLanguage, returnFromSettings } from "./header-helpers";
+import { readTeamWelcome } from "./team-helpers";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -72,6 +73,7 @@ test.beforeAll(async () => {
       })
     ).error,
   ).toBeNull();
+  await readTeamWelcome(owner);
 });
 test.afterAll(async () => {
   if (!service) return;
