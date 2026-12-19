@@ -335,11 +335,13 @@ test("city dialog traps keyboard focus, closes on Escape and returns focus to it
   await expect(dialog).toBeFocused();
   for (let index = 0; index < 8; index++) {
     await page.keyboard.press("Tab");
-    expect(
-      await dialog.evaluate((element) =>
-        element.contains(document.activeElement),
-      ),
-    ).toBe(true);
+    // Past the last control, focus lands for a moment on the dialog's own
+    // focus guard (a sibling of the popup) before it wraps to the first one.
+    await expect
+      .poll(() =>
+        dialog.evaluate((element) => element.contains(document.activeElement)),
+      )
+      .toBe(true);
   }
   expect(
     await dialog.evaluate(
