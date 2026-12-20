@@ -1815,6 +1815,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      telegram_link_tokens: {
+        Row: {
+          expires_at: string;
+          token: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          expires_at: string;
+          token: string;
+          user_id: string;
+        };
+        Update: {
+          expires_at?: string;
+          token?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      telegram_links: {
+        Row: {
+          chat_id: number;
+          linked_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chat_id: number;
+          linked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          chat_id?: number;
+          linked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      telegram_notifications: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: number;
+          lease_until: string | null;
+          sent_at: string | null;
+          thread_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          lease_until?: string | null;
+          sent_at?: string | null;
+          thread_id: string;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          lease_until?: string | null;
+          sent_at?: string | null;
+          thread_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "telegram_notifications_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_threads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_consents: {
         Row: {
           created_at: string;
