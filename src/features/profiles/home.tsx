@@ -34,6 +34,8 @@ import { feedMessages } from "@/features/feed/messages";
 import { OwnPostCard } from "@/features/feed/post-card";
 import { WallComposer } from "@/features/feed/composer";
 import "@/features/feed/feed.css";
+import { ProfileTabLink, ProfileTabs } from "./profile-tabs";
+import type { ProfileTab } from "./profile-tab-ids";
 
 export async function ProfileHome({
   locale,
@@ -61,6 +63,8 @@ export async function ProfileHome({
           addProduct: "Добавить услугу",
           about: "О себе",
           products: "Товары и услуги",
+          allProducts: "Все услуги",
+          allPosts: "Все записи",
           openUntil: "Открыто · до {time}",
           opensAt: "Откроется в {time}",
           closedNow: "Сейчас закрыто",
@@ -75,6 +79,8 @@ export async function ProfileHome({
           addProduct: "הוספת שירות",
           about: "אודות",
           products: "מוצרים ושירותים",
+          allProducts: "כל השירותים",
+          allPosts: "כל הפוסטים",
           openUntil: "פתוח עכשיו · עד {time}",
           opensAt: "ייפתח ב־{time}",
           closedNow: "סגור עכשיו",
@@ -115,11 +121,56 @@ export async function ProfileHome({
     ? await readOwnPosts(feed.client).catch(() => [])
     : [];
   const f = feedMessages[locale];
+  // The owner always sees every tab, so empty ones still offer "add".
+  const showFeed = feed.visible && (visible || ownPosts.length > 0);
+  const tabs: ProfileTab[] = [
+    "main",
+    ...(showFeed ? (["feed"] as const) : []),
+    "works",
+    "catalog",
+  ];
+  const PRODUCT_PREVIEW = 3;
+  const POST_PREVIEW = 3;
+  const addProduct = (
+    <Link href={`${edit}#profile-products`} className="owner-add-row">
+      <span aria-hidden="true">+</span>
+      {t.addProduct}
+    </Link>
+  );
+  const addWorks = (
+    <OwnerAddWorks
+      locale={locale}
+      owner={owner}
+      works={works.length}
+      videos={works.filter((w) => w.kind === "video").length}
+    />
+  );
+  const postCard = (post: (typeof ownPosts)[number]) => (
+    <OwnPostCard
+      key={post.id}
+      locale={locale}
+      post={post}
+      slug={profile.publishedSlug}
+      ownerQuery=""
+      author={{
+        name: profile.displayName,
+        avatarUrl: profile.avatarUrl,
+      }}
+    />
+  );
+  const composer = visible && (
+    <WallComposer
+      locale={locale}
+      name={profile.displayName}
+      avatarUrl={profile.avatarUrl}
+    />
+  );
   return (
     <article
       data-palette={palette}
       aria-labelledby="profile-name"
       className="public-profile profile-page profile-owner-view"
+      data-tab="main"
     >
       {needsProfileSetup(profile) || !profile.publishedSlug ? (
         <div className="owner-completion">
@@ -246,11 +297,13 @@ export async function ProfileHome({
             </Link>
           </div>
         </div>
+        <ProfileTabs locale={locale} tabs={tabs} initial="main" />
         <div className="profile-columns">
           <div className="profile-column" data-column="main">
             <section
               className="profile-section"
               data-slot="about"
+              data-tabs="main"
               aria-labelledby="profile-about-title"
             >
               <h2 id="profile-about-title" className="profile-section-title">
@@ -264,77 +317,95 @@ export async function ProfileHome({
                 </Link>
               )}
             </section>
-            <div data-slot="works">
+            <div data-slot="works" data-tabs="main">
               <WorkGallery
                 items={works}
                 palette={palette}
                 locale={locale}
                 layout="strip"
-                leading={
-                  <OwnerAddWorks
-                    locale={locale}
-                    owner={owner}
-                    works={works.length}
-                    videos={works.filter((w) => w.kind === "video").length}
-                  />
-                }
+                leading={addWorks}
               />
             </div>
-            <div data-slot="products">
+            <div data-slot="products" data-tabs="main">
               <ProductGallery
-                items={products}
+                items={products.slice(0, PRODUCT_PREVIEW)}
                 locale={locale}
                 palette={palette}
                 layout="list"
                 title={t.products}
+                anchors={false}
                 footer={
-                  <Link
-                    href={`${edit}#profile-products`}
-                    className="owner-add-row"
-                  >
-                    <span aria-hidden="true">+</span>
-                    {t.addProduct}
-                  </Link>
+                  products.length > PRODUCT_PREVIEW ? (
+                    <ProfileTabLink tab="catalog" className="profile-more-row">
+                      {t.allProducts} · {products.length}
+                    </ProfileTabLink>
+                  ) : (
+                    addProduct
+                  )
                 }
               />
             </div>
-            {feed.visible && (visible || ownPosts.length > 0) && (
+            {showFeed && (
               <section
                 className="profile-section"
                 data-slot="posts"
+                data-tabs="main"
                 aria-labelledby="owner-posts-title"
               >
                 <h2 id="owner-posts-title" className="profile-section-title">
                   {f.wall}
                 </h2>
                 <div className="feed-list">
-                  {visible && (
-                    <WallComposer
-                      locale={locale}
-                      name={profile.displayName}
-                      avatarUrl={profile.avatarUrl}
-                    />
-                  )}
-                  {ownPosts.map((post) => (
-                    <OwnPostCard
-                      key={post.id}
-                      locale={locale}
-                      post={post}
-                      slug={profile.publishedSlug}
-                      ownerQuery=""
-                      author={{
-                        name: profile.displayName,
-                        avatarUrl: profile.avatarUrl,
-                      }}
-                    />
-                  ))}
+                  {composer}
+                  {ownPosts.slice(0, POST_PREVIEW).map(postCard)}
+                </div>
+                {ownPosts.length > POST_PREVIEW && (
+                  <p className="feed-more">
+                    <ProfileTabLink tab="feed">{t.allPosts}</ProfileTabLink>
+                  </p>
+                )}
+              </section>
+            )}
+            {showFeed && (
+              <section
+                className="profile-section"
+                data-slot="feed"
+                data-tabs="feed"
+                aria-labelledby="owner-feed-title"
+              >
+                <h2 id="owner-feed-title" className="sr-only">
+                  {f.wall}
+                </h2>
+                <div className="feed-list">
+                  {composer}
+                  {ownPosts.map(postCard)}
                 </div>
               </section>
             )}
+            <div data-slot="works-all" data-tabs="works">
+              <WorkGallery
+                items={works}
+                palette={palette}
+                locale={locale}
+                layout="wall"
+                leading={addWorks}
+              />
+            </div>
+            <div data-slot="catalog" data-tabs="catalog">
+              <ProductGallery
+                items={products}
+                locale={locale}
+                palette={palette}
+                layout="list"
+                title={t.products}
+                heading={false}
+                footer={addProduct}
+              />
+            </div>
           </div>
           <div className="profile-column" data-column="side">
             {hours.success && hours.data && (
-              <div data-slot="hours">
+              <div data-slot="hours" data-tabs="main">
                 <PublicHoursCard
                   locale={locale}
                   days={hours.data}
@@ -346,6 +417,7 @@ export async function ProfileHome({
               <section
                 className="profile-section"
                 data-slot="areas"
+                data-tabs="main"
                 aria-labelledby="owner-area-title"
               >
                 <h2 id="owner-area-title" className="profile-section-title">
@@ -354,11 +426,13 @@ export async function ProfileHome({
                 <p className="profile-areas">{areas.join(" · ")}</p>
               </section>
             )}
-            <InviteFriendsCard
-              locale={locale}
-              mastersUrl={mastersInviteUrl(siteOrigin())}
-              pageUrl={publicUrl}
-            />
+            <div data-slot="invite" data-tabs="main">
+              <InviteFriendsCard
+                locale={locale}
+                mastersUrl={mastersInviteUrl(siteOrigin())}
+                pageUrl={publicUrl}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -15,6 +15,8 @@ export function ProductGallery({
   layout = "cards",
   title,
   footer,
+  anchors = true,
+  heading = true,
 }: {
   items: ProductItem[];
   locale: Locale;
@@ -25,6 +27,10 @@ export function ProductGallery({
   title?: string;
   /** Last row of the list, e.g. the owner's "add service" button. */
   footer?: ReactNode;
+  /** False for a second copy of the list on the page (no duplicate ids). */
+  anchors?: boolean;
+  /** False hides the title visually, e.g. inside the profile's catalog tab. */
+  heading?: boolean;
 }) {
   if (!items.length && !footer) return null;
   const t = productMessages[locale];
@@ -41,11 +47,19 @@ export function ProductGallery({
   );
   return (
     <section
-      id="products"
+      id={anchors ? "products" : undefined}
       aria-label={title ?? t.title}
       className={list ? "profile-section" : "mt-9 border-t border-border pt-7"}
     >
-      <h2 className={list ? "profile-section-title" : "text-2xl font-semibold"}>
+      <h2
+        className={
+          !heading
+            ? "sr-only"
+            : list
+              ? "profile-section-title"
+              : "text-2xl font-semibold"
+        }
+      >
         {title ?? t.title}
       </h2>
       <div
@@ -56,7 +70,11 @@ export function ProductGallery({
         }
       >
         {items.map((item) => (
-          <article key={item.id} id={"product-" + item.id} className="min-w-0">
+          <article
+            key={item.id}
+            id={anchors ? "product-" + item.id : undefined}
+            className="min-w-0"
+          >
             <Dialog.Root>
               <Dialog.Trigger
                 className={
