@@ -350,9 +350,11 @@ test("an admin edits any specialist profile while others cannot act for its owne
     "Описание от администратора",
   );
   await page.goto(`/ru/admin/profiles/${profileId}/edit#contacts`);
-  await page.locator("#phone").fill("+972501234567");
+  await page.locator("#phone").fill("+972507654321");
   await page
-    .getByRole("button", { name: "Сохранить изменения: Контактные данные" })
+    .getByRole("button", {
+      name: "Сохранить изменения: Контакты и территория",
+    })
     .click();
   await expect(
     page.getByText("Изменения сохранены и видны посетителям.", {
@@ -367,7 +369,7 @@ test("an admin edits any specialist profile while others cannot act for its owne
         .eq("slug", slug)
         .single()
     ).data?.phone,
-  ).toBe("+972501234567");
+  ).toBe("+972507654321");
   // The admin can also hide the specialist's profile from the editor.
   await page
     .getByRole("button", { name: "Скрыть профиль", exact: true })
