@@ -62,6 +62,7 @@ test.beforeAll(async () => {
       slug,
       display_name: `Мастер ${slug}`,
       description: "Public moderation fixture",
+      phone: "+972501234567",
       city_code: "haifa",
       category_code: "beauty",
     })

@@ -57,7 +57,10 @@ test("admin hub, bilingual category lifecycle, conflicts and revoked access", as
   await expect(
     page.getByRole("heading", { name: "Управление сайтом", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Категории", exact: true }).click();
+  await page
+    .locator("section")
+    .getByRole("link", { name: "Категории", exact: true })
+    .click();
   await page
     .getByRole("link", { name: "Добавить категорию", exact: true })
     .click();
