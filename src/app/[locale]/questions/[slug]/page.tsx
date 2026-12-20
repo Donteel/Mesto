@@ -14,7 +14,6 @@ import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { initials } from "@/features/catalog/presentation";
 import { summary } from "@/features/profiles/presentation";
 import {
-  hasVisiblePage,
   readAnswers,
   readMastersFor,
   readOwnAnswer,
@@ -102,9 +101,10 @@ export default async function QuestionPage({ params }: Props) {
     city: city?.code ?? "",
   })}#catalog`;
 
-  // Who is reading: decides what the answer box shows.
-  // An administrator answers as the Mesto team.
-  let viewer: "guest" | "no-page" | "master" | "team" = "guest";
+  // Who is reading: decides what the answer box shows. An administrator
+  // answers as the Mesto team; any other account answers once per question
+  // (as the master when it has a visible page, otherwise as a user).
+  let viewer: "guest" | "member" | "team" = "guest";
   let ownStatus: string | null = null;
   try {
     const client = await createClient(locale);
@@ -112,12 +112,8 @@ export default async function QuestionPage({ params }: Props) {
       data: { user },
     } = await client.auth.getUser();
     if (user && !user.is_anonymous) {
-      viewer = (await isAdmin(client, user.id))
-        ? "team"
-        : (await hasVisiblePage(client, user.id))
-          ? "master"
-          : "no-page";
-      if (viewer === "master")
+      viewer = (await isAdmin(client, user.id)) ? "team" : "member";
+      if (viewer === "member")
         ownStatus = await readOwnAnswer(client, question.id, user.id);
     }
   } catch {
@@ -154,11 +150,13 @@ export default async function QuestionPage({ params }: Props) {
               author:
                 row.author_kind === "team"
                   ? { name: "Mesto", organization: true }
-                  : {
-                      name: row.master_name ?? "",
-                      url: `${origin}/${locale}/p/${row.master_slug}`,
-                      organization: false,
-                    },
+                  : row.author_kind === "user"
+                    ? { name: row.user_name || t.userName, organization: false }
+                    : {
+                        name: row.master_name ?? "",
+                        url: `${origin}/${locale}/p/${row.master_slug}`,
+                        organization: false,
+                      },
             })),
           )}
         />
@@ -238,6 +236,8 @@ export default async function QuestionPage({ params }: Props) {
 
           {answers.map((row) => {
             const team = row.author_kind === "team";
+            const user = row.author_kind === "user";
+            const userName = row.user_name || t.userName;
             const profileHref = `/${locale}/p/${row.master_slug}`;
             return (
               <article
@@ -248,6 +248,13 @@ export default async function QuestionPage({ params }: Props) {
                 <header className="mb-4 flex flex-wrap items-center gap-3">
                   {team ? (
                     <TeamAvatar />
+                  ) : user ? (
+                    <span
+                      aria-hidden="true"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted font-semibold"
+                    >
+                      {initials(userName)}
+                    </span>
                   ) : (
                     <span
                       aria-hidden="true"
@@ -278,6 +285,8 @@ export default async function QuestionPage({ params }: Props) {
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       {team ? (
                         t.teamName
+                      ) : user ? (
+                        <bdi>{userName}</bdi>
                       ) : (
                         <Link href={profileHref} className="hover:underline">
                           <bdi>{row.master_name}</bdi>
@@ -286,21 +295,27 @@ export default async function QuestionPage({ params }: Props) {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${team ? "bg-emerald-600/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-primary"}`}
                       >
-                        {team ? `✓ ${t.teamBadge}` : t.masterBadge}
+                        {team
+                          ? `✓ ${t.teamBadge}`
+                          : user
+                            ? t.userBadge
+                            : t.masterBadge}
                       </span>
                     </p>
-                    <p className="text-sm text-foreground/65">
-                      {team
-                        ? t.teamRole
-                        : [
-                            categoryName(row.master_category),
-                            cityName(row.master_city),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                    </p>
+                    {!user && (
+                      <p className="text-sm text-foreground/65">
+                        {team
+                          ? t.teamRole
+                          : [
+                              categoryName(row.master_category),
+                              cityName(row.master_city),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                      </p>
+                    )}
                   </div>
-                  {!team && (
+                  {!team && !user && (
                     <Link
                       href={profileHref}
                       className="text-sm font-semibold text-primary"
@@ -338,18 +353,7 @@ export default async function QuestionPage({ params }: Props) {
                 {t.signIn}
               </Link>
             )}
-            {viewer === "no-page" && (
-              <p className="text-sm">
-                {t.needPage}{" "}
-                <Link
-                  href={`/${locale}/dashboard`}
-                  className="font-medium text-primary underline"
-                >
-                  {t.openDashboard}
-                </Link>
-              </p>
-            )}
-            {viewer === "master" &&
+            {viewer === "member" &&
               (ownStatus === "pending" ? (
                 // Answers sent before instant publishing may still wait.
                 <p className="text-sm font-medium">{t.ownPending}</p>

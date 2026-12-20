@@ -120,7 +120,7 @@ export const readQuestionLabels = cache(async (locale: Locale) => {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-/** Own answer of the signed-in master, so the page can say it is on review. */
+/** Own answer of the signed-in account: one answer per question. */
 export async function readOwnAnswer(
   client: Client,
   questionId: string,
@@ -136,22 +136,6 @@ export async function readOwnAnswer(
   return data?.status ?? null;
 }
 
-/** Whether the signed-in account has a visible master page. */
-export async function hasVisiblePage(client: Client, userId: string) {
-  const { data } = await client
-    .from("profiles")
-    .select("profile_publications(published_slug,moderation_blocked)")
-    .eq("owner_id", userId)
-    .maybeSingle();
-  const publication = data?.profile_publications as
-    | { published_slug: string | null; moderation_blocked: boolean }
-    | { published_slug: string | null; moderation_blocked: boolean }[]
-    | null
-    | undefined;
-  const row = Array.isArray(publication) ? publication[0] : publication;
-  return Boolean(row?.published_slug && !row.moderation_blocked);
-}
-
 export async function readAdminQuestions(client: Client) {
   const { data, error } = await client
     .from("qa_questions")
@@ -161,23 +145,22 @@ export async function readAdminQuestions(client: Client) {
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw new Error("Unable to load questions");
-  // Masters' answers: the ones still waiting from before instant publishing,
+  // Masters' and users' answers: the ones still waiting from before instant publishing,
   // then the latest published and hidden ones, so the team can hide spam.
   const answers = await client
     .from("qa_answers")
     .select(
-      "id,question_id,body,status,created_at,profiles(display_name,slug),qa_questions(title,slug,locale)",
+      "id,question_id,author_kind,body,status,created_at,profiles(display_name,slug),qa_questions(title,slug,locale)",
     )
-    .eq("author_kind", "master")
+    .in("author_kind", ["master", "user"])
     .order("created_at", { ascending: false })
     .limit(100);
   if (answers.error) throw new Error("Unable to load answers");
+  const rows = await withUserNames(client, answers.data);
   return {
     questions: data,
-    pendingAnswers: answers.data.filter((row) => row.status === "pending"),
-    recentAnswers: answers.data
-      .filter((row) => row.status !== "pending")
-      .slice(0, 30),
+    pendingAnswers: rows.filter((row) => row.status === "pending"),
+    recentAnswers: rows.filter((row) => row.status !== "pending").slice(0, 30),
   };
 }
 
@@ -197,5 +180,26 @@ export async function readAdminQuestion(client: Client, id: string) {
     .eq("question_id", id)
     .order("created_at");
   if (answers.error) throw new Error("Unable to load answers");
-  return { question: data, answers: answers.data };
+  return {
+    question: data,
+    answers: await withUserNames(client, answers.data),
+  };
+}
+
+/** Adds the account name to users' answers (readable by admins only). */
+async function withUserNames<T extends { id: string; author_kind: string }>(
+  client: Client,
+  rows: T[],
+): Promise<(T & { user_name: string | null })[]> {
+  const ids = rows
+    .filter((row) => row.author_kind === "user")
+    .map((row) => row.id);
+  const names = new Map<string, string | null>();
+  if (ids.length) {
+    const { data } = await client.rpc("qa_answer_user_names", {
+      answer_ids: ids,
+    });
+    for (const row of data ?? []) names.set(row.id, row.user_name);
+  }
+  return rows.map((row) => ({ ...row, user_name: names.get(row.id) ?? null }));
 }

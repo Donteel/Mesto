@@ -2523,6 +2523,13 @@ export type Database = {
         Args: { expected_revision: number };
         Returns: undefined;
       };
+      qa_answer_user_names: {
+        Args: { answer_ids: string[] };
+        Returns: {
+          id: string;
+          user_name: string;
+        }[];
+      };
       qa_public_answers: {
         Args: { target_question: string };
         Returns: {
@@ -2536,6 +2543,7 @@ export type Database = {
           master_slug: string;
           master_tone: string;
           published_at: string;
+          user_name: string;
         }[];
       };
       queue_weekly_reports: {
