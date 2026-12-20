@@ -123,19 +123,12 @@ export default async function PostPage({ params }: Props) {
             : {}),
         }}
       />
-      <p className="mb-4">
-        <Link
-          href={`/${locale}/p/${post.profileSlug}`}
-          className="feed-read-more"
-        >
-          ← {t.backToProfile}
-        </Link>
-      </p>
       <PostCard
         locale={locale}
         post={post}
         mode="full"
         signedIn={Boolean(viewer.user)}
+        ownSlug={viewer.ownSlug}
       />
       <p className="mt-5">
         <Link

@@ -105,33 +105,36 @@ async function login(page: Page, email: string) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
-test("a master writes a news post and a photo post from their page", async ({
+test("a master writes plain posts and marks one as an offer", async ({
   page,
 }) => {
   await login(page, emails.owner);
   await page.goto("/ru/dashboard");
   const section = page.locator('[data-slot="posts"]');
-  await expect(
-    section.getByRole("heading", { name: "Мои посты в ленте" }),
-  ).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Записи" })).toBeVisible();
 
-  await section.getByRole("button", { name: "Написать в ленту" }).click();
+  // One kind of post: no tabs and no language choice.
+  await section.getByRole("button", { name: "Что у вас нового?" }).click();
   const dialog = page.getByRole("dialog", { name: "Пост в ленту" });
-  await dialog.getByRole("radio", { name: "Новость" }).click();
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
+  await expect(dialog.locator("select")).toHaveCount(0);
+  const publish = dialog.getByRole("button", { name: "Опубликовать" });
+  await expect(publish).toBeDisabled();
   await dialog.locator("textarea").fill(newsText);
-  await dialog.getByRole("button", { name: "Опубликовать" }).click();
+  await expect(dialog.locator('input[type="date"]')).toHaveCount(0);
+  await dialog.getByLabel("Это акция").check();
+  await expect(dialog.locator('input[type="date"]')).toBeVisible();
+  await dialog.locator('input[name="price"]').fill("150");
+  await publish.click();
   await expect(dialog).toBeHidden();
-  await expect(section.locator("[data-own-post]").first()).toContainText(
-    newsText,
-  );
+  const first = section.locator("[data-own-post]").first();
+  await expect(first).toContainText(newsText);
+  await expect(first).toContainText("Акция");
+  await expect(first).toContainText("от 150");
 
-  // A work needs a photo: publishing stays off until one is uploaded.
-  await section.getByRole("button", { name: "Написать в ленту" }).click();
-  await dialog.getByRole("radio", { name: "Работа" }).click();
+  // A plain post with a photo has no badge.
+  await section.getByRole("button", { name: "Что у вас нового?" }).click();
   await dialog.locator("textarea").fill(workText);
-  await expect(
-    dialog.getByRole("button", { name: "Опубликовать" }),
-  ).toBeDisabled();
   const photo = await sharp({
     create: { width: 900, height: 700, channels: 3, background: "#2d6a4f" },
   })
@@ -142,17 +145,15 @@ test("a master writes a news post and a photo post from their page", async ({
     mimeType: "image/jpeg",
     buffer: photo,
   });
-  await expect(
-    dialog.getByRole("button", { name: "Опубликовать" }),
-  ).toBeEnabled({
+  await expect(dialog.locator("[data-busy]")).toHaveCount(0, {
     timeout: 30_000,
   });
-  await dialog.getByRole("button", { name: "Опубликовать" }).click();
+  await publish.click();
   await expect(dialog).toBeHidden();
   await expect(section.locator("[data-own-post]")).toHaveCount(2);
-  await expect(section.locator("[data-own-post]").first()).toContainText(
-    workText,
-  );
+  const second = section.locator("[data-own-post]").first();
+  await expect(second).toContainText(workText);
+  await expect(second.locator(".feed-kind")).toHaveCount(0);
 });
 
 test("posts are plain: no contact buttons, the author leads to the page, likes work", async ({
@@ -160,7 +161,7 @@ test("posts are plain: no contact buttons, the author leads to the page, likes w
 }) => {
   await page.goto(`/ru/p/${slug}`);
   const block = page.locator('[data-slot="posts"]');
-  await expect(block.getByRole("heading", { name: "Новости" })).toBeVisible();
+  await expect(block.getByRole("heading", { name: "Записи" })).toBeVisible();
   const news = block.locator("[data-post]", { hasText: newsText });
   await expect(news).toBeVisible();
   await expect(news.locator('a[href*="wa.me"], a[href^="tel:"]')).toHaveCount(

@@ -214,7 +214,7 @@ it("links feed posts and reports to the post and moderation", () => {
     },
     origin,
   );
-  expect(published).toContain("Пост в ленте</b> (работа, фото: 2)");
+  expect(published).toContain("Пост в ленте</b> (пост, фото: 2)");
   expect(published).toContain("Анна &lt;b&gt;");
   expect(published).toContain(`${origin}/ru/p/anna-nails/posts/ab12cd34`);
   const reported = renderAlert(

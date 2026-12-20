@@ -9,11 +9,13 @@ export function PostList({
   posts,
   signedIn,
   fold = true,
+  ownSlug = null,
 }: {
   locale: Locale;
   posts: FeedPost[];
   signedIn: boolean;
   fold?: boolean;
+  ownSlug?: string | null;
 }) {
   const t = feedMessages[locale];
   const groups = fold
@@ -23,7 +25,12 @@ export function PostList({
     <div className="feed-list">
       {groups.map(({ first, rest }) => (
         <div key={first.id} className="feed-list">
-          <PostCard locale={locale} post={first} signedIn={signedIn} />
+          <PostCard
+            locale={locale}
+            post={first}
+            signedIn={signedIn}
+            ownSlug={ownSlug}
+          />
           {rest.length > 0 && (
             <details className="feed-fold">
               <summary>{t.foldMore(rest.length, first.displayName)}</summary>
@@ -34,6 +41,7 @@ export function PostList({
                     locale={locale}
                     post={post}
                     signedIn={signedIn}
+                    ownSlug={ownSlug}
                   />
                 ))}
               </div>

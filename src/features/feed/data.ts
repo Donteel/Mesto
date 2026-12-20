@@ -42,13 +42,36 @@ export const feedViewer = cache(async (locale: Locale) => {
   const admin = user
     ? await isAdmin(client, user.id).catch(() => false)
     : false;
+  const visible = feedEnabled() || admin;
   return {
     client,
     user,
     admin,
-    visible: feedEnabled() || admin,
+    visible,
+    // The viewer's own public address: their posts lead to their own page
+    // (the cabinet), not to the visitor view of it.
+    ownSlug: user && visible ? await readOwnSlug(client, user.id) : null,
   };
 });
+
+async function readOwnSlug(client: Client, userId: string) {
+  try {
+    const own = await client
+      .from("profiles")
+      .select("id")
+      .eq("owner_id", userId)
+      .maybeSingle();
+    if (!own.data) return null;
+    const publication = await client
+      .from("profile_publications")
+      .select("published_slug")
+      .eq("profile_id", own.data.id)
+      .maybeSingle();
+    return publication.data?.published_slug ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function toPost(row: Row): FeedPost {
   return {

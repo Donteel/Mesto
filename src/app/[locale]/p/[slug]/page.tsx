@@ -271,6 +271,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 : `/${locale}?view=catalog#catalog`
             }
             className="profile-back"
+            data-catalog-back={preview ? undefined : ""}
           >
             {preview
               ? locale === "ru"
@@ -401,31 +402,6 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 layout="strip"
               />
             </div>
-            {posts.length > 0 && (
-              <section
-                className="profile-section"
-                data-slot="posts"
-                aria-labelledby="profile-posts-title"
-              >
-                <PostImpressions enabled={countVisit} />
-                <h2 id="profile-posts-title" className="profile-section-title">
-                  {feedMessages[locale].news}
-                </h2>
-                <PostList
-                  locale={locale}
-                  posts={posts.slice(0, 3)}
-                  signedIn={Boolean(feed.user)}
-                  fold={false}
-                />
-                {posts.length > 3 && (
-                  <p className="feed-more">
-                    <Link href={`/${locale}/p/${profile.slug}/posts`}>
-                      {feedMessages[locale].allNews}
-                    </Link>
-                  </p>
-                )}
-              </section>
-            )}
             <div data-slot="products">
               <ProductGallery
                 palette={palette}
@@ -440,6 +416,32 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 }}
               />
             </div>
+            {posts.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="posts"
+                aria-labelledby="profile-posts-title"
+              >
+                <PostImpressions enabled={countVisit} />
+                <h2 id="profile-posts-title" className="profile-section-title">
+                  {feedMessages[locale].wall}
+                </h2>
+                <PostList
+                  locale={locale}
+                  posts={posts.slice(0, 3)}
+                  signedIn={Boolean(feed.user)}
+                  fold={false}
+                  ownSlug={feed.ownSlug}
+                />
+                {posts.length > 3 && (
+                  <p className="feed-more">
+                    <Link href={`/${locale}/p/${profile.slug}/posts`}>
+                      {feedMessages[locale].allNews}
+                    </Link>
+                  </p>
+                )}
+              </section>
+            )}
           </div>
           <div className="profile-column" data-column="side">
             {hours.success && hours.data && (

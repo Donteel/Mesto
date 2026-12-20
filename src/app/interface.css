@@ -503,6 +503,16 @@ body:has(.profile-page) {
   margin-inline: auto;
   padding: 14px 16px;
 }
+/* The installed app has a back arrow in the header; the "to catalog" pill
+   on the cover would repeat it. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .profile-back[data-catalog-back] {
+    display: none;
+  }
+}
+html[data-standalone] .profile-back[data-catalog-back] {
+  display: none;
+}
 .profile-back {
   display: inline-flex;
   align-items: center;
@@ -1439,9 +1449,13 @@ body:has(.profile-page) {
   .profile-page [data-slot="areas"] {
     order: 5;
   }
+  /* The wall of posts follows the page itself, as on a social network. */
+  .profile-page [data-slot="posts"] {
+    order: 6;
+  }
   /* Links to other masters come after the master's own content. */
   .profile-page [data-slot="related"] {
-    order: 6;
+    order: 7;
   }
 }
 @media (min-width: 1024px) {
@@ -2712,20 +2726,12 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
     background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   }
 }
+/* A secondary action: the page keeps one filled button (edit profile). */
 .mesto-interface .invite-friends-actions .invite-friends-share {
   flex-basis: 100%;
   justify-content: center;
   min-height: 48px;
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
   font-size: 15px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .mesto-interface .invite-friends-actions .invite-friends-share:hover {
-    background: var(--primary);
-    opacity: 0.92;
-  }
 }
 .invite-friends-actions a {
   flex: 1 1 0;

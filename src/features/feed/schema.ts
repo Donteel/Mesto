@@ -3,9 +3,9 @@ import { z } from "zod";
 export const POST_KINDS = ["work", "offer", "news"] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 export const MAX_POST_BODY = 2000;
-export const MIN_TEXT_POST_BODY = 10;
-export const MAX_WORK_PHOTOS = 10;
-export const MAX_OTHER_PHOTOS = 4;
+/** Shortest text of a post without photos. */
+export const MIN_POST_TEXT = 3;
+export const MAX_PHOTOS = 10;
 export const MAX_OFFER_DAYS = 60;
 /** Files of feed posts a page may keep at once (bytes). */
 export const FEED_STORAGE_QUOTA = 300 * 1024 * 1024;
@@ -18,9 +18,6 @@ export const REPORT_REASONS = [
 ] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-export const maxPhotos = (kind: PostKind) =>
-  kind === "work" ? MAX_WORK_PHOTOS : MAX_OTHER_PHOTOS;
-
 export const postCodeSchema = z.string().regex(/^[a-z0-9]{8}$/);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -29,7 +26,7 @@ export const createPostSchema = z
     kind: z.enum(POST_KINDS),
     lang: z.enum(["ru", "he"]),
     body: z.string().max(MAX_POST_BODY * 2),
-    media: z.array(z.uuid()).max(MAX_WORK_PHOTOS),
+    media: z.array(z.uuid()).max(MAX_PHOTOS),
     until: isoDate.nullable(),
     price: z.number().int().min(0).max(99999999).nullable(),
     nonce: z.uuid(),

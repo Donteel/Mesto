@@ -475,6 +475,8 @@
   background: var(--surface);
   color: var(--foreground);
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.45);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .feed-dialog::backdrop {
   background: rgb(20 30 24 / 0.5);
@@ -514,30 +516,6 @@
   color: inherit;
   font-size: 22px;
   cursor: pointer;
-}
-.feed-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--muted);
-}
-.feed-tabs button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14.5px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.feed-tabs button[aria-checked="true"] {
-  background: var(--surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-  font-weight: 600;
 }
 .feed-field {
   display: grid;
@@ -701,4 +679,99 @@
 }
 .feed-own-head .profile-section-title {
   margin: 0;
+}
+
+/* Owner's wall: avatar + "What's new?" field + camera. */
+.feed-wall-composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.feed-wall-composer .feed-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feed-wall-prompt {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: text;
+}
+.feed-wall-photo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--foreground) 66%, transparent);
+  cursor: pointer;
+}
+.feed-wall-photo svg,
+.feed-stat svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.feed-wall-photo svg {
+  width: 24px;
+  height: 24px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feed-wall-prompt:hover,
+  .feed-wall-photo:hover {
+    background: var(--muted);
+  }
+}
+.feed-wall-prompt:focus-visible,
+.feed-wall-photo:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.feed-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  margin-inline-end: 10px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--foreground) 66%, transparent);
+}
+.feed-stat svg {
+  width: 20px;
+  height: 20px;
+}
+.feed-meta a {
+  color: inherit;
+  text-decoration: none;
+}
+.feed-meta a:hover {
+  text-decoration: underline;
+}
+
+.feed-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.feed-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
 }

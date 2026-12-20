@@ -32,7 +32,7 @@ import { setupMessages } from "./setup-messages";
 import { feedViewer, readOwnPosts } from "@/features/feed/data";
 import { feedMessages } from "@/features/feed/messages";
 import { OwnPostCard } from "@/features/feed/post-card";
-import { WriteToFeedButton } from "@/features/feed/composer";
+import { WallComposer } from "@/features/feed/composer";
 import "@/features/feed/feed.css";
 
 export async function ProfileHome({
@@ -287,35 +287,6 @@ export async function ProfileHome({
                 }
               />
             </div>
-            {feed.visible && (visible || ownPosts.length > 0) && (
-              <section
-                className="profile-section"
-                data-slot="posts"
-                aria-labelledby="owner-posts-title"
-              >
-                <div className="feed-own-head">
-                  <h2 id="owner-posts-title" className="profile-section-title">
-                    {f.myPosts}
-                  </h2>
-                  {visible && <WriteToFeedButton locale={locale} />}
-                </div>
-                {ownPosts.length > 0 ? (
-                  <div className="feed-list">
-                    {ownPosts.map((post) => (
-                      <OwnPostCard
-                        key={post.id}
-                        locale={locale}
-                        post={post}
-                        slug={profile.publishedSlug}
-                        ownerQuery=""
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="feed-hint">{f.myPostsEmpty}</p>
-                )}
-              </section>
-            )}
             <div data-slot="products">
               <ProductGallery
                 items={products}
@@ -334,6 +305,42 @@ export async function ProfileHome({
                 }
               />
             </div>
+            {feed.visible && (visible || ownPosts.length > 0) && (
+              <section
+                className="profile-section"
+                data-slot="posts"
+                aria-labelledby="owner-posts-title"
+              >
+                <h2 id="owner-posts-title" className="profile-section-title">
+                  {f.wall}
+                </h2>
+                <div className="feed-list">
+                  {visible && (
+                    <WallComposer
+                      locale={locale}
+                      name={profile.displayName}
+                      avatarUrl={profile.avatarUrl}
+                    />
+                  )}
+                  {ownPosts.map((post) => (
+                    <OwnPostCard
+                      key={post.id}
+                      locale={locale}
+                      post={post}
+                      slug={profile.publishedSlug}
+                      ownerQuery=""
+                      author={{
+                        name: profile.displayName,
+                        avatarUrl: profile.avatarUrl,
+                      }}
+                    />
+                  ))}
+                  {ownPosts.length === 0 && (
+                    <p className="feed-hint">{f.wallEmpty}</p>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
           <div className="profile-column" data-column="side">
             {hours.success && hours.data && (
