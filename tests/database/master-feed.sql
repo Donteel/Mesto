@@ -96,6 +96,26 @@ select pg_temp.feed_check((select count(*)=0 from public.feed_page('haifa', null
 select pg_temp.feed_check((select count(*)=3 from public.feed_page('tel-aviv', null, false)),'Haifa master is other-city in Tel Aviv');
 select pg_temp.feed_check((select count(*)=1 from public.feed_page('', 'offer', null)),'Kind filter');
 select pg_temp.feed_check((select bool_and(like_count is null and not liked) from public.feed_page('', null, null)),'Guests see no like counts');
+-- One list, nearest first: city, then its zone, then the whole country.
+select pg_temp.feed_check((select count(*)=3 and bool_and(tier=0) from public.feed_nearby('haifa', null)),'Haifa master is first in Haifa');
+select pg_temp.feed_check((select count(*)=3 and bool_and(tier=2) from public.feed_nearby('il-22', null)),'Far city sees the master last, still in the list');
+select pg_temp.feed_check((select count(*)=2 from public.feed_nearby('haifa', null, 0,
+  (select published_at from public.feed_nearby('haifa', null) limit 1),
+  (select id from public.feed_nearby('haifa', null) limit 1))),'Nearby cursor paging');
+reset role;
+do $$ declare r public.published_profiles; begin
+  select * into r from public.published_profiles where slug = 'feed-master';
+  r.service_country := false; r.service_region_codes := '{}'; r.service_city_codes := array['il-33'];
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'il-33') = 0, 'Own city is tier 0');
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'il-53') = 1, 'Another city of the zone is tier 1');
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'il-22') = 2, 'Other zone is tier 2');
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'zone-haifa') = 0, 'Chosen zone is tier 0');
+  r.service_city_codes := '{}'; r.service_region_codes := array['haifa'];
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'il-53') = 1, 'Zone-wide master is tier 1 in a city of the zone');
+  r.service_region_codes := '{}'; r.service_country := true;
+  perform pg_temp.feed_check(private.feed_place_tier(r, 'il-53') = 2, 'Whole-country master comes last');
+end $$;
+set local role anon;
 select pg_temp.feed_check((select jsonb_array_length(media)=2 from public.feed_post('feed-master', current_setting('test.code'))),'Single post with media');
 select pg_temp.feed_check((select count(*)=1 from public.feed_media_access('af200000-0000-4000-8000-000000000001') where public_file),'Photo of a visible post is public');
 select pg_temp.feed_check(not exists(select 1 from public.feed_media_access('af200000-0000-4000-8000-000000000003')),'Waiting photo is not public');
