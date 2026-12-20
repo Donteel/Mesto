@@ -48,6 +48,7 @@ try {
         slug,
         display_name: "Container verification",
         description: "Temporary deployment test",
+        phone: "+972501234567",
         city_code: "haifa",
         service_city_codes: ["haifa"],
         category_code: "beauty",
