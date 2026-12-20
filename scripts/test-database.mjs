@@ -79,6 +79,12 @@ try {
     "Profile fields: extra categories, by appointment, second about: PASS",
   );
   await db[integration ? "query" : "exec"](
+    await read("tests/database/telegram-notifications.sql"),
+  );
+  console.log(
+    "Telegram notices: linking, one per conversation, unread only: PASS",
+  );
+  await db[integration ? "query" : "exec"](
     await read("tests/database/admin-profile-editing.sql"),
   );
   console.log("Admin editing of any profile, scoped to administrators: PASS");
