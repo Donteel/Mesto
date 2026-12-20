@@ -30,7 +30,7 @@ export default async function ServicesPage({ params }: Props) {
   const t = serviceMessages[locale];
   let groups: Awaited<ReturnType<typeof readServiceDirectory>> | null = null;
   try {
-    groups = await readServiceDirectory(locale);
+    groups = await readServiceDirectory(locale, { used: true });
   } catch {
     groups = null;
   }

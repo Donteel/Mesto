@@ -95,6 +95,31 @@ function servesPlace(profile: Row, place: Place, index: Index) {
   );
 }
 
+/**
+ * For a city without its own page: the page of its zone, or of the category
+ * in the whole country when some master serves the whole country. Null when
+ * nobody serves the city.
+ */
+export async function widerLocalHref(
+  locale: Locale,
+  category: string,
+  placeSlug: string,
+) {
+  const index = await readLocalIndex(locale);
+  const places = index.pages.get(category);
+  const place = index.bySlug.get(placeSlug);
+  if (!places || !place || place.kind !== "city") return null;
+  const serving = index.profiles.filter(
+    (profile) =>
+      profile.category_code === category &&
+      servesPlace(profile, place, index),
+  );
+  if (!serving.length) return null;
+  const zone = place.region ? `region-${place.region}` : null;
+  if (zone && places.has(zone)) return localHref(locale, category, zone);
+  return localHref(locale, category);
+}
+
 export type LocalLink = { href: string; label: string; count?: number };
 
 /**

@@ -21,15 +21,40 @@ export type DirectoryGroup = {
   categories: { code: string; name: string }[];
 };
 
+const MAX_PROFILES = 500;
+
 const readCategories = cache((locale: Locale) =>
   readPublicReferences("categories", locale),
 );
 
-/** Active categories by section, popular ones first; empty sections are left out. */
+/** Categories that have at least one published specialist. */
+const readUsedCategories = cache(async () => {
+  const { data, error } = await publicClient()
+    .rpc("search_catalog", { search_text: "" })
+    .select("category_code")
+    .range(0, MAX_PROFILES - 1);
+  if (error) throw new Error("Unable to load used categories");
+  return new Set(
+    (data ?? []).map((row) => row.category_code).filter(Boolean) as string[],
+  );
+});
+
+/**
+ * Active categories by section, popular ones first; empty sections are left
+ * out. With `used`, only categories that have a published specialist, so a
+ * visitor never lands on an empty list.
+ */
 export async function readServiceDirectory(
   locale: Locale,
+  { used = false }: { used?: boolean } = {},
 ): Promise<DirectoryGroup[]> {
-  const categories = await readCategories(locale);
+  const [all, usedCodes] = await Promise.all([
+    readCategories(locale),
+    used ? readUsedCategories() : null,
+  ]);
+  const categories = usedCodes
+    ? all.filter((row) => usedCodes.has(row.code))
+    : all;
   return [...serviceGroups, OTHER_GROUP]
     .map((group) => ({
       slug: group.slug,
@@ -48,7 +73,6 @@ export async function readServiceDirectory(
 
 const profileColumns =
   "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
-const MAX_PROFILES = 500;
 
 /**
  * One section page: its categories with how many specialists and the lowest

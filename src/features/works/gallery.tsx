@@ -57,11 +57,14 @@ function Preview({
   locale,
   compact = false,
   large = false,
+  eager = false,
 }: {
   item: WorkItem;
   locale: Locale;
   compact?: boolean;
   large?: boolean;
+  /** First tiles of a tab: load before the tab opens, no grey squares. */
+  eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const unavailable =
@@ -94,6 +97,7 @@ function Preview({
                 : "(max-width: 640px) 34vw, 200px"
           }
           unoptimized
+          loading={eager ? "eager" : undefined}
           onError={() => setFailed(true)}
         />
       )}
@@ -254,7 +258,7 @@ export function WorkGallery({
               className={styles.gridTile}
               {...tileProps(i)}
             >
-              <Preview item={item} locale={locale} large />
+              <Preview item={item} locale={locale} large eager={i < 6} />
             </button>
           ))}
         </div>

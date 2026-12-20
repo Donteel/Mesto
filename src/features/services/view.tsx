@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
-import { catalogHref } from "@/features/catalog/schema";
 import {
   areaLabel,
   cardSummary,
@@ -129,8 +128,10 @@ export function ServiceIcon({ name }: { name: string }) {
   );
 }
 
+// No city in the link: the catalog uses the visitor's city from the header,
+// and an empty result there offers the whole country.
 const categoryLink = (locale: Locale, code: string) =>
-  `${catalogHref(locale, { q: "", city: "", category: code, page: 1 })}#catalog`;
+  `/${locale}?${new URLSearchParams({ view: "catalog", category: code })}#catalog`;
 export const groupHref = (locale: Locale, slug: ServiceGroupSlug) =>
   `/${locale}/services/${slug}`;
 
