@@ -1,10 +1,10 @@
 export const profileMessages = {
   ru: {
     sections: {
-      appearance: "Оформление",
-      contacts: "Контактные данные",
+      appearance: "Основное",
+      contacts: "Контакты и территория",
       hours: "График",
-      catalog: "Каталог",
+      catalog: "Работы и услуги",
     },
     settingsNavigation: "Разделы настроек профиля",
     unsavedSection: "В этом разделе есть несохранённые изменения.",
@@ -36,6 +36,9 @@ export const profileMessages = {
       "Адрес можно сменить в любой момент: старая ссылка продолжит работать и откроет профиль по новому адресу.",
     categoryCode: "Категория",
     choose: "Пока не выбрано",
+    extraCategory: "Ещё категория",
+    descriptionExtra: "О себе на другом языке",
+    byAppointment: "Работаю по записи",
     phone: "Телефон",
     whatsapp: "WhatsApp",
     contactHint:
@@ -73,7 +76,7 @@ export const profileMessages = {
     imageHint:
       "JPEG, PNG или WebP до 5 МБ. Изображение будет обрезано и обработано.",
     uploading: "Обрабатываем изображение…",
-    imageSaved: "Изображение подготовлено. Сохраните раздел «Оформление».",
+    imageSaved: "Изображение подготовлено. Сохраните раздел «Основное».",
     saveFirst: "Сначала сохраните данные профиля, затем добавьте изображения.",
     invalidFile:
       "Выберите корректное статичное изображение JPEG, PNG или WebP.",
@@ -96,10 +99,10 @@ export const profileMessages = {
   },
   he: {
     sections: {
-      appearance: "עיצוב",
-      contacts: "פרטי קשר",
+      appearance: "פרטים עיקריים",
+      contacts: "קשר ואזורי שירות",
       hours: "שעות פעילות",
-      catalog: "קטלוג",
+      catalog: "עבודות ושירותים",
     },
     settingsNavigation: "אזורי הגדרות הפרופיל",
     unsavedSection: "יש שינויים שטרם נשמרו באזור הזה.",
@@ -128,6 +131,9 @@ export const profileMessages = {
       "אפשר לשנות את הכתובת בכל עת: הקישור הישן ימשיך לעבוד ויפתח את הפרופיל בכתובת החדשה.",
     categoryCode: "תחום",
     choose: "טרם נבחר",
+    extraCategory: "תחום נוסף",
+    descriptionExtra: "עליכם בשפה נוספת",
+    byAppointment: "עובדים בתיאום מראש",
     phone: "טלפון",
     whatsapp: "WhatsApp",
     contactHint: "מספר ישראלי או בפורמט בינלאומי: 0501234567 / +972501234567.",

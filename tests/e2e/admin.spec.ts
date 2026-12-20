@@ -326,7 +326,7 @@ test("an admin edits any specialist profile while others cannot act for its owne
   await expect(page.locator("#displayName")).toHaveValue(`Мастер ${slug}`);
   await page.locator("#description").fill("Описание от администратора");
   await page
-    .getByRole("button", { name: "Сохранить изменения: Оформление" })
+    .getByRole("button", { name: "Сохранить изменения: Основное" })
     .click();
   await expect(
     page.getByText("Изменения сохранены и видны посетителям.", {

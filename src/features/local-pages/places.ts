@@ -84,10 +84,25 @@ export function placeIndex(cities: CityRow[]) {
 
 type AreaProfile = {
   category_code: string | null;
+  extra_category_codes?: string[] | null;
   service_country: boolean;
   service_city_codes: string[];
   service_region_codes: string[];
 };
+
+/** The main category and up to two extra ones. */
+export const profileCategories = (profile: {
+  category_code: string | null;
+  extra_category_codes?: string[] | null;
+}) =>
+  [profile.category_code, ...(profile.extra_category_codes ?? [])].filter(
+    (code): code is string => Boolean(code),
+  );
+
+export const hasCategory = (
+  profile: { category_code: string | null; extra_category_codes?: string[] | null },
+  code: string,
+) => profileCategories(profile).includes(code);
 
 /** Places a master named explicitly (cities, then zones). */
 export function namedPlaces(
@@ -112,14 +127,14 @@ export function landingPages(
   activeCategories: Set<string>,
 ) {
   const pages = new Map<string, Map<string, Place>>();
-  for (const profile of profiles) {
-    const category = profile.category_code;
-    if (!category || !activeCategories.has(category)) continue;
-    const places = pages.get(category) ?? new Map<string, Place>();
-    for (const place of namedPlaces(profile, byCity))
-      places.set(place.slug, place);
-    pages.set(category, places);
-  }
+  for (const profile of profiles)
+    for (const category of profileCategories(profile)) {
+      if (!activeCategories.has(category)) continue;
+      const places = pages.get(category) ?? new Map<string, Place>();
+      for (const place of namedPlaces(profile, byCity))
+        places.set(place.slug, place);
+      pages.set(category, places);
+    }
   return pages;
 }
 

@@ -15,11 +15,13 @@ import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { RecoveryNotice } from "@/components/forms/recovery-notice";
-import { palettes, paletteForColor } from "@/features/appearance/palettes";
-import { HoursEditor } from "@/features/hours/editor";
+import { paletteForColor } from "@/features/appearance/palettes";
+import { CategorySelect } from "@/features/categories/select";
+import { ServiceAreaEditor } from "@/features/locations/editor";
 import { saveDraft } from "./actions";
+import { changePublication } from "./publication-actions";
 import { profileSaveError } from "./save-error";
-import type { Draft, DraftState } from "./schema";
+import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { profileRecoverySchema, type ProfileValues } from "./recovery-schema";
 import { profileMessages } from "./messages";
 import { setupMessages } from "./setup-messages";
@@ -40,14 +42,24 @@ const imageCodes = [
 ] as const;
 type ImageMessage = (typeof imageCodes)[number];
 
+// Steps: 0 name, 1 category, 2 service area, 3 about, 4 photo, 5 contacts.
+// The first four are what publication needs, so the last step publishes.
+const STEPS = 6;
+const PHOTO = 4;
+const CONTACTS = 5;
+
 export function ProfileSetupWizard({
   locale,
   ownerId,
   draft,
+  categories,
+  cities,
 }: {
   locale: Locale;
   ownerId: string;
   draft: Draft | null;
+  categories: ReferenceOption[];
+  cities: ReferenceOption[];
 }) {
   const t = setupMessages[locale];
   const p = profileMessages[locale];
@@ -65,6 +77,9 @@ export function ProfileSetupWizard({
       slug: draft?.slug ?? "",
       description: draft?.description ?? "",
       categoryCode: draft?.categoryCode ?? "",
+      descriptionExtra: draft?.descriptionExtra ?? "",
+      extraCategories: (draft?.extraCategories ?? []).join(","),
+      byAppointment: draft?.byAppointment ? "true" : "",
       phone: draft?.phone ?? "",
       whatsapp: draft?.whatsapp ?? "",
       themeColor: draft?.themeColor ?? "#245C46",
@@ -81,10 +96,10 @@ export function ProfileSetupWizard({
     saved,
     profileRecoverySchema,
   );
-  const { fields, hours } = recovery.value;
+  const { fields, area } = recovery.value;
   const [revision, setRevision] = useState(draft?.revision ?? 0);
   const [avatar, setAvatar] = useState(draft?.avatarUrl ?? null);
-  const [cover, setCover] = useState(draft?.coverUrl ?? null);
+  const cover = draft?.coverUrl ?? null;
   const [uploading, setUploading] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
   const [state, action, pending] = useActionState(
@@ -95,18 +110,27 @@ export function ProfileSetupWizard({
       // Save only this screen. Unfinished optional input from a later screen
       // stays recoverable without blocking navigation through earlier screens.
       const submitted = new Set<keyof ProfileValues["fields"]>(["slug"]);
-      if (!goingBack && !skipping) {
+      const moving = !goingBack && !skipping;
+      if (moving) {
         if (step === 0) submitted.add("displayName");
-        if (step === 2) submitted.add("themeColor");
-        if (step === 5) {
+        if (step === 1) submitted.add("categoryCode");
+        if (step === 3) submitted.add("description");
+        if (step === CONTACTS) {
           submitted.add("phone");
           submitted.add("whatsapp");
         }
       }
       const values = { ...saved, fields: { ...saved.fields } };
       for (const key of submitted) values.fields[key] = fields[key];
-      const submitHours = step === 4 && !goingBack && !skipping;
-      if (submitHours) values.hours = hours;
+      const submitArea = step === 2 && moving;
+      if (submitArea) values.area = area;
+      if (
+        step === CONTACTS &&
+        moving &&
+        !fields.phone.trim() &&
+        !fields.whatsapp.trim()
+      )
+        return { status: "error", fields: { phone: true, whatsapp: true } };
       if ([...values.fields.displayName.trim()].length < 2)
         return {
           status: "error",
@@ -143,8 +167,9 @@ export function ProfileSetupWizard({
         for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
           const skipField =
             skipping &&
-            ((step === 2 && key === "themeColor") ||
-              (step === 5 && (key === "phone" || key === "whatsapp")));
+            ((step === 1 && key === "categoryCode") ||
+              (step === 3 && key === "description") ||
+              (step === CONTACTS && (key === "phone" || key === "whatsapp")));
           if (
             !submitted.has(key) &&
             !skipField &&
@@ -153,17 +178,30 @@ export function ProfileSetupWizard({
             retained.fields[key] = fields[key];
         }
         if (
-          !submitHours &&
-          !(skipping && step === 4) &&
-          JSON.stringify(hours) !== JSON.stringify(saved.hours)
+          !submitArea &&
+          !(skipping && step === 2) &&
+          JSON.stringify(area) !== JSON.stringify(saved.area)
         )
-          retained.hours = hours;
+          retained.area = area;
         recovery.setValue(retained, JSON.stringify(result.saved));
         setImageMessage(null);
-        if (target === 6) {
+        if (target === STEPS) {
           recovery.clear();
+          // "Publish" on the last step: if something is still missing, the
+          // cabinet lists it next to the publish button.
+          if (moving) {
+            const publish = new FormData();
+            publish.set("intent", "publish");
+            publish.set("revision", String(result.revision));
+            try {
+              await changePublication(locale, { status: "idle" }, publish);
+            } catch {
+              /* The cabinet offers publishing again. */
+            }
+          }
           startNavigationProgress();
-          router.push(`/${locale}/dashboard`);
+          // Next thing a new page lacks most often: services with prices.
+          router.push(`/${locale}/dashboard${moving ? "?tab=catalog" : ""}`);
           router.refresh();
         } else setStep(target);
       }
@@ -224,7 +262,6 @@ export function ProfileSetupWizard({
       }
       setRevision(result.revision);
       if (kind === "avatar") setAvatar(result.url ?? null);
-      else setCover(result.url ?? null);
       setImageMessage("imageSaved");
       return true;
     } catch {
@@ -235,7 +272,7 @@ export function ProfileSetupWizard({
     }
   }
 
-  const mediaKind = step === 1 ? "avatar" : "cover";
+  const mediaKind = "avatar";
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8">
       <Link
@@ -248,19 +285,18 @@ export function ProfileSetupWizard({
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t.title}
         </h1>
-        <p className="max-w-2xl text-foreground/70">{t.intro}</p>
       </header>
       <div
         className="flex flex-col gap-3"
-        aria-label={`${t.step} ${step + 1} ${t.of} 6`}
+        aria-label={`${t.step} ${step + 1} ${t.of} ${STEPS}`}
       >
         <p className="text-sm font-medium">
-          {t.step} {step + 1} {t.of} 6
+          {t.step} {step + 1} {t.of} {STEPS}
         </p>
         <progress
           className="profile-completion block h-2 w-full"
-          aria-label={`${t.step} ${step + 1} ${t.of} 6`}
-          max={6}
+          aria-label={`${t.step} ${step + 1} ${t.of} ${STEPS}`}
+          max={STEPS}
           value={step + 1}
         />
         <ol className="hidden grid-cols-6 gap-3 text-xs sm:grid">
@@ -296,15 +332,7 @@ export function ProfileSetupWizard({
                 >
                   {t.steps[step]}
                 </h2>
-                {step > 0 && (
-                  <span className="text-xs text-foreground/60">
-                    {t.optional}
-                  </span>
-                )}
               </div>
-              <p className="text-sm leading-relaxed text-foreground/70">
-                {t.hints[step]}
-              </p>
             </div>
             {step === 0 && (
               <div>
@@ -336,7 +364,48 @@ export function ProfileSetupWizard({
                 )}
               </div>
             )}
-            {(step === 1 || step === 3) && (
+            {step === 1 && (
+              <CategorySelect
+                locale={locale}
+                options={categories}
+                id="categoryCode"
+                name="categoryCode"
+                value={fields.categoryCode}
+                onChange={(value) => update("categoryCode", value)}
+                emptyLabel={p.choose}
+                invalid={Boolean(state.fields?.categoryCode)}
+              />
+            )}
+            {step === 2 && (
+              <ServiceAreaEditor
+                locale={locale}
+                cities={cities}
+                area={area}
+                onChange={(next) =>
+                  recovery.setValue({ ...recovery.value, area: next })
+                }
+                invalid={Boolean(
+                  state.fields?.serviceCities ||
+                  state.fields?.serviceRegions ||
+                  state.fields?.serviceCountry,
+                )}
+              />
+            )}
+            {step === 3 && (
+              <textarea
+                id="description"
+                name="description"
+                aria-label={t.steps[3]}
+                value={fields.description}
+                onChange={(event) => update("description", event.target.value)}
+                rows={7}
+                maxLength={3000}
+                dir="auto"
+                className={inputClass}
+                aria-invalid={Boolean(state.fields?.description)}
+              />
+            )}
+            {step === PHOTO && (
               <div className="flex flex-col gap-3">
                 <label
                   htmlFor={`${mediaKind}-file`}
@@ -355,17 +424,9 @@ export function ProfileSetupWizard({
                       ? p[imageMessage]
                       : null
                   }
-                  describedBy="setup-image-hint"
                   onSelect={() => setImageMessage(null)}
                   onSave={(file, crop) => upload(mediaKind, file, crop)}
                 />
-                <p
-                  id="setup-image-hint"
-                  className="text-sm leading-relaxed text-foreground/70"
-                >
-                  {mediaKind === "avatar" ? p.avatarHint : p.coverHint}{" "}
-                  {p.imageHint}
-                </p>
                 <div role="status" aria-live="polite">
                   {uploading
                     ? p.uploading
@@ -383,44 +444,7 @@ export function ProfileSetupWizard({
                 </div>
               </div>
             )}
-            {step === 2 && (
-              <fieldset id="themeColor" className="min-w-0">
-                <legend className="sr-only">{p.themeColor}</legend>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {palettes.map((palette) => (
-                    <label
-                      key={palette.id}
-                      data-palette={palette.id}
-                      className="palette-choice flex min-h-14 cursor-pointer items-center gap-2 p-3 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="themeColor"
-                        value={palette.color}
-                        checked={
-                          paletteForColor(fields.themeColor).id === palette.id
-                        }
-                        onChange={() => update("themeColor", palette.color)}
-                        className="size-4 shrink-0"
-                      />
-                      <span>{palette.name[locale]}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-            {step === 4 && (
-              <HoursEditor
-                locale={locale}
-                value={hours}
-                onChange={(value) =>
-                  recovery.setValue({ ...recovery.value, hours: value })
-                }
-                invalid={Boolean(state.fields?.workingHours)}
-                showTitle={false}
-              />
-            )}
-            {step === 5 && (
+            {step === CONTACTS && (
               <div className="flex flex-col gap-5">
                 {(["phone", "whatsapp"] as const).map((key) => (
                   <div key={key}>
@@ -438,27 +462,18 @@ export function ProfileSetupWizard({
                       className={inputClass}
                       aria-invalid={Boolean(state.fields?.[key])}
                       aria-describedby={
-                        state.fields?.[key]
-                          ? `${key}-error`
-                          : "setup-contact-hint"
+                        state.fields?.[key] ? "contacts-error" : undefined
                       }
                     />
-                    {state.fields?.[key] && (
-                      <p
-                        id={`${key}-error`}
-                        className="mt-2 text-sm text-danger"
-                      >
-                        {p.phoneInvalid}
-                      </p>
-                    )}
                   </div>
                 ))}
-                <p
-                  id="setup-contact-hint"
-                  className="text-xs leading-relaxed text-foreground/70"
-                >
-                  {p.contactHint}
-                </p>
+                {(state.fields?.phone || state.fields?.whatsapp) && (
+                  <p id="contacts-error" className="text-sm text-danger">
+                    {fields.phone.trim() || fields.whatsapp.trim()
+                      ? p.phoneInvalid
+                      : t.contactRequired}
+                  </p>
+                )}
               </div>
             )}
             {state.status === "error" && state.error && (
@@ -497,7 +512,7 @@ export function ProfileSetupWizard({
                   value="next"
                   className="min-h-11 ms-auto"
                 >
-                  {pending ? p.saving : step === 5 ? t.finish : t.next}
+                  {pending ? p.saving : step === CONTACTS ? t.finish : t.next}
                 </Button>
               </div>
               {step > 0 && (
@@ -508,14 +523,11 @@ export function ProfileSetupWizard({
                   variant="ghost"
                   className="min-h-11 self-center"
                 >
-                  {step === 5 ? t.later : t.skip}
+                  {step === CONTACTS ? t.later : t.skip}
                 </Button>
               )}
             </div>
           </fieldset>
-          <p className="mt-5 text-xs leading-relaxed text-foreground/60">
-            {t.saved}
-          </p>
         </form>
         <aside aria-label={t.preview} className="min-w-0 lg:sticky lg:top-24">
           <p className="mb-3 text-xs font-medium text-foreground/60">

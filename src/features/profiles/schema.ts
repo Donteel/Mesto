@@ -53,7 +53,20 @@ export const draftSchema = z
       .refine((value) => !reservedSlugs.has(value)),
     displayName: z.string().trim().max(100),
     description: z.string().trim().max(3000),
+    descriptionExtra: z.string().trim().max(3000).default(""),
     categoryCode: reference,
+    extraCategories: z
+      .preprocess(
+        (value) =>
+          typeof value === "string"
+            ? value.split(",").filter(Boolean)
+            : (value ?? []),
+        z.array(reference.refine(Boolean)).max(2),
+      )
+      .default([]),
+    byAppointment: z
+      .preprocess((value) => value === true || value === "true", z.boolean())
+      .default(false),
     phone: contact,
     whatsapp: contact,
     themeColor: z
@@ -81,7 +94,10 @@ export type Draft = ServiceArea & {
   slug: string;
   displayName: string;
   description: string;
+  descriptionExtra: string;
   categoryCode: string;
+  extraCategories: string[];
+  byAppointment: boolean;
   phone: string;
   whatsapp: string;
   themeColor: string;

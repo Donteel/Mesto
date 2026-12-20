@@ -29,6 +29,8 @@ export default async function EditorPage({
           ownerId={user.id}
           locale={locale}
           draft={data.draft}
+          categories={data.categories}
+          cities={data.cities}
         />
       ) : (
         <ProfileEditor

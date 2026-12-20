@@ -1,4 +1,5 @@
 "use client";
+import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -49,14 +50,13 @@ export function AvatarPicker({
       if (selected) URL.revokeObjectURL(selected.url);
     };
   }, [selected]);
-  function select(file?: File) {
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setLocalError(p.tooLarge);
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setLocalError(p.invalidFile);
+  async function select(original?: File) {
+    if (!original) return;
+    const file = await shrinkImage(original);
+    if (!file) {
+      setLocalError(
+        original.size > 5 * 1024 * 1024 ? p.tooLarge : p.invalidFile,
+      );
       return;
     }
     setLocalError(null);
@@ -124,12 +124,12 @@ export function AvatarPicker({
         ref={input}
         id={`${kind}-file`}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={imageAccept}
         disabled={disabled}
         tabIndex={-1}
         aria-describedby={describedBy}
         onChange={(event) => {
-          select(event.target.files?.[0]);
+          void select(event.target.files?.[0]);
           event.target.value = "";
         }}
         className="sr-only"

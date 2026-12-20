@@ -11,6 +11,7 @@ export const publicationGapSections = {
   description: "appearance",
   categoryCode: "catalog",
   serviceArea: "contacts",
+  contacts: "contacts",
   media: "appearance",
 } as const;
 export type PublicationGap = keyof typeof publicationGapSections;
@@ -27,6 +28,8 @@ export function publicationGaps(profile: {
   service_region_codes: string[] | null;
   /** A saved city or region is no longer offered. */
   staleArea?: boolean;
+  phone?: string | null;
+  whatsapp?: string | null;
 }): PublicationGap[] {
   const spaceTrim = (value: string | null) =>
     (value ?? "").replace(/^ +| +$/g, "");
@@ -42,6 +45,8 @@ export function publicationGaps(profile: {
       !profile.service_region_codes?.length)
   )
     gaps.push("serviceArea");
+  // Checked by the app (not the database): old pages without one stay up.
+  if (!profile.phone?.trim() && !profile.whatsapp?.trim()) gaps.push("contacts");
   return gaps;
 }
 

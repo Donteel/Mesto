@@ -44,6 +44,7 @@ describe("publication requirements", () => {
     service_country: false,
     service_city_codes: ["il-5000"],
     service_region_codes: [],
+    phone: "+972501234567",
   };
   it("names exactly the saved fields that block publication", () => {
     expect(publicationGaps(complete)).toEqual([]);
@@ -58,6 +59,9 @@ describe("publication requirements", () => {
     expect(publicationGaps({ ...complete, description: "   " })).toEqual([
       "description",
     ]);
+    expect(publicationGaps({ ...complete, phone: "", whatsapp: " " })).toEqual(
+      ["contacts"],
+    );
   });
   it("reports a hidden category and a withdrawn city", () => {
     expect(publicationGaps({ ...complete, categoryActive: false })).toEqual([

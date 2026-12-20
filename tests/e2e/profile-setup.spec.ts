@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
 import { CONSENT_VERSION } from "../../src/features/consent/version";
 
-test("new specialist completes six optional setup screens and retains unfinished input when going back", async ({
+test("new specialist goes through six setup screens and retains unfinished input when going back", async ({
   page,
 }) => {
   const api = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -44,17 +44,17 @@ test("new specialist completes six optional setup screens and retains unfinished
     await expect(page.locator("#displayName")).toHaveValue("Специалист тест");
     await page.getByRole("button", { name: "Далее", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Аватар", exact: true }),
+      page.getByRole("heading", { name: "Чем вы занимаетесь", exact: true }),
     ).toBeVisible();
     await page.reload();
     await expect(
-      page.getByRole("heading", { name: "Аватар", exact: true }),
+      page.getByRole("heading", { name: "Чем вы занимаетесь", exact: true }),
     ).toBeVisible();
     for (const next of [
-      "Цвет оформления",
-      "Обложка",
-      "График работы",
-      "Контакты",
+      "Где вы работаете",
+      "О себе и услугах",
+      "Фото или логотип",
+      "Как с вами связаться",
     ]) {
       await page
         .getByRole("button", { name: "Пропустить", exact: true })
@@ -66,7 +66,7 @@ test("new specialist completes six optional setup screens and retains unfinished
     await page.locator("#phone").fill("unfinished");
     await page.getByRole("button", { name: "Назад", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "График работы", exact: true }),
+      page.getByRole("heading", { name: "Фото или логотип", exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Далее", exact: true }).click();
     await expect(page.locator("#phone")).toHaveValue("unfinished");
@@ -79,11 +79,15 @@ test("new specialist completes six optional setup screens and retains unfinished
     ).toHaveAttribute("value", "10");
     const profile = await admin
       .from("profiles")
-      .select("onboarding_step,phone")
+      .select("onboarding_step,phone,slug")
       .eq("owner_id", data.user.id)
       .single();
     expect(profile.error).toBeNull();
-    expect(profile.data).toEqual({ onboarding_step: 6, phone: null });
+    expect(profile.data).toEqual({
+      onboarding_step: 6,
+      phone: null,
+      slug: "spetsialist-test",
+    });
     await page.goto("/ru/dashboard/profile");
     await expect(
       page.getByRole("heading", { name: "Настройки профиля" }),

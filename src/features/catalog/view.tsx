@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { descriptionFor } from "@/features/profiles/description-language";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
@@ -350,8 +351,8 @@ export async function Catalog({
                       : undefined,
                   locationMessages[locale].country,
                 );
-                const status = openStatus(profile.working_hours, now);
-                const description = cardSummary(profile.description);
+                const status = openStatus(profile.working_hours, now, profile.by_appointment);
+                const description = cardSummary(descriptionFor(locale, profile.description, profile.description_extra));
                 if (rows)
                   return (
                     <SpecialistRow
@@ -361,7 +362,7 @@ export async function Catalog({
                       category={category ? name(category) : ""}
                       area={area}
                       status={status}
-                      description={cardSummary(profile.description, 240)}
+                      description={cardSummary(descriptionFor(locale, profile.description, profile.description_extra), 240)}
                       extras={extras.get(profile.slug)}
                     />
                   );

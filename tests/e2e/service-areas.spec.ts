@@ -71,7 +71,7 @@ test("service territory saves and publishes, filters by city/zone/country and wo
     .click();
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Контактные данные", exact: true })
+    .getByRole("link", { name: "Контакты и территория", exact: true })
     .click();
   await expect(page.locator("#cityCode, [name=cityCode]")).toHaveCount(0);
   const area = page.locator("#service-areas");

@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  hasCategory,
+  profileCategories,
+} from "@/features/local-pages/places";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
@@ -31,11 +35,11 @@ const readCategories = cache((locale: Locale) =>
 const readUsedCategories = cache(async () => {
   const { data, error } = await publicClient()
     .rpc("search_catalog", { search_text: "" })
-    .select("category_code")
+    .select("category_code,extra_category_codes")
     .range(0, MAX_PROFILES - 1);
   if (error) throw new Error("Unable to load used categories");
   return new Set(
-    (data ?? []).map((row) => row.category_code).filter(Boolean) as string[],
+    (data ?? []).flatMap((row) => profileCategories(row)),
   );
 });
 
@@ -72,7 +76,7 @@ export async function readServiceDirectory(
 }
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
 
 /**
  * One section page: its categories with how many specialists and the lowest
@@ -92,7 +96,9 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
   const group = directory.find((row) => row.slug === slug);
   const inGroup = (profiles.data ?? []).filter(
     (profile) =>
-      profile.category_code && groupOfCategory(profile.category_code) === slug,
+      profileCategories(profile).some(
+        (code) => groupOfCategory(code) === slug,
+      ),
   );
   let extras = new Map<string, ProfileExtras>();
   try {
@@ -102,7 +108,7 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
   }
   const categories = (group?.categories ?? []).map((category) => {
     const members = inGroup.filter(
-      (profile) => profile.category_code === category.code,
+      (profile) => hasCategory(profile, category.code),
     );
     return {
       ...category,

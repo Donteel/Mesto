@@ -42,9 +42,16 @@ describe("tab form recovery", () => {
       hours: [{ open: "", close: "08:00" }, null, null, null, null, null, null],
     };
     const raw = JSON.stringify({ version: 1, base: "initial", value });
-    expect(readRecovery(raw, profileRecoverySchema, "initial")?.value).toEqual(
-      value,
-    );
+    // Fields added later get their defaults when an older draft is read.
+    expect(readRecovery(raw, profileRecoverySchema, "initial")?.value).toEqual({
+      ...value,
+      fields: {
+        ...value.fields,
+        descriptionExtra: "",
+        extraCategories: "",
+        byAppointment: "",
+      },
+    });
   });
   it("retains new text when the storage quota is exhausted", () => {
     const store = createRecoveryStore(() => ({

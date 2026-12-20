@@ -55,7 +55,10 @@ export type OpenStatus =
 export function openStatus(
   value: unknown,
   now: Date = new Date(),
+  byAppointment = false,
 ): OpenStatus | null {
+  // "By appointment": no "closed now" that would scare clients away.
+  if (byAppointment) return null;
   const parsed = workingHoursSchema.safeParse(value);
   if (!parsed.success || parsed.data === null) return null;
   const { day, time } = israelClock(now);

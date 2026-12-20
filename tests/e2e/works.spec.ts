@@ -121,9 +121,9 @@ async function edit(page: Page) {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Каталог", exact: true })
+    .getByRole("link", { name: "Работы и услуги", exact: true })
     .click();
-  await expect(page.locator("#settings-heading")).toHaveText("Каталог");
+  await expect(page.locator("#settings-heading")).toHaveText("Работы и услуги");
 }
 // Work changes are staged; saving the catalog section applies them.
 async function saveCatalog(page: Page, published = false) {

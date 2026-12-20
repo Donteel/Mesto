@@ -163,8 +163,8 @@ test("publication validates completeness, returns correct SEO and publishes save
     publication.getByText(/Чтобы сделать профиль видимым, заполните/),
   ).toBeVisible();
   for (const gap of [
-    "описание в разделе «Оформление»",
-    "категорию в разделе «Каталог»",
+    "описание в разделе «Основное»",
+    "категорию в разделе «Работы и услуги»",
     "территорию работы в разделе «Контакты»",
   ])
     await expect(
@@ -176,12 +176,12 @@ test("publication validates completeness, returns correct SEO and publishes save
     .getByLabel("О себе и услугах", { exact: true })
     .fill("Опубликованное описание услуг");
   await saveSection(page);
-  await openSection(page, "Контактные данные");
+  await openSection(page, "Контакты и территория");
   await addServiceCity(page, "Хайфа");
   await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await saveSection(page);
-  await openSection(page, "Каталог");
+  await openSection(page, "Работы и услуги");
   await chooseSearchOption(
     page,
     "categoryCode",
@@ -228,7 +228,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   );
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
-  await openSection(page, "Оформление");
+  await openSection(page, "Основное");
   await page
     .getByLabel("Имя или название", { exact: true })
     .fill("Новое опубликованное имя");

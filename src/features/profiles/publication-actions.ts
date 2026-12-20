@@ -42,6 +42,25 @@ export async function changePublication(
     if (own.error) return { status: "error", error: "unavailable" };
     if (!own.data) return { status: "error", error: "saveFirst" };
     const publishing = parsed.data.intent === "publish";
+    if (publishing) {
+      const contacts = await client
+        .from("profiles")
+        .select("phone,whatsapp")
+        .eq("owner_id", ownerId)
+        .maybeSingle();
+      if (
+        contacts.data &&
+        !contacts.data.phone?.trim() &&
+        !contacts.data.whatsapp?.trim()
+      )
+        return {
+          status: "error",
+          error: "incomplete",
+          missing: (await missingForPublication(client, ownerId)) ?? [
+            "contacts",
+          ],
+        };
+    }
     const result = publishing
       ? await client.rpc("publish_profile", {
           expected_revision: parsed.data.revision,
@@ -108,7 +127,7 @@ async function missingForPublication(
     const profile = await client
       .from("profiles")
       .select(
-        "display_name,description,category_code,service_country,service_city_codes,service_region_codes",
+        "display_name,description,category_code,service_country,service_city_codes,service_region_codes,phone,whatsapp",
       )
       .eq("owner_id", ownerId)
       .maybeSingle();

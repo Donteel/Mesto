@@ -1,4 +1,5 @@
 import { formatPhone } from "@/lib/utils";
+import { descriptionFor } from "@/features/profiles/description-language";
 import { paletteForColor } from "@/features/appearance/palettes";
 import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
 import type { Metadata } from "next";
@@ -198,7 +199,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
   const palette = paletteForColor(profile.theme_color).id;
   const now = new Date();
-  const status = openStatus(profile.working_hours, now);
+  const status = openStatus(profile.working_hours, now, profile.by_appointment);
   const hours = workingHoursSchema.safeParse(profile.working_hours);
   const areas = await serviceAreaNames({
     locale,
@@ -216,7 +217,12 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   const related = category?.trim()
     ? await profileLocalLinks(locale, profile).catch(() => [])
     : [];
-  const description = profile.description.trim();
+  const about = descriptionFor(
+    locale,
+    profile.description,
+    profile.description_extra,
+  );
+  const description = about.trim();
   // Latest posts of the master; the block is left out while the feed is off
   // or the master has written nothing.
   const feed = await feedViewer(locale);
@@ -331,7 +337,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               <bdi>{profile.display_name}</bdi>
             </h1>
             {category?.trim() && <p className="profile-category">{category}</p>}
-            {(status || areaShort) && (
+            {(status || areaShort || profile.by_appointment) && (
               <ul className="profile-chips">
                 {status && (
                   <li className="profile-chip" data-state={status.state}>
@@ -341,6 +347,11 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                       : status.state === "later"
                         ? labels.opensAt.replace("{time}", status.from)
                         : labels.closedNow}
+                  </li>
+                )}
+                {profile.by_appointment && (
+                  <li className="profile-chip">
+                    {locale === "ru" ? "По записи" : "בתיאום מראש"}
                   </li>
                 )}
                 {areaShort && (
@@ -474,7 +485,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 <h2 id="profile-about-title" className="profile-section-title">
                   {labels.about}
                 </h2>
-                <ClampedText locale={locale}>{profile.description}</ClampedText>
+                <ClampedText locale={locale}>{about}</ClampedText>
               </section>
             )}
             <div data-slot="works" data-tabs="main">

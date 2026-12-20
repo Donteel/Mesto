@@ -100,7 +100,7 @@ test("profile category search saves the selected reference and restores it on re
   await page.goto("/ru/dashboard/profile");
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Каталог", exact: true })
+    .getByRole("link", { name: "Работы и услуги", exact: true })
     .click();
   await expect(page.locator("#categoryCode")).toBeEnabled();
   await chooseSearchOption(

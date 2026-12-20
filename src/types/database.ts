@@ -1148,6 +1148,10 @@ export type Database = {
       };
       profiles: {
         Row: {
+          by_appointment: boolean;
+          description_extra: string;
+          extra_category_codes: string[];
+          created_by_admin: boolean;
           avatar_asset_id: string | null;
           category_code: string | null;
           city_code: string | null;
@@ -1174,6 +1178,10 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          by_appointment?: boolean;
+          description_extra?: string;
+          extra_category_codes?: string[];
+          created_by_admin?: boolean;
           avatar_asset_id?: string | null;
           category_code?: string | null;
           city_code?: string | null;
@@ -1199,6 +1207,10 @@ export type Database = {
           works_revision?: number;
         };
         Update: {
+          by_appointment?: boolean;
+          description_extra?: string;
+          extra_category_codes?: string[];
+          created_by_admin?: boolean;
           avatar_asset_id?: string | null;
           category_code?: string | null;
           city_code?: string | null;
@@ -1347,6 +1359,9 @@ export type Database = {
       };
       published_profiles: {
         Row: {
+          by_appointment: boolean;
+          description_extra: string;
+          extra_category_codes: string[];
           avatar_asset_id: string | null;
           category_code: string;
           city_code: string | null;
@@ -1366,6 +1381,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          by_appointment?: boolean;
+          description_extra?: string;
+          extra_category_codes?: string[];
           avatar_asset_id?: string | null;
           category_code: string;
           city_code?: string | null;
@@ -1384,6 +1402,9 @@ export type Database = {
           working_hours?: Json | null;
         };
         Update: {
+          by_appointment?: boolean;
+          description_extra?: string;
+          extra_category_codes?: string[];
           avatar_asset_id?: string | null;
           category_code?: string;
           city_code?: string | null;
@@ -2678,6 +2699,9 @@ export type Database = {
       search_catalog: {
         Args: { category?: string; city?: string; search_text?: string };
         Returns: {
+          by_appointment: boolean;
+          description_extra: string;
+          extra_category_codes: string[];
           avatar_asset_id: string | null;
           category_code: string;
           city_code: string | null;

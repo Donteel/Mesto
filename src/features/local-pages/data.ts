@@ -14,6 +14,7 @@ import {
   type ServiceGroupSlug,
 } from "@/features/services/groups";
 import {
+  hasCategory,
   landingPages,
   localRank,
   namedPlaces,
@@ -24,7 +25,7 @@ import {
 import { localMessages } from "./messages";
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
 const MAX_PROFILES = 500;
 
 export const localPath = (category: string, place?: string) =>
@@ -111,7 +112,7 @@ export async function widerLocalHref(
   if (!places || !place || place.kind !== "city") return null;
   const serving = index.profiles.filter(
     (profile) =>
-      profile.category_code === category &&
+      hasCategory(profile, category) &&
       servesPlace(profile, place, index),
   );
   if (!serving.length) return null;
@@ -142,7 +143,7 @@ export async function readLocalPage(
   const profiles = index.profiles
     .filter(
       (profile) =>
-        profile.category_code === category &&
+        hasCategory(profile, category) &&
         (!place || servesPlace(profile, place, index)),
     )
     .map((profile, order) => ({
@@ -266,7 +267,7 @@ export async function popularLocalLinks(
       href: localHref(locale, category),
       label: t.heading(name, null),
       count: index.profiles.filter(
-        (profile) => profile.category_code === category,
+        (profile) => hasCategory(profile, category),
       ).length,
     });
     for (const place of places.values())
@@ -275,7 +276,7 @@ export async function popularLocalLinks(
         label: t.heading(name, index.placeName(place)),
         count: index.profiles.filter(
           (profile) =>
-            profile.category_code === category &&
+            hasCategory(profile, category) &&
             servesPlace(profile, place, index),
         ).length,
       });
