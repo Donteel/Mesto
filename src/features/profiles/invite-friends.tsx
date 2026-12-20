@@ -11,17 +11,13 @@ import {
 
 const messages = {
   ru: {
-    title: "Рассказать друзьям",
-    hint: "Отправьте друзьям свою страницу и приглашение на Mesto.",
-    hintNoPage: "Отправьте друзьям-мастерам приглашение на Mesto.",
+    label: "Рассказать друзьям",
     share: "Поделиться",
     copied: "Текст скопирован, вставьте его в сообщение",
     manual: "Скопируйте текст: ",
   },
   he: {
-    title: "לספר לחברים",
-    hint: "שלחו לחברים את הדף שלכם והזמנה ל-Mesto.",
-    hintNoPage: "שלחו לחברים בעלי מקצוע הזמנה ל-Mesto.",
+    label: "לספר לחברים",
     share: "שיתוף",
     copied: "ההודעה הועתקה, הדביקו אותה בצ׳אט",
     manual: "העתיקו את ההודעה: ",
@@ -46,14 +42,7 @@ export function InviteFriendsCard({
     return () => window.clearTimeout(timer);
   }, [status]);
   return (
-    <section
-      className="profile-section invite-friends"
-      aria-labelledby="invite-friends-title"
-    >
-      <h2 id="invite-friends-title" className="profile-section-title">
-        {t.title}
-      </h2>
-      <p className="invite-friends-hint">{pageUrl ? t.hint : t.hintNoPage}</p>
+    <section className="profile-section invite-friends" aria-label={t.label}>
       <div className="invite-friends-actions">
         <button
           type="button"

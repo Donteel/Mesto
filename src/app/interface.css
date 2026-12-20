@@ -2672,17 +2672,10 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
 }
 
 /* "Tell friends" card on the specialist's own page (profiles/invite-friends.tsx). */
-.invite-friends-hint {
-  margin-block-start: 8px;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--foreground) 72%, transparent);
-}
 .invite-friends-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-block-start: 14px;
 }
 .invite-friends-actions a,
 .invite-friends-actions button {
