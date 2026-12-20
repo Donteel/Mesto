@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { readQuestionLabels } from "@/features/questions/data";
 import { QuestionEditor } from "@/features/questions/admin-forms";
 import { adminQuestionMessages as t } from "@/features/questions/messages";
@@ -19,7 +19,7 @@ export default async function NewQuestionPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireAdmin(locale);
+  await requireStaff(locale, "questions.edit");
   const labels = await readQuestionLabels("ru");
   return (
     <section className="space-y-6 py-8 sm:py-12">

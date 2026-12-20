@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { authenticated } from "@/features/auth/authenticated";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { readStaffRole } from "@/features/admin/access";
 import { signOut } from "@/features/auth/actions";
 import { authMessages } from "@/features/auth/messages";
 import { centerMessages } from "@/features/admin/center-messages";
@@ -41,7 +41,7 @@ export async function AccountMenu({ locale }: { locale: Locale }) {
   } = await client.auth.getUser();
   if (!user || user.is_anonymous) return <GuestSettings locale={locale} />;
   const [administrator, viewer] = await Promise.all([
-    isAdmin(client, user.id),
+    readStaffRole(client, user.id).then(Boolean),
     viewerKind(),
   ]);
   return (

@@ -12,6 +12,7 @@ export const adminMessages = {
       draft: "Черновики",
       published: "Видимые",
       blocked: "Заблокированные",
+      staff: "Команда",
     },
     badge: {
       without_profile: "Нет страницы",
@@ -50,6 +51,24 @@ export const adminMessages = {
     pending: "Подождите…",
     count: "Найдено",
     pagination: "Страницы списка",
+    access: "Права",
+    accessTitle: "Права в управлении сайтом",
+    role: {
+      none: "Без прав",
+      moderator: "Модератор",
+      editor: "Редактор",
+      admin: "Администратор",
+    },
+    roleText: {
+      none: "Обычный пользователь сайта.",
+      moderator: "Скрывает страницы, новости, посты ленты и вопросы.",
+      editor:
+        "Как модератор, плюс редактирует и создаёт любые страницы, пишет новости и ответы от «Команды Mesto».",
+      admin:
+        "Всё, включая аналитику, запрет входа, категории, ссылки и выдачу прав.",
+    },
+    save: "Сохранить",
+    roleSaved: "Права обновлены.",
   },
   he: {
     title: "משתמשים",
@@ -64,6 +83,7 @@ export const adminMessages = {
       draft: "טיוטות",
       published: "גלויים",
       blocked: "חסומים",
+      staff: "צוות",
     },
     badge: {
       without_profile: "אין עמוד",
@@ -101,5 +121,23 @@ export const adminMessages = {
     pending: "אנא המתינו…",
     count: "נמצאו",
     pagination: "עמודי הרשימה",
+    access: "הרשאות",
+    accessTitle: "הרשאות בניהול האתר",
+    role: {
+      none: "ללא הרשאות",
+      moderator: "מודרטור",
+      editor: "עורך",
+      admin: "מנהל",
+    },
+    roleText: {
+      none: "משתמש רגיל באתר.",
+      moderator: "מסתיר עמודים, חדשות, פוסטים בפיד ושאלות.",
+      editor:
+        "כמו מודרטור, וגם עורך ויוצר כל עמוד, כותב חדשות ותשובות בשם „צוות Mesto”.",
+      admin:
+        "הכול, כולל נתוני שימוש, חסימת כניסה, תחומי שירות, קישורים ומתן הרשאות.",
+    },
+    save: "שמירה",
+    roleSaved: "ההרשאות עודכנו.",
   },
 } as const;

@@ -3,8 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { centerMessages } from "./center-messages";
+import { adminSections, sectionLabel, staffCan, type StaffRole } from "./roles";
 
-export function AdminNavigation({ locale }: { locale: Locale }) {
+export function AdminNavigation({
+  locale,
+  role,
+}: {
+  locale: Locale;
+  role: StaffRole;
+}) {
   const pathname = usePathname();
   const t = centerMessages[locale];
   return (
@@ -12,19 +19,14 @@ export function AdminNavigation({ locale }: { locale: Locale }) {
       aria-label={t.title}
       className="flex flex-wrap gap-2 border-b border-border pb-4"
     >
-      {(
-        [
-          ["", t.overview],
-          ["/profiles", t.users],
-          ["/news", t.news],
-          ["/questions", t.questions],
-          ["/feed", t.feed],
-          ["/team", t.team],
-          ["/categories", t.categories],
-          ["/analytics", t.analytics],
-          ["/links", t.links],
-        ] as const
-      ).map(([path, label]) => {
+      {[
+        ["", t.overview] as const,
+        ...adminSections
+          .filter(([, permission]) => staffCan(role, permission))
+          .map(
+            ([section]) => [`/${section}`, t[sectionLabel[section]]] as const,
+          ),
+      ].map(([path, label]) => {
         const href = `/${locale}/admin${path}`;
         const active = path
           ? pathname === href || pathname.startsWith(`${href}/`)

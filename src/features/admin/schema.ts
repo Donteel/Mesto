@@ -8,6 +8,7 @@ export const userStatuses = [
   "draft",
   "published",
   "blocked",
+  "staff",
 ] as const;
 export type UserStatus = (typeof userStatuses)[number];
 /** Filters of the merged accounts + pages list. */
@@ -27,3 +28,7 @@ export type CreateProfileState = {
   status: "idle" | "error";
   error?: "invalid" | "missing" | "unavailable";
 };
+export const staffRoleSchema = z.object({
+  userId: z.uuid(),
+  role: z.enum(["none", "moderator", "editor", "admin"]),
+});

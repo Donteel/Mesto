@@ -97,6 +97,10 @@ try {
   );
   console.log("Admin users list: one row per account, statuses, counts: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/staff-roles.sql"),
+  );
+  console.log("Staff roles: admin grants, editor and moderator scopes: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/questions.sql"),
   );
   console.log("Questions and answers: review, masters, privacy: PASS");

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { AdminNavigation } from "@/features/admin/navigation";
 import { centerMessages } from "@/features/admin/center-messages";
 import { AdminAstryx } from "@/features/admin/astryx/provider";
@@ -17,7 +17,7 @@ export default async function AdminLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireAdmin(locale);
+  const { role } = await requireStaff(locale);
   const t = centerMessages[locale];
   return (
     <div className="min-w-0 py-6 sm:py-9">
@@ -30,7 +30,7 @@ export default async function AdminLayout({
           {t.dashboard}
         </Link>
       </div>
-      <AdminNavigation locale={locale} />
+      <AdminNavigation locale={locale} role={role} />
       <div className="min-w-0">
         <AdminAstryx locale={locale}>{children}</AdminAstryx>
       </div>

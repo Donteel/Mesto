@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { actForOwner } from "@/features/profiles/editor-access";
 import { readEditor } from "@/features/profiles/data";
 import { ProfileEditor } from "@/features/profiles/editor";
@@ -19,7 +19,7 @@ export default async function AdminProfileEditPage({
 }) {
   const { locale, id } = await params;
   if (!isLocale(locale) || !z.uuid().safeParse(id).success) notFound();
-  const { client, user } = await requireAdmin(locale);
+  const { client, user } = await requireStaff(locale, "profiles.edit");
   const profile = await client
     .from("profiles")
     .select("owner_id")

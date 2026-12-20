@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { NewsEditor } from "@/features/news/editor";
 import { newsMessages } from "@/features/news/messages";
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default async function CreateNews({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireAdmin(locale);
+  await requireStaff(locale, "news.edit");
   const t = newsMessages[locale];
   return (
     <section className="mx-auto max-w-3xl space-y-6 py-10 sm:py-16">

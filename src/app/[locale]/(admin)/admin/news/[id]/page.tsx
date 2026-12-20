@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { readNewsDraft, readNewsAssets } from "@/features/news/data";
 import { NewsEditor } from "@/features/news/editor";
 import { newsMessages } from "@/features/news/messages";
@@ -24,7 +24,7 @@ export default async function EditNews({
 }) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "news.edit");
   if (!newsIdSchema.safeParse(id).success) notFound();
   const post = await readNewsDraft(client, id);
   if (!post) notFound();

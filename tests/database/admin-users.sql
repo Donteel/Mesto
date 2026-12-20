@@ -32,6 +32,6 @@ select pg_temp.check_users((select count(*) = 1 and min(total_count) = 4 from pu
 select pg_temp.check_users(not exists(select 1 from public.admin_search_users('users-','all',500,0)),'Oversized page refused');
 select pg_temp.check_users(not exists(select 1 from public.admin_search_users('users\_%')),'Wildcards are literal');
 select pg_temp.check_users((select total from public.admin_user_counts('users-') where status = 'without_profile') = 2,'Two accounts without page (incl. admin)');
-select pg_temp.check_users((select sum(total) from public.admin_user_counts('users-')) = 4,'Counts add up');
+select pg_temp.check_users((select sum(total) from public.admin_user_counts('users-') where status <> 'staff') = 4,'Counts add up');
 reset role;
 rollback;

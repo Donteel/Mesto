@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { hasStaffPermission } from "@/features/admin/access";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -29,7 +29,8 @@ export async function actForOwner(
   if (!owner.success) return null;
   if (owner.data === user.id)
     return { client, ownerId: user.id, acting: false };
-  if (!(await isAdmin(client, user.id))) return null;
+  if (!(await hasStaffPermission(client, user.id, "profiles.edit")))
+    return null;
   return {
     client: await createClient(locale, { [EDIT_OWNER_HEADER]: owner.data }),
     ownerId: owner.data,

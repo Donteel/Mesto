@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import {
   adminAnswerSchema,
   adminDeleteSchema,
@@ -120,7 +120,7 @@ export async function saveQuestion(
   form: FormData,
 ): Promise<AdminState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "questions.edit");
   const parsed = adminQuestionSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error", error: "invalid" };
   const { id, category, city, ...fields } = parsed.data;
@@ -167,7 +167,7 @@ export async function saveAnswer(
   form: FormData,
 ): Promise<AdminState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "questions.edit");
   const parsed = adminAnswerSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error", error: "invalid" };
   const { id, questionId, body, status } = parsed.data;
@@ -197,7 +197,7 @@ export async function saveAnswer(
 /** Quick moderation from the list: show (publish) or hide (reject) one item. */
 export async function setStatus(locale: Locale, form: FormData) {
   if (!isLocale(locale)) return false;
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "questions.moderate");
   const kind = form.get("kind");
   const id = String(form.get("id") ?? "");
   const status = form.get("status");
@@ -221,7 +221,7 @@ export async function setStatus(locale: Locale, form: FormData) {
 
 export async function deleteItem(locale: Locale, form: FormData) {
   if (!isLocale(locale)) return false;
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "questions.moderate");
   const parsed = adminDeleteSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return false;
   const table = parsed.data.kind === "question" ? "qa_questions" : "qa_answers";

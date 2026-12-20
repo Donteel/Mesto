@@ -69,15 +69,21 @@ export type Database = {
       };
       account_roles: {
         Row: {
+          granted_at: string;
+          granted_by: string | null;
           role: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          granted_at?: string;
+          granted_by?: string | null;
           role: string;
           user_id: string;
         };
         Update: {
+          granted_at?: string;
+          granted_by?: string | null;
           role?: string;
           user_id?: string;
         };
@@ -2273,6 +2279,14 @@ export type Database = {
           total_count: number;
           user_id: string;
         }[];
+      };
+      admin_set_staff_role: {
+        Args: { new_role: string | null; target_user: string };
+        Returns: string;
+      };
+      admin_staff_roles: {
+        Args: { target_users: string[] };
+        Returns: { role: string; user_id: string }[];
       };
       admin_team_mark_read: {
         Args: { message_id: number; target_thread: string };

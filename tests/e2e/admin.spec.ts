@@ -379,3 +379,97 @@ test("an admin edits any specialist profile while others cannot act for its owne
   ).toBeVisible();
   expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
 });
+
+test("an admin grants a moderator role that opens only moderation sections", async ({
+  browser,
+  page,
+}) => {
+  await login(page, moderatorEmail);
+  await page.goto(`/ru/admin/profiles?q=${encodeURIComponent(ownerEmail)}`);
+  const row = page.locator(".admin-user").filter({ hasText: ownerEmail });
+  await row.getByRole("button", { name: "Права", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("heading", { name: "Права в управлении сайтом" }),
+  ).toBeVisible();
+  await dialog.getByRole("radio", { name: /Модератор/ }).check();
+  await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(page.getByText("Права обновлены.").first()).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(
+    row.getByText("Модератор", { exact: true }).first(),
+  ).toBeVisible();
+  expect(
+    (
+      await service
+        .from("account_roles")
+        .select("role,granted_by")
+        .eq("user_id", ids[0])
+        .single()
+    ).data,
+  ).toEqual({ role: "moderator", granted_by: ids[1] });
+  // Nobody changes their own role, so there is no button on the admin's row.
+  await page.goto(`/ru/admin/profiles?q=${encodeURIComponent(moderatorEmail)}`);
+  await expect(
+    page
+      .locator(".admin-user")
+      .filter({ hasText: moderatorEmail })
+      .getByRole("button", { name: "Права", exact: true }),
+  ).toHaveCount(0);
+
+  const context = await browser.newContext();
+  try {
+    const moderator = await context.newPage();
+    await login(moderator, ownerEmail);
+    await moderator.goto("/ru/admin");
+    const nav = moderator.getByRole("navigation", {
+      name: "Управление сайтом",
+    });
+    for (const name of ["Пользователи", "Новости", "Вопросы", "Лента"])
+      await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    for (const name of ["Аналитика", "Категории", "Ссылки", "Команда Mesto"])
+      await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+    for (const path of [
+      "/ru/admin/analytics",
+      "/ru/admin/news/new",
+      `/ru/admin/profiles/${profileId}/edit`,
+    ])
+      expect((await moderator.goto(path))?.status()).toBe(404);
+    await moderator.goto(`/ru/admin/profiles?q=${slug}`);
+    const card = moderator
+      .locator(".admin-user")
+      .filter({ hasText: `/p/${slug}` });
+    await expect(
+      card.getByRole("button", { name: "Заблокировать", exact: true }),
+    ).toBeVisible();
+    await expect(card.getByRole("link", { name: "Редактировать" })).toHaveCount(
+      0,
+    );
+    await expect(card.getByRole("button", { name: "Права" })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+
+  // Taking the role away closes the panel again.
+  await page.goto(
+    `/ru/admin/profiles?status=staff&q=${encodeURIComponent(ownerEmail)}`,
+  );
+  await page
+    .locator(".admin-user")
+    .filter({ hasText: ownerEmail })
+    .getByRole("button", { name: "Права", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("radio", { name: /Без прав/ })
+    .check();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Сохранить", exact: true })
+    .click();
+  await expect(page.getByText("Права обновлены.").first()).toBeVisible();
+  expect(
+    (await service.from("account_roles").select("role").eq("user_id", ids[0]))
+      .data,
+  ).toEqual([]);
+});

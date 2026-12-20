@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
+import { staffCan } from "@/features/admin/roles";
+import { NewsListModeration } from "@/features/news/list-moderation";
 import { readAdminNewsPage } from "@/features/news/data";
 import { newsMessages } from "@/features/news/messages";
 import { newsPageSchema } from "@/features/news/schema";
@@ -22,7 +24,8 @@ export default async function NewsAdmin({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { client } = await requireAdmin(locale);
+  const { client, role } = await requireStaff(locale, "news.moderate");
+  const canEdit = staffCan(role, "news.edit");
   const parsed = newsPageSchema.safeParse((await searchParams).page);
   if (!parsed.success) notFound();
   const page = parsed.data;
@@ -35,9 +38,11 @@ export default async function NewsAdmin({
       </Link>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">{t.manage}</h1>
-        <Button asChild>
-          <Link href={`/${locale}/admin/news/new`}>{t.create}</Link>
-        </Button>
+        {canEdit && (
+          <Button asChild>
+            <Link href={`/${locale}/admin/news/new`}>{t.create}</Link>
+          </Button>
+        )}
       </header>
       <Link
         href={`/${locale}/news`}
@@ -57,24 +62,39 @@ export default async function NewsAdmin({
               className="flex flex-wrap items-center justify-between gap-3 p-5"
             >
               <div className="min-w-0 flex-1">
-                <Link
-                  dir="auto"
-                  href={`/${locale}/admin/news/${post.id}`}
-                  className="block wrap-anywhere font-medium hover:text-primary"
-                >
-                  {post.title || t.draft}
-                </Link>
+                {canEdit ? (
+                  <Link
+                    dir="auto"
+                    href={`/${locale}/admin/news/${post.id}`}
+                    className="block wrap-anywhere font-medium hover:text-primary"
+                  >
+                    {post.title || t.draft}
+                  </Link>
+                ) : (
+                  <p dir="auto" className="wrap-anywhere font-medium">
+                    {post.title || t.draft}
+                  </p>
+                )}
                 <p className="mt-2 text-xs text-foreground/65">
                   {post.published_news ? t.published : t.draft}
                 </p>
               </div>
-              <Link
-                href={`/${locale}/admin/news/${post.id}`}
-                className="text-sm text-primary underline"
-              >
-                {t.edit}
-                <span className="sr-only">: {post.title || t.draft}</span>
-              </Link>
+              {canEdit ? (
+                <Link
+                  href={`/${locale}/admin/news/${post.id}`}
+                  className="text-sm text-primary underline"
+                >
+                  {t.edit}
+                  <span className="sr-only">: {post.title || t.draft}</span>
+                </Link>
+              ) : (
+                <NewsListModeration
+                  locale={locale}
+                  id={post.id}
+                  revision={post.revision}
+                  published={Boolean(post.published_news)}
+                />
+              )}
             </li>
           ))}
         </ul>

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { hasStaffPermission } from "@/features/admin/access";
 import {
   encodeFeedCursor,
   parseMedia,
@@ -42,7 +42,9 @@ export const feedViewer = cache(async (locale: Locale) => {
     data: { user },
   } = await client.auth.getUser();
   const admin = user
-    ? await isAdmin(client, user.id).catch(() => false)
+    ? await hasStaffPermission(client, user.id, "feed.moderate").catch(
+        () => false,
+      )
     : false;
   const visible = feedEnabled() || admin;
   return {
