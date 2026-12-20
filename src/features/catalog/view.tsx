@@ -194,12 +194,14 @@ export async function Catalog({
           defaultValue={filters.city}
           includeRegions
           emptyLabel={locationMessages[locale].all}
-          options={cities.map((row) => ({
-            code: row.code,
-            label: name(row),
-            search: `${row.name_ru} ${row.name_he} ${row.name_en ?? ""}`,
-            region: row.region_code ?? undefined,
-          }))}
+          options={cities
+            .filter((row) => row.code === filters.city)
+            .map((row) => ({
+              code: row.code,
+              label: name(row),
+              search: `${row.name_ru} ${row.name_he} ${row.name_en ?? ""}`,
+              region: row.region_code ?? undefined,
+            }))}
         />
       </div>
       <div className="min-w-0 text-sm font-medium">

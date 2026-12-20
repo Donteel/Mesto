@@ -8,6 +8,10 @@ import type { LocationOption } from "./schema";
 import { LocationSelect } from "./select";
 import { saveVisitorCity } from "./visitor-actions";
 import { automaticCity } from "./automatic-city";
+import {
+  loadLocationOptions,
+  useLocationOptions,
+} from "./use-location-options";
 import { DEFAULT_VISITOR_CITY } from "./visitor";
 import {
   beginBackgroundCityDefault,
@@ -49,7 +53,7 @@ type Mode = "locating" | "confirm" | "manual" | "fallback" | "closed";
 export function VisitorCityControl({
   locale,
   code,
-  options,
+  options: initialOptions,
   hasPreference,
 }: {
   locale: Locale;
@@ -58,6 +62,8 @@ export function VisitorCityControl({
   hasPreference: boolean;
 }) {
   const t = messages[locale];
+  // The page sends only the chosen city; the full list arrives when idle.
+  const options = useLocationOptions(locale, initialOptions);
   const popup = useRef<HTMLDivElement>(null);
   const [instant, setInstant] = useState(false);
   const [state, setState] = useState<{
@@ -72,22 +78,25 @@ export function VisitorCityControl({
   useEffect(() => {
     if (hasPreference) return;
     let active = true;
-    void automaticCity(options.map((option) => option.code)).then((city) => {
-      if (active)
-        setState((current) =>
-          current.mode !== "locating"
-            ? current
-            : {
-                mode: city ? "confirm" : "fallback",
-                chosen: city ?? DEFAULT_VISITOR_CITY,
-                error: "",
-              },
-        );
-    });
+    void loadLocationOptions(locale)
+      .catch(() => initialOptions)
+      .then((list) => automaticCity(list.map((option) => option.code)))
+      .then((city) => {
+        if (active)
+          setState((current) =>
+            current.mode !== "locating"
+              ? current
+              : {
+                  mode: city ? "confirm" : "fallback",
+                  chosen: city ?? DEFAULT_VISITOR_CITY,
+                  error: "",
+                },
+          );
+      });
     return () => {
       active = false;
     };
-  }, [hasPreference, options]);
+  }, [hasPreference, locale, initialOptions]);
   useEffect(() => {
     if (state.mode !== "fallback") return;
     let active = true;

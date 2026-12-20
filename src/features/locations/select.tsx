@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { locationMessages } from "./messages";
 import { regionCodes, type LocationOption } from "./schema";
 import { locationOptions, matchesLocation } from "./search";
+import { useLocationOptions } from "./use-location-options";
 
 // One search field for a city (and, in the catalog, a region). Choosing a
 // suggestion changes the value; the native select is the no-JS fallback.
@@ -35,9 +36,11 @@ export function LocationSelect({
   label?: string;
 }) {
   const t = locationMessages[locale];
+  // Pages send only the chosen place; the full list arrives when idle.
+  const all = useLocationOptions(locale, options, true);
   const ordered = useMemo(
-    () => locationOptions(options, locale, includeRegions),
-    [options, locale, includeRegions],
+    () => locationOptions(all, locale, includeRegions),
+    [all, locale, includeRegions],
   );
   const search = useMemo(
     () => new Map(ordered.map((option) => [option.code, option])),
