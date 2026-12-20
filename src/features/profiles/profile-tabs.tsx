@@ -3,10 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 
-import {
-  profileTabLabels,
-  type ProfileTab,
-} from "./profile-tab-ids";
+import { profileTabLabels, type ProfileTab } from "./profile-tab-ids";
 
 const EVENT = "mesto:profile-tab";
 

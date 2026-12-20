@@ -51,10 +51,7 @@ import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
 import "@/features/feed/feed.css";
-import {
-  ProfileTabLink,
-  ProfileTabs,
-} from "@/features/profiles/profile-tabs";
+import { ProfileTabLink, ProfileTabs } from "@/features/profiles/profile-tabs";
 import {
   isProfileTab,
   type ProfileTab,
@@ -475,7 +472,9 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 />
                 {posts.length > 3 && (
                   <p className="feed-more">
-                    <ProfileTabLink tab="feed">{labels.allPosts}</ProfileTabLink>
+                    <ProfileTabLink tab="feed">
+                      {labels.allPosts}
+                    </ProfileTabLink>
                   </p>
                 )}
               </section>

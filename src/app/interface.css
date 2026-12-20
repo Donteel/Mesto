@@ -1495,7 +1495,9 @@ html[data-standalone] .profile-back[data-catalog-back] {
   font-size: 16px;
   font-weight: 600;
   color: color-mix(in srgb, var(--foreground) 62%, var(--surface));
-  transition: color 160ms ease, background-color 160ms ease;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
 }
 .profile-tabs a[aria-current="page"] {
   color: var(--primary);
@@ -1519,13 +1521,25 @@ html[data-standalone] .profile-back[data-catalog-back] {
     background: color-mix(in srgb, var(--primary) 7%, transparent);
   }
 }
-.profile-page[data-tab="main"] [data-column="main"] > [data-tabs]:not([data-tabs~="main"]),
-.profile-page[data-tab="feed"] [data-column="main"] > [data-tabs]:not([data-tabs~="feed"]),
-.profile-page[data-tab="works"] [data-column="main"] > [data-tabs]:not([data-tabs~="works"]),
-.profile-page[data-tab="catalog"] [data-column="main"] > [data-tabs]:not([data-tabs~="catalog"]) {
+.profile-page[data-tab="main"]
+  [data-column="main"]
+  > [data-tabs]:not([data-tabs~="main"]),
+.profile-page[data-tab="feed"]
+  [data-column="main"]
+  > [data-tabs]:not([data-tabs~="feed"]),
+.profile-page[data-tab="works"]
+  [data-column="main"]
+  > [data-tabs]:not([data-tabs~="works"]),
+.profile-page[data-tab="catalog"]
+  [data-column="main"]
+  > [data-tabs]:not([data-tabs~="catalog"]) {
   display: none;
 }
-.mesto-interface .profile-page .profile-tabs + .profile-columns [data-tabs]:not([data-tabs~="main"]) {
+.mesto-interface
+  .profile-page
+  .profile-tabs
+  + .profile-columns
+  [data-tabs]:not([data-tabs~="main"]) {
   margin-block-start: 20px;
 }
 .profile-more-row {

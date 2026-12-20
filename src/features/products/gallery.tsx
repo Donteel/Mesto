@@ -70,7 +70,11 @@ export function ProductGallery({
         }
       >
         {items.map((item) => (
-          <article key={item.id} id={anchors ? "product-" + item.id : undefined} className="min-w-0">
+          <article
+            key={item.id}
+            id={anchors ? "product-" + item.id : undefined}
+            className="min-w-0"
+          >
             <Dialog.Root>
               <Dialog.Trigger
                 className={
