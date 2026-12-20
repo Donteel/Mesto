@@ -5,14 +5,16 @@ import {
   telegramConfig,
   webhookSecret,
 } from "@/features/owner-alerts/telegram";
+import { linkCommand, linkReplies } from "@/features/telegram/notices";
+import { handleLinkCommand } from "@/features/telegram/run.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const empty = (status: number) =>
   new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
-// Telegram webhook: answers the owner's commands inline in the response.
-// Messages from any other chat are ignored.
+// Telegram webhook: links people's chats for message notices and answers
+// the owner's commands inline in the response.
 export async function POST(request: Request) {
   let config;
   try {
@@ -37,6 +39,25 @@ export async function POST(request: Request) {
     update = await request.json();
   } catch {
     return empty(200);
+  }
+  // Anyone may link their own chat for message notices with /start <token>
+  // (the link from the site's settings) and unlink it with /stop.
+  const message = (
+    update as { message?: { chat?: { id?: unknown }; text?: unknown } } | null
+  )?.message;
+  const chatId = message?.chat?.id;
+  const command =
+    typeof message?.text === "string" ? linkCommand(message.text) : null;
+  if (command && typeof chatId === "number" && Number.isSafeInteger(chatId)) {
+    try {
+      const outcome = await handleLinkCommand(command, chatId);
+      return Response.json(
+        { method: "sendMessage", chat_id: chatId, text: linkReplies[outcome] },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    } catch {
+      return empty(200);
+    }
   }
   const origin = getServerEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const reply = replyToUpdate(update, config, origin);

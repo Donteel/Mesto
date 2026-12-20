@@ -14,6 +14,7 @@ import { authenticated } from "@/features/auth/authenticated";
 import { createClient } from "@/lib/supabase/server";
 import { readMarketingConsent } from "@/features/consent/server";
 import { NewsletterSetting } from "@/features/consent/newsletter";
+import { TelegramSetting } from "@/features/telegram/setting";
 import { AccountDeletion } from "@/features/account/deletion";
 import { accountMessages } from "@/features/account/messages";
 
@@ -26,7 +27,12 @@ async function readAccount() {
   } = await client.auth.getUser();
   if (!user || user.is_anonymous) return null;
   const subscribed = await readMarketingConsent(client, user.id);
-  return { email: user.email ?? null, subscribed };
+  const telegram = await client.rpc("telegram_link_status");
+  return {
+    email: user.email ?? null,
+    subscribed,
+    telegram: telegram.data === true,
+  };
 }
 
 export async function generateMetadata({
@@ -108,6 +114,11 @@ export default async function SettingsPage({
                   </p>
                 )}
               </SettingsSection>
+              <TelegramSetting
+                locale={locale}
+                linked={account.telegram}
+                className={styles.section}
+              />
               <NewsletterSetting
                 locale={locale}
                 subscribed={account.subscribed}

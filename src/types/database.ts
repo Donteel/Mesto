@@ -2345,6 +2345,17 @@ export type Database = {
         }[];
       };
       claim_referral: { Args: { referral_code: string }; Returns: boolean };
+      claim_telegram_notifications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          chat_id: number;
+          id: number;
+          locale: string;
+          sender_name: string;
+          thread_id: string;
+        }[];
+      };
       claim_weekly_report: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2366,6 +2377,10 @@ export type Database = {
           request_nonce: string;
           until_date: string;
         };
+        Returns: string;
+      };
+      create_telegram_link_token: {
+        Args: Record<PropertyKey, never>;
         Returns: string;
       };
       delete_feed_post: { Args: { target_post: string }; Returns: undefined };
@@ -2471,6 +2486,10 @@ export type Database = {
       };
       finish_qa_question_email: {
         Args: { email_id: number };
+        Returns: undefined;
+      };
+      finish_telegram_notification: {
+        Args: { notification_id: number };
         Returns: undefined;
       };
       finish_weekly_report: {
@@ -2740,7 +2759,17 @@ export type Database = {
         };
         Returns: string;
       };
+      telegram_link_chat: {
+        Args: { chat: number; link_token: string };
+        Returns: boolean;
+      };
+      telegram_link_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      telegram_unlink_chat: { Args: { chat: number }; Returns: boolean };
       toggle_feed_like: { Args: { target_post: string }; Returns: boolean };
+      unlink_telegram: { Args: Record<PropertyKey, never>; Returns: undefined };
       unpublish_profile: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
