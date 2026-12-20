@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { Button } from "@/components/ui/button";
 import { QuickAction } from "@/features/admin/quick-action";
 import {
@@ -31,7 +31,7 @@ export default async function AdminFeedPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "feed.moderate");
   const query = await searchParams;
   const filter: Filter = FILTERS.includes(query.filter as Filter)
     ? (query.filter as Filter)

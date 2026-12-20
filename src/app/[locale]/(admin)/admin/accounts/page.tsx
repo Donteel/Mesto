@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 
 /** "Аккаунты" is now part of the merged list in /admin/profiles. */
 export default async function AdminAccountsPage({
@@ -10,6 +10,6 @@ export default async function AdminAccountsPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  await requireAdmin(locale);
+  await requireStaff(locale, "profiles.view");
   permanentRedirect(`/${locale}/admin/profiles?status=without_profile`);
 }

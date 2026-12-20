@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { hasStaffPermission } from "@/features/admin/access";
 
 export const dynamic = "force-dynamic";
 const headers = {
@@ -37,7 +37,7 @@ export async function GET(
       [profile.data.avatar_asset_id, profile.data.cover_asset_id].includes(id);
     // Administrators editing another specialist see that draft image too.
     if (!own) {
-      if (!(await isAdmin(client, user.id)))
+      if (!(await hasStaffPermission(client, user.id, "profiles.view")))
         return new Response(null, { status: 404, headers });
       const used = await client
         .from("profiles")

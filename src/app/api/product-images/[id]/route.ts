@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { hasStaffPermission } from "@/features/admin/access";
 import {
   isFresh,
   mediaEtag,
@@ -76,7 +76,10 @@ export async function GET(
           .maybeSingle()
       : null;
     // Administrators editing another specialist see that draft media too.
-    if (!asset?.data && (await isAdmin(owner, user.id)))
+    if (
+      !asset?.data &&
+      (await hasStaffPermission(owner, user.id, "profiles.view"))
+    )
       asset = await owner
         .from("product_assets")
         .select("id")

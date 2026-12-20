@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
+import { staffCan } from "@/features/admin/roles";
 import { readAdminQuestions } from "@/features/questions/data";
 import { deleteItem, setStatus } from "@/features/questions/actions";
 import { adminQuestionMessages as t } from "@/features/questions/messages";
@@ -55,7 +56,8 @@ export default async function AdminQuestionsPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { client } = await requireAdmin(locale);
+  const { client, role } = await requireStaff(locale, "questions.moderate");
+  const canEdit = staffCan(role, "questions.edit");
   const { questions, pendingAnswers, recentAnswers } =
     await readAdminQuestions(client);
   const groups = (["pending", "published", "rejected"] as const)
@@ -77,12 +79,14 @@ export default async function AdminQuestionsPage({
     <section className="space-y-8 py-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">{t.title}</h1>
-        <Link
-          href={`/${locale}/admin/questions/new`}
-          className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-        >
-          + {t.newQuestion}
-        </Link>
+        {canEdit && (
+          <Link
+            href={`/${locale}/admin/questions/new`}
+            className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+          >
+            + {t.newQuestion}
+          </Link>
+        )}
       </div>
 
       {[
@@ -118,12 +122,16 @@ export default async function AdminQuestionsPage({
                       : (profile?.display_name ?? t.master)}{" "}
                     · {date(row.created_at)} ·{" "}
                     {t.status[row.status as keyof typeof t.status]} ·{" "}
-                    <Link
-                      href={`/${locale}/admin/questions/${row.question_id}`}
-                      className="underline"
-                    >
-                      {question?.title}
-                    </Link>
+                    {canEdit ? (
+                      <Link
+                        href={`/${locale}/admin/questions/${row.question_id}`}
+                        className="underline"
+                      >
+                        {question?.title}
+                      </Link>
+                    ) : (
+                      <span dir="auto">{question?.title}</span>
+                    )}
                   </p>
                   <p dir="auto" className="whitespace-pre-line">
                     {row.body}
@@ -176,12 +184,14 @@ export default async function AdminQuestionsPage({
                     id={row.id}
                     current={status}
                   />
-                  <Link
-                    href={`/${locale}/admin/questions/${row.id}`}
-                    className="text-sm underline"
-                  >
-                    {t.edit}
-                  </Link>
+                  {canEdit && (
+                    <Link
+                      href={`/${locale}/admin/questions/${row.id}`}
+                      className="text-sm underline"
+                    >
+                      {t.edit}
+                    </Link>
+                  )}
                   {status === "published" && (
                     <Link
                       href={`/${row.locale}/questions/${row.slug}`}

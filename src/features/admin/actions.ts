@@ -2,10 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { requireAdmin } from "./access";
+import { requireAdmin, requireStaff } from "./access";
 import {
   createProfileSchema,
   moderationSchema,
+  staffRoleSchema,
   type CreateProfileState,
   type ModerationState,
 } from "./schema";
@@ -22,7 +23,7 @@ export async function moderateProfile(
 ): Promise<ModerationState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
   // Every action verifies the current role independently of page access.
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "profiles.moderate");
   const parsed = moderationSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error", error: "invalid" };
   try {
@@ -72,7 +73,7 @@ export async function createProfileForAccount(
   form: FormData,
 ): Promise<CreateProfileState> {
   if (!isLocale(locale)) return { status: "error", error: "invalid" };
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "profiles.edit");
   const parsed = createProfileSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error", error: "invalid" };
   let profileId: string;
@@ -113,6 +114,22 @@ export async function setAccountBan(locale: Locale, form: FormData) {
   if (role.error || role.data) return false;
   const result = await service.auth.admin.updateUserById(target, {
     ban_duration: ban ? "876000h" : "none",
+  });
+  if (result.error) return false;
+  for (const language of ["ru", "he"])
+    revalidatePath(`/${language}/admin/profiles`);
+  return true;
+}
+
+/** Grant, change or take away a staff role. Full administrators only. */
+export async function setStaffRole(locale: Locale, form: FormData) {
+  if (!isLocale(locale)) return false;
+  const { client, user } = await requireAdmin(locale);
+  const parsed = staffRoleSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success || parsed.data.userId === user.id) return false;
+  const result = await client.rpc("admin_set_staff_role", {
+    target_user: parsed.data.userId,
+    new_role: parsed.data.role,
   });
   if (result.error) return false;
   for (const language of ["ru", "he"])

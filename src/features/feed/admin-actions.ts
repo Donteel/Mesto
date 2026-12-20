@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isLocale, type Locale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 
 const target = z.object({ id: z.uuid() });
 const hideSchema = target.extend({ reason: z.string().trim().min(3).max(300) });
@@ -17,11 +17,11 @@ function refresh() {
 async function run(
   locale: Locale,
   call: (
-    client: Awaited<ReturnType<typeof requireAdmin>>["client"],
+    client: Awaited<ReturnType<typeof requireStaff>>["client"],
   ) => PromiseLike<{ error: unknown }>,
 ) {
   if (!isLocale(locale)) return;
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "feed.moderate");
   const result = await call(client);
   if (result.error) throw new Error("Feed moderation failed");
   refresh();

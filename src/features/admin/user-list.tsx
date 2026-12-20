@@ -4,8 +4,10 @@ import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Badge, type BadgeVariant } from "@astryxdesign/core/Badge";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Pagination } from "@astryxdesign/core/Pagination";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Button } from "@/components/ui/button";
 import { SaveToast } from "@/components/ui/save-toast";
@@ -14,6 +16,7 @@ import {
   createProfileForAccount,
   moderateProfile,
   setAccountBan,
+  setStaffRole,
 } from "./actions";
 import type { AdminUserRow } from "./data";
 import { adminMessages } from "./messages";
@@ -33,6 +36,17 @@ const badgeVariant: Record<AdminUserRow["status"], BadgeVariant> = {
 };
 
 type Filters = { q: string; status: UserStatus; page: number };
+
+/** What the signed-in staff member may do in this list. */
+export type Viewer = {
+  id: string;
+  canEdit: boolean;
+  canBan: boolean;
+  canGrant: boolean;
+};
+
+const roleChoices = ["none", "moderator", "editor", "admin"] as const;
+type RoleChoice = (typeof roleChoices)[number];
 
 export function usersHref(locale: Locale, filters: Partial<Filters>) {
   const query = new URLSearchParams();
@@ -85,11 +99,13 @@ export function UserList({
   rows,
   filters,
   count,
+  viewer,
 }: {
   locale: Locale;
   rows: AdminUserRow[];
   filters: Filters;
   count: number;
+  viewer: Viewer;
 }) {
   const t = adminMessages[locale];
   const tag = locale === "he" ? "he-IL" : "ru-RU";
@@ -121,6 +137,7 @@ export function UserList({
               locale={locale}
               row={row}
               date={date}
+              viewer={viewer}
               onNotice={onNotice}
             />
           </li>
@@ -145,11 +162,13 @@ function UserRow({
   locale,
   row,
   date,
+  viewer,
   onNotice,
 }: {
   locale: Locale;
   row: AdminUserRow;
   date: Intl.DateTimeFormat;
+  viewer: Viewer;
   onNotice: (text: string) => void;
 }) {
   const t = adminMessages[locale];
@@ -172,6 +191,7 @@ function UserRow({
             variant={badgeVariant[row.status]}
             label={t.badge[row.status]}
           />
+          {row.role && <Badge variant="info" label={t.role[row.role]} />}
           {row.banned && <Badge variant="error" label={t.banned} />}
         </div>
         <p
@@ -196,14 +216,24 @@ function UserRow({
       </div>
       <div className="admin-user-actions">
         {row.profile_id ? (
-          <ProfileActions locale={locale} row={row} onNotice={onNotice} />
+          <ProfileActions
+            locale={locale}
+            row={row}
+            canEdit={viewer.canEdit}
+            onNotice={onNotice}
+          />
         ) : (
           <>
-            {!row.banned && (
+            {!row.banned && viewer.canEdit && (
               <CreateAction locale={locale} userId={row.user_id} />
             )}
-            <BanAction locale={locale} row={row} onNotice={onNotice} />
+            {viewer.canBan && !row.role && (
+              <BanAction locale={locale} row={row} onNotice={onNotice} />
+            )}
           </>
+        )}
+        {viewer.canGrant && row.user_id !== viewer.id && (
+          <RoleAction locale={locale} row={row} onNotice={onNotice} />
         )}
       </div>
     </article>
@@ -292,10 +322,12 @@ function CreateAction({ locale, userId }: { locale: Locale; userId: string }) {
 function ProfileActions({
   locale,
   row,
+  canEdit,
   onNotice,
 }: {
   locale: Locale;
   row: AdminUserRow;
+  canEdit: boolean;
   onNotice: (text: string) => void;
 }) {
   const t = adminMessages[locale];
@@ -318,14 +350,16 @@ function ProfileActions({
   };
   return (
     <>
-      <Button size="sm" variant="outline" asChild>
-        <Link
-          href={`/${locale}/admin/profiles/${row.profile_id}/edit`}
-          prefetch={false}
-        >
-          {t.edit}
-        </Link>
-      </Button>
+      {canEdit && (
+        <Button size="sm" variant="outline" asChild>
+          <Link
+            href={`/${locale}/admin/profiles/${row.profile_id}/edit`}
+            prefetch={false}
+          >
+            {t.edit}
+          </Link>
+        </Button>
+      )}
       {row.status === "published" && row.slug && (
         <Button size="sm" variant="ghost" asChild>
           <Link
@@ -365,6 +399,99 @@ function ProfileActions({
           {t[state.error]}
         </p>
       )}
+    </>
+  );
+}
+
+/** Staff role of one account: a dialog with the four levels. */
+function RoleAction({
+  locale,
+  row,
+  onNotice,
+}: {
+  locale: Locale;
+  row: AdminUserRow;
+  onNotice: (text: string) => void;
+}) {
+  const t = adminMessages[locale];
+  const current: RoleChoice = row.role ?? "none";
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState<RoleChoice>(current);
+  const [failed, action, pending] = useActionState(
+    async (_previous: boolean, form: FormData) => {
+      const ok = await setStaffRole(locale, form);
+      if (ok) {
+        setOpen(false);
+        onNotice(t.roleSaved);
+      }
+      return !ok;
+    },
+    false,
+  );
+  const name = row.profile_name || row.account_name || row.email;
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          setChoice(current);
+          setOpen(true);
+        }}
+      >
+        {t.access}
+      </Button>
+      <Dialog isOpen={open} onOpenChange={setOpen} purpose="form" width={460}>
+        <DialogHeader
+          title={t.accessTitle}
+          subtitle={name}
+          onOpenChange={setOpen}
+        />
+        <form
+          className="mt-4 space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData();
+            form.set("userId", row.user_id);
+            form.set("role", choice);
+            startTransition(() => action(form));
+          }}
+        >
+          <RadioList
+            label={t.accessTitle}
+            isLabelHidden
+            value={choice}
+            onChange={(value) => setChoice(value as RoleChoice)}
+            isDisabled={pending}
+          >
+            {roleChoices.map((role) => (
+              <RadioListItem
+                key={role}
+                value={role}
+                label={t.role[role]}
+                description={t.roleText[role]}
+              />
+            ))}
+          </RadioList>
+          {failed && (
+            <p role="alert" className="text-sm text-danger">
+              {t.unavailable}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setOpen(false)}
+            >
+              {t.cancel}
+            </Button>
+            <Button type="submit" disabled={pending || choice === current}>
+              {pending ? t.pending : t.save}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </>
   );
 }

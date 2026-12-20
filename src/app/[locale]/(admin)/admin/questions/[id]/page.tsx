@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import {
   readAdminQuestion,
   readQuestionLabels,
@@ -24,7 +24,7 @@ export default async function AdminQuestionPage({
 }) {
   const { locale, id } = await params;
   if (!isLocale(locale) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "questions.edit");
   const [data, labels] = await Promise.all([
     readAdminQuestion(client, id),
     readQuestionLabels("ru"),

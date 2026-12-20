@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { isLocale, type Locale } from "@/i18n/config";
 import {
   newsIdSchema,
@@ -41,7 +41,7 @@ export async function saveNews(
   form: FormData,
 ): Promise<NewsState> {
   if (!isLocale(locale)) return { error: "invalid" };
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "news.edit");
   const parsed = newsDocumentFormSchema.safeParse(Object.fromEntries(form));
   if (
     !newsIdSchema.safeParse(id).success ||
@@ -84,7 +84,7 @@ export async function manageNews(
   form: FormData,
 ): Promise<NewsState> {
   if (!isLocale(locale)) return { error: "invalid" };
-  const { client } = await requireAdmin(locale);
+  const { client } = await requireStaff(locale, "news.moderate");
   const parsed = newsManagementSchema.safeParse({
     revision,
     operation: form.get("operation"),
@@ -105,8 +105,9 @@ export async function manageNews(
   }
   invalidate(id);
   await cleanupNewsImages();
+  // Moderators work from the list: they cannot open the news editor.
   redirect(
-    parsed.data.operation === "delete"
+    parsed.data.operation === "delete" || form.get("from") === "list"
       ? `/${locale}/admin/news`
       : `/${locale}/admin/news/${id}?unpublished=1`,
   );

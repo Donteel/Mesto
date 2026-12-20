@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/features/admin/access";
+import { hasStaffPermission } from "@/features/admin/access";
 import { getServerEnv } from "@/lib/env";
 import {
   MAX_NEWS_IMAGE_BYTES,
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     if (auth.error && (!auth.error.status || auth.error.status >= 500))
       return reply("unavailable", 503);
     if (!auth.data.user) return reply("unauthorized", 401);
-    if (!(await isAdmin(client, auth.data.user.id)))
+    if (!(await hasStaffPermission(client, auth.data.user.id, "news.edit")))
       return reply("forbidden", 403);
     if (processing) return reply("busy", 429);
     processing = active = true;

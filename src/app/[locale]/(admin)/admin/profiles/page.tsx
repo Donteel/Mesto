@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { requireAdmin } from "@/features/admin/access";
+import { requireStaff } from "@/features/admin/access";
 import { adminFilters, type UserStatus } from "@/features/admin/schema";
 import { adminMessages } from "@/features/admin/messages";
 import { readUsers } from "@/features/admin/data";
-import { UserList, UserTabs } from "@/features/admin/user-list";
+import { UserList, UserTabs, type Viewer } from "@/features/admin/user-list";
+import { staffCan } from "@/features/admin/roles";
 import type { SearchParams } from "@/features/catalog/schema";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +28,13 @@ export default async function AdminUsersPage({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   // Complete access verification before any list content can stream.
-  const { client } = await requireAdmin(locale);
+  const { client, user, role } = await requireStaff(locale, "profiles.view");
+  const viewer: Viewer = {
+    id: user.id,
+    canEdit: staffCan(role, "profiles.edit"),
+    canBan: staffCan(role, "accounts.ban"),
+    canGrant: staffCan(role, "roles"),
+  };
   const query = await searchParams;
   const t = adminMessages[locale];
   const parsed = adminFilters.safeParse(query);
@@ -78,7 +85,12 @@ export default async function AdminUsersPage({
           key={JSON.stringify(filters)}
           fallback={<p role="status">{t.pending}</p>}
         >
-          <Results locale={locale} client={client} filters={parsed.data} />
+          <Results
+            locale={locale}
+            client={client}
+            filters={parsed.data}
+            viewer={viewer}
+          />
         </Suspense>
       )}
     </section>
@@ -89,9 +101,11 @@ async function Results({
   locale,
   client,
   filters,
+  viewer,
 }: {
   locale: Locale;
-  client: Awaited<ReturnType<typeof requireAdmin>>["client"];
+  viewer: Viewer;
+  client: Awaited<ReturnType<typeof requireStaff>>["client"];
   filters: { q: string; status: UserStatus; page: number };
 }) {
   const t = adminMessages[locale];
@@ -102,7 +116,13 @@ async function Results({
       <p className="text-sm text-foreground/70" aria-live="polite">
         {t.count}: {count}
       </p>
-      <UserList locale={locale} rows={rows} filters={filters} count={count} />
+      <UserList
+        locale={locale}
+        rows={rows}
+        filters={filters}
+        count={count}
+        viewer={viewer}
+      />
     </>
   );
 }
