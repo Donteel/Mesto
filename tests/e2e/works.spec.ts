@@ -70,6 +70,7 @@ test.beforeAll(async () => {
       slug,
       display_name: "Portfolio test",
       description: "Testing works",
+      phone: "+972501234567",
       city_code: "haifa",
       category_code: "photography",
     })
@@ -121,20 +122,17 @@ async function edit(page: Page) {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Каталог", exact: true })
+    .getByRole("link", { name: "Работы и услуги", exact: true })
     .click();
-  await expect(page.locator("#settings-heading")).toHaveText("Каталог");
+  await expect(page.locator("#settings-heading")).toHaveText("Работы и услуги");
 }
 // Work changes are staged; saving the catalog section applies them.
-async function saveCatalog(page: Page, published = false) {
+async function saveCatalog(page: Page) {
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
-    page.getByText(
-      published
-        ? "Изменения сохранены и видны посетителям."
-        : "Изменения сохранены. Профиль пока виден только вам.",
-      { exact: true },
-    ),
+    page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
+      exact: true,
+    }),
   ).toBeVisible();
 }
 async function currentRevision() {
@@ -223,22 +221,27 @@ test("photos remain private until publication; captions and removals preserve th
   await expect(
     area.getByRole("button", { name: "Сохранить подпись", exact: true }),
   ).toBeDisabled();
-  expect(
-    (
-      await owner
-        .from("published_works")
-        .select("caption")
-        .eq("asset_id", asset)
-        .single()
-    ).data?.caption,
-  ).toBe("До и после · לפני ואחרי");
+  // On a visible page a saved caption goes live by itself.
+  await expect
+    .poll(
+      async () =>
+        (
+          await owner
+            .from("published_works")
+            .select("caption")
+            .eq("asset_id", asset)
+            .single()
+        ).data?.caption,
+    )
+    .toBe("Draft caption");
   await area
     .getByRole("button", { name: "Удалить материал 1", exact: true })
     .click();
   await expect(area.locator("textarea")).toHaveCount(0);
-  expect((await request.get(`/api/work-media/${asset}`)).status()).toBe(200);
-  await saveCatalog(page, true);
-  expect((await request.get(`/api/work-media/${asset}`)).status()).toBe(404);
+  // On a visible page the removal goes live by itself.
+  await expect
+    .poll(async () => (await request.get(`/api/work-media/${asset}`)).status())
+    .toBe(404);
   expect(
     (await service.from("work_assets").select("id").eq("id", asset)).data,
   ).toEqual([]);
@@ -274,8 +277,12 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
       .eq("profile_id", profileId)
       .single()
   ).data!.asset_id;
-  expect((await request.get(`/api/work-media/${videoId}`)).status()).toBe(404);
-  await saveCatalog(page, true);
+  // On a visible page a new video goes live by itself.
+  await expect
+    .poll(async () =>
+      (await request.get(`/api/work-media/${videoId}`)).status(),
+    )
+    .not.toBe(404);
   const range = await request.get(`/api/work-media/${videoId}`, {
     headers: { range: "bytes=0-31" },
   });

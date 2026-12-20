@@ -1,7 +1,12 @@
 "use client";
 import { palettes, paletteForColor } from "@/features/appearance/palettes";
 
-import { useActionState, useState, useSyncExternalStore } from "react";
+import {
+  useActionState,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SaveToast } from "@/components/ui/save-toast";
@@ -31,22 +36,13 @@ import { ProductsEditor } from "@/features/products/editor";
 import type { ProductItem } from "@/features/products/schema";
 import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { RecoveryNotice } from "@/components/forms/recovery-notice";
-import { profileRecoverySchema } from "./recovery-schema";
+import { profileRecoverySchema, type ProfileValues } from "./recovery-schema";
 import { profileCompleteness } from "./onboarding";
 import { setupMessages } from "./setup-messages";
 import { AvatarPicker } from "./avatar-picker";
 import type { AvatarCrop } from "./avatar-crop";
 
-type Fields = Pick<
-  Draft,
-  | "slug"
-  | "displayName"
-  | "description"
-  | "categoryCode"
-  | "phone"
-  | "whatsapp"
-  | "themeColor"
->;
+type Fields = ProfileValues["fields"];
 const uploadCodes = [
   "invalidFile",
   "tooLarge",
@@ -111,6 +107,9 @@ export function ProfileEditor({
       displayName: draft?.displayName ?? "",
       description: draft?.description ?? "",
       categoryCode: draft?.categoryCode ?? "",
+      descriptionExtra: draft?.descriptionExtra ?? "",
+      extraCategories: (draft?.extraCategories ?? []).join(","),
+      byAppointment: draft?.byAppointment ? "true" : "",
       phone: draft?.phone ?? "",
       whatsapp: draft?.whatsapp ?? "",
       themeColor: draft?.themeColor ?? "#245C46",
@@ -167,6 +166,33 @@ export function ProfileEditor({
   const [workBusy, setWorkBusy] = useState(false);
   const [productBusy, setProductBusy] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
+  // On a visible page a new photo, work or service goes live at once, as on
+  // the owner's own page; form fields still wait for "Save changes".
+  async function applyToPublic(
+    name: "appearance" | "catalog",
+    nextRevision: number,
+  ) {
+    if (!publishedSlug) return;
+    const form = new FormData();
+    form.set("section", name);
+    form.set("revision", String(nextRevision));
+    if (name === "appearance") {
+      form.set("slug", savedValues.fields.slug);
+      form.set("displayName", savedValues.fields.displayName);
+      form.set("description", savedValues.fields.description);
+      form.set("themeColor", savedValues.fields.themeColor);
+    } else form.set("categoryCode", savedValues.fields.categoryCode);
+    if (editOwner) form.set("editOwner", editOwner);
+    try {
+      const result = await saveProfileSection(locale, { status: "idle" }, form);
+      if (result.status !== "saved" || !result.revision) return;
+      setRevision(result.revision);
+      if (name === "appearance") setMediaStaged(false);
+      else setCatalogStaged(false);
+    } catch {
+      /* Stays marked unsaved; "Save changes" applies it. */
+    }
+  }
   const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
   const [state, action, pending] = useActionState(
@@ -207,6 +233,25 @@ export function ProfileEditor({
     },
     { status: "idle" } satisfies DraftState,
   );
+  const idle = ready && !pending && !uploading && !workBusy && !productBusy;
+  useEffect(() => {
+    if (!idle || !publishedSlug) return;
+    const name = mediaStaged
+      ? "appearance"
+      : catalogStaged && !worksDirty && !productDirty
+        ? "catalog"
+        : null;
+    if (name) void Promise.resolve().then(() => applyToPublic(name, revision));
+    // applyToPublic reads the latest saved values when it runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    idle,
+    publishedSlug,
+    mediaStaged,
+    catalogStaged,
+    worksDirty,
+    productDirty,
+  ]);
   const completeness = profileCompleteness({
     ...fields,
     ...area,
@@ -222,6 +267,8 @@ export function ProfileEditor({
     service_country: savedValues.area.serviceCountry,
     service_city_codes: savedValues.area.serviceCities,
     service_region_codes: savedValues.area.serviceRegions,
+    phone: savedValues.fields.phone,
+    whatsapp: savedValues.fields.whatsapp,
   });
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
@@ -284,7 +331,7 @@ export function ProfileEditor({
       if (kind === "avatar") setAvatarUrl(data.url ?? null);
       else setCoverUrl(data.url ?? null);
       setMediaStaged(true);
-      setImageMessage("imageSaved");
+      setImageMessage(publishedSlug ? null : "imageSaved");
       return true;
     } catch {
       setImageMessage("unavailable");
@@ -451,6 +498,24 @@ export function ProfileEditor({
                       }
                     />
                     {errorFor("description")}
+                  </div>
+                  <div>
+                    <label htmlFor="descriptionExtra" className="font-medium">
+                      {t.descriptionExtra}
+                    </label>
+                    <textarea
+                      id="descriptionExtra"
+                      name="descriptionExtra"
+                      value={fields.descriptionExtra}
+                      onChange={(event) =>
+                        update("descriptionExtra", event.target.value)
+                      }
+                      rows={4}
+                      maxLength={3000}
+                      dir="auto"
+                      className={inputClass}
+                      aria-invalid={Boolean(state.fields?.descriptionExtra)}
+                    />
                   </div>
                   <div className="editor-media space-y-5">
                     <h2 className="editor-section-title">
@@ -622,6 +687,25 @@ export function ProfileEditor({
                     }}
                     invalid={Boolean(state.fields?.workingHours)}
                   />
+                  <input
+                    type="hidden"
+                    name="byAppointment"
+                    value={fields.byAppointment === "true" ? "true" : "false"}
+                  />
+                  <label className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={fields.byAppointment === "true"}
+                      onChange={(event) =>
+                        update(
+                          "byAppointment",
+                          event.target.checked ? "true" : "",
+                        )
+                      }
+                      className="size-5 shrink-0"
+                    />
+                    <span>{t.byAppointment}</span>
+                  </label>
                 </fieldset>
                 <fieldset
                   id="catalog"
@@ -647,6 +731,50 @@ export function ProfileEditor({
                     />
                     {errorFor("categoryCode")}
                   </div>
+                  <input
+                    type="hidden"
+                    name="extraCategories"
+                    value={fields.extraCategories}
+                  />
+                  {[0, 1].map((index) => {
+                    const extras = fields.extraCategories
+                      .split(",")
+                      .filter(Boolean);
+                    if (index > extras.length) return null;
+                    return (
+                      <div key={index}>
+                        <label
+                          htmlFor={`extraCategory${index}`}
+                          className="font-medium"
+                        >
+                          {t.extraCategory}
+                        </label>
+                        <CategorySelect
+                          locale={locale}
+                          options={categories.filter(
+                            (option) =>
+                              option.code !== fields.categoryCode &&
+                              (option.code === extras[index] ||
+                                !extras.includes(option.code)),
+                          )}
+                          id={`extraCategory${index}`}
+                          name={`extraCategory${index}`}
+                          value={extras[index] ?? ""}
+                          onChange={(value) => {
+                            const next = [...extras];
+                            if (value) next[index] = value;
+                            else next.splice(index, 1);
+                            update(
+                              "extraCategories",
+                              next.filter(Boolean).slice(0, 2).join(","),
+                            );
+                          }}
+                          emptyLabel={t.choose}
+                          invalid={Boolean(state.fields?.extraCategories)}
+                        />
+                      </div>
+                    );
+                  })}
                 </fieldset>
               </fieldset>
             </form>

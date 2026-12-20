@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { descriptionFor } from "@/features/profiles/description-language";
 import type { Locale } from "@/i18n/config";
 import {
   areaLabel,
@@ -115,8 +116,19 @@ export function LocalPageView({
                     regionName,
                     locationMessages[locale].country,
                   )}
-                  status={openStatus(profile.working_hours, now)}
-                  description={cardSummary(profile.description, 240)}
+                  status={openStatus(
+                    profile.working_hours,
+                    now,
+                    profile.by_appointment,
+                  )}
+                  description={cardSummary(
+                    descriptionFor(
+                      locale,
+                      profile.description,
+                      profile.description_extra,
+                    ),
+                    240,
+                  )}
                   extras={page.extras.get(profile.slug)}
                 />
               ))}

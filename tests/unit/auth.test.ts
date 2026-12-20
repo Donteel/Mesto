@@ -66,6 +66,12 @@ describe("callback destinations", () => {
     }
     expect(authDestination("/he/admin/news/new", "ru")).toBe("/ru");
   });
+  it("returns to any admin page after sign-in, never with a query", () => {
+    expect(authDestination("/ru/admin/feed", "ru")).toBe("/ru/admin/feed");
+    expect(authDestination("/he/admin", "he")).toBe("/he/admin");
+    expect(authDestination("/ru/admin/feed?x=1", "ru")).toBe("/ru");
+    expect(authDestination("/ru/admin/../dashboard", "ru")).toBe("/ru");
+  });
   it.each([
     "https://evil.test",
     "//evil.test",

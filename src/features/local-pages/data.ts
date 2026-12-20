@@ -14,6 +14,7 @@ import {
   type ServiceGroupSlug,
 } from "@/features/services/groups";
 import {
+  hasCategory,
   landingPages,
   localRank,
   namedPlaces,
@@ -24,7 +25,7 @@ import {
 import { localMessages } from "./messages";
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
 const MAX_PROFILES = 500;
 
 export const localPath = (category: string, place?: string) =>
@@ -95,6 +96,30 @@ function servesPlace(profile: Row, place: Place, index: Index) {
   );
 }
 
+/**
+ * For a city without its own page: the page of its zone, or of the category
+ * in the whole country when some master serves the whole country. Null when
+ * nobody serves the city.
+ */
+export async function widerLocalHref(
+  locale: Locale,
+  category: string,
+  placeSlug: string,
+) {
+  const index = await readLocalIndex(locale);
+  const places = index.pages.get(category);
+  const place = index.bySlug.get(placeSlug);
+  if (!places || !place || place.kind !== "city") return null;
+  const serving = index.profiles.filter(
+    (profile) =>
+      hasCategory(profile, category) && servesPlace(profile, place, index),
+  );
+  if (!serving.length) return null;
+  const zone = place.region ? `region-${place.region}` : null;
+  if (zone && places.has(zone)) return localHref(locale, category, zone);
+  return localHref(locale, category);
+}
+
 export type LocalLink = { href: string; label: string; count?: number };
 
 /**
@@ -117,7 +142,7 @@ export async function readLocalPage(
   const profiles = index.profiles
     .filter(
       (profile) =>
-        profile.category_code === category &&
+        hasCategory(profile, category) &&
         (!place || servesPlace(profile, place, index)),
     )
     .map((profile, order) => ({
@@ -240,9 +265,8 @@ export async function popularLocalLinks(
     links.push({
       href: localHref(locale, category),
       label: t.heading(name, null),
-      count: index.profiles.filter(
-        (profile) => profile.category_code === category,
-      ).length,
+      count: index.profiles.filter((profile) => hasCategory(profile, category))
+        .length,
     });
     for (const place of places.values())
       links.push({
@@ -250,7 +274,7 @@ export async function popularLocalLinks(
         label: t.heading(name, index.placeName(place)),
         count: index.profiles.filter(
           (profile) =>
-            profile.category_code === category &&
+            hasCategory(profile, category) &&
             servesPlace(profile, place, index),
         ).length,
       });

@@ -129,7 +129,7 @@ test("unsaved profile input survives reload, validation errors and locale change
   await login(page, emailA);
   await page.locator("#displayName").fill("Новый специалист");
   await page.locator("#description").fill("טיוטה שלא נשמרה");
-  await openSection(page, "Контактные данные");
+  await openSection(page, "Контакты и территория");
   await page.locator("#phone").fill("invalid-phone");
   await page.reload();
   await expect(page.locator("#displayName")).toHaveValue("Новый специалист");
@@ -173,13 +173,13 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await page.getByLabel("Лаванда", { exact: true }).check();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
-  await openSection(page, "Контактные данные");
+  await openSection(page, "Контакты и территория");
   await addServiceCity(page, "Хайфа");
   await page.getByLabel("Телефон", { exact: true }).fill("050-123-4567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
-  await openSection(page, "Каталог");
+  await openSection(page, "Работы и услуги");
   await openSearchSelect(page, "categoryCode");
   await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(
     categoryCount.count!,
@@ -200,7 +200,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await expect(
     page.getByLabel("Имя или название", { exact: true }),
   ).toHaveValue("Анна · תיקונים");
-  await openSection(page, "Оформление");
+  await openSection(page, "Основное");
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
   await page
@@ -263,7 +263,7 @@ test("images are processed, private and protected against malformed and stale re
     .getByRole("button", { name: "Сохранить аватар", exact: true })
     .click();
   await expect(
-    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
+    page.getByText("Изображение подготовлено. Сохраните раздел «Основное».", {
       exact: true,
     }),
   ).toBeVisible();
@@ -430,7 +430,7 @@ test("images are processed, private and protected against malformed and stale re
     .click();
   expect((await replacementResponse).status()).toBe(200);
   await expect(
-    page.getByText("Изображение подготовлено. Сохраните раздел «Оформление».", {
+    page.getByText("Изображение подготовлено. Сохраните раздел «Основное».", {
       exact: true,
     }),
   ).toBeVisible();

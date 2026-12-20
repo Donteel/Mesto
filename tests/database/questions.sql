@@ -177,6 +177,7 @@ update public.profile_publications set moderation_blocked=true where profile_id=
 set local role anon;
 select pg_temp.qa_check((select count(*)=1 from public.qa_public_answers((select id from public.qa_questions where slug='skolko-stoit-manikyur'))),'Blocked master answer is hidden');
 reset role;
+select pg_temp.qa_check((select answer_count=1 from public.qa_questions where slug='skolko-stoit-manikyur'),'Blocked master answer is not counted');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000001',true);
 do $$ begin

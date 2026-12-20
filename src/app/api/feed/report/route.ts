@@ -10,9 +10,16 @@ import {
 } from "@/features/feed/request.server";
 
 export const runtime = "nodejs";
-// Guests are told apart by a hash of their address with a per-process salt;
-// the address itself is never stored.
-const salt = process.env.FEED_REPORT_SALT || randomBytes(32).toString("hex");
+// Guests are told apart by a hash of their address with a salt; the address
+// itself is never stored. Without FEED_REPORT_SALT the salt comes from the
+// server's secret key, so it stays the same after a restart.
+const salt =
+  process.env.FEED_REPORT_SALT ||
+  (process.env.SUPABASE_SECRET_KEY
+    ? createHash("sha256")
+        .update(`feed-report:${process.env.SUPABASE_SECRET_KEY}`)
+        .digest("hex")
+    : randomBytes(32).toString("hex"));
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("forbidden", 403);

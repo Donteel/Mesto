@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { draftSchema, type DraftState, type ProfileField } from "./schema";
-import { draftSlug, setupStepSchema } from "./onboarding";
+import {
+  RANDOM_SLUG,
+  draftSlug,
+  setupStepSchema,
+  slugFromName,
+} from "./onboarding";
 
 export async function saveDraft(
   locale: Locale,
@@ -57,7 +62,9 @@ export async function saveDraft(
   try {
     const current = await client
       .from("profiles")
-      .select("id,revision,slug,category_code")
+      .select(
+        "id,revision,slug,category_code,description_extra,extra_category_codes,by_appointment",
+      )
       .eq("owner_id", user.id)
       .maybeSingle();
     if (current.error) return { status: "error", error: "unavailable" };
@@ -120,20 +127,32 @@ export async function saveDraft(
       service_region_codes: input.serviceRegions,
       working_hours: input.workingHours,
     };
-    const saved = current.data
-      ? await client
-          .from("profiles")
-          .update(values)
-          .eq("id", current.data.id)
-          .eq("owner_id", user.id)
-          .eq("revision", input.revision)
-          .select("revision")
-          .maybeSingle()
-      : await client
-          .from("profiles")
-          .insert({ ...values, owner_id: user.id })
-          .select("revision")
-          .single();
+    const write = (row: typeof values) =>
+      current.data
+        ? client
+            .from("profiles")
+            .update(row)
+            .eq("id", current.data.id)
+            .eq("owner_id", user.id)
+            .eq("revision", input.revision)
+            .select("revision")
+            .maybeSingle()
+        : client
+            .from("profiles")
+            .insert({ ...row, owner_id: user.id })
+            .select("revision")
+            .single();
+    // During setup the page gets a readable address from the name instead of
+    // "profile-<random>"; if someone already has it, the random one stays.
+    const readable =
+      step?.success &&
+      RANDOM_SLUG.test(input.slug) &&
+      (!current.data || current.data.slug === input.slug)
+        ? slugFromName(input.displayName)
+        : null;
+    let saved = readable ? await write({ ...values, slug: readable }) : null;
+    if (saved && !saved.error) input.slug = readable!;
+    else saved = await write(values);
     if (saved.error)
       return {
         status: "error",
@@ -151,7 +170,10 @@ export async function saveDraft(
           slug: input.slug,
           displayName: input.displayName,
           description: input.description,
+          descriptionExtra: current.data?.description_extra ?? "",
           categoryCode: input.categoryCode,
+          extraCategories: (current.data?.extra_category_codes ?? []).join(","),
+          byAppointment: current.data?.by_appointment ? "true" : "",
           phone: input.phone ?? "",
           whatsapp: input.whatsapp ?? "",
           themeColor: input.themeColor,

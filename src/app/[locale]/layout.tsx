@@ -56,6 +56,11 @@ const baseMetadata: Metadata = {
   },
 };
 
+const siteDescription = {
+  ru: "Специалисты в Израиле: фото работ, цены и контакты. Пишите напрямую, без комиссии.",
+  he: "בעלי מקצוע בישראל: תמונות של עבודות, מחירים ופרטי קשר. פונים ישירות, בלי עמלה.",
+} as const;
+
 // Every page names its author (the Mesto team, linked to the About page)
 // and publisher, for search engines and AI assistants.
 export async function generateMetadata({
@@ -67,6 +72,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return baseMetadata;
   return {
     ...baseMetadata,
+    description: siteDescription[locale],
     authors: [{ name: teamName[locale], url: `/${locale}/about` }],
     publisher: "Mesto",
   };

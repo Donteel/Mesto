@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireAdmin } from "@/features/admin/access";
 import { Button } from "@/components/ui/button";
+import { QuickAction } from "@/features/admin/quick-action";
 import {
   deletePost,
   dismissReports,
   hidePost,
   restorePost,
 } from "@/features/feed/admin-actions";
-import { feedEnabled } from "@/features/feed/data";
 import { adminFeedMessages } from "@/features/feed/messages";
 import { parseMedia, postMediaPath, postPath } from "@/features/feed/schema";
 
@@ -45,7 +45,7 @@ export default async function AdminFeedPage({
   if (result.error) throw new Error("Unable to load feed posts");
   const rows = result.data.slice(0, 50);
   const date = (value: string) =>
-    new Intl.DateTimeFormat("ru-RU", {
+    new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "ru-RU", {
       day: "2-digit",
       month: "2-digit",
       hour: "2-digit",
@@ -59,12 +59,9 @@ export default async function AdminFeedPage({
   return (
     <section className="space-y-6 py-8 sm:py-12">
       <h1 className="text-3xl font-semibold">{t.title}</h1>
-      <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
-        {feedEnabled() ? t.hintOn : t.hintOff}{" "}
-        <Link href={`/${locale}/feed`} className="underline">
-          {t.openFeed}
-        </Link>
-      </p>
+      <Link href={`/${locale}/feed`} className="w-fit text-sm underline">
+        {t.openFeed}
+      </Link>
       <nav className="flex flex-wrap gap-2" aria-label={t.title}>
         {FILTERS.map((item) => (
           <Link
@@ -177,12 +174,14 @@ export default async function AdminFeedPage({
                   </form>
                 )}
                 {row.status !== "deleted" && (
-                  <form action={deletePost.bind(null, locale)}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <Button type="submit" size="sm" variant="outline">
-                      {t.remove}
-                    </Button>
-                  </form>
+                  <QuickAction
+                    action={deletePost.bind(null, locale)}
+                    fields={{ id: row.id }}
+                    label={t.remove}
+                    confirm={t.removeConfirm}
+                    done={t.removed}
+                    failed={t.failed}
+                  />
                 )}
               </div>
             </article>

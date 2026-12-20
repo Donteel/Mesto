@@ -316,7 +316,7 @@ export type Database = {
           id: number;
           nonce: string;
           product: Json | null;
-          sender_id: string;
+          sender_id: string | null;
           sent_by: string | null;
           thread_id: string;
         };
@@ -328,7 +328,7 @@ export type Database = {
           id?: never;
           nonce: string;
           product?: Json | null;
-          sender_id: string;
+          sender_id?: string | null;
           sent_by?: string | null;
           thread_id: string;
         };
@@ -339,7 +339,7 @@ export type Database = {
           id?: never;
           nonce?: string;
           product?: Json | null;
-          sender_id?: string;
+          sender_id?: string | null;
           sent_by?: string | null;
           thread_id?: string;
         };
@@ -358,17 +358,17 @@ export type Database = {
           created_at: string;
           customer_background: string;
           customer_blocked: boolean;
-          customer_id: string;
+          customer_id: string | null;
           customer_name: string;
           customer_read_id: number;
           id: string;
           last_message_id: number;
           professional_background: string;
           professional_blocked: boolean;
-          professional_id: string;
+          professional_id: string | null;
           professional_name: string;
           professional_read_id: number;
-          profile_id: string;
+          profile_id: string | null;
           profile_slug: string;
           team: boolean;
           updated_at: string;
@@ -378,17 +378,17 @@ export type Database = {
           created_at?: string;
           customer_background?: string;
           customer_blocked?: boolean;
-          customer_id: string;
+          customer_id?: string | null;
           customer_name: string;
           customer_read_id?: number;
           id?: string;
           last_message_id?: number;
           professional_background?: string;
           professional_blocked?: boolean;
-          professional_id: string;
+          professional_id?: string | null;
           professional_name: string;
           professional_read_id?: number;
-          profile_id: string;
+          profile_id?: string | null;
           profile_slug: string;
           team?: boolean;
           updated_at?: string;
@@ -397,17 +397,17 @@ export type Database = {
           created_at?: string;
           customer_background?: string;
           customer_blocked?: boolean;
-          customer_id?: string;
+          customer_id?: string | null;
           customer_name?: string;
           customer_read_id?: number;
           id?: string;
           last_message_id?: number;
           professional_background?: string;
           professional_blocked?: boolean;
-          professional_id?: string;
+          professional_id?: string | null;
           professional_name?: string;
           professional_read_id?: number;
-          profile_id?: string;
+          profile_id?: string | null;
           profile_slug?: string;
           team?: boolean;
           updated_at?: string;
@@ -1149,12 +1149,16 @@ export type Database = {
       profiles: {
         Row: {
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string | null;
           city_code: string | null;
           cover_asset_id: string | null;
           created_at: string;
+          created_by_admin: boolean;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           first_published_at: string | null;
           id: string;
           onboarding_step: number;
@@ -1175,12 +1179,16 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string | null;
           city_code?: string | null;
           cover_asset_id?: string | null;
           created_at?: string;
+          created_by_admin?: boolean;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           first_published_at?: string | null;
           id?: string;
           onboarding_step?: number;
@@ -1200,12 +1208,16 @@ export type Database = {
         };
         Update: {
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string | null;
           city_code?: string | null;
           cover_asset_id?: string | null;
           created_at?: string;
+          created_by_admin?: boolean;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           first_published_at?: string | null;
           id?: string;
           onboarding_step?: number;
@@ -1348,11 +1360,14 @@ export type Database = {
       published_profiles: {
         Row: {
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string;
           city_code: string | null;
           cover_asset_id: string | null;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           phone: string | null;
           published_at: string;
           search_document: string;
@@ -1367,11 +1382,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code: string;
           city_code?: string | null;
           cover_asset_id?: string | null;
           description: string;
+          description_extra?: string;
           display_name: string;
+          extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
           search_document?: string;
@@ -1385,11 +1403,14 @@ export type Database = {
         };
         Update: {
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string;
           city_code?: string | null;
           cover_asset_id?: string | null;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
           search_document?: string;
@@ -1980,6 +2001,10 @@ export type Database = {
         Args: { account_email: string; target_link: string };
         Returns: string;
       };
+      admin_banned_users: {
+        Args: { target_users: string[] };
+        Returns: string[];
+      };
       admin_begin_news_upload: {
         Args: {
           asset_id: string;
@@ -2093,16 +2118,6 @@ export type Database = {
           category_name_ru: string;
           expected_revision: number;
           target_code: string;
-        };
-        Returns: number;
-      };
-      admin_save_news: {
-        Args: {
-          expected_revision: number;
-          news_body: string;
-          news_title: string;
-          publish_now?: boolean;
-          target_news_id: string;
         };
         Returns: number;
       };
@@ -2392,35 +2407,6 @@ export type Database = {
           tier: number;
         }[];
       };
-      feed_page: {
-        Args: {
-          before_at?: string;
-          before_id?: string;
-          kind_filter: string;
-          local_only: boolean;
-          page_size?: number;
-          place: string;
-        };
-        Returns: {
-          avatar_asset_id: string;
-          body: string;
-          category_code: string;
-          display_name: string;
-          edited_at: string;
-          id: string;
-          kind: string;
-          lang: string;
-          like_count: number;
-          liked: boolean;
-          media: Json;
-          offer_price_agorot: number;
-          offer_until: string;
-          profile_slug: string;
-          published_at: string;
-          short_id: string;
-          theme_color: string;
-        }[];
-      };
       feed_post: {
         Args: { post_code: string; target_slug: string };
         Returns: {
@@ -2529,6 +2515,10 @@ export type Database = {
         }[];
       };
       owner_digest: { Args: { digest_day: string }; Returns: Json };
+      prepare_account_deletion: {
+        Args: { target: string };
+        Returns: undefined;
+      };
       prepare_chat_email: {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
@@ -2679,11 +2669,14 @@ export type Database = {
         Args: { category?: string; city?: string; search_text?: string };
         Returns: {
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string;
           city_code: string | null;
           cover_asset_id: string | null;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           phone: string | null;
           published_at: string;
           search_document: string;

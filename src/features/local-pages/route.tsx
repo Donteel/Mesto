@@ -1,12 +1,12 @@
 import "server-only";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 import { specialistCount } from "@/features/services/messages";
-import { localHref, localPath, readLocalPage } from "./data";
+import { localHref, localPath, readLocalPage, widerLocalHref } from "./data";
 import { localMessages } from "./messages";
 import { LocalPageView } from "./view";
 import { viewerKind } from "@/features/auth/viewer";
@@ -18,7 +18,13 @@ async function load(locale: string, category: string, place?: string) {
   if (!isLocale(locale) || !CODE.test(category)) notFound();
   if (place !== undefined && !CODE.test(place)) notFound();
   const page = await readLocalPage(locale, category, place);
-  if (!page) notFound();
+  if (!page) {
+    // A city inside a zone that has its own page: masters of the zone serve
+    // this city too, so send visitors (and search engines) there, not to 404.
+    const wider = place && (await widerLocalHref(locale, category, place));
+    if (wider) permanentRedirect(wider);
+    notFound();
+  }
   return { locale, page };
 }
 

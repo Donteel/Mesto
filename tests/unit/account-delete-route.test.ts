@@ -5,6 +5,7 @@ const fixture = vi.hoisted(() => ({
   signOut: vi.fn(),
   role: vi.fn(),
   deleteUser: vi.fn(),
+  rpc: vi.fn(),
   remove: vi.fn(),
   rows: {} as Record<string, unknown[]>,
   removedFrom: [] as string[],
@@ -31,6 +32,7 @@ vi.mock("@/features/uploads/storage.server", () => ({
       };
       return { select: () => query };
     },
+    rpc: fixture.rpc,
     auth: { admin: { deleteUser: fixture.deleteUser } },
     storage: {
       from: (bucket: string) => ({
@@ -66,6 +68,7 @@ beforeEach(() => {
   });
   fixture.role.mockResolvedValue({ data: null, error: null });
   fixture.deleteUser.mockResolvedValue({ data: {}, error: null });
+  fixture.rpc.mockResolvedValue({ data: null, error: null });
   fixture.remove.mockResolvedValue({ data: [], error: null });
   fixture.signOut.mockResolvedValue({ error: null });
 });
@@ -73,6 +76,9 @@ it("deletes the signed-in account, then its uploaded files, then signs out", asy
   const response = await POST(request({ confirm: true }));
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ deleted: true });
+  expect(fixture.rpc).toHaveBeenCalledWith("prepare_account_deletion", {
+    target: "owner",
+  });
   expect(fixture.deleteUser).toHaveBeenCalledWith("owner");
   expect(fixture.removedFrom.sort()).toEqual([
     "account-avatars:a1.webp",

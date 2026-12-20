@@ -47,7 +47,6 @@ export default async function CategoriesPage({
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold">{t.title}</h1>
-          <p className="mt-3 text-sm text-foreground/70">{t.hint}</p>
         </div>
         <Button asChild>
           <Link href={`/${locale}/admin/categories/new`}>{t.create}</Link>

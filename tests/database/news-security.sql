@@ -65,7 +65,6 @@ select pg_temp.news_expect($q$select public.admin_save_news_bilingual('d1000000-
 select pg_temp.news_assert(public.admin_save_news_bilingual('d1000000-0000-4000-8000-000000000002',0,'','','כותרת','',false)=1,'Hebrew-only partial draft saved');
 select pg_temp.news_expect($q$select public.admin_save_news_bilingual('d1000000-0000-4000-8000-000000000002',1,'','','כותרת','תוכן',true)$q$,'23514','Russian required on publication');
 select pg_temp.news_expect($q$select public.admin_save_news_bilingual('d1000000-0000-4000-8000-000000000002',1,'Русский','Текст','','',true)$q$,'23514','Hebrew required on publication');
-select pg_temp.news_expect($q$select public.admin_save_news('d1000000-0000-4000-8000-000000000003',0,'Legacy','Text',true)$q$,'23514','old API cannot publish without both versions');
 select public.admin_save_news_bilingual('d1000000-0000-4000-8000-000000000002',1,'Русский','Текст','עברית','תוכן',true);
 select pg_temp.news_assert((select title='Русский' and title_he='עברית' and body_he='תוכן' from public.published_news where id='d1000000-0000-4000-8000-000000000002'),'both versions published together');
 select public.admin_save_news_bilingual('d1000000-0000-4000-8000-000000000002',2,'Changed','New','שינוי','חדש',false);

@@ -1,4 +1,5 @@
 "use client";
+import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -129,12 +130,14 @@ export function OwnerImageButton({
   const label =
     kind === "avatar" ? t.changePhoto : hasImage ? t.changeCover : t.addCover;
 
-  function pick(file?: File) {
-    if (!file) return;
+  async function pick(original?: File) {
+    if (!original) return;
     setNotice(null);
-    if (file.size > 5 * 1024 * 1024) return setNotice(p.tooLarge);
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-      return setNotice(p.invalidFile);
+    const file = await shrinkImage(original);
+    if (!file)
+      return setNotice(
+        original.size > 5 * 1024 * 1024 ? p.tooLarge : p.invalidFile,
+      );
     setError(null);
     setSelected({ file, url: URL.createObjectURL(file) });
   }
@@ -202,12 +205,12 @@ export function OwnerImageButton({
       <input
         ref={input}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={imageAccept}
         tabIndex={-1}
         aria-hidden="true"
         className="sr-only"
         onChange={(event) => {
-          pick(event.target.files?.[0]);
+          void pick(event.target.files?.[0]);
           event.target.value = "";
         }}
       />

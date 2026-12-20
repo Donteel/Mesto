@@ -57,6 +57,7 @@ export function GoogleSignIn({
             locale={locale}
             specialist={specialist}
             returnTo={returnTo}
+            signup={consent != null}
             consent={
               consent?.terms ? { marketing: consent.marketing } : undefined
             }
@@ -171,6 +172,7 @@ function GooglePopupButton({
   locale,
   specialist,
   returnTo,
+  signup,
   consent,
   onStatus,
   onFailed,
@@ -179,6 +181,8 @@ function GooglePopupButton({
   locale: Locale;
   specialist: boolean;
   returnTo?: string;
+  /** Register page: Google's button says "sign up" instead of "continue". */
+  signup: boolean;
   /** Register page with terms ticked; undefined on login or unticked. */
   consent?: { marketing: boolean };
   // State setters from the parent: stable between renders.
@@ -240,7 +244,7 @@ function GooglePopupButton({
           type: "standard",
           theme: "outline",
           size: "large",
-          text: "continue_with",
+          text: signup ? "signup_with" : "continue_with",
           shape: "rectangular",
           logo_alignment: "center",
           width,
@@ -256,7 +260,7 @@ function GooglePopupButton({
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [clientId, locale, specialist, returnTo, onStatus, onFailed]);
+  }, [clientId, locale, specialist, returnTo, signup, onStatus, onFailed]);
 
   return (
     <div className="flex min-h-11 flex-col items-center justify-center">

@@ -34,7 +34,7 @@ export async function saveProfileSection(
     const current = await client
       .from("profiles")
       .select(
-        "id,revision,slug,display_name,description,category_code,phone,whatsapp,theme_color,working_hours,service_country,service_city_codes,service_region_codes",
+        "id,revision,slug,display_name,description,description_extra,category_code,extra_category_codes,by_appointment,phone,whatsapp,theme_color,working_hours,service_country,service_city_codes,service_region_codes",
       )
       .eq("owner_id", ownerId)
       .maybeSingle();
@@ -48,7 +48,10 @@ export async function saveProfileSection(
       slug: p.slug,
       displayName: p.display_name,
       description: p.description,
+      descriptionExtra: p.description_extra,
       categoryCode: p.category_code ?? "",
+      extraCategories: p.extra_category_codes,
+      byAppointment: p.by_appointment,
       phone: p.phone ?? "",
       whatsapp: p.whatsapp ?? "",
       themeColor: p.theme_color,
@@ -61,15 +64,22 @@ export async function saveProfileSection(
     if (section === "appearance") {
       for (const key of ["slug", "displayName", "description", "themeColor"])
         input[key] = form.get(key);
+      // Older callers (the owner's page) do not send the second language.
+      if (form.has("descriptionExtra"))
+        input.descriptionExtra = form.get("descriptionExtra");
     } else if (section === "contacts") {
       input.phone = form.get("phone");
       input.whatsapp = form.get("whatsapp");
       input.serviceCountry = form.get("serviceCountry") === "true";
       input.serviceCities = form.getAll("serviceCities");
       input.serviceRegions = form.getAll("serviceRegions");
-    } else if (section === "catalog")
+    } else if (section === "catalog") {
       input.categoryCode = form.get("categoryCode");
-    else {
+      if (form.has("extraCategories"))
+        input.extraCategories = form.get("extraCategories");
+    } else {
+      if (form.has("byAppointment"))
+        input.byAppointment = form.get("byAppointment") === "true";
       const raw = form.get("workingHours");
       try {
         if (typeof raw !== "string" || raw.length > 1000)
@@ -91,12 +101,33 @@ export async function saveProfileSection(
       return { status: "error", error: "invalid", fields };
     }
     const v = parsed.data;
+    // A visible page keeps a phone or WhatsApp: the chat needs an account.
+    // Older pages that never had one can still save their service area.
+    if (
+      section === "contacts" &&
+      !v.phone &&
+      !v.whatsapp &&
+      (p.phone || p.whatsapp)
+    ) {
+      const publication = await client
+        .from("profile_publications")
+        .select("published_slug")
+        .eq("profile_id", p.id)
+        .maybeSingle();
+      if (publication.data?.published_slug)
+        return {
+          status: "error",
+          error: "invalid",
+          fields: { phone: true, whatsapp: true },
+        };
+    }
     const changes =
       section === "appearance"
         ? {
             slug: v.slug,
             display_name: v.displayName,
             description: v.description,
+            description_extra: v.descriptionExtra,
             theme_color: v.themeColor,
           }
         : section === "contacts"
@@ -108,8 +139,14 @@ export async function saveProfileSection(
               service_region_codes: v.serviceRegions,
             }
           : section === "hours"
-            ? { working_hours: v.workingHours }
-            : { category_code: v.categoryCode || null };
+            ? {
+                working_hours: v.workingHours,
+                by_appointment: v.byAppointment,
+              }
+            : {
+                category_code: v.categoryCode || null,
+                extra_category_codes: v.extraCategories,
+              };
     const saved = await client.rpc("save_profile_section", {
       expected_revision: v.revision,
       section,
@@ -155,7 +192,10 @@ export async function saveProfileSection(
           slug: v.slug,
           displayName: v.displayName,
           description: v.description,
+          descriptionExtra: v.descriptionExtra,
           categoryCode: v.categoryCode,
+          extraCategories: v.extraCategories.join(","),
+          byAppointment: v.byAppointment ? "true" : "",
           phone: v.phone ?? "",
           whatsapp: v.whatsapp ?? "",
           themeColor: v.themeColor,

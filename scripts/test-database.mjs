@@ -73,6 +73,12 @@ try {
   );
   console.log("Independent profile section saves and public snapshots: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/profile-fields.sql"),
+  );
+  console.log(
+    "Profile fields: extra categories, by appointment, second about: PASS",
+  );
+  await db[integration ? "query" : "exec"](
     await read("tests/database/admin-profile-editing.sql"),
   );
   console.log("Admin editing of any profile, scoped to administrators: PASS");
@@ -127,7 +133,7 @@ try {
   const deletionSummary = deletionResults.find(
     (r) => r.rows?.[0]?.deletion_passed !== undefined,
   );
-  if (!deletionSummary || deletionSummary.rows[0].deletion_passed < 17)
+  if (!deletionSummary || deletionSummary.rows[0].deletion_passed < 20)
     throw new Error("Account deletion checks incomplete");
   console.log(
     `${deletionSummary.rows[0].deletion_passed} account deletion cascade assertions: PASS`,
@@ -249,7 +255,7 @@ try {
   const newsSummary = newsResults.find(
     (result) => result.rows?.[0]?.news_passed !== undefined,
   );
-  if (!newsSummary || newsSummary.rows[0].news_passed < 45)
+  if (!newsSummary || newsSummary.rows[0].news_passed < 44)
     throw new Error("News security checks incomplete");
   console.log(
     `${newsSummary.rows[0].news_passed} news security assertions: PASS`,

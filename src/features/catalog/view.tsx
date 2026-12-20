@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
+import { descriptionFor } from "@/features/profiles/description-language";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
+import { placeIndex, type CityRow } from "@/features/local-pages/places";
 import { publicImagePath } from "@/features/profiles/public-data";
 import { areaLabel, cardSummary, initials, openStatus } from "./presentation";
 import { readCatalog } from "./data";
@@ -58,6 +60,23 @@ export async function Catalog({
       ? baseFilters.city
       : preferredCity,
   };
+  // Readable addresses from landing pages: ?city=afula, ?city=region-north.
+  if (filters.city && !filters.city.startsWith("zone-"))
+    try {
+      const cityRows = await readPublicCities(locale);
+      if (!cityRows.some((row) => row.code === filters.city)) {
+        const place = placeIndex(cityRows as CityRow[]).bySlug.get(
+          filters.city,
+        );
+        if (place)
+          filters = {
+            ...filters,
+            city: place.kind === "city" ? place.code : `zone-${place.code}`,
+          };
+      }
+    } catch {
+      /* Unknown codes are reported as invalid below. */
+    }
   // «электрик Афула»: a typed city or zone filters by service area (a master
   // working in the whole North is found from Afula) instead of being looked
   // for in names and descriptions.
@@ -246,10 +265,31 @@ export async function Catalog({
                   ? t.cityEmpty.replace("{city}", name(selectedCity))
                   : t.empty}
               </h3>
-              {!recommendations && (
-                <p className="mt-3 max-w-xl text-foreground/80">
-                  {t.emptyHint}
-                </p>
+              {(filters.city || filters.q) && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {filters.city && (
+                    <Button asChild>
+                      <Link
+                        href={`${catalogHref(locale, { ...filters, city: "", page: 1 })}#catalog`}
+                      >
+                        {t.wholeCountry}
+                      </Link>
+                    </Button>
+                  )}
+                  {filters.q && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="h-auto min-h-10 max-w-full whitespace-normal [overflow-wrap:anywhere]"
+                    >
+                      <Link
+                        href={`${catalogHref(locale, { ...filters, q: "", page: 1 })}#catalog`}
+                      >
+                        {t.clearQuery.replace("{q}", filters.q)}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -315,8 +355,18 @@ export async function Catalog({
                       : undefined,
                   locationMessages[locale].country,
                 );
-                const status = openStatus(profile.working_hours, now);
-                const description = cardSummary(profile.description);
+                const status = openStatus(
+                  profile.working_hours,
+                  now,
+                  profile.by_appointment,
+                );
+                const description = cardSummary(
+                  descriptionFor(
+                    locale,
+                    profile.description,
+                    profile.description_extra,
+                  ),
+                );
                 if (rows)
                   return (
                     <SpecialistRow
@@ -326,7 +376,14 @@ export async function Catalog({
                       category={category ? name(category) : ""}
                       area={area}
                       status={status}
-                      description={cardSummary(profile.description, 240)}
+                      description={cardSummary(
+                        descriptionFor(
+                          locale,
+                          profile.description,
+                          profile.description_extra,
+                        ),
+                        240,
+                      )}
                       extras={extras.get(profile.slug)}
                     />
                   );

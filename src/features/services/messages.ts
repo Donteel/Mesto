@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 export const serviceMessages = {
   ru: {
     allServices: "Все услуги",
-    allServicesHint: "Выберите раздел: откроется страница с мастерами и ценами",
+    allServicesHint: "Все разделы",
     directoryLabel: "Разделы услуг",
     sectionAll: "Все услуги раздела",
     indexTitle: "Все услуги",
@@ -57,7 +57,7 @@ export const serviceMessages = {
   },
   he: {
     allServices: "כל השירותים",
-    allServicesHint: "בחרו תחום: ייפתח עמוד עם אנשי מקצוע ומחירים",
+    allServicesHint: "כל התחומים",
     directoryLabel: "תחומי שירות",
     sectionAll: "כל השירותים בתחום",
     indexTitle: "כל השירותים",
@@ -90,7 +90,7 @@ export const serviceMessages = {
     benefits: [
       [
         "ישירות, בלי מתווכים",
-        "פונים לבעל המקצוע בוואטסאפ או בטלפון. Mesto לא לוקח עמלה.",
+        "פונים לבעל המקצוע בוואטסאפ או בטלפון. Mesto לא גובה עמלה.",
       ],
       ["עבודות אמיתיות", "בפרופיל יש תמונות עבודות שבעל המקצוע העלה בעצמו."],
       [
@@ -101,7 +101,7 @@ export const serviceMessages = {
     ],
     bandTitle: "בעלי מקצוע? צרו עמוד שירותים בחינם",
     bandText: "עבודות, מחירים ופרטי קשר בקישור אחד. לקוחות פונים אליכם ישירות.",
-    bandAction: "ליצור עמוד",
+    bandAction: "יצירת עמוד",
     breadcrumbs: "ניווט",
   },
 } as const satisfies Record<Locale, unknown>;

@@ -21,6 +21,8 @@ export type AdminUserRow = {
   profile_name: string | null;
   status: Exclude<UserStatus, "all">;
   profile_updated_at: string | null;
+  /** Signing in is switched off for this account. */
+  banned?: boolean;
 };
 
 /**
@@ -52,6 +54,14 @@ export async function readUsers(
   }
   // total_count rides along on every row; the list component ignores it.
   const rows = (list.data ?? []) as AdminUserRow[];
+  if (rows.length) {
+    const banned = await client.rpc("admin_banned_users", {
+      target_users: rows.map((row) => row.user_id),
+    });
+    if (banned.error) throw new Error("Unable to read users");
+    const ids = new Set(banned.data ?? []);
+    for (const row of rows) row.banned = ids.has(row.user_id);
+  }
   // Past the last page the list is empty, so take the total from the tabs.
   const count = list.data?.[0]?.total_count ?? totals[filters.status];
   return { rows, count, totals };

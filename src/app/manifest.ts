@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Место · מקום",
+    name: "Mesto",
     short_name: "Mesto",
     description: "Специалисты в Израиле · אנשי מקצוע בישראל",
     start_url: "/",

@@ -36,7 +36,6 @@ services:
       - ALL
     stop_grace_period: 30s
   chat-email-worker:
-    profiles: [chat-email]
     image: mesto:${MESTO_IMAGE_TAG:-local}
     command: [node, scripts/chat-email-worker.mjs]
     environment:

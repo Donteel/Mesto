@@ -196,7 +196,7 @@ export async function saveAnswer(
 
 /** Quick moderation from the list: show (publish) or hide (reject) one item. */
 export async function setStatus(locale: Locale, form: FormData) {
-  if (!isLocale(locale)) return;
+  if (!isLocale(locale)) return false;
   const { client } = await requireAdmin(locale);
   const kind = form.get("kind");
   const id = String(form.get("id") ?? "");
@@ -206,27 +206,36 @@ export async function setStatus(locale: Locale, form: FormData) {
     !/^[0-9a-f-]{36}$/.test(id) ||
     (status !== "published" && status !== "rejected")
   )
-    return;
-  await client
+    return false;
+  const result = await client
     .from(kind === "question" ? "qa_questions" : "qa_answers")
     .update({ status })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
+  if (result.error || !result.data.length) return false;
   refresh();
   for (const language of ["ru", "he"])
     revalidatePath(`/${language}/questions`, "layout");
+  return true;
 }
 
 export async function deleteItem(locale: Locale, form: FormData) {
-  if (!isLocale(locale)) return;
+  if (!isLocale(locale)) return false;
   const { client } = await requireAdmin(locale);
   const parsed = adminDeleteSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return;
+  if (!parsed.success) return false;
   const table = parsed.data.kind === "question" ? "qa_questions" : "qa_answers";
-  await client.from(table).delete().eq("id", parsed.data.id);
+  const removed = await client
+    .from(table)
+    .delete()
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (removed.error || !removed.data.length) return false;
   refresh();
   for (const language of ["ru", "he"])
     revalidatePath(`/${language}/questions`, "layout");
   if (parsed.data.kind === "question") redirect(`/${locale}/admin/questions`);
   if (parsed.data.questionId)
     revalidatePath(`/${locale}/admin/questions/${parsed.data.questionId}`);
+  return true;
 }

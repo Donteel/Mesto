@@ -1,4 +1,5 @@
 import "server-only";
+import { hasCategory, profileCategories } from "@/features/local-pages/places";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
@@ -21,15 +22,38 @@ export type DirectoryGroup = {
   categories: { code: string; name: string }[];
 };
 
+const MAX_PROFILES = 500;
+
 const readCategories = cache((locale: Locale) =>
   readPublicReferences("categories", locale),
 );
 
-/** Active categories by section, popular ones first; empty sections are left out. */
+/** Categories that have at least one published specialist. */
+const readUsedCategories = cache(async () => {
+  const { data, error } = await publicClient()
+    .rpc("search_catalog", { search_text: "" })
+    .select("category_code,extra_category_codes")
+    .range(0, MAX_PROFILES - 1);
+  if (error) throw new Error("Unable to load used categories");
+  return new Set((data ?? []).flatMap((row) => profileCategories(row)));
+});
+
+/**
+ * Active categories by section, popular ones first; empty sections are left
+ * out. With `used`, only categories that have a published specialist, so a
+ * visitor never lands on an empty list.
+ */
 export async function readServiceDirectory(
   locale: Locale,
+  { used = false }: { used?: boolean } = {},
 ): Promise<DirectoryGroup[]> {
-  const categories = await readCategories(locale);
+  const [all, usedCodes] = await Promise.all([
+    readCategories(locale),
+    used ? readUsedCategories() : null,
+  ]);
+  const categories = usedCodes
+    ? all.filter((row) => usedCodes.has(row.code))
+    : all;
   return [...serviceGroups, OTHER_GROUP]
     .map((group) => ({
       slug: group.slug,
@@ -47,8 +71,7 @@ export async function readServiceDirectory(
 }
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours";
-const MAX_PROFILES = 500;
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
 
 /**
  * One section page: its categories with how many specialists and the lowest
@@ -66,9 +89,8 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
   ]);
   if (profiles.error) throw new Error("Unable to load section specialists");
   const group = directory.find((row) => row.slug === slug);
-  const inGroup = (profiles.data ?? []).filter(
-    (profile) =>
-      profile.category_code && groupOfCategory(profile.category_code) === slug,
+  const inGroup = (profiles.data ?? []).filter((profile) =>
+    profileCategories(profile).some((code) => groupOfCategory(code) === slug),
   );
   let extras = new Map<string, ProfileExtras>();
   try {
@@ -77,8 +99,8 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
     /* The page still lists specialists without works and prices. */
   }
   const categories = (group?.categories ?? []).map((category) => {
-    const members = inGroup.filter(
-      (profile) => profile.category_code === category.code,
+    const members = inGroup.filter((profile) =>
+      hasCategory(profile, category.code),
     );
     return {
       ...category,

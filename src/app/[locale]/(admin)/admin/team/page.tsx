@@ -51,7 +51,6 @@ export default async function AdminTeamPage({
     <section className="space-y-8 py-8 sm:py-12">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold">{t.title}</h1>
-        <p className="max-w-2xl text-foreground/75">{t.intro}</p>
       </div>
       {items.length === 0 ? (
         <p className="text-foreground/75">{t.empty}</p>
@@ -104,7 +103,6 @@ export default async function AdminTeamPage({
       )}
       <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
         <h2 className="text-xl font-semibold">{t.previewTitle}</h2>
-        <p className="text-sm text-foreground/75">{t.previewHint}</p>
         <form className="flex flex-wrap items-end gap-3" method="get">
           <label className="grid gap-1 text-sm">
             {t.previewSlug}

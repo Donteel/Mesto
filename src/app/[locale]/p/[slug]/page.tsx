@@ -1,3 +1,5 @@
+import { formatPhone } from "@/lib/utils";
+import { descriptionFor } from "@/features/profiles/description-language";
 import { paletteForColor } from "@/features/appearance/palettes";
 import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
 import type { Metadata } from "next";
@@ -197,7 +199,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     locale === "he" ? profile.categories?.name_he : profile.categories?.name_ru;
   const palette = paletteForColor(profile.theme_color).id;
   const now = new Date();
-  const status = openStatus(profile.working_hours, now);
+  const status = openStatus(profile.working_hours, now, profile.by_appointment);
   const hours = workingHoursSchema.safeParse(profile.working_hours);
   const areas = await serviceAreaNames({
     locale,
@@ -215,7 +217,12 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   const related = category?.trim()
     ? await profileLocalLinks(locale, profile).catch(() => [])
     : [];
-  const description = profile.description.trim();
+  const about = descriptionFor(
+    locale,
+    profile.description,
+    profile.description_extra,
+  );
+  const description = about.trim();
   // Latest posts of the master; the block is left out while the feed is off
   // or the master has written nothing.
   const feed = await feedViewer(locale);
@@ -326,11 +333,11 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             )}
           </div>
           <div className="profile-identity-text">
-            <h1 id="profile-name" dir="auto">
-              {profile.display_name}
+            <h1 id="profile-name">
+              <bdi>{profile.display_name}</bdi>
             </h1>
             {category?.trim() && <p className="profile-category">{category}</p>}
-            {(status || areaShort) && (
+            {(status || areaShort || profile.by_appointment) && (
               <ul className="profile-chips">
                 {status && (
                   <li className="profile-chip" data-state={status.state}>
@@ -340,6 +347,11 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                       : status.state === "later"
                         ? labels.opensAt.replace("{time}", status.from)
                         : labels.closedNow}
+                  </li>
+                )}
+                {profile.by_appointment && (
+                  <li className="profile-chip">
+                    {locale === "ru" ? "По записи" : "בתיאום מראש"}
                   </li>
                 )}
                 {areaShort && (
@@ -357,42 +369,21 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         </header>
         <h2 className="sr-only">{labels.contacts}</h2>
         <ProfileActions>
-          <Link
-            href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
-            data-profile-contact=""
-            className="profile-primary-action"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
-            </svg>
-            {chatMessages[locale].write}
-          </Link>
-          {profile.phone && (
-            <a
-              href={`tel:${profile.phone}`}
-              data-analytics-event="phone_clicked"
-              data-profile-contact=""
-              className="profile-icon-action"
-              aria-label={`${labels.call} ${profile.phone}`}
-              title={profile.phone}
-            >
+          {(() => {
+            // The quickest channel is the big button: WhatsApp, then a call;
+            // the in-site chat (needs an account) is the big one only when
+            // the master left neither.
+            const chatIcon = (
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+              </svg>
+            );
+            const phoneIcon = (
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
               </svg>
-            </a>
-          )}
-          {profile.whatsapp && (
-            <a
-              href={whatsappContactUrl(profile.whatsapp, locale)}
-              data-analytics-event="whatsapp_clicked"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-profile-contact=""
-              className="profile-icon-action"
-              data-whatsapp=""
-              aria-label={labels.whatsapp}
-              title={labels.whatsapp}
-            >
+            );
+            const whatsappIcon = (
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4Z" />
                 <path
@@ -400,8 +391,79 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                   strokeWidth="1.4"
                 />
               </svg>
-            </a>
-          )}
+            );
+            const primary = profile.whatsapp
+              ? "whatsapp"
+              : profile.phone
+                ? "phone"
+                : "chat";
+            const phoneText = profile.phone ? formatPhone(profile.phone) : "";
+            const chat = (
+              <Link
+                key="chat"
+                href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
+                data-profile-contact=""
+                className={
+                  primary === "chat"
+                    ? "profile-primary-action"
+                    : "profile-icon-action"
+                }
+                aria-label={
+                  primary === "chat" ? undefined : chatMessages[locale].write
+                }
+                title={
+                  primary === "chat" ? undefined : chatMessages[locale].write
+                }
+              >
+                {chatIcon}
+                {primary === "chat" && chatMessages[locale].write}
+              </Link>
+            );
+            const phone = profile.phone && (
+              <a
+                key="phone"
+                href={`tel:${profile.phone}`}
+                data-analytics-event="phone_clicked"
+                data-profile-contact=""
+                className={
+                  primary === "phone"
+                    ? "profile-primary-action"
+                    : "profile-icon-action"
+                }
+                aria-label={`${labels.call} ${phoneText}`}
+                title={phoneText}
+              >
+                {phoneIcon}
+                {primary === "phone" && <bdi dir="ltr">{phoneText}</bdi>}
+              </a>
+            );
+            const whatsapp = profile.whatsapp && (
+              <a
+                key="whatsapp"
+                href={whatsappContactUrl(profile.whatsapp, locale)}
+                data-analytics-event="whatsapp_clicked"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-profile-contact=""
+                className={
+                  primary === "whatsapp"
+                    ? "profile-primary-action"
+                    : "profile-icon-action"
+                }
+                data-whatsapp={primary === "whatsapp" ? undefined : ""}
+                aria-label={labels.whatsapp}
+                title={labels.whatsapp}
+              >
+                {whatsappIcon}
+                {primary === "whatsapp" && "WhatsApp"}
+              </a>
+            );
+            return primary === "whatsapp"
+              ? [whatsapp, phone, chat]
+              : primary === "phone"
+                ? [phone, chat]
+                : [chat];
+          })()}
           <ShareProfileButton
             locale={locale}
             url={profileUrl}
@@ -423,7 +485,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 <h2 id="profile-about-title" className="profile-section-title">
                   {labels.about}
                 </h2>
-                <ClampedText locale={locale}>{profile.description}</ClampedText>
+                <ClampedText locale={locale}>{about}</ClampedText>
               </section>
             )}
             <div data-slot="works" data-tabs="main">

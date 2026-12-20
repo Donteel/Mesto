@@ -27,7 +27,13 @@ export function mergeProfileSection(
 }
 
 const sectionFields: Record<SettingsSection, readonly string[]> = {
-  appearance: ["slug", "displayName", "description", "themeColor"],
+  appearance: [
+    "slug",
+    "displayName",
+    "description",
+    "descriptionExtra",
+    "themeColor",
+  ],
   contacts: [
     "phone",
     "whatsapp",
@@ -35,8 +41,8 @@ const sectionFields: Record<SettingsSection, readonly string[]> = {
     "serviceCities",
     "serviceRegions",
   ],
-  hours: ["workingHours"],
-  catalog: ["categoryCode"],
+  hours: ["workingHours", "byAppointment"],
+  catalog: ["categoryCode", "extraCategories"],
 };
 
 export function sectionPayload(

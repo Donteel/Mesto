@@ -75,7 +75,6 @@ export default async function AnalyticsPage({
   return (
     <section className="space-y-6 py-8 sm:py-12">
       <h1 className="text-3xl font-semibold tracking-tight">{t.title}</h1>
-      <p className="max-w-3xl text-foreground/70">{t.intro}</p>
       {error ? (
         <p role="status">{t.unavailable}</p>
       ) : (

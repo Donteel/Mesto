@@ -163,9 +163,9 @@ test("publication validates completeness, returns correct SEO and publishes save
     publication.getByText(/Чтобы сделать профиль видимым, заполните/),
   ).toBeVisible();
   for (const gap of [
-    "описание в разделе «Оформление»",
-    "категорию в разделе «Каталог»",
-    "территорию работы в разделе «Контакты»",
+    "описание в разделе «Основное»",
+    "категорию в разделе «Работы и услуги»",
+    "территорию работы в разделе «Контакты и территория»",
   ])
     await expect(
       publication.getByRole("link", { name: gap, exact: true }),
@@ -176,12 +176,12 @@ test("publication validates completeness, returns correct SEO and publishes save
     .getByLabel("О себе и услугах", { exact: true })
     .fill("Опубликованное описание услуг");
   await saveSection(page);
-  await openSection(page, "Контактные данные");
+  await openSection(page, "Контакты и территория");
   await addServiceCity(page, "Хайфа");
   await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await saveSection(page);
-  await openSection(page, "Каталог");
+  await openSection(page, "Работы и услуги");
   await chooseSearchOption(
     page,
     "categoryCode",
@@ -228,7 +228,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   );
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
-  await openSection(page, "Оформление");
+  await openSection(page, "Основное");
   await page
     .getByLabel("Имя или название", { exact: true })
     .fill("Новое опубликованное имя");
@@ -289,9 +289,10 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   ).data!;
   if (!profile.cover_asset_id) throw new Error("Cover fixture missing");
   const imagePath = `/api/public-images/${profile.cover_asset_id}`;
-  expect((await request.get(imagePath)).status()).toBe(404);
-  // A staged image becomes public once the appearance section is saved.
-  await saveSection(page, true);
+  // On a visible page a new image goes live by itself.
+  await expect
+    .poll(async () => (await request.get(imagePath)).status())
+    .toBe(200);
   const image = await request.get(imagePath);
   expect(image.status()).toBe(200);
   expect(image.headers()["cache-control"]).toBe("public, max-age=300");

@@ -7,7 +7,11 @@ export const profileRecoverySchema = z.object({
     slug: z.string().max(60),
     displayName: z.string().max(100),
     description: z.string().max(3000),
+    descriptionExtra: z.string().max(3000).default(""),
     categoryCode: z.string().max(60),
+    // Comma-separated codes and "true"/"" keep every field a string.
+    extraCategories: z.string().max(200).default(""),
+    byAppointment: z.string().max(5).default(""),
     phone: z.string().max(40),
     whatsapp: z.string().max(40),
     themeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),

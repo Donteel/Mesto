@@ -62,6 +62,7 @@ test.beforeAll(async () => {
       slug,
       display_name: `Мастер ${slug}`,
       description: "Public moderation fixture",
+      phone: "+972501234567",
       city_code: "haifa",
       category_code: "beauty",
     })
@@ -97,7 +98,7 @@ test("only a protected admin can read the panel, search snapshots and access mod
   page,
 }) => {
   await page.goto("/ru/admin");
-  await expect(page).toHaveURL(/\/ru\/login$/);
+  await expect(page).toHaveURL(/\/ru\/login\?next=%2Fru%2Fadmin$/);
   await login(page, ownerEmail);
   const denied = await page.goto("/ru/admin");
   expect(denied?.status()).toBe(404);
@@ -326,7 +327,7 @@ test("an admin edits any specialist profile while others cannot act for its owne
   await expect(page.locator("#displayName")).toHaveValue(`Мастер ${slug}`);
   await page.locator("#description").fill("Описание от администратора");
   await page
-    .getByRole("button", { name: "Сохранить изменения: Оформление" })
+    .getByRole("button", { name: "Сохранить изменения: Основное" })
     .click();
   await expect(
     page.getByText("Изменения сохранены и видны посетителям.", {
@@ -349,9 +350,11 @@ test("an admin edits any specialist profile while others cannot act for its owne
     "Описание от администратора",
   );
   await page.goto(`/ru/admin/profiles/${profileId}/edit#contacts`);
-  await page.locator("#phone").fill("+972501234567");
+  await page.locator("#phone").fill("+972507654321");
   await page
-    .getByRole("button", { name: "Сохранить изменения: Контактные данные" })
+    .getByRole("button", {
+      name: "Сохранить изменения: Контакты и территория",
+    })
     .click();
   await expect(
     page.getByText("Изменения сохранены и видны посетителям.", {
@@ -366,7 +369,7 @@ test("an admin edits any specialist profile while others cannot act for its owne
         .eq("slug", slug)
         .single()
     ).data?.phone,
-  ).toBe("+972501234567");
+  ).toBe("+972507654321");
   // The admin can also hide the specialist's profile from the editor.
   await page
     .getByRole("button", { name: "Скрыть профиль", exact: true })

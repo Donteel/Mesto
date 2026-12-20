@@ -38,9 +38,6 @@ export default async function AdminUsersPage({
     <section className="space-y-5 py-8 sm:py-12">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
-          {t.hint}
-        </p>
       </header>
       <form
         method="get"

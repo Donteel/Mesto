@@ -88,7 +88,7 @@ export async function ProfileHome({
   const edit = `/${locale}/dashboard/profile`;
   const palette = paletteForColor(profile.themeColor).id;
   const now = new Date();
-  const status = openStatus(profile.workingHours, now);
+  const status = openStatus(profile.workingHours, now, profile.byAppointment);
   const hours = workingHoursSchema.safeParse(profile.workingHours);
   const areas = await serviceAreaNames({
     locale,

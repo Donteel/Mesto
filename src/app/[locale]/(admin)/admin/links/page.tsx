@@ -47,9 +47,6 @@ export default async function AdminLinksPage({
     <section className="space-y-8 py-8 sm:py-12">
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold">{t.title}</h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
-          {t.hint}
-        </p>
       </header>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t.create}</h2>

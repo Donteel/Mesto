@@ -24,7 +24,7 @@ export async function readOwnProfile(
   const profile = await client
     .from("profiles")
     .select(
-      "id,slug,display_name,description,category_code,phone,whatsapp,theme_color,revision,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,onboarding_step,categories(name_ru,name_he)",
+      "id,slug,display_name,description,description_extra,category_code,extra_category_codes,by_appointment,phone,whatsapp,theme_color,revision,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,onboarding_step,categories(name_ru,name_he)",
     )
     .eq("owner_id", ownerId)
     .maybeSingle();
@@ -80,6 +80,9 @@ export async function readOwnProfile(
           serviceRegions: p.service_region_codes as Draft["serviceRegions"],
           displayName: p.display_name,
           description: p.description,
+          descriptionExtra: p.description_extra,
+          extraCategories: p.extra_category_codes,
+          byAppointment: p.by_appointment,
           categoryCode: p.category_code ?? "",
           phone: p.phone ?? "",
           whatsapp: p.whatsapp ?? "",

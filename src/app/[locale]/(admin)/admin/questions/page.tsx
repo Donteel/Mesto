@@ -6,7 +6,7 @@ import { requireAdmin } from "@/features/admin/access";
 import { readAdminQuestions } from "@/features/questions/data";
 import { deleteItem, setStatus } from "@/features/questions/actions";
 import { adminQuestionMessages as t } from "@/features/questions/messages";
-import { Button } from "@/components/ui/button";
+import { QuickAction } from "@/features/admin/quick-action";
 
 export const metadata: Metadata = {
   title: "Mesto · Admin",
@@ -34,18 +34,15 @@ function StatusButtons({
   return (
     <div className="flex flex-wrap gap-2">
       {targets.map((status) => (
-        <form key={status} action={setStatus.bind(null, locale)}>
-          <input type="hidden" name="kind" value={kind} />
-          <input type="hidden" name="id" value={id} />
-          <input type="hidden" name="status" value={status} />
-          <Button
-            type="submit"
-            size="sm"
-            variant={status === "published" ? "default" : "outline"}
-          >
-            {status === "published" ? t.show : t.hide}
-          </Button>
-        </form>
+        <QuickAction
+          key={status}
+          action={setStatus.bind(null, locale)}
+          fields={{ kind, id, status }}
+          variant={status === "published" ? "default" : "outline"}
+          label={status === "published" ? t.show : t.hide}
+          done={t.done}
+          failed={t.failed}
+        />
       ))}
     </div>
   );
@@ -69,7 +66,7 @@ export default async function AdminQuestionsPage({
     // Nothing waits for review any more, except items sent before the change.
     .filter((group) => group.status !== "pending" || group.rows.length > 0);
   const date = (value: string) =>
-    new Intl.DateTimeFormat("ru-RU", {
+    new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "ru-RU", {
       day: "2-digit",
       month: "2-digit",
       hour: "2-digit",
@@ -87,9 +84,6 @@ export default async function AdminQuestionsPage({
           + {t.newQuestion}
         </Link>
       </div>
-      <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
-        {t.hint}
-      </p>
 
       {[
         { title: t.pendingAnswers, rows: pendingAnswers },
@@ -198,14 +192,14 @@ export default async function AdminQuestionsPage({
                     </Link>
                   )}
                   {status === "rejected" && (
-                    <form action={deleteItem.bind(null, locale)}>
-                      <input type="hidden" name="kind" value="question" />
-                      <input type="hidden" name="id" value={row.id} />
-                      <input type="hidden" name="questionId" value="" />
-                      <Button type="submit" size="sm" variant="outline">
-                        {t.remove}
-                      </Button>
-                    </form>
+                    <QuickAction
+                      action={deleteItem.bind(null, locale)}
+                      fields={{ kind: "question", id: row.id, questionId: "" }}
+                      label={t.remove}
+                      confirm={t.confirmRemove}
+                      done={t.done}
+                      failed={t.failed}
+                    />
                   )}
                 </div>
               </li>

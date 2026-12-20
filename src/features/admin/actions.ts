@@ -9,7 +9,10 @@ import {
   type CreateProfileState,
   type ModerationState,
 } from "./schema";
-import { cleanupProfileAssets } from "@/features/uploads/storage.server";
+import {
+  cleanupProfileAssets,
+  imageStorageClient,
+} from "@/features/uploads/storage.server";
 import { cleanupWorkAssets } from "@/features/works/storage.server";
 
 export async function moderateProfile(
@@ -89,4 +92,30 @@ export async function createProfileForAccount(
   for (const language of ["ru", "he"])
     revalidatePath(`/${language}/admin/profiles`);
   redirect(`/${locale}/admin/profiles/${profileId}/edit`);
+}
+
+/**
+ * Switches signing in off (or on again) for an account, for people who have
+ * no page to block. Administrators cannot be banned from here.
+ */
+export async function setAccountBan(locale: Locale, form: FormData) {
+  if (!isLocale(locale)) return false;
+  const { user } = await requireAdmin(locale);
+  const target = String(form.get("userId") ?? "");
+  const ban = form.get("ban") === "1";
+  if (!/^[0-9a-f-]{36}$/.test(target) || target === user.id) return false;
+  const service = imageStorageClient();
+  const role = await service
+    .from("account_roles")
+    .select("role")
+    .eq("user_id", target)
+    .maybeSingle();
+  if (role.error || role.data) return false;
+  const result = await service.auth.admin.updateUserById(target, {
+    ban_duration: ban ? "876000h" : "none",
+  });
+  if (result.error) return false;
+  for (const language of ["ru", "he"])
+    revalidatePath(`/${language}/admin/profiles`);
+  return true;
 }

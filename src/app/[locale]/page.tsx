@@ -135,7 +135,7 @@ async function HomeDirectory({ locale }: { locale: Locale }) {
   const t = serviceMessages[locale];
   let groups: Awaited<ReturnType<typeof readServiceDirectory>>;
   try {
-    groups = await readServiceDirectory(locale);
+    groups = await readServiceDirectory(locale, { used: true });
   } catch {
     return null;
   }

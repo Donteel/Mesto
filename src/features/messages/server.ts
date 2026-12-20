@@ -116,6 +116,8 @@ export async function readThread(
       ? data.customer_blocked
       : data.professional_blocked,
     team: data.team,
+    peerDeleted:
+      (professional ? data.customer_id : data.professional_id) == null,
   };
 }
 export function chatFailure(code: string) {

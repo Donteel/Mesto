@@ -28,8 +28,6 @@ const messages = {
     close: "Закрыть",
     waiting: "Определяем город…",
     saving: "Сохраняем…",
-    hint: "Покажем специалистов, которые работают в выбранном городе.",
-    privacy: "Точные координаты не сохраняются и не передаются на сервер.",
     saveFailed: "Не удалось сохранить город. Попробуйте ещё раз.",
   },
   he: {
@@ -39,12 +37,10 @@ const messages = {
     detected: "זיהינו את המיקום שלכם",
     yes: "כן, נכון",
     no: "לא, לשנות",
-    apply: "החלה",
+    apply: "שמירה",
     close: "סגירה",
     waiting: "מזהים את היישוב…",
     saving: "שומרים…",
-    hint: "נציג אנשי מקצוע שנותנים שירות ביישוב שנבחר.",
-    privacy: "המיקום המדויק אינו נשמר ואינו נשלח לשרת.",
     saveFailed: "לא הצלחנו לשמור את היישוב. נסו שוב.",
   },
 };
@@ -242,9 +238,11 @@ export function VisitorCityControl({
                 </svg>
               </Dialog.Close>
             </div>
-            <Dialog.Description className={styles.description}>
-              {state.mode === "confirm" ? t.detected : t.hint}
-            </Dialog.Description>
+            {state.mode === "confirm" && (
+              <Dialog.Description className={styles.description}>
+                {t.detected}
+              </Dialog.Description>
+            )}
             {state.mode === "confirm" ? (
               <>
                 <p className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
@@ -315,7 +313,6 @@ export function VisitorCityControl({
                 {state.error}
               </p>
             )}
-            <p className={styles.privacy}>{t.privacy}</p>
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>
