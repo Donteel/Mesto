@@ -2281,12 +2281,15 @@ export type Database = {
         }[];
       };
       admin_set_staff_role: {
-        Args: { new_role: string | null; target_user: string };
+        Args: { new_role: string; target_user: string };
         Returns: string;
       };
       admin_staff_roles: {
         Args: { target_users: string[] };
-        Returns: { role: string; user_id: string }[];
+        Returns: {
+          role: string;
+          user_id: string;
+        }[];
       };
       admin_team_mark_read: {
         Args: { message_id: number; target_thread: string };

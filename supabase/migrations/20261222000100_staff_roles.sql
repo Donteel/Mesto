@@ -53,6 +53,8 @@ begin
   if auth.uid() is null or not private.is_admin() then
     raise exception 'Administrator required' using errcode = '42501';
   end if;
+  -- 'none' (or null) takes the role away.
+  if new_role = 'none' then new_role := null; end if;
   if target_user is null or (new_role is not null and new_role not in ('admin', 'editor', 'moderator')) then
     raise exception 'Invalid role' using errcode = '22023';
   end if;

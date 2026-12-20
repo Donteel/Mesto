@@ -65,7 +65,7 @@ select pg_temp.check_staff(not exists(select 1 from public.admin_search_users('s
 
 -- Taking a role away.
 select set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000001',true);
-select public.admin_set_staff_role('b1000000-0000-4000-8000-000000000002',null);
+select public.admin_set_staff_role('b1000000-0000-4000-8000-000000000002','none');
 select set_config('request.jwt.claim.sub','b1000000-0000-4000-8000-000000000002',true);
 select pg_temp.check_staff(not private.staff_can('profiles.view'),'Removed editor loses access');
 rollback;

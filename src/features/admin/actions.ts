@@ -129,7 +129,7 @@ export async function setStaffRole(locale: Locale, form: FormData) {
   if (!parsed.success || parsed.data.userId === user.id) return false;
   const result = await client.rpc("admin_set_staff_role", {
     target_user: parsed.data.userId,
-    new_role: parsed.data.role === "none" ? null : parsed.data.role,
+    new_role: parsed.data.role,
   });
   if (result.error) return false;
   for (const language of ["ru", "he"])
