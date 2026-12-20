@@ -20,6 +20,13 @@ async function saveCatalogSection(page: Page, editor: Locator) {
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(page.getByText(/^Изменения сохранены/).first()).toBeVisible();
 }
+// On a visible page a prepared service goes live by itself, without a click.
+async function waitCatalogLive(page: Page, editor: Locator) {
+  await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
+  await expect(
+    page.getByRole("button", { name: "Сохранить изменения" }),
+  ).toBeDisabled();
+}
 
 test.beforeAll(async () => {
   if (
@@ -178,20 +185,23 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Сохранить товар", exact: true })
       .click();
-    // Saving the catalog section of a visible profile publishes it at once.
-    await saveCatalogSection(page, editor);
+    // A changed service of a visible profile goes live at once.
+    await waitCatalogLive(page, editor);
     await expect(
       page.getByRole("button", { name: "Обновить профиль", exact: true }),
     ).toHaveCount(0);
-    expect(
-      (
-        await owner
-          .from("published_products")
-          .select("price_agorot")
-          .eq("id", row.data!.id)
-          .single()
-      ).data!.price_agorot,
-    ).toBe(15000);
+    await expect
+      .poll(
+        async () =>
+          (
+            await owner
+              .from("published_products")
+              .select("price_agorot")
+              .eq("id", row.data!.id)
+              .single()
+          ).data?.price_agorot,
+      )
+      .toBe(15000);
     await page
       .getByRole("button", { name: "Скрыть профиль", exact: true })
       .click();
@@ -216,7 +226,18 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Удалить товар", exact: true })
       .click();
-    await saveCatalogSection(page, editor);
+    await waitCatalogLive(page, editor);
+    await expect
+      .poll(
+        async () =>
+          (
+            await owner
+              .from("published_products")
+              .select("id")
+              .eq("id", row.data!.id)
+          ).data?.length,
+      )
+      .toBe(0);
     await publicPage.reload();
     await expect(publicPage.locator("#products")).toHaveCount(0);
     expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
