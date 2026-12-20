@@ -2,16 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { feedEnabled, feedViewer, readFeedPage } from "@/features/feed/data";
+import { feedEnabled, feedViewer, readFeedNearby } from "@/features/feed/data";
 import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
-import {
-  decodeCursor,
-  encodeCursor,
-  type FeedPost,
-  type PostKind,
-} from "@/features/feed/schema";
+import { decodeFeedCursor, type PostKind } from "@/features/feed/schema";
 import { readVisitorCity } from "@/features/locations/public-data";
 import "@/features/feed/feed.css";
 
@@ -52,34 +47,15 @@ export default async function FeedPage({ params, searchParams }: Props) {
   const query = await searchParams;
   // Everything, or offers only.
   const kind: PostKind | null = query.kind === "offer" ? "offer" : null;
-  const before = decodeCursor(query.before);
-  const otherPart = query.part === "other";
+  const after = decodeFeedCursor(query.after);
   const visitor = await readVisitorCity(locale);
-  const cityName = (() => {
-    const city = visitor.cities.find((item) => item.code === visitor.code);
-    return city ? (locale === "he" ? city.name_he : city.name_ru) : "";
-  })();
-  const read = (local: boolean, cursor: typeof before) =>
-    readFeedPage(viewer.client, {
-      place: visitor.code,
-      kind,
-      local,
-      before: cursor,
-      size: PAGE,
-    });
-  let local: FeedPost[] = [];
-  let others: FeedPost[] = [];
-  if (otherPart) others = await read(false, before);
-  else {
-    local = await read(true, before);
-    if (local.length < PAGE) others = await read(false, null);
-  }
-  const next: Record<string, string> | null =
-    !otherPart && local.length === PAGE
-      ? { before: encodeCursor(local[local.length - 1]) }
-      : others.length === PAGE
-        ? { part: "other", before: encodeCursor(others[others.length - 1]) }
-        : null;
+  // One list, nearest first: city, then its zone, then the whole country.
+  const { posts, next } = await readFeedNearby(viewer.client, {
+    place: visitor.code,
+    kind,
+    after,
+    size: PAGE,
+  });
   const signedIn = Boolean(viewer.user);
   return (
     <main className="feed-page" data-feed-page="">
@@ -88,7 +64,6 @@ export default async function FeedPage({ params, searchParams }: Props) {
         <p className="feed-flag-note">{t.feedOff}</p>
       ) : null}
       <h1>{t.feedTitle}</h1>
-      <p className="feed-lead">{t.feedLead(cityName)}</p>
       <nav className="feed-filters" aria-label={t.feedTitle}>
         <Link
           href={href(locale, null)}
@@ -103,35 +78,19 @@ export default async function FeedPage({ params, searchParams }: Props) {
           {t.offers}
         </Link>
       </nav>
-      {!otherPart &&
-        (local.length > 0 ? (
-          <PostList
-            locale={locale}
-            posts={local}
-            signedIn={signedIn}
-            ownSlug={viewer.ownSlug}
-          />
-        ) : (
-          !before && (
-            <p className="feed-empty">
-              {others.length ? t.emptyLocal : t.empty}
-            </p>
-          )
-        ))}
-      {others.length > 0 && (
-        <>
-          {!otherPart && <p className="feed-separator">{t.otherCities}</p>}
-          <PostList
-            locale={locale}
-            posts={others}
-            signedIn={signedIn}
-            ownSlug={viewer.ownSlug}
-          />
-        </>
+      {posts.length > 0 ? (
+        <PostList
+          locale={locale}
+          posts={posts}
+          signedIn={signedIn}
+          ownSlug={viewer.ownSlug}
+        />
+      ) : (
+        !after && <p className="feed-empty">{t.empty}</p>
       )}
-      {next && (
+      {next && posts.length === PAGE && (
         <div className="feed-more">
-          <Link href={href(locale, kind, next)} rel="nofollow">
+          <Link href={href(locale, kind, { after: next })} rel="nofollow">
             {t.more}
           </Link>
         </div>

@@ -2362,6 +2362,36 @@ export type Database = {
           public_file: boolean;
         }[];
       };
+      feed_nearby: {
+        Args: {
+          after_tier?: number;
+          before_at?: string;
+          before_id?: string;
+          kind_filter: string;
+          page_size?: number;
+          place: string;
+        };
+        Returns: {
+          avatar_asset_id: string;
+          body: string;
+          category_code: string;
+          display_name: string;
+          edited_at: string;
+          id: string;
+          kind: string;
+          lang: string;
+          like_count: number;
+          liked: boolean;
+          media: Json;
+          offer_price_agorot: number;
+          offer_until: string;
+          profile_slug: string;
+          published_at: string;
+          short_id: string;
+          theme_color: string;
+          tier: number;
+        }[];
+      };
       feed_page: {
         Args: {
           before_at?: string;

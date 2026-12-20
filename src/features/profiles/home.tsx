@@ -335,9 +335,6 @@ export async function ProfileHome({
                       }}
                     />
                   ))}
-                  {ownPosts.length === 0 && (
-                    <p className="feed-hint">{f.wallEmpty}</p>
-                  )}
                 </div>
               </section>
             )}

@@ -151,3 +151,17 @@ export function foldByMaster<T extends { profileSlug: string }>(posts: T[]) {
   }
   return groups;
 }
+
+/** Cursor of the common feed: distance step (0-2), time and id of the last row. */
+export type FeedCursor = { tier: number; at: string; id: string };
+export function encodeFeedCursor(cursor: FeedCursor) {
+  return `${cursor.tier}_${new Date(cursor.at).getTime()}_${cursor.id}`;
+}
+export function decodeFeedCursor(value: unknown): FeedCursor | null {
+  if (typeof value !== "string") return null;
+  const match = /^([0-2])_(\d{10,16})_([0-9a-f-]{36})$/.exec(value);
+  if (!match || !z.uuid().safeParse(match[3]).success) return null;
+  const at = new Date(Number(match[2]));
+  if (Number.isNaN(at.getTime())) return null;
+  return { tier: Number(match[1]), at: at.toISOString(), id: match[3] };
+}

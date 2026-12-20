@@ -4,7 +4,9 @@ import type { Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/features/admin/access";
 import {
+  encodeFeedCursor,
   parseMedia,
+  type FeedCursor,
   postCodeSchema,
   type FeedPost,
   type OwnPost,
@@ -94,26 +96,37 @@ function toPost(row: Row): FeedPost {
   };
 }
 
-export async function readFeedPage(
+/** The common feed, nearest first: the visitor's city, its zone, the rest. */
+export async function readFeedNearby(
   client: Client,
   options: {
     place: string;
     kind: PostKind | null;
-    local: boolean;
-    before: { at: string; id: string } | null;
+    after: FeedCursor | null;
     size?: number;
   },
 ) {
-  const result = await client.rpc("feed_page", {
+  const result = await client.rpc("feed_nearby", {
     place: options.place,
     kind_filter: options.kind as string, // null = every kind
-    local_only: options.local,
-    before_at: options.before?.at,
-    before_id: options.before?.id,
+    after_tier: options.after?.tier,
+    before_at: options.after?.at,
+    before_id: options.after?.id,
     page_size: options.size ?? 10,
   });
   if (result.error) throw new Error("Unable to load the feed");
-  return (result.data as Row[]).map(toPost);
+  const rows = result.data as (Row & { tier: number })[];
+  const last = rows[rows.length - 1];
+  return {
+    posts: rows.map(toPost),
+    next: last
+      ? encodeFeedCursor({
+          tier: last.tier,
+          at: last.published_at,
+          id: last.id,
+        })
+      : null,
+  };
 }
 
 export async function readProfilePosts(
