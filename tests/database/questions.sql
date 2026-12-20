@@ -111,13 +111,42 @@ do $$ begin
 end $$;
 reset role;
 
--- Only a master with a visible page can answer; once per question; published at once.
+-- Any signed-in account answers once per question, published at once: an
+-- account without a visible page answers as a user, signed with its account name.
+insert into public.account_identities(user_id,display_name) values('a9000000-0000-4000-8000-000000000003','Анна');
 set local role authenticated;
-select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000004',true);
+select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000003',true);
+select public.submit_answer((select id from public.qa_questions where slug='kak-nayti-elektrika'),'Я искала через знакомых, проверяйте лицензию.');
 do $$ begin
- begin perform public.submit_answer((select id from public.qa_questions where slug='skolko-stoit-manikyur'),'Hidden page master answer text'); raise exception 'Hidden page answered';
+ begin perform public.submit_answer((select id from public.qa_questions where slug='kak-nayti-elektrika'),'Second answer from the same user'); raise exception 'Second user answer accepted';
+ exception when unique_violation then null; end;
+ begin perform public.submit_answer((select id from public.qa_questions where slug='skolko-stoit-manikyur'),'Пишите мне на www.user-spam.ru'); raise exception 'Link in user answer accepted';
+ exception when invalid_text_representation then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000004',true);
+select public.submit_answer((select id from public.qa_questions where slug='kak-nayti-elektrika'),'Hidden page master answers as a plain user.');
+reset role;
+select pg_temp.qa_check((select count(*)=2 and bool_and(a.author_kind='user' and a.profile_id is null and a.status='published') from public.qa_answers a join public.qa_questions q on q.id=a.question_id where q.slug='kak-nayti-elektrika' and a.author_kind<>'team'),'Accounts without a visible page answer as users');
+select pg_temp.qa_check((select count(*)=1 and bool_and(payload->>'author'='user' and payload->>'name'='Анна' and payload->>'slug'='kak-nayti-elektrika') from public.owner_alerts where kind='answer_submitted' and payload->>'name'='Анна'),'User answer alerts the owner');
+set local role anon;
+select pg_temp.qa_check((select count(*)=2 from public.qa_public_answers((select id from public.qa_questions where slug='kak-nayti-elektrika'))),'User answers are public');
+select pg_temp.qa_check((select count(*)=1 from public.qa_public_answers((select id from public.qa_questions where slug='kak-nayti-elektrika')) where author_kind='user' and user_name='Анна' and master_slug is null),'User answer carries the account name, no page');
+select pg_temp.qa_check((select count(*)=1 from public.qa_public_answers((select id from public.qa_questions where slug='kak-nayti-elektrika')) where author_kind='user' and user_name is null),'Account without a name has no name');
+do $$ begin
+ begin perform * from public.qa_answer_user_names(array[gen_random_uuid()]); raise exception 'Anon read user names';
  exception when insufficient_privilege then null; end;
 end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000003',true);
+select pg_temp.qa_check(not exists(select 1 from public.qa_answer_user_names(array(select id from public.qa_answers))),'Only admins read user names');
+select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000002',true);
+select pg_temp.qa_check((select count(*)=2 and count(*) filter (where user_name='Анна')=1 from public.qa_answer_user_names(array(select id from public.qa_answers))),'Admin reads user names');
+reset role;
+delete from public.qa_answers where author_kind='user';
+delete from public.owner_alerts where kind='answer_submitted';
+
+set local role authenticated;
 select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000001',true);
 select public.submit_answer((select id from public.qa_questions where slug='skolko-stoit-manikyur'),'Гель-лак у меня 150 шекелей, снятие бесплатно.');
 do $$ begin
@@ -147,6 +176,13 @@ update public.qa_answers set status='published' where author_kind='master';
 update public.profile_publications set moderation_blocked=true where profile_id='a9100000-0000-4000-8000-000000000001';
 set local role anon;
 select pg_temp.qa_check((select count(*)=1 from public.qa_public_answers((select id from public.qa_questions where slug='skolko-stoit-manikyur'))),'Blocked master answer is hidden');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a9000000-0000-4000-8000-000000000001',true);
+do $$ begin
+ begin perform public.submit_answer((select id from public.qa_questions where slug='kak-nayti-elektrika'),'Blocked master tries to answer as a user.'); raise exception 'Blocked page answered';
+ exception when insufficient_privilege then null; end;
+end $$;
 reset role;
 -- Deleting the question removes its answers.
 delete from public.qa_questions where slug='skolko-stoit-manikyur';

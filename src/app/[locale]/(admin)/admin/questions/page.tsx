@@ -119,8 +119,11 @@ export default async function AdminQuestionsPage({
                   className={`space-y-3 rounded-xl border border-border bg-surface p-5 ${row.status === "rejected" ? "opacity-60" : ""}`}
                 >
                   <p className="text-sm text-foreground/65">
-                    {profile?.display_name ?? t.master} · {date(row.created_at)}{" "}
-                    · {t.status[row.status as keyof typeof t.status]} ·{" "}
+                    {row.author_kind === "user"
+                      ? `${t.user}: ${row.user_name ?? "—"}`
+                      : (profile?.display_name ?? t.master)}{" "}
+                    · {date(row.created_at)} ·{" "}
+                    {t.status[row.status as keyof typeof t.status]} ·{" "}
                     <Link
                       href={`/${locale}/admin/questions/${row.question_id}`}
                       className="underline"

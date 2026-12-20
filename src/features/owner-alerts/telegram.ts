@@ -113,7 +113,7 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
     return [
       alert.kind === "question_submitted"
         ? `❓ <b>${live ? "Новый вопрос на сайте" : "Новый вопрос на проверку"}</b> (${locale === "he" ? "иврит" : "русский"})`
-        : `💡 <b>Мастер ответил на вопрос</b>: ${escape(field(p, "name"))}`,
+        : `💡 <b>${field(p, "author") === "user" ? "Пользователь ответил на вопрос" : "Мастер ответил на вопрос"}</b>: ${escape(field(p, "name"))}`,
       escape(field(p, "title")),
       publicLink ? escape(publicLink) : null,
       live ? `Скрыть или удалить: ${escape(link)}` : escape(link),

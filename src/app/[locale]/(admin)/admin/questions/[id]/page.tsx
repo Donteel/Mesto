@@ -74,7 +74,9 @@ export default async function AdminQuestionPage({
               <p className="text-sm font-medium">
                 {answer.author_kind === "team"
                   ? t.team
-                  : `${t.master}: ${profile?.display_name ?? ""}`}{" "}
+                  : answer.author_kind === "user"
+                    ? `${t.user}: ${answer.user_name ?? "—"}`
+                    : `${t.master}: ${profile?.display_name ?? ""}`}{" "}
                 · {t.status[answer.status as keyof typeof t.status]}
               </p>
               <AnswerEditor
