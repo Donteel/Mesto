@@ -52,6 +52,14 @@ import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
 import "@/features/feed/feed.css";
 import {
+  ProfileTabLink,
+  ProfileTabs,
+} from "@/features/profiles/profile-tabs";
+import {
+  isProfileTab,
+  type ProfileTab,
+} from "@/features/profiles/profile-tab-ids";
+import {
   settingsSections,
   type SettingsSection,
 } from "@/features/profiles/settings-sections";
@@ -167,6 +175,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           about: "אודות",
           contacts: "יצירת קשר",
           products: "מוצרים ושירותים",
+          allProducts: "כל השירותים",
+          allPosts: "כל הפוסטים",
           openUntil: "פתוח עכשיו · עד {time}",
           opensAt: "ייפתח ב־{time}",
           closedNow: "סגור עכשיו",
@@ -180,6 +190,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
           about: "О себе",
           contacts: "Связаться",
           products: "Товары и услуги",
+          allProducts: "Все услуги",
+          allPosts: "Все записи",
           openUntil: "Открыто · до {time}",
           opensAt: "Откроется в {time}",
           closedNow: "Сейчас закрыто",
@@ -211,13 +223,32 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   // or the master has written nothing.
   const feed = await feedViewer(locale);
   const posts = feed.visible
-    ? await readProfilePosts(feed.client, profile.slug, null, 4).catch(() => [])
+    ? await readProfilePosts(feed.client, profile.slug, null, 11).catch(
+        () => [],
+      )
     : [];
+  // Главная shows a preview of everything; the other tabs show one kind of
+  // content in full. A tab with nothing in it is left out.
+  const tabs: ProfileTab[] = [
+    "main",
+    ...(posts.length ? (["feed"] as const) : []),
+    ...(profile.works.length ? (["works"] as const) : []),
+    ...(profile.products.length ? (["catalog"] as const) : []),
+  ];
+  const tab: ProfileTab =
+    isProfileTab(query.tab) && tabs.includes(query.tab) ? query.tab : "main";
+  const PRODUCT_PREVIEW = 3;
+  const contact = {
+    slug: profile.slug,
+    phone: profile.phone,
+    whatsapp: profile.whatsapp,
+  };
 
   return (
     <article
       data-palette={palette}
       className="public-profile profile-page"
+      data-tab={tab}
       aria-labelledby="profile-name"
     >
       <ProfileTracker
@@ -380,12 +411,16 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             name={profile.display_name}
           />
         </ProfileActions>
+        {tabs.length > 1 && (
+          <ProfileTabs locale={locale} tabs={tabs} initial={tab} />
+        )}
         <div className="profile-columns">
           <div className="profile-column" data-column="main">
             {description && (
               <section
                 className="profile-section"
                 data-slot="about"
+                data-tabs="main"
                 aria-labelledby="profile-about-title"
               >
                 <h2 id="profile-about-title" className="profile-section-title">
@@ -394,7 +429,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 <ClampedText locale={locale}>{profile.description}</ClampedText>
               </section>
             )}
-            <div data-slot="works">
+            <div data-slot="works" data-tabs="main">
               <WorkGallery
                 items={profile.works}
                 locale={locale}
@@ -402,24 +437,29 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 layout="strip"
               />
             </div>
-            <div data-slot="products">
+            <div data-slot="products" data-tabs="main">
               <ProductGallery
                 palette={palette}
-                items={profile.products}
+                items={profile.products.slice(0, PRODUCT_PREVIEW)}
                 locale={locale}
                 layout="list"
                 title={labels.products}
-                contact={{
-                  slug: profile.slug,
-                  phone: profile.phone,
-                  whatsapp: profile.whatsapp,
-                }}
+                anchors={false}
+                contact={contact}
+                footer={
+                  profile.products.length > PRODUCT_PREVIEW ? (
+                    <ProfileTabLink tab="catalog" className="profile-more-row">
+                      {labels.allProducts} · {profile.products.length}
+                    </ProfileTabLink>
+                  ) : undefined
+                }
               />
             </div>
             {posts.length > 0 && (
               <section
                 className="profile-section"
                 data-slot="posts"
+                data-tabs="main"
                 aria-labelledby="profile-posts-title"
               >
                 <PostImpressions enabled={countVisit} />
@@ -435,6 +475,30 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 />
                 {posts.length > 3 && (
                   <p className="feed-more">
+                    <ProfileTabLink tab="feed">{labels.allPosts}</ProfileTabLink>
+                  </p>
+                )}
+              </section>
+            )}
+            {posts.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="feed"
+                data-tabs="feed"
+                aria-labelledby="profile-feed-title"
+              >
+                <h2 id="profile-feed-title" className="sr-only">
+                  {feedMessages[locale].wall}
+                </h2>
+                <PostList
+                  locale={locale}
+                  posts={posts.slice(0, 10)}
+                  signedIn={Boolean(feed.user)}
+                  fold={false}
+                  ownSlug={feed.ownSlug}
+                />
+                {posts.length > 10 && (
+                  <p className="feed-more">
                     <Link href={`/${locale}/p/${profile.slug}/posts`}>
                       {feedMessages[locale].allNews}
                     </Link>
@@ -442,10 +506,33 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 )}
               </section>
             )}
+            {profile.works.length > 0 && (
+              <div data-slot="works-all" data-tabs="works">
+                <WorkGallery
+                  items={profile.works}
+                  locale={locale}
+                  palette={palette}
+                  layout="wall"
+                />
+              </div>
+            )}
+            {profile.products.length > 0 && (
+              <div data-slot="catalog" data-tabs="catalog">
+                <ProductGallery
+                  palette={palette}
+                  items={profile.products}
+                  locale={locale}
+                  layout="list"
+                  title={labels.products}
+                  heading={false}
+                  contact={contact}
+                />
+              </div>
+            )}
           </div>
           <div className="profile-column" data-column="side">
             {hours.success && hours.data && (
-              <div data-slot="hours">
+              <div data-slot="hours" data-tabs="main">
                 <PublicHoursCard
                   locale={locale}
                   days={hours.data}
@@ -457,6 +544,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               <section
                 className="profile-section"
                 data-slot="areas"
+                data-tabs="main"
                 aria-labelledby="profile-area-title"
               >
                 <h2 id="profile-area-title" className="profile-section-title">
@@ -469,6 +557,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               <section
                 className="profile-section"
                 data-slot="related"
+                data-tabs="main"
                 aria-labelledby="profile-related-title"
               >
                 <h2

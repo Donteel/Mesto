@@ -120,7 +120,8 @@ export function WorkGallery({
   /** First tile of the strip, e.g. the owner's "add work" button. */
   leading?: ReactNode;
   palette?: string;
-  layout?: "grid" | "strip";
+  /** "wall" lays every work out as large tiles, for the profile's works tab. */
+  layout?: "grid" | "strip" | "wall";
 }) {
   // The album dialog shows every work as large tiles; one work at a time
   // opens in the full-screen viewer.
@@ -170,7 +171,17 @@ export function WorkGallery({
           grid: "כל העבודות",
         };
   if (!items.length) {
-    if (!leading || layout !== "strip") return null;
+    if (!leading || layout === "grid") return null;
+    if (layout === "wall")
+      return (
+        <section
+          className={styles.album}
+          data-layout={layout}
+          aria-label={t.title}
+        >
+          <div className={styles.grid}>{leading}</div>
+        </section>
+      );
     return (
       <section
         className={styles.album}
@@ -234,7 +245,20 @@ export function WorkGallery({
   );
   return (
     <section className={styles.album} data-layout={layout} aria-label={t.title}>
-      {layout === "strip" ? (
+      {layout === "wall" ? (
+        <div className={styles.grid}>
+          {leading}
+          {items.map((item, i) => (
+            <button
+              key={item.assetId}
+              className={styles.gridTile}
+              {...tileProps(i)}
+            >
+              <Preview item={item} locale={locale} large />
+            </button>
+          ))}
+        </div>
+      ) : layout === "strip" ? (
         <>
           <div className={styles.stripHeading}>
             <h2>{t.title}</h2>

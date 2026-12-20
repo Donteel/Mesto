@@ -327,7 +327,8 @@
 }
 
 /* Public profile: one sideways-scrolling row of portrait tiles. */
-.album[data-layout="strip"] {
+.album[data-layout="strip"],
+.album[data-layout="wall"] {
   margin-block-start: 0;
   padding-block-start: 0;
   border-block-start: 0;
