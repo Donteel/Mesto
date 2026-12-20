@@ -289,9 +289,10 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   ).data!;
   if (!profile.cover_asset_id) throw new Error("Cover fixture missing");
   const imagePath = `/api/public-images/${profile.cover_asset_id}`;
-  expect((await request.get(imagePath)).status()).toBe(404);
-  // A staged image becomes public once the appearance section is saved.
-  await saveSection(page, true);
+  // On a visible page a new image goes live by itself.
+  await expect
+    .poll(async () => (await request.get(imagePath)).status())
+    .toBe(200);
   const image = await request.get(imagePath);
   expect(image.status()).toBe(200);
   expect(image.headers()["cache-control"]).toBe("public, max-age=300");
