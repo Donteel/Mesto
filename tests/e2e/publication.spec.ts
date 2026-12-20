@@ -165,7 +165,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   for (const gap of [
     "описание в разделе «Основное»",
     "категорию в разделе «Работы и услуги»",
-    "территорию работы в разделе «Контакты»",
+    "территорию работы в разделе «Контакты и территория»",
   ])
     await expect(
       publication.getByRole("link", { name: gap, exact: true }),
