@@ -69,7 +69,7 @@ export default async function AdminQuestionsPage({
     // Nothing waits for review any more, except items sent before the change.
     .filter((group) => group.status !== "pending" || group.rows.length > 0);
   const date = (value: string) =>
-    new Intl.DateTimeFormat("ru-RU", {
+    new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "ru-RU", {
       day: "2-digit",
       month: "2-digit",
       hour: "2-digit",
@@ -87,9 +87,6 @@ export default async function AdminQuestionsPage({
           + {t.newQuestion}
         </Link>
       </div>
-      <p className="max-w-3xl text-sm leading-relaxed text-foreground/70">
-        {t.hint}
-      </p>
 
       {[
         { title: t.pendingAnswers, rows: pendingAnswers },

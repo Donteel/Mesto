@@ -68,7 +68,6 @@ export default async function SettingsPage({
       </Link>
       <div className={styles.heading}>
         <h1>{t.title}</h1>
-        <p>{t.description}</p>
       </div>
       <div className={styles.layout}>
         <nav aria-label={t.navigation} className={styles.navigation}>
@@ -80,7 +79,6 @@ export default async function SettingsPage({
           <SettingsSection
             id="language"
             title={t.language}
-            description={t.languageHint}
           >
             <div className={styles.row}>
               <span>{t.languageLabel}</span>
@@ -94,7 +92,6 @@ export default async function SettingsPage({
           <SettingsSection
             id="appearance"
             title={t.appearance}
-            description={t.appearanceHint}
           >
             <div className={styles.row}>
               <span>{t.theme}</span>
@@ -105,13 +102,11 @@ export default async function SettingsPage({
               <PaletteSelect locale={locale} inline />
             </div>
           </SettingsSection>
-          <p className={styles.note}>{t.saved}</p>
           {account && (
             <>
               <SettingsSection
                 id="account"
                 title={a.settingsTitle}
-                description={a.settingsHint}
               >
                 {account.email && (
                   <p className="text-sm">

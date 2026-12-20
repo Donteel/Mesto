@@ -51,8 +51,6 @@ export function PublicationPanel({
           unpublish: "Скрыть профиль",
           open: "Посмотреть профиль",
           pending: "Подождите…",
-          consent:
-            "В видимом профиле посетители увидят услуги, контакты и работы. После первого включения видимости короткий адрес изменить нельзя.",
           saveFirst: "Сначала сохраните данные профиля.",
           saveChanges:
             "Сохраните изменения в каждом разделе перед включением видимости.",
@@ -86,8 +84,6 @@ export function PublicationPanel({
           unpublish: "הסתרת הפרופיל",
           open: "צפייה בפרופיל",
           pending: "אנא המתינו…",
-          consent:
-            "בפרופיל גלוי המבקרים יראו שירותים, פרטי קשר ועבודות. לאחר הפעלת הנראות הראשונה לא ניתן לשנות את הכתובת הקצרה.",
           saveFirst: "שמרו קודם את פרטי הפרופיל.",
           saveChanges: "שמרו את השינויים בכל אזור לפני הפעלת הנראות.",
           unsavedIntro:
@@ -156,7 +152,6 @@ export function PublicationPanel({
       <p className="text-sm font-medium">
         {publishedSlug ? t.public : t.draft}
       </p>
-      <p className="text-sm leading-relaxed text-foreground/70">{t.consent}</p>
       {!revision && <p className="text-sm text-foreground/70">{t.saveFirst}</p>}
       {!publishedSlug && revision > 0 && dirty && unsaved.length === 0 && (
         <p className="text-sm text-foreground/70">{t.saveChanges}</p>

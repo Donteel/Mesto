@@ -24,6 +24,9 @@ export async function proxy(request: NextRequest) {
       new URL(`/ru${request.nextUrl.search}`, request.url),
       308,
     );
+  // Lets 404 pages (which get no route params) answer in the page's language.
+  const locale = path.match(/^\/(ru|he)(?:\/|$)/)?.[1];
+  if (locale) request.headers.set("x-mesto-locale", locale);
   return updateSession(request);
 }
 

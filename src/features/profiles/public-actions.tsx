@@ -159,7 +159,7 @@ export function ClampedText({
               : "הצגת פחות"
             : locale === "ru"
               ? "Читать полностью"
-              : "קרא עוד"}
+              : "לקריאה נוספת"}
         </button>
       )}
     </>

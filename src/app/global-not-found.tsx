@@ -1,18 +1,26 @@
 import "@fontsource-variable/rubik";
 import "./globals.css";
 import "./interface.css";
+import type { Metadata } from "next";
 import { ThemeScript } from "@/components/layout/theme-script";
-import { LostPage } from "@/features/lost/page";
+import { LostPage, lostLocale } from "@/features/lost/page";
 
-export default function GlobalNotFound() {
+export const metadata: Metadata = { title: "404 · Mesto" };
+
+export default async function GlobalNotFound() {
+  const locale = await lostLocale();
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={locale === "he" ? "rtl" : "ltr"}
+      suppressHydrationWarning
+    >
       <head>
         <ThemeScript />
       </head>
       <body className="mesto-interface">
         <main className="mx-auto max-w-7xl px-4 sm:px-8">
-          <LostPage />
+          <LostPage locale={locale} />
         </main>
       </body>
     </html>

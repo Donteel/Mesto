@@ -162,7 +162,7 @@ export function WorkGallery({
           title: "העבודות שלי",
           open: "פתיחת האלבום",
           album: "אלבום",
-          all: "הכל",
+          all: "הכול",
           close: "סגירת האלבום",
           work: "עבודה",
           photos: "תמונות",
@@ -239,7 +239,7 @@ export function WorkGallery({
       onPointerEnter={() => void loadLightbox()}
       onClick={(event) => openAlbum(event.currentTarget)}
     >
-      {layout === "strip" ? `${t.all} ${items.length}` : t.album}
+      {layout === "strip" ? `${t.all} · ${items.length}` : t.album}
       <Icon kind={rtl ? "previous" : "next"} />
     </button>
   );

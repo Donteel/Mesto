@@ -42,10 +42,10 @@ export const localMessages = {
       `${category} ב${place ?? "ישראל"} — אנשי מקצוע, מחירים ופרטי קשר | Mesto`,
     metaDescription: (category: string, place: string | null, count: string) =>
       `${category} ב${place ?? "ישראל"}: ${count} עם תמונות של עבודות, מחירים ופרטי קשר ב־Mesto. פונים ישירות בוואטסאפ או בטלפון, בלי מתווכים ובלי עמלות.`,
-    intro: (category: string, place: string | null, zone = false) =>
+    intro: (category: string, place: string | null) =>
       place
-        ? `אנשי מקצוע בתחום ${category} שעובדים ${zone ? "באזור " : "ב"}${place}, וגם כאלה שנותנים שירות בכל האזור או בכל הארץ. לכל אחד יש תמונות של עבודות, מחירים ופרטי קשר. פונים ישירות, ו־Mesto לא גובה עמלה.`
-        : `אנשי מקצוע בתחום ${category} בכל הארץ: תמונות של עבודות, מחירים ופרטי קשר. בחרו עיר או אזור כדי לראות אנשי מקצוע קרובים. פונים ישירות, ו־Mesto לא גובה עמלה.`,
+        ? `${category}: אנשי מקצוע שעובדים ב${place}, וגם כאלה שנותנים שירות בכל האזור או בכל הארץ. לכל אחד יש תמונות של עבודות, מחירים ופרטי קשר. פונים ישירות, ו־Mesto לא גובה עמלה.`
+        : `${category}: אנשי מקצוע בכל הארץ: תמונות של עבודות, מחירים ופרטי קשר. בחרו עיר או אזור כדי לראות אנשי מקצוע קרובים. פונים ישירות, ו־Mesto לא גובה עמלה.`,
     specialists: "אנשי מקצוע",
     otherPlaces: (category: string) => `${category} במקומות נוספים`,
     otherCategories: (place: string) => `שירותים נוספים ב${place}`,

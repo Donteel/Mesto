@@ -1,5 +1,5 @@
-import { LostPage } from "@/features/lost/page";
+import { LostPage, lostLocale } from "@/features/lost/page";
 
-export default function NotFound() {
-  return <LostPage />;
+export default async function NotFound() {
+  return <LostPage locale={await lostLocale()} />;
 }

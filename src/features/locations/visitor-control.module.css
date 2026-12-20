@@ -83,8 +83,7 @@
   color: var(--foreground);
 }
 
-.description,
-.privacy {
+.description {
   color: color-mix(in srgb, var(--foreground) 80%, var(--surface));
   line-height: 1.5;
 }
@@ -94,10 +93,6 @@
   font-size: 14px;
 }
 
-.privacy {
-  margin-top: 20px;
-  font-size: 12px;
-}
 
 .primary,
 .secondary {

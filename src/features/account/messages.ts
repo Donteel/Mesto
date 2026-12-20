@@ -2,7 +2,6 @@ export const accountMessages = {
   ru: {
     title: "Личные данные",
     settingsTitle: "Настройки аккаунта",
-    settingsHint: "Почта для входа, рассылка и удаление учётной записи.",
     signedInAs: "Вы входите как",
     profileIdentity:
       "Когда вы пишете другим специалистам, они видят имя и фото из вашего профиля.",
@@ -46,7 +45,6 @@ export const accountMessages = {
   he: {
     title: "פרטים אישיים",
     settingsTitle: "הגדרות החשבון",
-    settingsHint: "דוא״ל הכניסה, הדיוור ומחיקת החשבון.",
     signedInAs: "אתם מחוברים בתור",
     profileIdentity:
       "כשאתם כותבים לאנשי מקצוע אחרים, הם רואים את השם והתמונה מהפרופיל שלכם.",
