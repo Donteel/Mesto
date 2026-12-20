@@ -47,11 +47,12 @@ test("admin hub, bilingual category lifecycle, conflicts and revoked access", as
   context,
 }) => {
   await page.goto("/ru/admin/categories");
-  await expect(page).toHaveURL(/\/ru\/login$/);
+  // Signing in returns to the admin page that asked for it.
+  await expect(page).toHaveURL(/\/ru\/login\?next=%2Fru%2Fadmin%2Fcategories$/);
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Продолжить", exact: true }).click();
-  await expect(page).toHaveURL(/\/ru$/);
+  await expect(page).toHaveURL(/\/ru\/admin\/categories$/);
   await page.goto("/ru/admin");
   await expect(
     page.getByRole("heading", { name: "Управление сайтом", exact: true }),

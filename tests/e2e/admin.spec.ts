@@ -97,7 +97,7 @@ test("only a protected admin can read the panel, search snapshots and access mod
   page,
 }) => {
   await page.goto("/ru/admin");
-  await expect(page).toHaveURL(/\/ru\/login$/);
+  await expect(page).toHaveURL(/\/ru\/login\?next=%2Fru%2Fadmin$/);
   await login(page, ownerEmail);
   const denied = await page.goto("/ru/admin");
   expect(denied?.status()).toBe(404);

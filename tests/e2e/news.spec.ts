@@ -66,7 +66,7 @@ test("news lifecycle keeps administration and drafts invisible to readers", asyn
     page.getByRole("link", { name: "Создать новость", exact: true }),
   ).toHaveCount(0);
   await page.goto("/ru/admin/news");
-  await expect(page).toHaveURL(/\/ru\/login$/);
+  await expect(page).toHaveURL(/\/ru\/login\?next=%2Fru%2Fadmin%2Fnews$/);
   await login(page, emails[1]);
   for (const route of [
     "/ru/admin/news",
