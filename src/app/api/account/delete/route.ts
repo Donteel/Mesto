@@ -38,7 +38,12 @@ export async function POST(request: Request) {
     // Site administrators cannot remove themselves by accident.
     if (role.data) return accountReply({ error: "admin" }, 403);
     const files = await collectAccountFiles(service, user.id);
-    // Profile, publications, works, products, chats and personal data cascade from auth.users.
+    // Chats stay for the other person, marked as a deleted account.
+    const prepared = await service.rpc("prepare_account_deletion", {
+      target: user.id,
+    });
+    if (prepared.error) return accountReply({ error: "unavailable" }, 503);
+    // Profile, publications, works, products and personal data cascade from auth.users.
     const removed = await service.auth.admin.deleteUser(user.id);
     if (removed.error) return accountReply({ error: "unavailable" }, 503);
     await removeAccountFiles(service, files);

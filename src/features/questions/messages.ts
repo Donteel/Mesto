@@ -233,6 +233,8 @@ export const adminQuestionMessages = {
   saved: "Сохранено",
   remove: "Удалить",
   confirmRemove: "Удалить без возможности восстановления?",
+  done: "Готово",
+  failed: "Не получилось. Попробуйте ещё раз.",
   answers: "Ответы",
   team: "Команда Mesto",
   master: "Мастер",

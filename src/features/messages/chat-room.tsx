@@ -236,7 +236,8 @@ export function ChatRoom({
     return () => document.removeEventListener("pointerdown", close);
   }, []);
 
-  const blocked = thread.blockedByMe || thread.blockedByOther;
+  const blocked =
+    thread.blockedByMe || thread.blockedByOther || !!thread.peerDeleted;
   const background = thread.background ?? "none";
   const changeBackground = async (next: ChatBackground) => {
     if (next === background) return;
@@ -385,7 +386,7 @@ export function ChatRoom({
               <ChatIcon name="settings" />
               {t.dialogSettings}
             </button>
-            {!thread.team && (
+            {!thread.team && !thread.peerDeleted && (
               <Link
                 href={`/${locale}/p/${thread.profileSlug}`}
                 onClick={() => {
@@ -395,38 +396,40 @@ export function ChatRoom({
                 {t.profile}
               </Link>
             )}
-            <button
-              disabled={pending}
-              onClick={async () => {
-                if (sending.current) return;
-                sending.current = true;
-                setPending(true);
-                setError("");
-                try {
-                  const targetBlocked = !thread.blockedByMe;
-                  revision.current++;
-                  await jsonFetch(`/api/messages/${thread.id}`, {
-                    intent: "block",
-                    blocked: targetBlocked,
-                  });
-                  revision.current++;
-                  if (!active.current) return;
-                  setThread((old) => ({
-                    ...old,
-                    blockedByMe: targetBlocked,
-                  }));
-                  announce();
-                  if (menu.current) menu.current.open = false;
-                } catch (e) {
-                  setError(errorText(e));
-                } finally {
-                  sending.current = false;
-                  setPending(false);
-                }
-              }}
-            >
-              {thread.blockedByMe ? t.unblock : t.block}
-            </button>
+            {!thread.peerDeleted && (
+              <button
+                disabled={pending}
+                onClick={async () => {
+                  if (sending.current) return;
+                  sending.current = true;
+                  setPending(true);
+                  setError("");
+                  try {
+                    const targetBlocked = !thread.blockedByMe;
+                    revision.current++;
+                    await jsonFetch(`/api/messages/${thread.id}`, {
+                      intent: "block",
+                      blocked: targetBlocked,
+                    });
+                    revision.current++;
+                    if (!active.current) return;
+                    setThread((old) => ({
+                      ...old,
+                      blockedByMe: targetBlocked,
+                    }));
+                    announce();
+                    if (menu.current) menu.current.open = false;
+                  } catch (e) {
+                    setError(errorText(e));
+                  } finally {
+                    sending.current = false;
+                    setPending(false);
+                  }
+                }}
+              >
+                {thread.blockedByMe ? t.unblock : t.block}
+              </button>
+            )}
           </div>
         </details>
       </header>
@@ -597,7 +600,9 @@ export function ChatRoom({
       </div>
       {blocked ? (
         <p role="status" className={styles.blocked}>
-          {thread.blockedByMe ? t.ownBlocked : t.otherBlocked} {t.blocked}
+          {thread.peerDeleted
+            ? t.deletedClosed
+            : `${thread.blockedByMe ? t.ownBlocked : t.otherBlocked} ${t.blocked}`}
         </p>
       ) : (
         <form

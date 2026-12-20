@@ -74,6 +74,8 @@ export type ChatThread = {
   avatarUrl?: string | null;
   /** The site's own «Команда Mesto» conversation. */
   team?: boolean;
+  /** The other person deleted their account; history stays, sending is closed. */
+  peerDeleted?: boolean;
   /** This viewer's own background for the conversation. */
   background?: ChatBackground;
   /** Palette of the master's page the conversation belongs to. */
@@ -99,4 +101,5 @@ export type ThreadSummary = {
   avatar_asset_id?: string | null;
   avatar_url?: string | null;
   team?: boolean;
+  peer_deleted?: boolean;
 };

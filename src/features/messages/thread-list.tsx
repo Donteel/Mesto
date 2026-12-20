@@ -180,9 +180,11 @@ export function ThreadList({ locale }: { locale: Locale }) {
                   </div>
                   <div className={styles.threadBottom}>
                     <p dir="auto">
-                      {item.blocked_by_me || item.blocked_by_other
-                        ? t.chatBlocked
-                        : item.last_body || t.productMessage}
+                      {item.peer_deleted
+                        ? t.accountDeleted
+                        : item.blocked_by_me || item.blocked_by_other
+                          ? t.chatBlocked
+                          : item.last_body || t.productMessage}
                     </p>
                     {item.unread_count > 0 && (
                       <span

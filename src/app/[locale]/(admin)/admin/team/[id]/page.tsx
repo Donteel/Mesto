@@ -58,7 +58,7 @@ export default async function AdminTeamThreadPage({
     minute: "2-digit",
     timeZone: "Asia/Jerusalem",
   });
-  const fromMaster = (sender: string) =>
+  const fromMaster = (sender: string | null) =>
     sender === thread.data!.professional_id;
   return (
     <section className="space-y-6 py-8 sm:py-12">

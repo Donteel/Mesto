@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { requireAdmin } from "@/features/admin/access";
 import { Button } from "@/components/ui/button";
+import { QuickAction } from "@/features/admin/quick-action";
 import {
   deletePost,
   dismissReports,
@@ -173,12 +174,14 @@ export default async function AdminFeedPage({
                   </form>
                 )}
                 {row.status !== "deleted" && (
-                  <form action={deletePost.bind(null, locale)}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <Button type="submit" size="sm" variant="outline">
-                      {t.remove}
-                    </Button>
-                  </form>
+                  <QuickAction
+                    action={deletePost.bind(null, locale)}
+                    fields={{ id: row.id }}
+                    label={t.remove}
+                    confirm={t.removeConfirm}
+                    done={t.removed}
+                    failed={t.failed}
+                  />
                 )}
               </div>
             </article>

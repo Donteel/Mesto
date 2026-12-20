@@ -71,7 +71,7 @@ Compose worker с профилем `chat-email`, который вызывает
    приложением. Не передавать эти значения в build args и браузер.
 3. Собрать новый образ, содержащий `scripts/chat-email-worker.mjs`. Из каталога
    выбранного выпуска запустить обычный Compose с дополнительным профилем:
-   `docker compose --env-file .env.production -f compose.production.yml --profile chat-email up -d app chat-email-worker`.
+   `docker compose --env-file .env.production -f compose.production.yml up -d app chat-email-worker`.
    Перед выпуском сверить текущий каталог, образ, порт и upstream по runbook.
 4. Проверить журналы `app` и `chat-email-worker`. Без настроенного профиля
    задания остаются в БД и письма не отправляются. Не запускать новый обработчик

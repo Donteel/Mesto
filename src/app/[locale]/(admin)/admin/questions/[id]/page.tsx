@@ -10,7 +10,7 @@ import {
 import { AnswerEditor, QuestionEditor } from "@/features/questions/admin-forms";
 import { deleteItem } from "@/features/questions/actions";
 import { adminQuestionMessages as t } from "@/features/questions/messages";
-import { Button } from "@/components/ui/button";
+import { QuickAction } from "@/features/admin/quick-action";
 
 export const metadata: Metadata = {
   title: "Mesto · Admin",
@@ -88,18 +88,20 @@ export default async function AdminQuestionPage({
                 <summary className="cursor-pointer underline">
                   {t.remove}
                 </summary>
-                <form
-                  action={deleteItem.bind(null, locale)}
-                  className="mt-2 flex items-center gap-3"
-                >
-                  <input type="hidden" name="kind" value="answer" />
-                  <input type="hidden" name="id" value={answer.id} />
-                  <input type="hidden" name="questionId" value={question.id} />
+                <div className="mt-2 flex items-center gap-3">
                   <span>{t.confirmRemove}</span>
-                  <Button type="submit" size="sm" variant="outline">
-                    {t.remove}
-                  </Button>
-                </form>
+                  <QuickAction
+                    action={deleteItem.bind(null, locale)}
+                    fields={{
+                      kind: "answer",
+                      id: answer.id,
+                      questionId: question.id,
+                    }}
+                    label={t.remove}
+                    done={t.done}
+                    failed={t.failed}
+                  />
+                </div>
               </details>
             </article>
           );
@@ -118,18 +120,16 @@ export default async function AdminQuestionPage({
         <summary className="cursor-pointer underline">
           {t.remove}: {t.fields.title.toLowerCase()}
         </summary>
-        <form
-          action={deleteItem.bind(null, locale)}
-          className="mt-2 flex items-center gap-3"
-        >
-          <input type="hidden" name="kind" value="question" />
-          <input type="hidden" name="id" value={question.id} />
-          <input type="hidden" name="questionId" value="" />
+        <div className="mt-2 flex items-center gap-3">
           <span>{t.confirmRemove}</span>
-          <Button type="submit" variant="outline">
-            {t.remove}
-          </Button>
-        </form>
+          <QuickAction
+            action={deleteItem.bind(null, locale)}
+            fields={{ kind: "question", id: question.id, questionId: "" }}
+            label={t.remove}
+            done={t.done}
+            failed={t.failed}
+          />
+        </div>
       </details>
     </section>
   );

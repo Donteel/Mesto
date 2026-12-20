@@ -90,12 +90,9 @@ end $$;
 -- Guests read the feed; the city filter follows the master's areas; like counts stay private.
 set local role anon;
 select set_config('request.jwt.claim.sub','',true);
-select pg_temp.feed_check((select count(*)=3 from public.feed_page('', null, true)),'Whole-country feed shows all posts');
-select pg_temp.feed_check((select count(*)=3 from public.feed_page('haifa', null, true)),'Haifa master is local in Haifa');
-select pg_temp.feed_check((select count(*)=0 from public.feed_page('haifa', null, false)),'No other-city posts');
-select pg_temp.feed_check((select count(*)=3 from public.feed_page('tel-aviv', null, false)),'Haifa master is other-city in Tel Aviv');
-select pg_temp.feed_check((select count(*)=1 from public.feed_page('', 'offer', null)),'Kind filter');
-select pg_temp.feed_check((select bool_and(like_count is null and not liked) from public.feed_page('', null, null)),'Guests see no like counts');
+select pg_temp.feed_check((select count(*)=3 from public.feed_nearby('', null)),'Whole-country feed shows all posts');
+select pg_temp.feed_check((select count(*)=1 from public.feed_nearby('', 'offer')),'Kind filter');
+select pg_temp.feed_check((select bool_and(like_count is null and not liked) from public.feed_nearby('', null)),'Guests see no like counts');
 -- One list, nearest first: city, then its zone, then the whole country.
 select pg_temp.feed_check((select count(*)=3 and bool_and(tier=0) from public.feed_nearby('haifa', null)),'Haifa master is first in Haifa');
 select pg_temp.feed_check((select count(*)=3 and bool_and(tier=2) from public.feed_nearby('il-22', null)),'Far city sees the master last, still in the list');
@@ -119,10 +116,6 @@ set local role anon;
 select pg_temp.feed_check((select jsonb_array_length(media)=2 from public.feed_post('feed-master', current_setting('test.code'))),'Single post with media');
 select pg_temp.feed_check((select count(*)=1 from public.feed_media_access('af200000-0000-4000-8000-000000000001') where public_file),'Photo of a visible post is public');
 select pg_temp.feed_check(not exists(select 1 from public.feed_media_access('af200000-0000-4000-8000-000000000003')),'Waiting photo is not public');
--- Paging continues after the cursor.
-select pg_temp.feed_check((select count(*)=2 from public.feed_page('', null, null,
-  (select published_at from public.feed_page('', null, null) limit 1),
-  (select id from public.feed_page('', null, null) limit 1))),'Cursor paging');
 do $$ begin
  begin perform public.toggle_feed_like((select id from public.feed_posts limit 1)); raise exception 'Guest liked';
  exception when insufficient_privilege then null; end;
@@ -147,9 +140,9 @@ end $$;
 select public.update_feed_post((select id from public.own_feed_posts() where short_id=current_setting('test.code')),'Заменил бойлер, работа заняла полдня',null,null);
 select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000003',true);
 do $$ begin
- begin perform public.update_feed_post((select id from public.feed_page('', 'news', null) limit 1),'Чужой пост меняю',null,null); raise exception 'Client edited a post';
+ begin perform public.update_feed_post((select id from public.feed_nearby('', 'news') limit 1),'Чужой пост меняю',null,null); raise exception 'Client edited a post';
  exception when no_data_found then null; end;
- begin perform public.delete_feed_post((select id from public.feed_page('', 'news', null) limit 1)); raise exception 'Client deleted a post';
+ begin perform public.delete_feed_post((select id from public.feed_nearby('', 'news') limit 1)); raise exception 'Client deleted a post';
  exception when no_data_found then null; end;
 end $$;
 reset role;
@@ -168,18 +161,27 @@ select pg_temp.feed_check((select kind='news' and offer_until is null from publi
 -- Three different people report the offer: it is hidden until an admin decides.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000003',true);
-select public.report_feed_post((select id from public.feed_page('', 'offer', null)),'spam','');
-select public.report_feed_post((select id from public.feed_page('', 'offer', null)),'spam','');
+select public.report_feed_post((select id from public.feed_nearby('', 'offer')),'spam','');
+select public.report_feed_post((select id from public.feed_nearby('', 'offer')),'spam','');
 select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000005',true);
-select public.report_feed_post((select id from public.feed_page('', 'offer', null)),'fraud','');
+select public.report_feed_post((select id from public.feed_nearby('', 'offer')),'fraud','');
 reset role;
 select pg_temp.feed_check((select report_count=2 and status='published' from public.feed_posts where kind='offer'),'Repeat report counted once');
 select pg_temp.feed_check((select count(*)=1 from public.owner_alerts where kind='post_reported'),'First report alerts');
+-- Guest reports reach the admin but never hide a post on their own.
 select public.report_feed_post_guest((select id from public.feed_posts where kind='offer'),'abuse','','g:0123456789abcdef0123456789abcdef');
-select pg_temp.feed_check((select status='hidden' and hidden_reason='auto:reports' from public.feed_posts where kind='offer'),'Third report hides');
+select public.report_feed_post_guest((select id from public.feed_posts where kind='offer'),'abuse','','g:fedcba9876543210fedcba9876543210');
+select pg_temp.feed_check((select report_count=4 and status='published' from public.feed_posts where kind='offer'),'Guest reports do not hide');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000006',true);
+select public.report_feed_post((select id from public.feed_nearby('', 'offer')),'spam','');
+reset role;
+select pg_temp.feed_check((select status='hidden' and hidden_reason='auto:reports' from public.feed_posts where kind='offer'),'Third signed-in report hides');
 select pg_temp.feed_check((select count(*)=2 from public.owner_alerts where kind='post_reported'),'Hiding alerts');
+select pg_temp.feed_check(exists(select 1 from public.chat_messages m join public.chat_threads t on t.id=m.thread_id
+  where t.team and t.profile_id='af100000-0000-4000-8000-000000000001' and m.card->>'kind'='post_hidden'),'Auto-hidden post told in team chat');
 set local role anon;
-select pg_temp.feed_check((select count(*)=0 from public.feed_page('', 'offer', null)),'Hidden post left the feed');
+select pg_temp.feed_check((select count(*)=0 from public.feed_nearby('', 'offer')),'Hidden post left the feed');
 do $$ begin
  begin perform public.report_feed_post_guest((select id from public.feed_posts limit 1),'spam','','g:0123456789abcdef0123456789abcdef'); raise exception 'Anon called guest report';
  exception when insufficient_privilege then null; end;
@@ -202,14 +204,14 @@ select pg_temp.feed_check((select count(*)=0 from public.admin_feed_posts('repor
 select public.admin_hide_feed_post((select id from public.admin_feed_posts('all',1) where kind='news' and lang='he'),'Реклама другого сайта');
 reset role;
 select pg_temp.feed_check((select status='hidden' from public.feed_posts where kind='news' and lang='he'),'Admin hid the post');
-select pg_temp.feed_check(exists(select 1 from public.chat_messages m join public.chat_threads t on t.id=m.thread_id
+select pg_temp.feed_check((select count(*)=2 from public.chat_messages m join public.chat_threads t on t.id=m.thread_id
   where t.team and t.profile_id='af100000-0000-4000-8000-000000000001' and m.card->>'kind'='post_hidden'),'Master told in team chat');
 
 -- Unpublishing the page hides every post; publishing again brings them back.
 update public.profile_publications set moderation_blocked=true where profile_id='af100000-0000-4000-8000-000000000001';
 set local role anon;
 select set_config('request.jwt.claim.sub','',true);
-select pg_temp.feed_check((select count(*)=0 from public.feed_page('', null, null)),'Blocked page hides posts');
+select pg_temp.feed_check((select count(*)=0 from public.feed_nearby('', null)),'Blocked page hides posts');
 select pg_temp.feed_check(not exists(select 1 from public.feed_media_access('af200000-0000-4000-8000-000000000001')),'Blocked page hides photos');
 reset role;
 update public.profile_publications set moderation_blocked=false where profile_id='af100000-0000-4000-8000-000000000001';

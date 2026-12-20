@@ -22,5 +22,12 @@ export function authDestination(value: string | null, locale: Locale) {
       new RegExp(
         `^/${locale}/messages/new\\?profile=[a-z0-9]+(-[a-z0-9]+)*(&product=${uuid})?$`,
       ).test(value));
-  return value && (allowed.includes(value) || chat) ? value : `/${locale}`;
+  // Any admin page (no query): the page itself still checks the role.
+  const admin =
+    value &&
+    value.length <= 160 &&
+    new RegExp(`^/${locale}/admin(/[a-z0-9-]+)*$`).test(value);
+  return value && (allowed.includes(value) || chat || admin)
+    ? value
+    : `/${locale}`;
 }

@@ -42,6 +42,8 @@ reset role;
 select pg_temp.deletion_assert((select count(*)=1 from public.published_profiles where slug='deletion-seller'),'seller published before deletion');
 select pg_temp.deletion_assert((select count(*)=2 from public.chat_messages where thread_id=current_setting('deletion.thread')::uuid),'chat exists before deletion');
 
+select private.team_post('c1000000-0000-4000-8000-000000000001','Welcome',null);
+select public.prepare_account_deletion('c0000000-0000-4000-8000-000000000001');
 delete from auth.users where id='c0000000-0000-4000-8000-000000000001';
 select pg_temp.deletion_assert((select count(*)=0 from public.profiles where owner_id='c0000000-0000-4000-8000-000000000001'),'seller profile removed');
 select pg_temp.deletion_assert((select count(*)=0 from public.published_profiles where slug='deletion-seller'),'seller public page removed');
@@ -50,14 +52,35 @@ select pg_temp.deletion_assert((select count(*)=0 from public.product_assets whe
 select pg_temp.deletion_assert((select count(*)=0 from public.published_products where profile_slug='deletion-seller'),'seller public products removed');
 select pg_temp.deletion_assert((select count(*)=0 from public.account_identities where user_id='c0000000-0000-4000-8000-000000000001'),'seller identity removed');
 select pg_temp.deletion_assert((select count(*)=0 from public.account_avatar_assets where owner_id='c0000000-0000-4000-8000-000000000001'),'seller account photo removed');
-select pg_temp.deletion_assert((select count(*)=0 from public.chat_threads where id=current_setting('deletion.thread')::uuid),'seller chats removed');
-select pg_temp.deletion_assert((select count(*)=0 from public.chat_messages where thread_id=current_setting('deletion.thread')::uuid),'seller chat messages removed');
+select pg_temp.deletion_assert((select professional_id is null and profile_id is null and customer_id='c0000000-0000-4000-8000-000000000002'
+  from public.chat_threads where id=current_setting('deletion.thread')::uuid),'buyer keeps the chat with the deleted seller');
+select pg_temp.deletion_assert((select count(*)=2 and count(*) filter (where sender_id is null)=1 from public.chat_messages
+  where thread_id=current_setting('deletion.thread')::uuid),'chat history stays, seller side anonymous');
+select pg_temp.deletion_assert((select count(*)=0 from public.chat_threads where team and professional_id is null),'seller team chat removed');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000002',true);
+do $$ begin
+ begin perform public.send_chat_message(current_setting('deletion.thread')::uuid,'Anyone?','c6000000-0000-4000-8000-000000000009');
+   raise exception 'FAIL: wrote to a deleted account';
+ exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','c0000000-0000-4000-8000-000000000003',true);
+do $$ begin
+ begin perform public.send_chat_message(current_setting('deletion.thread')::uuid,'Stranger','c6000000-0000-4000-8000-000000000010');
+   raise exception 'FAIL: stranger wrote into a half-empty chat';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.deletion_assert(true,'nobody can write into a chat with a deleted account');
 select pg_temp.deletion_assert((select count(*)=1 from public.published_profiles where slug='deletion-other'),'other specialist untouched');
 select pg_temp.deletion_assert((select count(*)=1 from public.chat_threads where profile_slug='deletion-other' and not team),'buyer chat with other specialist untouched');
 select pg_temp.deletion_assert((select count(*)=1 from public.account_identities where user_id='c0000000-0000-4000-8000-000000000002'),'buyer identity untouched');
 
+select public.prepare_account_deletion('c0000000-0000-4000-8000-000000000002');
 delete from auth.users where id='c0000000-0000-4000-8000-000000000002';
-select pg_temp.deletion_assert((select count(*)=0 from public.chat_threads where customer_id='c0000000-0000-4000-8000-000000000002'),'buyer chats removed');
+select pg_temp.deletion_assert((select count(*)=0 from public.chat_threads where id=current_setting('deletion.thread')::uuid),'chat with both sides gone removed');
+select pg_temp.deletion_assert((select customer_id is null and professional_id='c0000000-0000-4000-8000-000000000003'
+  from public.chat_threads where profile_slug='deletion-other' and not team),'other specialist keeps the chat with the deleted buyer');
 select pg_temp.deletion_assert((select count(*)=0 from public.account_avatar_assets where owner_id='c0000000-0000-4000-8000-000000000002'),'buyer account photo removed');
 select pg_temp.deletion_assert((select count(*)=1 from public.profiles where owner_id='c0000000-0000-4000-8000-000000000003'),'other profile still present');
 select count(*)::int as deletion_passed from deletion_results;

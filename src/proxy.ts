@@ -27,6 +27,8 @@ export async function proxy(request: NextRequest) {
   // Lets 404 pages (which get no route params) answer in the page's language.
   const locale = path.match(/^\/(ru|he)(?:\/|$)/)?.[1];
   if (locale) request.headers.set("x-mesto-locale", locale);
+  // Lets a sign-in redirect come back to the page that asked for it.
+  request.headers.set("x-mesto-path", path);
   return updateSession(request);
 }
 

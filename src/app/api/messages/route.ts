@@ -34,15 +34,27 @@ export async function GET(request: Request) {
     const teamRows = items.length
       ? await client
           .from("chat_threads")
-          .select("id")
-          .eq("team", true)
+          .select("id,team,customer_id,professional_id")
           .in(
             "id",
             items.map((item) => item.id),
           )
       : { data: [], error: null };
     if (teamRows.error) return chatJson({ error: "unavailable" }, 503);
-    const team = new Set(teamRows.data.map((row) => row.id));
+    const team = new Set(
+      teamRows.data.filter((row) => row.team).map((row) => row.id),
+    );
+    // The other side deleted their account: the history stays, sending is closed.
+    const gone = new Set(
+      teamRows.data
+        .filter(
+          (row) =>
+            (row.customer_id === user.id
+              ? row.professional_id
+              : row.customer_id) == null,
+        )
+        .map((row) => row.id),
+    );
     const peers = new Map(
       identities.data?.map((item) => [item.thread_id, item]),
     );
@@ -52,6 +64,7 @@ export async function GET(request: Request) {
         label: peers.get(item.id)?.label ?? item.label,
         avatar_url: peers.get(item.id)?.avatar_url ?? null,
         team: team.has(item.id),
+        peer_deleted: gone.has(item.id),
       })),
       hasMore: list.data.length > 20,
     });

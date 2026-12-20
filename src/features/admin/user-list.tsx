@@ -10,7 +10,11 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Button } from "@/components/ui/button";
 import { SaveToast } from "@/components/ui/save-toast";
 import type { Locale } from "@/i18n/config";
-import { createProfileForAccount, moderateProfile } from "./actions";
+import {
+  createProfileForAccount,
+  moderateProfile,
+  setAccountBan,
+} from "./actions";
 import type { AdminUserRow } from "./data";
 import { adminMessages } from "./messages";
 import {
@@ -168,6 +172,7 @@ function UserRow({
             variant={badgeVariant[row.status]}
             label={t.badge[row.status]}
           />
+          {row.banned && <Badge variant="error" label={t.banned} />}
         </div>
         <p
           dir="ltr"
@@ -193,10 +198,73 @@ function UserRow({
         {row.profile_id ? (
           <ProfileActions locale={locale} row={row} onNotice={onNotice} />
         ) : (
-          <CreateAction locale={locale} userId={row.user_id} />
+          <>
+            {!row.banned && (
+              <CreateAction locale={locale} userId={row.user_id} />
+            )}
+            <BanAction locale={locale} row={row} onNotice={onNotice} />
+          </>
         )}
       </div>
     </article>
+  );
+}
+
+function BanAction({
+  locale,
+  row,
+  onNotice,
+}: {
+  locale: Locale;
+  row: AdminUserRow;
+  onNotice: (text: string) => void;
+}) {
+  const t = adminMessages[locale];
+  const [failed, action, pending] = useActionState(
+    async (_previous: boolean, form: FormData) => {
+      const ok = await setAccountBan(locale, form);
+      if (ok) onNotice(row.banned ? t.unbannedDone : t.bannedDone);
+      return !ok;
+    },
+    false,
+  );
+  const [confirming, setConfirming] = useState(false);
+  const submit = (ban: boolean) => {
+    const form = new FormData();
+    form.set("userId", row.user_id);
+    form.set("ban", ban ? "1" : "0");
+    startTransition(() => action(form));
+  };
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={pending}
+        className={row.banned ? "" : "text-danger"}
+        onClick={() => (row.banned ? submit(false) : setConfirming(true))}
+      >
+        {pending ? t.pending : row.banned ? t.unbanAccount : t.banAccount}
+      </Button>
+      <AlertDialog
+        isOpen={confirming}
+        onOpenChange={setConfirming}
+        title={t.banTitle}
+        description={t.banText}
+        actionLabel={t.banAccount}
+        cancelLabel={t.cancel}
+        actionVariant="destructive"
+        onAction={() => {
+          setConfirming(false);
+          submit(true);
+        }}
+      />
+      {failed && (
+        <p role="alert" className="w-full text-sm text-danger">
+          {t.unavailable}
+        </p>
+      )}
+    </>
   );
 }
 
