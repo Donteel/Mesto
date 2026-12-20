@@ -70,6 +70,7 @@ test.beforeAll(async () => {
       slug,
       display_name: "Portfolio test",
       description: "Testing works",
+      phone: "+972501234567",
       city_code: "haifa",
       category_code: "photography",
     })
