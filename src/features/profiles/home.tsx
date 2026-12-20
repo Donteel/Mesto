@@ -15,7 +15,7 @@ import {
   israelClock,
   openStatus,
 } from "@/features/catalog/presentation";
-import { ClampedText, ShareProfileButton } from "./public-actions";
+import { ClampedText } from "./public-actions";
 import { InviteFriendsCard } from "./invite-friends";
 import { mastersInviteUrl } from "./invite";
 import {
@@ -233,13 +233,6 @@ export async function ProfileHome({
                 ? setupMessages[locale].continue
                 : p.edit}
             </Link>
-            {publicUrl && (
-              <ShareProfileButton
-                locale={locale}
-                url={publicUrl}
-                name={profile.displayName}
-              />
-            )}
             <Link
               href={`/${locale}/settings?next=${encodeURIComponent(`/${locale}/dashboard`)}#account`}
               className="profile-icon-action"
