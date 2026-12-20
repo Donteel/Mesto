@@ -1148,17 +1148,17 @@ export type Database = {
       };
       profiles: {
         Row: {
-          by_appointment: boolean;
-          description_extra: string;
-          extra_category_codes: string[];
-          created_by_admin: boolean;
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string | null;
           city_code: string | null;
           cover_asset_id: string | null;
           created_at: string;
+          created_by_admin: boolean;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           first_published_at: string | null;
           id: string;
           onboarding_step: number;
@@ -1178,17 +1178,17 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          by_appointment?: boolean;
-          description_extra?: string;
-          extra_category_codes?: string[];
-          created_by_admin?: boolean;
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string | null;
           city_code?: string | null;
           cover_asset_id?: string | null;
           created_at?: string;
+          created_by_admin?: boolean;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           first_published_at?: string | null;
           id?: string;
           onboarding_step?: number;
@@ -1207,17 +1207,17 @@ export type Database = {
           works_revision?: number;
         };
         Update: {
-          by_appointment?: boolean;
-          description_extra?: string;
-          extra_category_codes?: string[];
-          created_by_admin?: boolean;
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string | null;
           city_code?: string | null;
           cover_asset_id?: string | null;
           created_at?: string;
+          created_by_admin?: boolean;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           first_published_at?: string | null;
           id?: string;
           onboarding_step?: number;
@@ -1359,15 +1359,15 @@ export type Database = {
       };
       published_profiles: {
         Row: {
-          by_appointment: boolean;
-          description_extra: string;
-          extra_category_codes: string[];
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string;
           city_code: string | null;
           cover_asset_id: string | null;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           phone: string | null;
           published_at: string;
           search_document: string;
@@ -1381,15 +1381,15 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          by_appointment?: boolean;
-          description_extra?: string;
-          extra_category_codes?: string[];
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code: string;
           city_code?: string | null;
           cover_asset_id?: string | null;
           description: string;
+          description_extra?: string;
           display_name: string;
+          extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
           search_document?: string;
@@ -1402,15 +1402,15 @@ export type Database = {
           working_hours?: Json | null;
         };
         Update: {
-          by_appointment?: boolean;
-          description_extra?: string;
-          extra_category_codes?: string[];
           avatar_asset_id?: string | null;
+          by_appointment?: boolean;
           category_code?: string;
           city_code?: string | null;
           cover_asset_id?: string | null;
           description?: string;
+          description_extra?: string;
           display_name?: string;
+          extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
           search_document?: string;
@@ -2001,6 +2001,10 @@ export type Database = {
         Args: { account_email: string; target_link: string };
         Returns: string;
       };
+      admin_banned_users: {
+        Args: { target_users: string[] };
+        Returns: string[];
+      };
       admin_begin_news_upload: {
         Args: {
           asset_id: string;
@@ -2008,10 +2012,6 @@ export type Database = {
           target_news_id: string;
         };
         Returns: number;
-      };
-      admin_banned_users: {
-        Args: { target_users: string[] };
-        Returns: string[];
       };
       admin_create_profile: { Args: { target_owner: string }; Returns: string };
       admin_dismiss_feed_reports: {
@@ -2477,10 +2477,6 @@ export type Database = {
         Args: { claim_token: string; delivered: boolean; job_id: string };
         Returns: undefined;
       };
-      prepare_account_deletion: {
-        Args: { target: string };
-        Returns: undefined;
-      };
       list_chat_threads: {
         Args: { page_number?: number };
         Returns: {
@@ -2519,6 +2515,10 @@ export type Database = {
         }[];
       };
       owner_digest: { Args: { digest_day: string }; Returns: Json };
+      prepare_account_deletion: {
+        Args: { target: string };
+        Returns: undefined;
+      };
       prepare_chat_email: {
         Args: { claim_token: string; frozen_payload: Json; job_id: string };
         Returns: Json;
@@ -2668,15 +2668,15 @@ export type Database = {
       search_catalog: {
         Args: { category?: string; city?: string; search_text?: string };
         Returns: {
-          by_appointment: boolean;
-          description_extra: string;
-          extra_category_codes: string[];
           avatar_asset_id: string | null;
+          by_appointment: boolean;
           category_code: string;
           city_code: string | null;
           cover_asset_id: string | null;
           description: string;
+          description_extra: string;
           display_name: string;
+          extra_category_codes: string[];
           phone: string | null;
           published_at: string;
           search_document: string;
