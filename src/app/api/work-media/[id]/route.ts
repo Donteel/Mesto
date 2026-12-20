@@ -3,6 +3,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/features/admin/access";
 import {
+  PUBLISHED_MEDIA_CACHE,
   isFresh,
   mediaEtag,
   notModified,
@@ -14,6 +15,7 @@ import {
 } from "@/features/uploads/media-memory";
 
 export const dynamic = "force-dynamic";
+const PUBLISHED_VIDEO_LINK_SECONDS = 2 * 60 * 60;
 const headers = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
@@ -109,8 +111,28 @@ export async function GET(
         },
       });
     }
-    // Stream from Storage without buffering videos. The stable app URL rechecks
-    // publication/ownership on every Range request; signed URLs stay server-side.
+    // A published video plays straight from Storage: the browser gets a
+    // short-lived signed link and asks Storage for its byte ranges itself.
+    // Passing every range through this server made short videos stutter,
+    // since each one cost two extra round trips. The link outlives a long
+    // pause; the redirect is cached briefly, well within the link's life.
+    if (published) {
+      const signed = await client.storage
+        .from("profile-works")
+        .createSignedUrl(path, PUBLISHED_VIDEO_LINK_SECONDS);
+      if (signed.error || !signed.data)
+        return new Response(null, { status: 404, headers });
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...headers,
+          "Cache-Control": PUBLISHED_MEDIA_CACHE,
+          Location: signed.data.signedUrl,
+        },
+      });
+    }
+    // Drafts seen only by their owner stream through here without buffering,
+    // rechecking ownership on every Range request; their links stay private.
     const signed = await client.storage
       .from("profile-works")
       .createSignedUrl(path, 60);

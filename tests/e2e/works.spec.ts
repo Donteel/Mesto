@@ -282,6 +282,14 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
   expect(range.status()).toBe(206);
   expect((await range.body()).length).toBe(32);
   expect(range.headers()["content-type"]).toBe("video/mp4");
+  // Published videos play straight from Storage, not through the app server.
+  const redirect = await request.get(`/api/work-media/${videoId}`, {
+    maxRedirects: 0,
+  });
+  expect(redirect.status()).toBe(302);
+  expect(redirect.headers()["location"]).toContain(
+    "/storage/v1/object/sign/profile-works/",
+  );
   expect(
     (await request.get(`/api/work-media/${videoId}?poster=1`)).headers()[
       "content-type"
@@ -639,12 +647,17 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
       });
       await expect(viewer.getByText("1 / 4", { exact: true })).toBeVisible();
       await expect(viewer.locator("video[controls]")).toBeVisible();
-      await viewer
-        .locator("video")
-        .evaluate(async (video: HTMLVideoElement) => {
-          video.muted = true;
-          await video.play();
-        });
+      // The video starts by itself: nobody has to find the small play button.
+      await expect
+        .poll(() =>
+          viewer
+            .locator("video")
+            .evaluate(
+              (video: HTMLVideoElement) =>
+                (video.currentTime > 0 || video.ended) && video.playsInline,
+            ),
+        )
+        .toBe(true);
       await next.click();
       await expect(viewer.getByText("2 / 4", { exact: true })).toBeVisible();
       await prev.click();
