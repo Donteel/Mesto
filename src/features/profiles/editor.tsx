@@ -233,8 +233,7 @@ export function ProfileEditor({
     },
     { status: "idle" } satisfies DraftState,
   );
-  const idle =
-    ready && !pending && !uploading && !workBusy && !productBusy;
+  const idle = ready && !pending && !uploading && !workBusy && !productBusy;
   useEffect(() => {
     if (!idle || !publishedSlug) return;
     const name = mediaStaged
@@ -245,7 +244,14 @@ export function ProfileEditor({
     if (name) void Promise.resolve().then(() => applyToPublic(name, revision));
     // applyToPublic reads the latest saved values when it runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idle, publishedSlug, mediaStaged, catalogStaged, worksDirty, productDirty]);
+  }, [
+    idle,
+    publishedSlug,
+    mediaStaged,
+    catalogStaged,
+    worksDirty,
+    productDirty,
+  ]);
   const completeness = profileCompleteness({
     ...fields,
     ...area,

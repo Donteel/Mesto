@@ -112,8 +112,7 @@ export async function widerLocalHref(
   if (!places || !place || place.kind !== "city") return null;
   const serving = index.profiles.filter(
     (profile) =>
-      hasCategory(profile, category) &&
-      servesPlace(profile, place, index),
+      hasCategory(profile, category) && servesPlace(profile, place, index),
   );
   if (!serving.length) return null;
   const zone = place.region ? `region-${place.region}` : null;
@@ -266,9 +265,8 @@ export async function popularLocalLinks(
     links.push({
       href: localHref(locale, category),
       label: t.heading(name, null),
-      count: index.profiles.filter(
-        (profile) => hasCategory(profile, category),
-      ).length,
+      count: index.profiles.filter((profile) => hasCategory(profile, category))
+        .length,
     });
     for (const place of places.values())
       links.push({

@@ -6,12 +6,7 @@ import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 import { specialistCount } from "@/features/services/messages";
-import {
-  localHref,
-  localPath,
-  readLocalPage,
-  widerLocalHref,
-} from "./data";
+import { localHref, localPath, readLocalPage, widerLocalHref } from "./data";
 import { localMessages } from "./messages";
 import { LocalPageView } from "./view";
 import { viewerKind } from "@/features/auth/viewer";

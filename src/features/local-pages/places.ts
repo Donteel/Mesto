@@ -100,7 +100,10 @@ export const profileCategories = (profile: {
   );
 
 export const hasCategory = (
-  profile: { category_code: string | null; extra_category_codes?: string[] | null },
+  profile: {
+    category_code: string | null;
+    extra_category_codes?: string[] | null;
+  },
   code: string,
 ) => profileCategories(profile).includes(code);
 

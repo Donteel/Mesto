@@ -347,8 +347,19 @@ export function ServiceGroupView({
                       regionName,
                       locationMessages[locale].country,
                     )}
-                    status={openStatus(profile.working_hours, now, profile.by_appointment)}
-                    description={cardSummary(descriptionFor(locale, profile.description, profile.description_extra), 240)}
+                    status={openStatus(
+                      profile.working_hours,
+                      now,
+                      profile.by_appointment,
+                    )}
+                    description={cardSummary(
+                      descriptionFor(
+                        locale,
+                        profile.description,
+                        profile.description_extra,
+                      ),
+                      240,
+                    )}
                     extras={extras.get(profile.slug)}
                   />
                 ))}

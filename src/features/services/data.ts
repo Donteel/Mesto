@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  hasCategory,
-  profileCategories,
-} from "@/features/local-pages/places";
+import { hasCategory, profileCategories } from "@/features/local-pages/places";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
@@ -38,9 +35,7 @@ const readUsedCategories = cache(async () => {
     .select("category_code,extra_category_codes")
     .range(0, MAX_PROFILES - 1);
   if (error) throw new Error("Unable to load used categories");
-  return new Set(
-    (data ?? []).flatMap((row) => profileCategories(row)),
-  );
+  return new Set((data ?? []).flatMap((row) => profileCategories(row)));
 });
 
 /**
@@ -94,11 +89,8 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
   ]);
   if (profiles.error) throw new Error("Unable to load section specialists");
   const group = directory.find((row) => row.slug === slug);
-  const inGroup = (profiles.data ?? []).filter(
-    (profile) =>
-      profileCategories(profile).some(
-        (code) => groupOfCategory(code) === slug,
-      ),
+  const inGroup = (profiles.data ?? []).filter((profile) =>
+    profileCategories(profile).some((code) => groupOfCategory(code) === slug),
   );
   let extras = new Map<string, ProfileExtras>();
   try {
@@ -107,8 +99,8 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
     /* The page still lists specialists without works and prices. */
   }
   const categories = (group?.categories ?? []).map((category) => {
-    const members = inGroup.filter(
-      (profile) => hasCategory(profile, category.code),
+    const members = inGroup.filter((profile) =>
+      hasCategory(profile, category.code),
     );
     return {
       ...category,

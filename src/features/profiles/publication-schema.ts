@@ -46,7 +46,8 @@ export function publicationGaps(profile: {
   )
     gaps.push("serviceArea");
   // Checked by the app (not the database): old pages without one stay up.
-  if (!profile.phone?.trim() && !profile.whatsapp?.trim()) gaps.push("contacts");
+  if (!profile.phone?.trim() && !profile.whatsapp?.trim())
+    gaps.push("contacts");
   return gaps;
 }
 

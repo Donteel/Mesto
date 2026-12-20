@@ -76,10 +76,7 @@ export default async function SettingsPage({
           {account && <a href="#account">{t.account}</a>}
         </nav>
         <div className={styles.content}>
-          <SettingsSection
-            id="language"
-            title={t.language}
-          >
+          <SettingsSection id="language" title={t.language}>
             <div className={styles.row}>
               <span>{t.languageLabel}</span>
               <div className={styles.language}>
@@ -89,10 +86,7 @@ export default async function SettingsPage({
               </div>
             </div>
           </SettingsSection>
-          <SettingsSection
-            id="appearance"
-            title={t.appearance}
-          >
+          <SettingsSection id="appearance" title={t.appearance}>
             <div className={styles.row}>
               <span>{t.theme}</span>
               <ThemeToggle locale={locale} />
@@ -104,10 +98,7 @@ export default async function SettingsPage({
           </SettingsSection>
           {account && (
             <>
-              <SettingsSection
-                id="account"
-                title={a.settingsTitle}
-              >
+              <SettingsSection id="account" title={a.settingsTitle}>
                 {account.email && (
                   <p className="text-sm">
                     {a.signedInAs}{" "}

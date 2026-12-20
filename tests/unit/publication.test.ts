@@ -59,9 +59,9 @@ describe("publication requirements", () => {
     expect(publicationGaps({ ...complete, description: "   " })).toEqual([
       "description",
     ]);
-    expect(publicationGaps({ ...complete, phone: "", whatsapp: " " })).toEqual(
-      ["contacts"],
-    );
+    expect(publicationGaps({ ...complete, phone: "", whatsapp: " " })).toEqual([
+      "contacts",
+    ]);
   });
   it("reports a hidden category and a withdrawn city", () => {
     expect(publicationGaps({ ...complete, categoryActive: false })).toEqual([
