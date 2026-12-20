@@ -55,11 +55,6 @@ export default async function ProfilePostsPage({
   return (
     <main className="feed-page">
       <PostImpressions enabled={counted} />
-      <p className="mb-4">
-        <Link href={`/${locale}/p/${profile.slug}`} className="feed-read-more">
-          ← {t.backToProfile}
-        </Link>
-      </p>
       <h1 dir="auto">{t.newsOf(profile.display_name)}</h1>
       <div className="mt-5">
         <PostList
@@ -67,6 +62,7 @@ export default async function ProfilePostsPage({
           posts={posts}
           signedIn={Boolean(viewer.user)}
           fold={false}
+          ownSlug={viewer.ownSlug}
         />
       </div>
       {posts.length === PAGE && (

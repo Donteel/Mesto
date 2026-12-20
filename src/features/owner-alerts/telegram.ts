@@ -133,9 +133,9 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
         ? `${origin}/ru/p/${slug}/posts/${code}`
         : null;
     const kinds: Record<string, string> = {
-      work: "работа",
+      work: "пост",
       offer: "акция",
-      news: "новость",
+      news: "пост",
     };
     const reasons: Record<string, string> = {
       spam: "спам",

@@ -7,7 +7,6 @@ import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
 import {
-  POST_KINDS,
   decodeCursor,
   encodeCursor,
   type FeedPost,
@@ -51,9 +50,8 @@ export default async function FeedPage({ params, searchParams }: Props) {
   if (!viewer.visible) notFound();
   const t = feedMessages[locale];
   const query = await searchParams;
-  const kind = POST_KINDS.includes(query.kind as PostKind)
-    ? (query.kind as PostKind)
-    : null;
+  // Everything, or offers only.
+  const kind: PostKind | null = query.kind === "offer" ? "offer" : null;
   const before = decodeCursor(query.before);
   const otherPart = query.part === "other";
   const visitor = await readVisitorCity(locale);
@@ -98,19 +96,21 @@ export default async function FeedPage({ params, searchParams }: Props) {
         >
           {t.all}
         </Link>
-        {POST_KINDS.map((option) => (
-          <Link
-            key={option}
-            href={href(locale, option)}
-            aria-current={kind === option ? "page" : undefined}
-          >
-            {t.kinds[option]}
-          </Link>
-        ))}
+        <Link
+          href={href(locale, "offer")}
+          aria-current={kind === "offer" ? "page" : undefined}
+        >
+          {t.offers}
+        </Link>
       </nav>
       {!otherPart &&
         (local.length > 0 ? (
-          <PostList locale={locale} posts={local} signedIn={signedIn} />
+          <PostList
+            locale={locale}
+            posts={local}
+            signedIn={signedIn}
+            ownSlug={viewer.ownSlug}
+          />
         ) : (
           !before && (
             <p className="feed-empty">
@@ -121,7 +121,12 @@ export default async function FeedPage({ params, searchParams }: Props) {
       {others.length > 0 && (
         <>
           {!otherPart && <p className="feed-separator">{t.otherCities}</p>}
-          <PostList locale={locale} posts={others} signedIn={signedIn} />
+          <PostList
+            locale={locale}
+            posts={others}
+            signedIn={signedIn}
+            ownSlug={viewer.ownSlug}
+          />
         </>
       )}
       {next && (

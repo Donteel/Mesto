@@ -37,7 +37,7 @@ do $$ begin
  exception when insufficient_privilege then null; end;
 end $$;
 
--- The master writes a work post with two photos; a repeat with the same nonce returns the same post.
+-- The master writes a post with two photos (an old page may still send 'work'); a repeat with the same nonce returns the same post.
 select set_config('test.code', public.create_feed_post('work','ru','Заменил бойлер на 120 литров',
   array['af200000-0000-4000-8000-000000000002','af200000-0000-4000-8000-000000000001']::uuid[],null,null,
   'af300000-0000-4000-8000-000000000001'),true);
@@ -45,9 +45,9 @@ select pg_temp.feed_check(public.create_feed_post('work','ru','Заменил б
   array['af200000-0000-4000-8000-000000000002','af200000-0000-4000-8000-000000000001']::uuid[],null,null,
   'af300000-0000-4000-8000-000000000001')=current_setting('test.code'),'Same nonce returns the same post');
 do $$ begin
- begin perform public.create_feed_post('work','ru','Без фото',null,null,null,gen_random_uuid()); raise exception 'Work without photos';
+ begin perform public.create_feed_post('news','ru','',null,null,null,gen_random_uuid()); raise exception 'Empty post accepted';
  exception when invalid_parameter_value then null; end;
- begin perform public.create_feed_post('news','ru','коротко',null,null,null,gen_random_uuid()); raise exception 'Short news accepted';
+ begin perform public.create_feed_post('news','ru','ок',null,null,null,gen_random_uuid()); raise exception 'Two-letter post accepted';
  exception when invalid_parameter_value then null; end;
  begin perform public.create_feed_post('offer','ru','Скидка без даты окончания',null,null,null,gen_random_uuid()); raise exception 'Offer without date';
  exception when invalid_parameter_value then null; end;
@@ -133,7 +133,17 @@ do $$ begin
  exception when no_data_found then null; end;
 end $$;
 reset role;
-select pg_temp.feed_check((select body='Заменил бойлер, работа заняла полдня' and edited_at is not null from public.feed_posts where short_id=current_setting('test.code')),'Edit saved');
+select pg_temp.feed_check((select body='Заменил бойлер, работа заняла полдня' and edited_at is not null and kind='news' from public.feed_posts where short_id=current_setting('test.code')),'Edit saved, old work kind stored as a plain post');
+-- A post can be marked as an offer with an end date, and the mark taken off.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000001',true);
+select public.update_feed_post((select id from public.own_feed_posts() where short_id=current_setting('test.code')),'Заменил бойлер, работа заняла полдня',(now() at time zone 'Asia/Jerusalem')::date+5,9900);
+reset role;
+select pg_temp.feed_check((select kind='offer' and offer_price_agorot=9900 from public.feed_posts where short_id=current_setting('test.code')),'Post marked as an offer');
+set local role authenticated;
+select public.update_feed_post((select id from public.own_feed_posts() where short_id=current_setting('test.code')),'Заменил бойлер, работа заняла полдня',null,null);
+reset role;
+select pg_temp.feed_check((select kind='news' and offer_until is null from public.feed_posts where short_id=current_setting('test.code')),'Offer mark taken off');
 
 -- Three different people report the offer: it is hidden until an admin decides.
 set local role authenticated;
@@ -169,9 +179,9 @@ select set_config('request.jwt.claim.sub','af000000-0000-4000-8000-000000000002'
 select pg_temp.feed_check((select count(*)=1 from public.admin_feed_posts('reported',1)),'Reported filter');
 select public.admin_restore_feed_post((select id from public.admin_feed_posts('hidden',1)));
 select pg_temp.feed_check((select count(*)=0 from public.admin_feed_posts('reported',1)),'Restore resolves reports');
-select public.admin_hide_feed_post((select id from public.admin_feed_posts('all',1) where kind='news'),'Реклама другого сайта');
+select public.admin_hide_feed_post((select id from public.admin_feed_posts('all',1) where kind='news' and lang='he'),'Реклама другого сайта');
 reset role;
-select pg_temp.feed_check((select status='hidden' from public.feed_posts where kind='news'),'Admin hid the post');
+select pg_temp.feed_check((select status='hidden' from public.feed_posts where kind='news' and lang='he'),'Admin hid the post');
 select pg_temp.feed_check(exists(select 1 from public.chat_messages m join public.chat_threads t on t.id=m.thread_id
   where t.team and t.profile_id='af100000-0000-4000-8000-000000000001' and m.card->>'kind'='post_hidden'),'Master told in team chat');
 

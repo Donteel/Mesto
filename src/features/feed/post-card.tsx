@@ -38,6 +38,8 @@ type Props = {
   mode?: "list" | "full";
   signedIn: boolean;
   categoryName?: string | null;
+  /** The viewer's own public slug: their own posts lead to the cabinet. */
+  ownSlug?: string | null;
 };
 
 /** One post as everybody sees it: author, text, photos and a like. */
@@ -47,6 +49,7 @@ export function PostCard({
   mode = "list",
   signedIn,
   categoryName,
+  ownSlug = null,
 }: Props) {
   const t = feedMessages[locale];
   const href = postPath(locale, post.profileSlug, post.code);
@@ -60,10 +63,17 @@ export function PostCard({
       data-post={post.code}
       data-impression-post={mode === "list" ? post.code : undefined}
       data-ended={ended ? "" : undefined}
-      aria-label={`${post.displayName}: ${t.kinds[post.kind]}`}
+      aria-label={post.displayName}
     >
       <header className="feed-card-head">
-        <Link href={`/${locale}/p/${post.profileSlug}`} className="feed-author">
+        <Link
+          href={
+            post.profileSlug === ownSlug
+              ? `/${locale}/dashboard`
+              : `/${locale}/p/${post.profileSlug}`
+          }
+          className="feed-author"
+        >
           <span className="feed-avatar" aria-hidden="true">
             {post.avatarAssetId ? (
               <Image
@@ -87,17 +97,14 @@ export function PostCard({
                 {formatPostDate(post.publishedAt, locale)}
               </time>
               {post.editedAt ? ` · ${t.edited}` : ""}
-              {post.lang !== locale && (
-                <span className="feed-lang" lang={post.lang}>
-                  {t.langLabel[post.lang]}
-                </span>
-              )}
             </span>
           </span>
         </Link>
-        <span className="feed-kind" data-kind={post.kind}>
-          {ended ? t.ended : t.kinds[post.kind]}
-        </span>
+        {post.kind === "offer" && (
+          <span className="feed-kind" data-kind={post.kind}>
+            {ended ? t.ended : t.kinds.offer}
+          </span>
+        )}
       </header>
       {body.text && (
         <p className="feed-body" dir="auto" lang={post.lang}>
@@ -192,11 +199,13 @@ export function OwnPostCard({
   post,
   slug,
   ownerQuery,
+  author,
 }: {
   locale: Locale;
   post: OwnPost;
   slug: string | null;
   ownerQuery: string;
+  author: { name: string; avatarUrl: string | null };
 }) {
   const t = feedMessages[locale];
   const ended = offerEnded(post.offerUntil);
@@ -209,15 +218,45 @@ export function OwnPostCard({
       data-hidden={post.status === "hidden" ? "" : undefined}
     >
       <header className="feed-card-head">
-        <span className="feed-meta">
-          <time dateTime={post.publishedAt}>
-            {formatPostDate(post.publishedAt, locale)}
-          </time>
-          {post.editedAt ? ` · ${t.edited}` : ""}
+        <span className="feed-author">
+          <span className="feed-avatar" aria-hidden="true">
+            {author.avatarUrl ? (
+              <Image
+                src={author.avatarUrl}
+                alt=""
+                fill
+                unoptimized
+                sizes="44px"
+              />
+            ) : (
+              initials(author.name || "M")
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="feed-author-name" dir="auto">
+              {author.name}
+            </span>
+            <span className="feed-meta">
+              {slug && post.status === "published" ? (
+                <Link href={postPath(locale, slug, post.code)}>
+                  <time dateTime={post.publishedAt}>
+                    {formatPostDate(post.publishedAt, locale)}
+                  </time>
+                </Link>
+              ) : (
+                <time dateTime={post.publishedAt}>
+                  {formatPostDate(post.publishedAt, locale)}
+                </time>
+              )}
+              {post.editedAt ? ` · ${t.edited}` : ""}
+            </span>
+          </span>
         </span>
-        <span className="feed-kind" data-kind={post.kind}>
-          {ended ? t.ended : t.kinds[post.kind]}
-        </span>
+        {post.kind === "offer" && (
+          <span className="feed-kind" data-kind={post.kind}>
+            {ended ? t.ended : t.kinds.offer}
+          </span>
+        )}
       </header>
       {post.status === "hidden" && (
         <p className="feed-hidden-note">
@@ -268,18 +307,27 @@ export function OwnPostCard({
           ))}
         </div>
       )}
-      <p className="feed-stats">
-        {t.stats(post.shown, post.opened, post.likeCount)}
-      </p>
       <footer className="feed-foot">
-        {slug && post.status === "published" && (
-          <Link
-            href={postPath(locale, slug, post.code)}
-            className="feed-read-more"
-          >
-            {t.open}
-          </Link>
-        )}
+        <span className="feed-stat" title={t.likes(post.likeCount)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+          </svg>
+          <span className="sr-only">{t.likes(post.likeCount)}</span>
+          <span aria-hidden="true">{post.likeCount}</span>
+        </span>
+        <span
+          className="feed-stat"
+          title={`${t.shown(post.shown)} · ${t.openedCount(post.opened)}`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="2.8" />
+          </svg>
+          <span className="sr-only">
+            {t.shown(post.shown)}, {t.openedCount(post.opened)}
+          </span>
+          <span aria-hidden="true">{post.shown}</span>
+        </span>
         <PostMenu
           locale={locale}
           postId={post.id}

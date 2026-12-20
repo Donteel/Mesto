@@ -1,5 +1,6 @@
 "use client";
 
+import { initials } from "@/features/catalog/presentation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
@@ -7,14 +8,12 @@ import { feedMessages, type FeedMessages } from "./messages";
 import {
   MAX_OFFER_DAYS,
   MAX_POST_BODY,
-  MIN_TEXT_POST_BODY,
-  POST_KINDS,
+  MIN_POST_TEXT,
+  MAX_PHOTOS,
   addDays,
   israelToday,
-  maxPhotos,
   postMediaPath,
   type OwnPost,
-  type PostKind,
 } from "./schema";
 
 type Photo = {
@@ -46,12 +45,20 @@ const errorName = (value: unknown): ErrorName => {
  * "Write to the feed" dialog. Without `post` it publishes a new post; with
  * `post` it edits the text, end date and price of an existing one.
  */
-function readDraft(): { kind: PostKind; body: string } | null {
+/** "he" when the text has more Hebrew than Cyrillic letters. */
+export function textLanguage(text: string, fallback: "ru" | "he") {
+  const hebrew = text.match(/[\u0590-\u05FF]/g)?.length ?? 0;
+  const cyrillic = text.match(/[\u0400-\u04FF]/g)?.length ?? 0;
+  if (!hebrew && !cyrillic) return fallback;
+  return hebrew > cyrillic ? "he" : "ru";
+}
+
+function readDraft(): { offer: boolean; body: string } | null {
   try {
     const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
     if (!saved || typeof saved.body !== "string") return null;
     return {
-      kind: POST_KINDS.includes(saved.kind) ? saved.kind : "work",
+      offer: saved.offer === true,
       body: saved.body.slice(0, MAX_POST_BODY),
     };
   } catch {
@@ -79,11 +86,13 @@ export function PostComposer({
   const today = israelToday();
   // Mounted only while open, so the saved draft can be read on first render.
   const [draft] = useState(() => (post ? null : readDraft()));
-  const [kind, setKind] = useState<PostKind>(
-    post && post.kind !== "joined" ? post.kind : (draft?.kind ?? "work"),
+  // One kind of post; "this is an offer" adds an end date and a price.
+  const [offer, setOffer] = useState(
+    post ? post.kind === "offer" : (draft?.offer ?? false),
   );
   const [body, setBody] = useState(post?.body ?? draft?.body ?? "");
-  const [lang, setLang] = useState<"ru" | "he">(post?.lang ?? locale);
+  // The language is read from the text itself: Hebrew letters make it "he".
+  const lang = post?.lang ?? textLanguage(body, locale);
   const [until, setUntil] = useState(post?.offerUntil ?? addDays(today, 14));
   const [price, setPrice] = useState(
     post?.offerPrice != null ? String(post.offerPrice / 100) : "",
@@ -103,31 +112,46 @@ export function PostComposer({
     if (!open && element.open) element.close();
   }, [open]);
 
+  // Keep the page behind the dialog still (iOS scrolls it otherwise).
+  useEffect(() => {
+    if (!open) return;
+    const { body: page, documentElement: root } = document;
+    const top = window.scrollY;
+    const saved = [page.style.position, page.style.top, page.style.width];
+    const savedOverflow = root.style.overflow;
+    page.style.position = "fixed";
+    page.style.top = `-${top}px`;
+    page.style.width = "100%";
+    root.style.overflow = "hidden";
+    return () => {
+      [page.style.position, page.style.top, page.style.width] = saved;
+      root.style.overflow = savedOverflow;
+      window.scrollTo(0, top);
+    };
+  }, [open]);
+
   // Unfinished text survives an accidental close or reload.
   useEffect(() => {
     if (post || !open) return;
     try {
       if (body.trim())
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ kind, body }));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ offer, body }));
       else localStorage.removeItem(DRAFT_KEY);
     } catch {
       /* storage unavailable */
     }
-  }, [body, kind, open, post]);
+  }, [body, offer, open, post]);
 
-  const limit = maxPhotos(kind);
+  const limit = MAX_PHOTOS;
   const uploading = photos.some((photo) => photo.busy);
   const ready = photos.filter((photo) => photo.id);
   const trimmed = body.trim();
+  const photoCount = post ? post.media.length : ready.length;
   const valid =
     trimmed.length <= MAX_POST_BODY &&
-    (post
-      ? post.kind === "work" || trimmed.length >= MIN_TEXT_POST_BODY
-      : kind === "work"
-        ? ready.length >= 1 && ready.length <= limit
-        : trimmed.length >= MIN_TEXT_POST_BODY && ready.length <= limit) &&
-    (kind !== "offer" ||
-      (until >= today && until <= addDays(today, MAX_OFFER_DAYS)));
+    (trimmed.length >= MIN_POST_TEXT || photoCount > 0) &&
+    photoCount <= limit &&
+    (!offer || (until >= today && until <= addDays(today, MAX_OFFER_DAYS)));
 
   async function addFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -205,7 +229,6 @@ export function PostComposer({
       setSending(false);
       return;
     }
-    const offer = (post ? post.kind : kind) === "offer";
     try {
       const response = await fetch(`/api/feed/posts${ownerQuery}`, {
         method: post ? "PATCH" : "POST",
@@ -219,7 +242,7 @@ export function PostComposer({
                 price: offer ? priceValue : null,
               }
             : {
-                kind,
+                kind: offer ? "offer" : "news",
                 lang,
                 body: trimmed,
                 media: ready.map((photo) => photo.id),
@@ -254,7 +277,6 @@ export function PostComposer({
     }
   }
 
-  const currentKind = post && post.kind !== "joined" ? post.kind : kind;
   return (
     <dialog
       ref={dialog}
@@ -275,28 +297,6 @@ export function PostComposer({
             ✕
           </button>
         </div>
-        {!post && (
-          <div
-            className="feed-tabs"
-            role="radiogroup"
-            aria-label={t.composerTitle}
-          >
-            {POST_KINDS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={kind === option}
-                onClick={() => {
-                  setKind(option);
-                  setError(null);
-                }}
-              >
-                {t.kindTabs[option]}
-              </button>
-            ))}
-          </div>
-        )}
         <label className="feed-field">
           <span className="sr-only">{t.composerTitle}</span>
           <textarea
@@ -305,12 +305,15 @@ export function PostComposer({
             lang={lang}
             value={body}
             maxLength={MAX_POST_BODY}
-            placeholder={t.placeholder[currentKind]}
+            placeholder={t.placeholder}
             onChange={(event) => setBody(event.target.value)}
           />
-          <span className="feed-counter" dir="ltr">
-            {trimmed.length} / {MAX_POST_BODY}
-          </span>
+          {/* Shown only near the limit. */}
+          {trimmed.length > MAX_POST_BODY - 200 && (
+            <span className="feed-counter" dir="ltr">
+              {trimmed.length} / {MAX_POST_BODY}
+            </span>
+          )}
         </label>
         <div className="feed-field">
           <span>{t.photos}</span>
@@ -366,13 +369,23 @@ export function PostComposer({
                   </label>
                 )}
               </div>
-              <span className="feed-hint">
-                {uploading ? t.uploading : t.photoHint(limit)}
-              </span>
+              {uploading && <span className="feed-hint">{t.uploading}</span>}
             </>
           )}
         </div>
-        {currentKind === "offer" && (
+        <label className="feed-check">
+          <input
+            type="checkbox"
+            name="offer"
+            checked={offer}
+            onChange={(event) => {
+              setOffer(event.target.checked);
+              setError(null);
+            }}
+          />
+          <span>{t.offerToggle}</span>
+        </label>
+        {offer && (
           <div className="feed-row">
             <label className="feed-field">
               <span>{t.untilLabel}</span>
@@ -403,21 +416,6 @@ export function PostComposer({
             </label>
           </div>
         )}
-        {!post && (
-          <label className="feed-field">
-            <span>{t.langLabelField}</span>
-            <select
-              name="lang"
-              value={lang}
-              onChange={(event) =>
-                setLang(event.target.value === "he" ? "he" : "ru")
-              }
-            >
-              <option value="ru">{t.langNames.ru}</option>
-              <option value="he">{t.langNames.he}</option>
-            </select>
-          </label>
-        )}
         {error && (
           <p className="feed-error" role="alert">
             {t.errors[error]}
@@ -430,9 +428,67 @@ export function PostComposer({
         >
           {sending ? t.publishing : post ? t.save : t.publish}
         </button>
-        <p className="feed-hint">{t.rules}</p>
       </form>
     </dialog>
+  );
+}
+
+/**
+ * The top of the master's wall, like a social network: their avatar and a
+ * "What's new?" field that opens the composer; the camera starts a work post.
+ */
+export function WallComposer({
+  locale,
+  name,
+  avatarUrl,
+  ownerQuery = "",
+}: {
+  locale: Locale;
+  name: string;
+  avatarUrl: string | null;
+  ownerQuery?: string;
+}) {
+  const t = feedMessages[locale];
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="feed-card feed-wall-composer">
+      <span className="feed-avatar" aria-hidden="true">
+        {avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatarUrl} alt="" />
+        ) : (
+          initials(name || "M")
+        )}
+      </span>
+      <button
+        type="button"
+        className="feed-wall-prompt"
+        data-feed-write=""
+        onClick={() => setOpen(true)}
+      >
+        {t.wallPrompt}
+      </button>
+      <button
+        type="button"
+        className="feed-wall-photo"
+        aria-label={t.wallPhoto}
+        title={t.wallPhoto}
+        onClick={() => setOpen(true)}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+      </button>
+      {open && (
+        <PostComposer
+          locale={locale}
+          open
+          onClose={() => setOpen(false)}
+          ownerQuery={ownerQuery}
+        />
+      )}
+    </div>
   );
 }
 
