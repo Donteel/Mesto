@@ -277,7 +277,11 @@ export async function Catalog({
                     </Button>
                   )}
                   {filters.q && (
-                    <Button asChild variant="outline">
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="h-auto min-h-10 max-w-full whitespace-normal [overflow-wrap:anywhere]"
+                    >
                       <Link
                         href={`${catalogHref(locale, { ...filters, q: "", page: 1 })}#catalog`}
                       >

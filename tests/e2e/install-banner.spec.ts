@@ -13,7 +13,7 @@ test.describe("mobile home screen installation", () => {
   }) => {
     await page.goto("/ru");
     const banner = page.getByRole("region", {
-      name: "Место — всегда под рукой",
+      name: "Mesto — всегда под рукой",
     });
     await expect(banner).toBeVisible();
     await banner.getByRole("button", { name: "Добавить", exact: true }).click();
