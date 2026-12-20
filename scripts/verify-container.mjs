@@ -70,7 +70,7 @@ try {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Каталог", exact: true })
+    .getByRole("link", { name: "Работы и услуги", exact: true })
     .click();
   const photo = await sharp({
     create: { width: 1200, height: 900, channels: 3, background: "#235c48" },
