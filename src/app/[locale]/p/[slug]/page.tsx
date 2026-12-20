@@ -451,9 +451,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                     : "profile-icon-action"
                 }
                 data-whatsapp={primary === "whatsapp" ? undefined : ""}
-                aria-label={
-                  primary === "whatsapp" ? undefined : labels.whatsapp
-                }
+                aria-label={labels.whatsapp}
                 title={labels.whatsapp}
               >
                 {whatsappIcon}
