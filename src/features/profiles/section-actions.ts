@@ -102,7 +102,13 @@ export async function saveProfileSection(
     }
     const v = parsed.data;
     // A visible page keeps a phone or WhatsApp: the chat needs an account.
-    if (section === "contacts" && !v.phone && !v.whatsapp) {
+    // Older pages that never had one can still save their service area.
+    if (
+      section === "contacts" &&
+      !v.phone &&
+      !v.whatsapp &&
+      (p.phone || p.whatsapp)
+    ) {
       const publication = await client
         .from("profile_publications")
         .select("published_slug")
