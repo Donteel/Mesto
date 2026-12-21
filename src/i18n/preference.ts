@@ -26,5 +26,7 @@ export function preferredLocale(
     )
     .sort((a, b) => b.weight - a.weight || a.order - b.order);
   for (const { language } of choices) if (isLocale(language)) return language;
-  return "ru";
+  // Without a saved or browser language (messenger and social crawlers
+  // building a link preview, among others) the site answers in Hebrew.
+  return "he";
 }
