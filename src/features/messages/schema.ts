@@ -101,5 +101,7 @@ export type ThreadSummary = {
   avatar_asset_id?: string | null;
   avatar_url?: string | null;
   team?: boolean;
+  /** Card of the latest team message, so the list can show it localized. */
+  team_card?: import("./team").TeamCard | null;
   peer_deleted?: boolean;
 };

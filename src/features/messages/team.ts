@@ -147,6 +147,15 @@ const tipTexts = {
 } as const;
 
 /** One concrete tip from what the page is still missing. */
+// One-line preview of a team card for the chat list, in the reader's
+// language (the stored text is in the account's language at sending time).
+export function teamCardPreview(card: TeamCard, locale: Locale) {
+  const t = teamMessages[locale];
+  return card.kind === "welcome"
+    ? `${t.welcomeHi} ${t.welcomeBody(card.name)}`
+    : t.weekTitle;
+}
+
 export function weeklyTip(stats: WeeklyStats, locale: Locale) {
   const t = tipTexts[locale];
   const f = stats.facts;

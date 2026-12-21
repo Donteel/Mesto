@@ -1,6 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
-import type { Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import type { createClient } from "@/lib/supabase/server";
 import { CONSENT_VERSION } from "@/features/consent/version";
 import { consentPath, hasCurrentConsent } from "@/features/consent/server";
@@ -25,9 +25,11 @@ export async function afterGoogleSignIn(
 ): Promise<{ destination: string; referralClaimed: boolean }> {
   let referralClaimed = false;
   if (!user) return { destination, referralClaimed };
-  // Google accounts are created without our locale; remember the
-  // language the person signed up in for emails and alerts.
-  if (!user.user_metadata?.locale) {
+  // Google accounts come without our language, and Google's own profile
+  // can bring a "locale" like "en" or "iw" (read as Russian by the
+  // database). Remember the language of the page they signed in from
+  // unless the account already holds one of ours.
+  if (!isLocale(String(user.user_metadata?.locale ?? ""))) {
     try {
       await client.auth.updateUser({ data: { locale } });
     } catch {

@@ -10,7 +10,7 @@ import { chatDate, chatDay, chatTime } from "./presentation";
 import { ChatAvatar, ChatIcon } from "./messenger-ui";
 import { jsonFetch } from "./transport";
 import styles from "./messenger.module.css";
-import { teamAvatar, teamMessages } from "./team";
+import { teamAvatar, teamCardPreview, teamMessages } from "./team";
 import { TeamBadge } from "./team-card";
 
 export function ThreadList({ locale }: { locale: Locale }) {
@@ -93,7 +93,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
     .trim()
     .toLocaleLowerCase(locale === "he" ? "he-IL" : "ru-RU");
   const filtered = items?.filter((item) =>
-    `${item.label} ${item.last_body ?? ""}`
+    `${item.label} ${lastText(item, locale) ?? ""}`
       .toLocaleLowerCase(locale === "he" ? "he-IL" : "ru-RU")
       .includes(normalized),
   );
@@ -184,7 +184,7 @@ export function ThreadList({ locale }: { locale: Locale }) {
                         ? t.accountDeleted
                         : item.blocked_by_me || item.blocked_by_other
                           ? t.chatBlocked
-                          : item.last_body || t.productMessage}
+                          : lastText(item, locale) || t.productMessage}
                     </p>
                     {item.unread_count > 0 && (
                       <span
@@ -213,4 +213,10 @@ export function ThreadList({ locale }: { locale: Locale }) {
       <div className={styles.inboxFooter}>{t.privacy}</div>
     </>
   );
+}
+
+function lastText(item: ThreadSummary, locale: Locale) {
+  return item.team_card
+    ? teamCardPreview(item.team_card, locale)
+    : item.last_body;
 }

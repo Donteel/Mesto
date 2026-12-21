@@ -15,8 +15,8 @@ it("selects the supported browser language by quality, including regional tags",
   expect(preferredLocale(undefined, "ru;q=0,he;q=0.7")).toBe("he");
 });
 
-it("falls back safely for missing, unsupported and malformed preferences", () => {
-  expect(preferredLocale("invalid", null)).toBe("ru");
-  expect(preferredLocale(undefined, "en-US,fr;q=0.9")).toBe("ru");
-  expect(preferredLocale(undefined, "he;q=invalid")).toBe("ru");
+it("falls back to Hebrew for missing, unsupported and malformed preferences", () => {
+  expect(preferredLocale("invalid", null)).toBe("he");
+  expect(preferredLocale(undefined, "en-US,fr;q=0.9")).toBe("he");
+  expect(preferredLocale(undefined, "he;q=invalid")).toBe("he");
 });

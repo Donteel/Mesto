@@ -24,4 +24,10 @@ export function useLocaleHref(locale: Locale) {
 
 export function rememberLocale(language: Locale) {
   document.cookie = `${localeCookie}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+  // A signed-in account keeps this language for messages and emails; the
+  // request outlives the page change, and guests are simply ignored.
+  void fetch("/api/account/language", {
+    method: "POST",
+    keepalive: true,
+  }).catch(() => undefined);
 }
