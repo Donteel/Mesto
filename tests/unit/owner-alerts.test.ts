@@ -260,3 +260,38 @@ it("links feed posts and reports to the post and moderation", () => {
   expect(reported).not.toContain("/posts/");
   expect(reported).toContain("/ru/admin/feed?filter=reported");
 });
+
+it("tells the owner who connected Telegram", () => {
+  const alert = (payload: unknown) =>
+    renderAlert(
+      {
+        id: 9,
+        kind: "telegram_connected",
+        payload,
+        created_at: "2026-12-21T10:00:00Z",
+      },
+      origin,
+    );
+  const master = alert({
+    name: "Анна <b>",
+    email: "anna@mesto.test",
+    master: true,
+    slug: "anna-nails",
+    total: 4,
+  });
+  expect(master).toContain("Мастер подключил(а) Telegram");
+  expect(master).toContain("Анна &lt;b&gt;, anna@mesto.test");
+  expect(master).toContain(`${origin}/ru/p/anna-nails`);
+  expect(master).toContain("Всего подключено: 4");
+  const client = alert({
+    name: null,
+    email: "client@mesto.test",
+    master: false,
+    slug: null,
+    total: 1,
+  });
+  expect(client).toContain(
+    "Клиент подключил(а) Telegram</b>\nclient@mesto.test",
+  );
+  expect(client).not.toContain("/p/");
+});

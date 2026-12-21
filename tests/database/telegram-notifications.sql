@@ -23,6 +23,10 @@ select pg_temp.check_tg(not public.telegram_link_chat('0000000000000000000000000
 select pg_temp.check_tg(public.telegram_link_chat(current_setting('tg.token'), 555), 'Token links the chat');
 select pg_temp.check_tg(not public.telegram_link_chat(current_setting('tg.token'), 555), 'Token works once');
 reset role;
+-- The owner hears about a new connection once.
+select pg_temp.check_tg((select count(*)=1 and bool_and(payload->>'name'='TG master' and payload->>'email'='tg-master@mesto.test'
+  and payload->>'slug'='tg-master' and payload->'master'='true'::jsonb and payload->>'total'='1')
+  from public.owner_alerts where kind='telegram_connected'), 'Connection alerts the owner');
 set local role authenticated;
 select pg_temp.check_tg(public.telegram_link_status(), 'Linked');
 -- A client writes: one notice for the conversation, not one per message.
@@ -60,4 +64,19 @@ select pg_temp.check_tg((select count(*)=0 from public.telegram_notifications wh
 set local role authenticated;
 select public.unlink_telegram();
 select pg_temp.check_tg(not public.telegram_link_status(), 'Unlinked');
+-- A client without a page alerts as a client; moving to another chat is silent.
+select set_config('request.jwt.claim.sub','a8000000-0000-4000-8000-000000000002',true);
+select set_config('tg.token', public.create_telegram_link_token(), true);
+reset role;
+set local role service_role;
+select pg_temp.check_tg(public.telegram_link_chat(current_setting('tg.token'), 777), 'Client links a chat');
+reset role;
+set local role authenticated;
+select set_config('tg.token', public.create_telegram_link_token(), true);
+reset role;
+set local role service_role;
+select pg_temp.check_tg(public.telegram_link_chat(current_setting('tg.token'), 778), 'Client moves to another chat');
+reset role;
+select pg_temp.check_tg((select count(*)=1 and bool_and(payload->'master'='false'::jsonb and payload->>'slug' is null)
+  from public.owner_alerts where kind='telegram_connected' and payload->>'email'='tg-client@mesto.test'), 'Client connection alerts once');
 rollback;
