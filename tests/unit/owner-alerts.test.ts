@@ -192,6 +192,29 @@ it("answers /links only for the owner chat, with tappable code links", async () 
   expect(replyToUpdate(update(42, "/start"), config, origin)?.text).toContain(
     "/links",
   );
+  const withReferrals = replyToUpdate(update(42, "/links"), config, origin, [
+    { name: "Менеджер <Аня>", code: "x2tz6r" },
+  ]);
+  expect(withReferrals?.text).toContain("<b>Менеджер &lt;Аня&gt;</b>");
+  expect(withReferrals?.text).toContain(
+    "RU: <code>https://mesto.test/r/x2tz6r?l=ru</code>",
+  );
+  expect(withReferrals?.text).toContain(
+    "HE: <code>https://mesto.test/r/x2tz6r?l=he</code>",
+  );
+  expect(reply?.text).not.toContain("Реферальные");
+  const { isOwnerLinksCommand, renderLinks } =
+    await import("@/features/owner-alerts/telegram");
+  expect(isOwnerLinksCommand(update(42, "/links"), config)).toBe(true);
+  expect(isOwnerLinksCommand(update(7, "/links"), config)).toBe(false);
+  expect(isOwnerLinksCommand(update(42, "/start"), config)).toBe(false);
+  const many = Array.from({ length: 40 }, (_, i) => ({
+    name: "Длинное название ссылки менеджера ".repeat(3).slice(0, 100),
+    code: `code${i}x`,
+  }));
+  const long = renderLinks(origin, many);
+  expect(long.length).toBeLessThan(4096);
+  expect(long).toMatch(/ещё \d+ в админке/);
   const secret = await webhookSecret(config.token);
   expect(secret).toMatch(/^[0-9a-f]{48}$/);
   expect(secret).not.toContain("abcdefghij");

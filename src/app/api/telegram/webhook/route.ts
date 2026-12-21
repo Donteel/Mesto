@@ -1,12 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { getServerEnv } from "@/lib/env";
 import {
+  isOwnerLinksCommand,
   replyToUpdate,
   telegramConfig,
   webhookSecret,
 } from "@/features/owner-alerts/telegram";
 import { linkCommand, linkReplies } from "@/features/telegram/notices";
 import { handleLinkCommand } from "@/features/telegram/run.server";
+import { readActiveReferralLinks } from "@/features/owner-alerts/run.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,7 +62,11 @@ export async function POST(request: Request) {
     }
   }
   const origin = getServerEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  const reply = replyToUpdate(update, config, origin);
+  // Referral links are admin-only: read only for the owner's own chat.
+  const referrals = isOwnerLinksCommand(update, config)
+    ? await readActiveReferralLinks().catch(() => [])
+    : [];
+  const reply = replyToUpdate(update, config, origin, referrals);
   return reply
     ? Response.json(reply, { headers: { "Cache-Control": "no-store" } })
     : empty(200);

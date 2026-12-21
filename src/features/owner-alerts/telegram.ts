@@ -244,10 +244,14 @@ export async function webhookSecret(token: string) {
 
 const code = (value: string) => `<code>${escape(value)}</code>`;
 
+export type ReferralLinkRow = { name: string; code: string };
+// Telegram rejects messages over 4096 characters.
+const telegramLimit = 3900;
+
 // Each link is in <code> so a tap copies it in Telegram.
-export function renderLinks(origin: string) {
+export function renderLinks(origin: string, referrals: ReferralLinkRow[] = []) {
   const u = (path: string) => code(`${origin}${path}`);
-  return [
+  const lines = [
     "🔗 <b>Ссылки сайта</b> (нажмите на ссылку, чтобы скопировать)",
     "",
     "<b>Для мастеров</b>",
@@ -257,7 +261,26 @@ export function renderLinks(origin: string) {
     "<b>Для клиентов (главная)</b>",
     `RU: ${u("/ru")}`,
     `HE: ${u("/he")}`,
-  ].join("\n");
+  ];
+  if (referrals.length) lines.push("", "🎯 <b>Реферальные ссылки</b>");
+  let length = lines.join("\n").length;
+  let shown = 0;
+  for (const link of referrals) {
+    const block = [
+      "",
+      `<b>${escape(link.name)}</b>`,
+      `RU: ${u(`/r/${link.code}?l=ru`)}`,
+      `HE: ${u(`/r/${link.code}?l=he`)}`,
+    ];
+    const size = block.join("\n").length + 1;
+    if (length + size > telegramLimit) break;
+    lines.push(...block);
+    length += size;
+    shown += 1;
+  }
+  if (shown < referrals.length)
+    lines.push("", `…и ещё ${referrals.length - shown} в админке`);
+  return lines.join("\n");
 }
 
 export const helpText = [
@@ -266,13 +289,25 @@ export const helpText = [
   "Сразу присылаю: новые регистрации, первые публикации профилей, новые чаты, подключения Telegram, вопросы и ответы мастеров на проверку.",
   "Каждый день в 9:00 присылаю сводку за вчера.",
   "",
-  "/links — ссылки сайта, копируются нажатием",
+  "/links — ссылки сайта и реферальные ссылки (RU и HE), копируются нажатием",
 ].join("\n");
+
+/** The owner's /links command, which also lists the referral links. */
+export function isOwnerLinksCommand(update: unknown, config: TelegramConfig) {
+  const message = field(update, "message");
+  const text = field(message, "text");
+  return (
+    String(field(field(message, "chat"), "id")) === config.chatId &&
+    typeof text === "string" &&
+    ["/links", "/ссылки"].includes(text.trim().split(/[\s@]/)[0].toLowerCase())
+  );
+}
 
 export function replyToUpdate(
   update: unknown,
   config: TelegramConfig,
   origin: string,
+  referrals: ReferralLinkRow[] = [],
 ) {
   const message = field(update, "message");
   const chat = field(message, "chat");
@@ -282,7 +317,7 @@ export function replyToUpdate(
   const command = text.trim().split(/[\s@]/)[0].toLowerCase();
   const body =
     command === "/links" || command === "/ссылки"
-      ? renderLinks(origin)
+      ? renderLinks(origin, referrals)
       : command === "/start" || command === "/help"
         ? helpText
         : null;

@@ -9,7 +9,35 @@ import {
   telegramConfig,
   type OwnerAlert,
   type OwnerDigest,
+  type ReferralLinkRow,
 } from "./telegram";
+
+/** Active admin referral links for the owner's /links command. */
+export async function readActiveReferralLinks(): Promise<ReferralLinkRow[]> {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!secret?.startsWith("sb_secret_")) return [];
+  const client = createClient<Database>(
+    getServerEnv().NEXT_PUBLIC_SUPABASE_URL,
+    secret,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+      global: {
+        fetch: (url, init) =>
+          fetch(url, { ...init, signal: AbortSignal.timeout(5_000) }),
+      },
+    },
+  );
+  const { data, error } = await client
+    .from("referral_links")
+    .select("name,code")
+    .eq("active", true)
+    .order("created_at", { ascending: true });
+  return error ? [] : (data ?? []);
+}
 
 export async function runOwnerAlerts() {
   const config = telegramConfig(process.env);

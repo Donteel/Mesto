@@ -13,6 +13,8 @@ import {
 import { LinkForm } from "@/features/referrals/link-form";
 import { LinkStats } from "@/features/referrals/stats";
 import { Button } from "@/components/ui/button";
+import { CopyLink } from "@/features/referrals/copy-button";
+import { siteOrigin } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Mesto · Admin",
@@ -38,6 +40,7 @@ export default async function AdminLinksPage({
   const period = parsed.success ? parsed.data : {};
   const links = await readLinks(client, periodBounds(period));
   const base = `/${locale}/admin/links`;
+  const origin = siteOrigin();
   const quick = [
     [t.allTime, base],
     [t.days7, `${base}?from=${israelDaysAgo(6)}`],
@@ -126,6 +129,18 @@ export default async function AdminLinksPage({
               >
                 {t.open}
               </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CopyLink
+                locale={locale}
+                label={t.linkRu}
+                url={`${origin}/r/${link.code}?l=ru`}
+              />
+              <CopyLink
+                locale={locale}
+                label={t.linkHe}
+                url={`${origin}/r/${link.code}?l=he`}
+              />
             </div>
             <LinkStats locale={locale} link={link} />
           </article>
