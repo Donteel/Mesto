@@ -17,6 +17,7 @@ import {
   type OwnPost,
 } from "./schema";
 import { LikeButton, PostMenu } from "./post-actions";
+import { ExpandableBody } from "./expandable-body";
 import "./feed.css";
 
 const LIST_TEXT = 360;
@@ -266,10 +267,19 @@ export function OwnPostCard({
             : ""}
         </p>
       )}
-      {body.text && (
-        <p className="feed-body" dir="auto" lang={post.lang}>
-          {body.text}
-        </p>
+      {body.cut ? (
+        <ExpandableBody
+          short={body.text}
+          full={post.body}
+          lang={post.lang}
+          label={t.readMore}
+        />
+      ) : (
+        body.text && (
+          <p className="feed-body" dir="auto" lang={post.lang}>
+            {body.text}
+          </p>
+        )
       )}
       {post.kind === "offer" && post.offerUntil && !ended && (
         <div className="feed-chips">
