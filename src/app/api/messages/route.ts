@@ -7,6 +7,7 @@ import {
   validChatOrigin,
   chatFailure,
 } from "@/features/messages/server";
+import { teamCardSchema, type TeamCard } from "@/features/messages/team";
 import { readAccountIdentity, readOwnPageName } from "@/features/account/data";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
@@ -44,6 +45,24 @@ export async function GET(request: Request) {
     const team = new Set(
       teamRows.data.filter((row) => row.team).map((row) => row.id),
     );
+    // A master has a single team conversation; its latest card is shown in
+    // the list in the reader's language, not the language it was stored in.
+    const teamCards = new Map<string, TeamCard | null>();
+    for (const id of team) {
+      const last = await client
+        .from("chat_messages")
+        .select("card")
+        .eq("thread_id", id)
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      teamCards.set(
+        id,
+        last.error
+          ? null
+          : (teamCardSchema.safeParse(last.data?.card).data ?? null),
+      );
+    }
     // The other side deleted their account: the history stays, sending is closed.
     const gone = new Set(
       teamRows.data
@@ -64,6 +83,7 @@ export async function GET(request: Request) {
         label: peers.get(item.id)?.label ?? item.label,
         avatar_url: peers.get(item.id)?.avatar_url ?? null,
         team: team.has(item.id),
+        team_card: teamCards.get(item.id) ?? null,
         peer_deleted: gone.has(item.id),
       })),
       hasMore: list.data.length > 20,

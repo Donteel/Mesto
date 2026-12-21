@@ -5,6 +5,7 @@ import {
   weeklyReportConfig,
 } from "../../src/features/weekly-reports/email";
 import {
+  teamCardPreview,
   teamCardSchema,
   weekRange,
   weeklyDemand,
@@ -138,5 +139,21 @@ describe("weekly report", () => {
     expect(text).toContain(
       "https://mesto.test/ru/admin/team/4b0f9a0e-0000-4000-8000-000000000003",
     );
+  });
+});
+
+describe("team card preview in the chat list", () => {
+  it("follows the reader's language, not the stored text", () => {
+    const welcome = teamCardSchema.parse({
+      kind: "welcome",
+      name: "Anna",
+      slug: "anna",
+    });
+    expect(teamCardPreview(welcome, "he")).toContain("צוות Mesto");
+    expect(teamCardPreview(welcome, "he")).toContain("Anna");
+    expect(teamCardPreview(welcome, "ru")).toContain("Команда Mesto");
+    const weekly = teamCardSchema.parse({ ...stats, kind: "weekly" });
+    expect(teamCardPreview(weekly, "he")).toBe("השבוע שלך ב-Mesto");
+    expect(teamCardPreview(weekly, "ru")).toBe("Ваша неделя на Mesto");
   });
 });
