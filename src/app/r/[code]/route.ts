@@ -1,8 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocale } from "@/i18n/config";
-import { localeCookie, preferredLocale } from "@/i18n/preference";
+import { isPreviewBot, localeCookie, shareLinkLocale } from "@/i18n/preference";
 import { getServerEnv } from "@/lib/env";
 import { siteOrigin } from "@/lib/site";
 import type { Database } from "@/types/database";
@@ -30,14 +29,12 @@ export async function GET(
 ) {
   const { code: raw } = await params;
   const code = referralCode(raw);
-  const asked = request.nextUrl.searchParams.get("l");
-  const locale =
-    asked && isLocale(asked)
-      ? asked
-      : preferredLocale(
-          request.cookies.get(localeCookie)?.value,
-          request.headers.get("accept-language"),
-        );
+  const locale = shareLinkLocale({
+    asked: request.nextUrl.searchParams.get("l"),
+    saved: request.cookies.get(localeCookie)?.value,
+    acceptLanguage: request.headers.get("accept-language"),
+    userAgent: request.headers.get("user-agent"),
+  });
   const response = NextResponse.redirect(
     new URL(`/${locale}/masters`, siteOrigin()),
     307,
@@ -45,7 +42,8 @@ export async function GET(
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("X-Robots-Tag", "noindex");
-  if (!code) return response;
+  // A preview fetcher is not a visitor: no count, no cookies.
+  if (!code || isPreviewBot(request.headers.get("user-agent"))) return response;
   const secure = new URL(siteOrigin()).protocol === "https:";
   const options = {
     httpOnly: true,

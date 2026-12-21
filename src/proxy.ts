@@ -1,17 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
-import { localeCookie, preferredLocale } from "@/i18n/preference";
+import { localeCookie, shareLinkLocale } from "@/i18n/preference";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  // Language-free share links: /p/<slug> and /masters go to the visitor's language.
+  // Language-free share links: /p/<slug> and /masters go to the visitor's
+  // language (?l=ru|he picks one; link previews get Hebrew).
   if (path.startsWith("/p/") || path === "/masters") {
-    const locale = preferredLocale(
-      request.cookies.get(localeCookie)?.value,
-      request.headers.get("accept-language"),
-    );
+    const locale = shareLinkLocale({
+      asked: request.nextUrl.searchParams.get("l"),
+      saved: request.cookies.get(localeCookie)?.value,
+      acceptLanguage: request.headers.get("accept-language"),
+      userAgent: request.headers.get("user-agent"),
+    });
     const target = request.nextUrl.clone();
     target.pathname = `/${locale}${request.nextUrl.pathname}`;
+    target.searchParams.delete("l");
     const response = NextResponse.redirect(target, 307);
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("Vary", "Accept-Language, Cookie");

@@ -30,3 +30,25 @@ export function preferredLocale(
   // building a link preview, among others) the site answers in Hebrew.
   return "he";
 }
+
+// Link-preview fetchers. WhatsApp and iMessage build the preview on the
+// sender's own phone and pass on its language, so a Russian-speaking sender
+// would show a Russian preview to everyone; previews default to Hebrew.
+const previewBot =
+  /whatsapp|facebookexternalhit|facebot|telegrambot|twitterbot|slackbot|discordbot|linkedinbot|viber|skypeuripreview|vkshare|pinterest|redditbot|embedly|iframely|applebot/i;
+
+export function isPreviewBot(userAgent: string | null) {
+  return !!userAgent && previewBot.test(userAgent);
+}
+
+/** Language of a language-free share link: ?l=ru|he, then preview bots, then the visitor. */
+export function shareLinkLocale(request: {
+  asked: string | null;
+  saved: string | undefined;
+  acceptLanguage: string | null;
+  userAgent: string | null;
+}): Locale {
+  if (request.asked && isLocale(request.asked)) return request.asked;
+  if (isPreviewBot(request.userAgent)) return "he";
+  return preferredLocale(request.saved, request.acceptLanguage);
+}
