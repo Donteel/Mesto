@@ -101,6 +101,12 @@
   font-weight: 600;
   font-size: 14px;
 }
+button.feed-read-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 .feed-chips {
   display: flex;
   flex-wrap: wrap;
