@@ -77,6 +77,20 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       .filter(Boolean)
       .join("\n");
   }
+  if (alert.kind === "telegram_connected") {
+    const link = profileLink(origin, field(p, "slug"));
+    const name = field(p, "name");
+    const email = field(p, "email");
+    return [
+      `🔔 <b>${field(p, "master") === true ? "Мастер" : "Клиент"} подключил(а) Telegram</b>`,
+      [name, email].filter(Boolean).map(escape).join(", ") || null,
+      link ? escape(link) : null,
+      `Всего подключено: ${Number(field(p, "total")) || 1}`,
+      when,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   if (alert.kind === "team_message") {
     const thread = field(p, "thread");
     const link =
@@ -249,7 +263,7 @@ export function renderLinks(origin: string) {
 export const helpText = [
   "👋 Я бот сайта Mesto.",
   "",
-  "Сразу присылаю: новые регистрации, первые публикации профилей, новые чаты, вопросы и ответы мастеров на проверку.",
+  "Сразу присылаю: новые регистрации, первые публикации профилей, новые чаты, подключения Telegram, вопросы и ответы мастеров на проверку.",
   "Каждый день в 9:00 присылаю сводку за вчера.",
   "",
   "/links — ссылки сайта, копируются нажатием",
