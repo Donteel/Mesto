@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Popover } from "@base-ui/react/popover";
 import { direction, locales, localeNames, type Locale } from "@/i18n/config";
 import { rememberLocale, useLocaleHref } from "./locale-href";
+import { usePagePopup } from "./use-page-popup";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -14,7 +14,7 @@ const labels = {
 
 /** Globe button with a list of every site language; grows with `locales`. */
 export function HeaderLanguage({ locale }: { locale: Locale }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = usePagePopup();
   const t = labels[locale];
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
