@@ -293,6 +293,17 @@ try {
   console.log(
     `${editorSummary.rows[0].news_editor_passed} news editor assertions: PASS`,
   );
+  const teamNewsResults = await db[integration ? "query" : "exec"](
+    await read("tests/database/team-news.sql"),
+  );
+  const teamNewsSummary = teamNewsResults.find(
+    (r) => r.rows?.[0]?.team_news_passed !== undefined,
+  );
+  if (!teamNewsSummary || teamNewsSummary.rows[0].team_news_passed < 12)
+    throw new Error("Team news checks incomplete");
+  console.log(
+    `${teamNewsSummary.rows[0].team_news_passed} team news assertions: PASS`,
+  );
   const analyticsSql = await read("tests/database/analytics-security.sql");
   const analyticsResults = integration
     ? await db.query(analyticsSql)

@@ -2908,6 +2908,17 @@ export type Database = {
         Args: { expected_revision: number };
         Returns: undefined;
       };
+      publish_team_news: {
+        Args: {
+          images: Json;
+          news_document_he: Json;
+          news_document_ru: Json;
+          news_title_he: string;
+          news_title_ru: string;
+          target_news_id: string;
+        };
+        Returns: boolean;
+      };
       qa_answer_user_names: {
         Args: { answer_ids: string[] };
         Returns: {

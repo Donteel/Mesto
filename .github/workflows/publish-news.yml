@@ -1,0 +1,47 @@
+# Publishes one post of «Команда Mesto» in the news and the feed (docs/news.md).
+# The post is a folder with post.json, ru.jpg and he.jpg in any commit of this
+# repository; it does not have to be merged. The site checks GitHub's signed
+# identity of this very workflow in main, so there is no password to keep.
+name: Publish news
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Full commit SHA that holds the post"
+        required: true
+      folder:
+        description: "Folder of the post, e.g. content/news/2026-12-23-lenta"
+        required: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: publish-news
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the input
+        env:
+          COMMIT: ${{ inputs.commit }}
+          FOLDER: ${{ inputs.folder }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$FOLDER" =~ ^content/news/[0-9a-z-]+$ ]]
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          path: post
+          sparse-checkout: ${{ inputs.folder }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/publish-news.mjs "post/$FOLDER"
+        env:
+          FOLDER: ${{ inputs.folder }}

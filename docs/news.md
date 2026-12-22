@@ -11,6 +11,25 @@
 одной после каждых пяти карточек постов, а на последней странице — хотя бы одна.
 В фильтре «Акции» новостей нет. Правила — `src/features/news/feed.ts`.
 
+## Ежедневные посты Команды Mesto
+
+Посты с картинкой на русском и иврите публикует workflow `Publish news`
+(`.github/workflows/publish-news.yml`), без входа в админку. Пост — папка
+`content/news/<дата-тема>/` в любом коммите репозитория (в main её вливать не
+нужно):
+
+- `post.json`: `id` (новый UUID) и версии `ru` и `he`, в каждой `title`,
+  `content` (узлы статьи: `paragraph`, `heading`, списки, ссылки) и `image.alt`;
+- `ru.jpg` и `he.jpg`, 1600×900.
+
+Запуск: `gh api -X POST repos/Donteel/Mesto/actions/workflows/publish-news.yml/dispatches -f ref=main -f 'inputs[commit]=<полный SHA>' -f 'inputs[folder]=content/news/<папка>'`.
+
+`/api/internal/news` проверяет подписанный GitHub токен запуска: этот
+репозиторий, этот workflow, ветка main (`src/features/news/github-token.ts`).
+Паролей нет. Картинка встаёт над текстом. Повтор с тем же `id` ничего не меняет,
+за сутки выходит не больше трёх новостей (RPC `publish_team_news`). Изменить,
+снять или удалить пост можно в админке, как обычную новость.
+
 ## Управление
 
 ### Редактор статей с изображениями — 2026-11-22
