@@ -10,6 +10,43 @@ export function needsProfileSetup(profile: { onboardingStep?: number } | null) {
   return profile === null || (profile.onboardingStep ?? 6) < 6;
 }
 
+// Setup screens in order. Whatever is stored as the current step is one of
+// these; SETUP_STEPS itself means setup is finished.
+export const SETUP_NAME = 0;
+export const SETUP_PHOTO = 1;
+export const SETUP_CATEGORY = 2;
+export const SETUP_AREA = 3;
+export const SETUP_ABOUT = 4;
+export const SETUP_CONTACTS = 5;
+export const SETUP_STEPS = 6;
+
+/**
+ * The first required screen (category, then service area) that is still empty
+ * although `step` lies beyond it, or null when `step` may be opened.
+ */
+export function setupBlockedAt(
+  step: number,
+  profile: ServiceArea & { categoryCode: string },
+) {
+  if (step > SETUP_CATEGORY && !profile.categoryCode) return SETUP_CATEGORY;
+  if (step > SETUP_AREA && !hasServiceArea(profile)) return SETUP_AREA;
+  return null;
+}
+
+/** A page exists for its owner only once category and area are chosen. */
+export function isProfileCreated(
+  profile: ServiceArea & { onboardingStep?: number; categoryCode: string },
+) {
+  return (
+    !needsProfileSetup(profile) || setupBlockedAt(SETUP_STEPS, profile) === null
+  );
+}
+
+export const hasServiceArea = (value: ServiceArea) =>
+  value.serviceCountry ||
+  value.serviceCities.length > 0 ||
+  value.serviceRegions.length > 0;
+
 export function profileCompleteness(
   profile: ServiceArea & {
     displayName: string;
@@ -144,8 +181,6 @@ export function profileCompletion(
     [...value.displayName.trim()].length >= 2,
     Boolean(value.description.trim()),
     Boolean(value.categoryCode),
-    value.serviceCountry ||
-      value.serviceCities.length > 0 ||
-      value.serviceRegions.length > 0,
+    hasServiceArea(value),
   ];
 }
