@@ -13,10 +13,29 @@ export type BannerView = {
   icon: BannerIcon;
   title: string;
   body: string;
+  image: { src: string; still: string | null } | null;
   /** Null when the banner has no button. */
   link: { href: string; label: string; external: boolean } | null;
   since: string;
 };
+
+const imageName = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-a)?$/;
+export function isBannerImage(name: string) {
+  return imageName.test(name);
+}
+/** The first frame of an animation, stored next to it. */
+export const stillName = (name: string) => `${name}-still`;
+
+/** Public addresses of a stored picture; null for none. */
+export function bannerImage(name: string): BannerView["image"] {
+  if (!isBannerImage(name)) return null;
+  const file = (item: string) =>
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/banner-images/${item}.webp`;
+  return {
+    src: file(name),
+    still: name.endsWith("-a") ? file(stillName(name)) : null,
+  };
+}
 
 export type Placed = { show_sides: boolean; show_feed: boolean };
 

@@ -56,6 +56,7 @@ const nextConfig: NextConfig = {
         "/api/news/:path*",
         "/api/messages/:path*",
         "/api/products",
+        "/api/banner-images",
         "/api/works",
         "/api/visitor-city/:path*",
       ].map((source) => ({

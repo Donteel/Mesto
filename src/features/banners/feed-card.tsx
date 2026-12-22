@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import { TeamAvatar } from "@/features/questions/team-avatar";
 import { teamName } from "@/features/seo/structured-data";
 import { BannerLink, CloseButton, type Handlers } from "./card";
+import { BannerPicture } from "./picture";
 import type { BannerView } from "./presentation";
 import "@/features/feed/feed.css";
 import styles from "./banners.module.css";
@@ -36,9 +37,16 @@ export function FeedBanner({
       <p className={styles.postTitle} dir="auto">
         {banner.title}
       </p>
-      <p className={`feed-body ${styles.postBody}`} dir="auto">
-        {banner.body}
-      </p>
+      {banner.body && (
+        <p className={`feed-body ${styles.postBody}`} dir="auto">
+          {banner.body}
+        </p>
+      )}
+      {banner.image && (
+        <div className={styles.postPicture}>
+          <BannerPicture image={banner.image} />
+        </div>
+      )}
       {banner.link && <BannerLink link={banner.link} onFollow={onFollow} />}
     </article>
   );

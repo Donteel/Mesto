@@ -2,7 +2,12 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
 import type { Database } from "@/types/database";
-import { bannerHref, bannerIcons, type BannerView } from "./presentation";
+import {
+  bannerHref,
+  bannerIcons,
+  bannerImage,
+  type BannerView,
+} from "./presentation";
 
 type Row = Database["public"]["Functions"]["active_banners"]["Returns"][number];
 
@@ -52,6 +57,10 @@ export function bannerView(row: Row, locale: Locale): BannerView {
     icon: bannerIcons.find((icon) => icon === row.icon) ?? "news",
     title: pick(row.title_ru, row.title_he),
     body: pick(row.body_ru, row.body_he),
+    // A language without its own picture uses the other one.
+    image: bannerImage(
+      pick(row.image_ru || row.image_he, row.image_he || row.image_ru),
+    ),
     link: row.url
       ? {
           href: bannerHref(locale, row.url),

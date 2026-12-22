@@ -141,6 +141,14 @@ describe("banner form", () => {
       active: true,
       starts_on: null,
     }));
+  it("lets a picture stand without a text", () => {
+    const image = "0b9c1d2e-0000-4000-8000-000000000001-a";
+    expect(
+      form({ body_ru: "", body_he: "", image_he: image }).row,
+    ).toMatchObject({ body_ru: "", image_ru: "", image_he: image });
+    expect(form({ body_he: "" }).error).toBe("body");
+    expect(form({ image_ru: "../secret" }).error).toBe("invalid");
+  });
   it("counts a line break once", () =>
     expect(form({ body_ru: `${"я\r\n".repeat(99)}яя` }).row).toBeDefined());
   it.each([

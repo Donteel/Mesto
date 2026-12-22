@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import type { Database } from "../../src/types/database";
@@ -180,6 +181,96 @@ test("on a phone the banner is a post in the feed; closing is remembered", async
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/ru");
   await expect(rail(page)).toHaveCount(0);
+});
+
+test("a GIF in a banner moves by the page and in the feed", async ({
+  page,
+  browser,
+}) => {
+  const frames = await Promise.all(
+    ["#2d6a4f", "#c8693f", "#365b8c"].map((background) =>
+      sharp({ create: { width: 480, height: 480, channels: 3, background } })
+        .png()
+        .toBuffer(),
+    ),
+  );
+  const gif = await sharp(frames, { join: { animated: true } })
+    .gif({ delay: [300, 300, 300], loop: 0 })
+    .toBuffer();
+  await login(page);
+  await page.goto("/ru/admin/banners");
+  await page.getByRole("link", { name: support }).click();
+  const field = page.locator('[data-image="image_ru"]');
+  await field.setInputFiles({
+    name: "notes.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not a picture"),
+  });
+  await expect(page.locator("form").getByRole("alert")).toContainText(
+    "Этот файл не подходит",
+  );
+  await field.setInputFiles({
+    name: "banner.gif",
+    mimeType: "image/gif",
+    buffer: gif,
+  });
+  await expect(page.locator('[name="image_ru"]')).toHaveValue(/-a$/, {
+    timeout: 20_000,
+  });
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByText("Баннер сохранён")).toBeVisible();
+  await expect(page.locator('[name="image_ru"]')).toHaveValue(/-a$/);
+
+  const loaded = (target: Page, selector: string) =>
+    expect
+      .poll(() =>
+        target.locator(selector).evaluate((node) => {
+          const image = node as HTMLImageElement;
+          return [image.naturalWidth, image.naturalHeight, image.currentSrc];
+        }),
+      )
+      .toEqual([
+        600,
+        500,
+        expect.stringMatching(/banner-images\/[0-9a-f-]+-a/),
+      ]);
+  await page.setViewportSize({ width: 1536, height: 900 });
+  await page.goto("/ru");
+  await loaded(page, "aside[data-banner] img");
+  expect(await fits(page)).toBe(true);
+  // Hebrew has no picture of its own and uses the Russian one.
+  const phone = await browser.newContext({
+    baseURL: "http://127.0.0.1:3000",
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const calm = await phone.newPage();
+  await calm.goto("/he");
+  await calm.goto("/he/feed");
+  await loaded(calm, "article[data-banner] img");
+  expect(
+    await calm
+      .locator("article[data-banner] img")
+      .evaluate((node) => (node as HTMLImageElement).currentSrc),
+  ).toContain("-still.webp");
+  expect(await fits(calm)).toBe(true);
+  await phone.close();
+});
+
+test("only administrators upload banner pictures", async ({ request }) => {
+  const upload = (origin: string) =>
+    request.post("/api/banner-images", {
+      headers: { origin },
+      multipart: {
+        file: {
+          name: "a.png",
+          mimeType: "image/png",
+          buffer: Buffer.from("x"),
+        },
+      },
+    });
+  expect((await upload("https://other.test")).status()).toBe(403);
+  expect((await upload("http://127.0.0.1:3000")).status()).toBe(401);
 });
 
 test("views are counted and switching off works at once", async ({ page }) => {

@@ -1863,6 +1863,8 @@ export type Database = {
           ends_on: string | null;
           icon: string;
           id: string;
+          image_he: string;
+          image_ru: string;
           show_feed: boolean;
           show_sides: boolean;
           starts_on: string | null;
@@ -1882,6 +1884,8 @@ export type Database = {
           ends_on?: string | null;
           icon?: string;
           id?: string;
+          image_he?: string;
+          image_ru?: string;
           show_feed?: boolean;
           show_sides?: boolean;
           starts_on?: string | null;
@@ -1900,6 +1904,8 @@ export type Database = {
           ends_on?: string | null;
           icon?: string;
           id?: string;
+          image_he?: string;
+          image_ru?: string;
           show_feed?: boolean;
           show_sides?: boolean;
           starts_on?: string | null;
@@ -2173,6 +2179,8 @@ export type Database = {
           button_ru: string;
           code: string;
           icon: string;
+          image_he: string;
+          image_ru: string;
           show_feed: boolean;
           show_sides: boolean;
           shown_since: string;
