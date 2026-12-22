@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { createHmac } from "node:crypto";
+import { CONSENT_VERSION } from "../../src/features/consent/version";
 import type { ProductAttachment } from "../../src/features/products/schema";
 
 export const threadId = "b5000000-0000-4000-8000-000000000001";
@@ -38,6 +39,8 @@ export const fixture = {
     avatar_asset_id: string | null;
     revision: number;
   } | null,
+  /** Set to make the fixture account a specialist. */
+  profile: null as { onboarding_step: number } | null,
   accountPhotos: new Map<string, Buffer>(),
   reset() {
     this.blocked = false;
@@ -48,6 +51,7 @@ export const fixture = {
     this.failAfterCommit = false;
     this.requests = [];
     this.identity = null;
+    this.profile = null;
     this.accountPhotos.clear();
     this.messages = [
       {
@@ -279,7 +283,9 @@ export async function startMessengerFixture(): Promise<Server> {
         avatar_asset_id: avatarId,
         theme_color: "#7C3AED",
       };
-    else if (url.pathname.endsWith("/profiles")) data = null;
+    else if (url.pathname.endsWith("/profiles")) data = fixture.profile;
+    else if (url.pathname.endsWith("/user_consents"))
+      data = [{ policy_version: CONSENT_VERSION, granted: true }];
     else if (url.pathname.endsWith("/published_products")) {
       const item = {
         id: productId,

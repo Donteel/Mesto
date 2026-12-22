@@ -19,6 +19,7 @@ const messages = {
     coverTitle: "Настроить обложку",
     hint: "Двигайте фото одним пальцем, приближайте двумя. На компьютере — перетаскивайте и используйте колёсико. Сетка поможет выровнять кадр.",
     remove: "Убрать выбранное фото",
+    apply: "Готово",
     save: "Сохранить аватар",
     saveCover: "Сохранить обложку",
     cancel: "Отмена",
@@ -32,6 +33,7 @@ const messages = {
     coverTitle: "התאמת תמונת הנושא",
     hint: "הזיזו את התמונה באצבע אחת והגדילו בשתי אצבעות. במחשב — גררו והשתמשו בגלגלת. הרשת עוזרת ליישר את התמונה.",
     remove: "הסרת התמונה שנבחרה",
+    apply: "סיום",
     save: "שמירת תמונת הפרופיל",
     saveCover: "שמירת תמונת הנושא",
     cancel: "ביטול",
@@ -51,6 +53,7 @@ export function AvatarCropDialog({
   error,
   onClose,
   onSave,
+  staged = false,
 }: {
   kind?: "avatar" | "cover";
   locale: Locale;
@@ -59,6 +62,8 @@ export function AvatarCropDialog({
   error: string | null;
   onClose: () => void;
   onSave: (crop: AvatarCrop) => Promise<void>;
+  /** The photo is only chosen here; the form around it saves later. */
+  staged?: boolean;
 }) {
   const t = messages[locale];
   const p = profileMessages[locale];
@@ -438,7 +443,13 @@ export function AvatarCropDialog({
             }}
             className="min-h-11"
           >
-            {busy ? p.uploading : kind === "cover" ? t.saveCover : t.save}
+            {busy
+              ? p.uploading
+              : staged
+                ? t.apply
+                : kind === "cover"
+                  ? t.saveCover
+                  : t.save}
           </Button>
         </div>
       </div>
