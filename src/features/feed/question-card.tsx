@@ -15,7 +15,7 @@ export function QuestionCard({
 }) {
   const t = questionMessages[locale];
   return (
-    <article className="feed-card feed-question" data-question={question.slug}>
+    <article className="feed-card feed-linked" data-question={question.slug}>
       <header className="feed-card-head">
         <span className="feed-kind" data-kind="question">
           {feedMessages[locale].question}
@@ -24,13 +24,13 @@ export function QuestionCard({
           {question.category ?? t.sections[question.section]}
         </span>
       </header>
-      <h2 className="feed-question-title" dir="auto">
+      <h2 className="feed-linked-title" dir="auto">
         <Link href={`/${locale}/questions/${question.slug}`}>
           {question.title}
         </Link>
       </h2>
       {question.text && (
-        <p className="feed-question-text" dir="auto">
+        <p className="feed-linked-text" dir="auto">
           {question.text}
         </p>
       )}

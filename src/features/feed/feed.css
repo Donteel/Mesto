@@ -87,44 +87,47 @@
 :root[data-theme="dark"] .feed-kind[data-kind="offer"] {
   color: #f0a77f;
 }
-/* A question from "Вопросы и ответы": the whole card opens its page. */
-.feed-question-title {
+/* Questions and site news: the whole card opens the original page. */
+.feed-linked-title {
   margin-block-start: 10px;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.feed-question-title a {
+.feed-linked-title a {
   color: inherit;
   text-decoration: none;
 }
-.feed-question-title a::after {
+.feed-linked-title a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
-.feed-question {
+.feed-linked {
   transition: border-color 160ms ease;
 }
-.feed-question:focus-within:has(a:focus-visible) {
+.feed-linked:focus-within:has(a:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.feed-question-title a:focus-visible {
+.feed-linked-title a:focus-visible {
   outline: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .feed-question:hover {
+  .feed-linked:hover {
     border-color: var(--primary);
   }
 }
-.feed-kind[data-kind="question"] {
-  margin-inline-start: 0;
+.feed-kind[data-kind="question"],
+.feed-kind[data-kind="site-news"] {
   color: var(--primary);
 }
-.feed-question-text {
+.feed-kind[data-kind="question"] {
+  margin-inline-start: 0;
+}
+.feed-linked-text {
   display: -webkit-box;
   margin-block-start: 6px;
   overflow: hidden;

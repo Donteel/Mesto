@@ -3,6 +3,7 @@ import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
+import { FEED_NEWS_PAGE, newsCover, newsLead, type FeedNews } from "./feed";
 import { localizeNews } from "./presentation";
 import { NEWS_PAGE_SIZE } from "./schema";
 
@@ -19,6 +20,39 @@ export async function readNewsPage(page: number, locale: Locale) {
     rows: (result.data ?? []).map((post) => localizeNews(post, locale)),
     count: result.count ?? 0,
   };
+}
+/**
+ * News for the feed, newest first. The cards read the published articles;
+ * nothing is copied. A failure must never take the feed down.
+ */
+export async function readFeedNews(
+  locale: Locale,
+  offset: number,
+): Promise<FeedNews[]> {
+  try {
+    const { data, error } = await publicClient()
+      .from("published_news")
+      .select(
+        "id,title,body,title_he,body_he,document_ru,document_he,published_at",
+      )
+      .order("published_at", { ascending: false })
+      .order("id")
+      .range(offset, offset + FEED_NEWS_PAGE - 1);
+    if (error) throw new Error("Unable to load feed news");
+    return data.map((row) => {
+      const post = localizeNews(row, locale);
+      return {
+        id: post.id,
+        title: post.title,
+        text: newsLead(post.document, post.body),
+        publishedAt: post.published_at,
+        image: newsCover(post.document),
+      };
+    });
+  } catch {
+    console.error("Feed news unavailable");
+    return [];
+  }
 }
 export const readPublishedNews = cache(async (id: string, locale: Locale) => {
   const result = await publicClient()

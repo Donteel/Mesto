@@ -3,7 +3,7 @@ import {
   cardText,
   orderFeedQuestions,
   pickRelated,
-  questionOffset,
+  cardOffset,
   questionSlots,
 } from "@/features/questions/selection";
 
@@ -23,10 +23,10 @@ describe("question cards in the feed", () => {
   });
 
   it("ignores a broken offset", () => {
-    expect(questionOffset("6")).toBe(6);
-    expect(questionOffset("-1")).toBe(0);
-    expect(questionOffset(["1", "2"])).toBe(0);
-    expect(questionOffset(undefined)).toBe(0);
+    expect(cardOffset("6")).toBe(6);
+    expect(cardOffset("-1")).toBe(0);
+    expect(cardOffset(["1", "2"])).toBe(0);
+    expect(cardOffset(undefined)).toBe(0);
   });
 
   it("shows new and unanswered questions first and rotates the rest daily", () => {

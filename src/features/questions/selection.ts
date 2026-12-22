@@ -36,8 +36,8 @@ export function questionSlots(postCards: number, last: boolean) {
   return slots;
 }
 
-/** How many question cards the earlier pages of the feed already showed. */
-export function questionOffset(value: string | string[] | undefined) {
+/** How many cards of one kind the earlier pages of the feed already showed. */
+export function cardOffset(value: string | string[] | undefined) {
   return typeof value === "string" && /^\d{1,3}$/.test(value)
     ? Number(value)
     : 0;
