@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { MouseEventHandler, ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
+import { BannerPicture } from "./picture";
 import type { BannerIcon, BannerView } from "./presentation";
 import styles from "./banners.module.css";
 
@@ -82,17 +83,23 @@ export function SideBanner({
   onFollow,
 }: { locale: Locale; banner: BannerView } & Handlers) {
   return (
-    <div className={styles.side}>
+    <div className={styles.side} data-picture={banner.image ? "" : undefined}>
       <CloseButton locale={locale} onClose={onClose} />
-      <span className={styles.icon} aria-hidden="true">
-        <svg viewBox="0 0 24 24">{paths[banner.icon]}</svg>
-      </span>
+      {banner.image ? (
+        <BannerPicture image={banner.image} />
+      ) : (
+        <span className={styles.icon} aria-hidden="true">
+          <svg viewBox="0 0 24 24">{paths[banner.icon]}</svg>
+        </span>
+      )}
       <p className={styles.title} dir="auto">
         {banner.title}
       </p>
-      <p className={styles.body} dir="auto">
-        {banner.body}
-      </p>
+      {banner.body && (
+        <p className={styles.body} dir="auto">
+          {banner.body}
+        </p>
+      )}
       {banner.link && <BannerLink link={banner.link} onFollow={onFollow} />}
     </div>
   );

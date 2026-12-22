@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   bannerIcons,
+  isBannerImage,
   BODY_LIMIT,
   BUTTON_LIMIT,
   normalizeBannerUrl,
@@ -20,6 +21,8 @@ const formSchema = z.object({
   url: field,
   button_ru: field,
   button_he: field,
+  image_ru: z.string().refine(isBannerImage).or(z.literal("")).default(""),
+  image_he: z.string().refine(isBannerImage).or(z.literal("")).default(""),
   icon: z.enum(bannerIcons),
   show_sides: z.literal("yes").optional(),
   show_feed: z.literal("yes").optional(),
@@ -61,7 +64,12 @@ export function readBannerForm(form: FormData, origin: string) {
   const { id, ...data } = parsed.data;
   if (!fits(TITLE_LIMIT, data.title_ru, data.title_he))
     return { error: "title" as const };
-  if (!fits(BODY_LIMIT, data.body_ru, data.body_he))
+  const picture = Boolean(data.image_ru || data.image_he);
+  if (
+    [data.body_ru, data.body_he].some((body) =>
+      body ? body.length > BODY_LIMIT : !picture,
+    )
+  )
     return { error: "body" as const };
   const url = normalizeBannerUrl(data.url, origin);
   if (url === null) return { error: "url" as const };
@@ -81,6 +89,8 @@ export function readBannerForm(form: FormData, origin: string) {
       button_ru: url ? data.button_ru : "",
       button_he: url ? data.button_he : "",
       icon: data.icon,
+      image_ru: data.image_ru,
+      image_he: data.image_he,
       show_sides: Boolean(data.show_sides),
       show_feed: Boolean(data.show_feed),
       active: Boolean(data.active),

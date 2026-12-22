@@ -42,6 +42,16 @@ begin
   raise exception 'Reversed dates accepted';
  exception when check_violation then null; end;
 end $$;
+do $$ begin
+ begin insert into public.site_banners(title_ru,title_he,body_ru,body_he) values('a','a','a','');
+  raise exception 'Empty text without a picture accepted';
+ exception when check_violation then null; end;
+ begin insert into public.site_banners(title_ru,title_he,body_ru,body_he,image_ru) values('a','a','a','a','../secret');
+  raise exception 'Bad picture name accepted';
+ exception when check_violation then null; end;
+end $$;
+insert into public.site_banners(title_ru,title_he,body_ru,body_he,image_ru,active) values
+ ('Pic','Pic','','','ba000000-0000-4000-8000-00000000000f-a',false);
 insert into public.site_banners(title_ru,title_he,body_ru,body_he,url,button_ru,button_he,active) values('Home','Home','a','a','/','b','b',false);
 
 select set_config('request.jwt.claim.sub','ba000000-0000-4000-8000-000000000002',true);

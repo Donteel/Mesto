@@ -6,10 +6,12 @@ import { direction, type Locale } from "@/i18n/config";
 import type { Database } from "@/types/database";
 import { saveBanner } from "./actions";
 import { SideBanner } from "./card";
+import { BannerImageField } from "./image-field";
 import { FeedBanner } from "./feed-card";
 import { bannerMessages } from "./messages";
 import {
   bannerIcons,
+  bannerImage,
   BODY_LIMIT,
   BUTTON_LIMIT,
   TITLE_LIMIT,
@@ -41,6 +43,8 @@ export function BannerForm({
     body_he: banner?.body_he ?? "",
     button_ru: banner?.button_ru ?? "",
     button_he: banner?.button_he ?? "",
+    image_ru: banner?.image_ru ?? "",
+    image_he: banner?.image_he ?? "",
     url: banner?.url ?? "",
     icon: (banner?.icon ?? "news") as BannerIcon,
     show_sides: banner?.show_sides ?? true,
@@ -55,6 +59,8 @@ export function BannerForm({
     saveBanner.bind(null, locale),
     { status: "idle", count: 0 } satisfies BannerFormState as BannerFormState,
   );
+  const [uploads, setUploads] = useState(0);
+  const picture = value.image_ru || value.image_he;
   const languages = [
     ["ru", t.russian],
     ["he", t.hebrew],
@@ -113,7 +119,7 @@ export function BannerForm({
                 {t.text}
                 <textarea
                   name={`body_${language}`}
-                  required
+                  required={!picture}
                   rows={4}
                   maxLength={BODY_LIMIT}
                   value={value[`body_${language}`]}
@@ -136,6 +142,15 @@ export function BannerForm({
                   className={field}
                 />
               </label>
+              <BannerImageField
+                locale={locale}
+                name={`image_${language}`}
+                value={value[`image_${language}`]}
+                onChange={(name) => set({ [`image_${language}`]: name })}
+                onBusy={(busy) =>
+                  setUploads((count) => count + (busy ? 1 : -1))
+                }
+              />
             </fieldset>
           ))}
         </div>
@@ -200,7 +215,7 @@ export function BannerForm({
           <div className="self-end">{check("active", t.active)}</div>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || uploads > 0}>
             {pending ? t.saving : t.save}
           </Button>
           {state.status === "error" && state.error && (
@@ -223,7 +238,8 @@ export function BannerForm({
               code: "00000000",
               icon: value.icon,
               title: value[`title_${language}`] || t.heading,
-              body: value[`body_${language}`] || t.text,
+              body: value[`body_${language}`] || (picture ? "" : t.text),
+              image: bannerImage(value[`image_${language}`] || picture),
               link: value.url.trim()
                 ? {
                     href: "#",

@@ -6,6 +6,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { requireStaff } from "@/features/admin/access";
 import { siteOrigin } from "@/lib/site";
 import { forgetBanners } from "./data";
+import { cleanBannerImages } from "./image.server";
 import {
   readBannerForm,
   type BannerError,
@@ -49,6 +50,7 @@ export async function saveBanner(
     return fail("unavailable");
   }
   refresh();
+  await cleanBannerImages();
   if (!parsed.id) redirect(`/${locale}/admin/banners`);
   return { status: "saved", count };
 }
@@ -79,5 +81,6 @@ export async function deleteBanner(locale: Locale, form: FormData) {
   const result = await client.from("site_banners").delete().eq("id", id.data);
   if (result.error) return false;
   refresh();
+  await cleanBannerImages();
   return true;
 }
