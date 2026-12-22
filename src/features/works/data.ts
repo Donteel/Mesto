@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import type { WorkItem } from "./schema";
+import { MAX_WORKS, type WorkItem } from "./schema";
 
 export async function readOwnWorks(
   client: SupabaseClient<Database>,
@@ -13,7 +13,7 @@ export async function readOwnWorks(
     .eq("profile_id", profileId)
     .order("position")
     .order("asset_id")
-    .limit(12);
+    .limit(MAX_WORKS);
   if (result.error) throw new Error("Unable to load portfolio");
   return (result.data ?? []).map((row) => ({
     assetId: row.asset_id,

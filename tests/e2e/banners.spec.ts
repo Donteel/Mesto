@@ -83,7 +83,6 @@ test("an admin writes a banner; a mistake keeps the text", async ({ page }) => {
   await page.locator('[name="body_he"]').fill("האתר חינם לבעלי מקצוע וללקוחות");
   await page.locator('[name="button_ru"]').fill("Поддержать");
   await page.locator('[name="button_he"]').fill("לתמיכה");
-  await page.locator('[name="icon"]').selectOption("heart");
   await page.locator('[name="url"]').fill("javascript:alert(1)");
   await page.locator('[name="show_feed"]').uncheck();
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -91,14 +90,14 @@ test("an admin writes a banner; a mistake keeps the text", async ({ page }) => {
     "Проверьте ссылку",
   );
   await expect(page.locator('[name="title_ru"]')).toHaveValue(support);
-  await expect(page.locator('[name="icon"]')).toHaveValue("heart");
   await expect(page.locator('[name="show_feed"]')).not.toBeChecked();
   await expect(page.locator('[name="show_sides"]')).toBeChecked();
 
   await page.locator('[name="show_feed"]').check();
   await page.locator('[name="url"]').fill("http://127.0.0.1:3000/ru/about");
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page).toHaveURL(/\/ru\/admin\/banners$/);
+  await expect(page).toHaveURL(/\/ru\/admin\/banners\?saved=1$/);
+  await expect(page.getByText("Баннер сохранён")).toBeVisible();
   const row = page.locator("[data-admin-banner]", { hasText: support });
   await expect(row).toHaveAttribute("data-state", "live");
   await expect(row).toContainText("По краям: показывается");
@@ -218,8 +217,8 @@ test("a GIF in a banner moves by the page and in the feed", async ({
     timeout: 20_000,
   });
   await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page).toHaveURL(/\/ru\/admin\/banners\?saved=1$/);
   await expect(page.getByText("Баннер сохранён")).toBeVisible();
-  await expect(page.locator('[name="image_ru"]')).toHaveValue(/-a$/);
 
   const loaded = (target: Page, selector: string) =>
     expect

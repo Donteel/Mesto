@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
+import { SaveToast } from "@/components/ui/save-toast";
 import { requireStaff } from "@/features/admin/access";
 import { QuickAction } from "@/features/admin/quick-action";
 import { deleteBanner, setBannerActive } from "@/features/banners/actions";
@@ -21,8 +22,10 @@ export const metadata: Metadata = {
 
 export default async function AdminBannersPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ saved?: string | string[] }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -38,6 +41,7 @@ export default async function AdminBannersPage({
   ]);
   if (list.error || stats.error) throw new Error("Unable to load banners");
   const t = bannerMessages[locale];
+  const saved = (await searchParams).saved === "1";
   const base = `/${locale}/admin/banners`;
   const today = israelToday();
   const counts = new Map(stats.data.map((row) => [row.banner_id, row]));
@@ -46,6 +50,7 @@ export default async function AdminBannersPage({
   );
   return (
     <section className="space-y-6 py-8 sm:py-12">
+      <SaveToast message={saved ? t.saved : null} />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">{t.title}</h1>
         <Button asChild>

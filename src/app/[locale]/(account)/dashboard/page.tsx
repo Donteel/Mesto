@@ -4,11 +4,12 @@ import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { requireConsent } from "@/features/consent/server";
 import { readOwnProfile } from "@/features/profiles/data";
+import { isProfileCreated } from "@/features/profiles/onboarding";
+import { readOwnPhotos } from "@/features/photos/data";
 import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
-import { AccountIdentityForm } from "@/features/account/form";
-import { SpecialistOffer } from "@/features/account/specialist-offer";
+import { ClientHome } from "@/features/account/client-home";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Dashboard({
@@ -24,23 +25,29 @@ export default async function Dashboard({
     client,
     user.id,
   );
-  // People without a specialist page are clients: their cabinet is their
-  // name and photo, with only an offer to open a page of their own.
-  if (!draft) {
+  // People without a specialist page are clients and get a page of their own.
+  // A page still without category or area is not created yet either.
+  if (!draft || !isProfileCreated(draft)) {
     const identity = await readAccountIdentity(client, user.id);
     return (
       <AccountShell locale={locale} user={user}>
-        <AccountIdentityForm key={user.id} locale={locale} initial={identity} />
-        <SpecialistOffer locale={locale} />
+        <ClientHome
+          client={client}
+          locale={locale}
+          identity={identity}
+          email={user.email ?? ""}
+        />
       </AccountShell>
     );
   }
+  const photos = await readOwnPhotos(client);
   return (
     <AccountShell locale={locale} user={user}>
       <ProfileHome
         locale={locale}
         profile={draft}
         works={works}
+        photos={photos}
         products={products}
         category={
           (locale === "ru" ? category?.name_ru : category?.name_he) ?? ""

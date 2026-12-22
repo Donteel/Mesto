@@ -152,7 +152,16 @@ export async function saveProfileSection(
       section,
       changes,
     });
-    if (saved.error)
+    if (saved.error) {
+      const fields: DraftState["fields"] = {};
+      if (section === "appearance") {
+        if (saved.error.code === "23505") fields.slug = true;
+        // A visible page cannot lose its name or description.
+        if (saved.error.code === "23514") {
+          if ([...v.displayName].length < 2) fields.displayName = true;
+          if (!v.description) fields.description = true;
+        }
+      }
       return {
         status: "error",
         error: ["40001", "PT409"].includes(saved.error.code)
@@ -162,7 +171,9 @@ export async function saveProfileSection(
             : ["23514", "23502", "23503", "22023"].includes(saved.error.code)
               ? "invalid"
               : "unavailable",
+        ...(Object.keys(fields).length ? { fields } : {}),
       };
+    }
     if (saved.data === null) return { status: "error", error: "unavailable" };
     // Cleanup is best effort after the transaction: cleanup failure must never
     // turn a committed section Save into a misleading failure response.

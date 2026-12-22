@@ -19,7 +19,7 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-/** Creates a banner (then returns to the list) or changes an existing one. */
+/** Creates or changes a banner, then returns to the list. */
 export async function saveBanner(
   locale: Locale,
   previous: BannerFormState,
@@ -51,8 +51,7 @@ export async function saveBanner(
   }
   refresh();
   await cleanBannerImages();
-  if (!parsed.id) redirect(`/${locale}/admin/banners`);
-  return { status: "saved", count };
+  redirect(`/${locale}/admin/banners?saved=1`);
 }
 
 export async function setBannerActive(

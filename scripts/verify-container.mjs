@@ -142,14 +142,13 @@ try {
   await page
     .getByRole("heading", { name: "העבודות שלי", exact: true })
     .waitFor();
-  // Videos play inside the album dialog, not inline on the profile.
+  // Videos play inside the viewer, not inline on the profile.
   assert.equal(await page.locator("video").count(), 0);
-  await page.getByRole("button", { name: "פתיחת האלבום", exact: true }).click();
-  const album = page.getByRole("dialog");
-  // The album opens as a grid; the first tile opens the full-screen viewer.
-  await album
-    .getByLabel("כל העבודות", { exact: true })
-    .getByRole("button")
+  await page.getByRole("link", { name: /^הכול · 3/ }).click();
+  // The photos tab is a grid; the first tile opens the full-screen viewer.
+  await page
+    .getByRole("region", { name: "העבודות שלי", exact: true })
+    .locator("button[data-photo]")
     .first()
     .click();
   const viewer = page.locator("dialog.astryx-lightbox[open]");

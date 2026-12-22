@@ -20,6 +20,10 @@ type Props = {
   describedBy?: string;
   onSave: (file: File, crop: AvatarCrop) => Promise<boolean>;
   onSelect: () => void;
+  /** The photo is kept by the form and saved later with its own button. */
+  staged?: boolean;
+  /** Part of currentUrl to show, while the chosen photo is not saved yet. */
+  currentCrop?: AvatarCrop | null;
 };
 
 export function AvatarPicker({
@@ -32,6 +36,8 @@ export function AvatarPicker({
   describedBy,
   onSave,
   onSelect,
+  staged = false,
+  currentCrop = null,
 }: Props) {
   const [selected, setSelected] = useState<{
     file: File;
@@ -89,7 +95,19 @@ export function AvatarPicker({
             alt={p[kind]}
             fill
             unoptimized
-            className="object-cover"
+            className={currentCrop ? "max-w-none" : "object-cover"}
+            style={
+              currentCrop
+                ? {
+                    right: "auto",
+                    bottom: "auto",
+                    width: `${100 / currentCrop.width}%`,
+                    height: `${100 / currentCrop.height}%`,
+                    left: `${(-100 * currentCrop.x) / currentCrop.width}%`,
+                    top: `${(-100 * currentCrop.y) / currentCrop.height}%`,
+                  }
+                : undefined
+            }
             sizes={
               kind === "avatar" ? "96px" : "(max-width: 640px) 100vw, 512px"
             }
@@ -148,6 +166,7 @@ export function AvatarPicker({
             url={selected.url}
             busy={busy}
             error={localError ?? error}
+            staged={staged}
             onClose={close}
             onSave={async (crop) => {
               if (await onSave(selected.file, crop)) close();

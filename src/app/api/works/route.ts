@@ -60,7 +60,7 @@ async function handle(request: Request, upload: boolean) {
     const form = await readImageForm(request, upload ? MAX_VIDEO_BYTES : 2048);
     const reorder = !upload && form.get("intent") === "reorder";
     const allowed = upload
-      ? ["file", "revision"]
+      ? ["file", "revision", "caption", "albumId"]
       : reorder
         ? ["intent", "order", "revision"]
         : ["assetId", "intent", "caption", "revision"];
@@ -80,6 +80,7 @@ async function handle(request: Request, upload: boolean) {
       return reply("conflict", 409);
     let revision: number;
     if (upload) {
+      const details = workUploadSchema.parse(Object.fromEntries(form));
       const file = form.get("file");
       if (!(file instanceof File) || !file.size)
         return reply("invalidFile", 400);
@@ -150,7 +151,9 @@ async function handle(request: Request, upload: boolean) {
       }
       const result = await client.rpc("attach_profile_work", {
         target_asset_id: assetId,
-        expected_revision: parsed.data.revision,
+        expected_revision: details.revision,
+        new_caption: details.caption,
+        target_album: details.albumId,
       });
       if (result.error)
         return reply(

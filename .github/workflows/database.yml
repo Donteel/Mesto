@@ -17,6 +17,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Supabase ports lie in the range Linux gives to outgoing connections; keep them free.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm db:start
       - run: pnpm db:reset
       - run: pnpm test:db:supabase

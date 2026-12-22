@@ -111,6 +111,10 @@ try {
     "Masters' feed: limits, visibility, likes, reports, moderation: PASS",
   );
   await db[integration ? "query" : "exec"](
+    await read("tests/database/photo-albums.sql"),
+  );
+  console.log("Photo albums, captions on upload and the wall album: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/question-emails.sql"),
   );
   console.log(

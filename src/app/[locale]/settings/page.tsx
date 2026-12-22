@@ -17,6 +17,10 @@ import { NewsletterSetting } from "@/features/consent/newsletter";
 import { TelegramSetting } from "@/features/telegram/setting";
 import { AccountDeletion } from "@/features/account/deletion";
 import { accountMessages } from "@/features/account/messages";
+import { readAccountIdentity } from "@/features/account/data";
+import { AccountIdentityForm } from "@/features/account/form";
+import { needsProfileSetup } from "@/features/profiles/onboarding";
+import { ProfileSettingsLinks } from "@/features/settings/profile-links";
 
 /** The signed-in account behind the settings page, if any. */
 async function readAccount() {
@@ -28,7 +32,24 @@ async function readAccount() {
   if (!user || user.is_anonymous) return null;
   const subscribed = await readMarketingConsent(client, user.id);
   const telegram = await client.rpc("telegram_link_status");
+  const profile = await client
+    .from("profiles")
+    .select("onboarding_step")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  const unfinished =
+    profile.data !== null &&
+    needsProfileSetup({ onboardingStep: profile.data.onboarding_step });
+  // Until the specialist's page is set up, the person is known by the account's
+  // name and photo. A failed read hides the section, not the other settings.
+  const identity =
+    profile.error || (profile.data && !unfinished)
+      ? null
+      : await readAccountIdentity(client, user.id).catch(() => null);
   return {
+    id: user.id,
+    specialist: profile.data ? { unfinished } : null,
+    identity,
     email: user.email ?? null,
     subscribed,
     telegram: telegram.data === true,
@@ -61,6 +82,7 @@ export default async function SettingsPage({
   const t = settingsMessages[locale];
   const account = await readAccount();
   const a = accountMessages[locale];
+  const hasProfile = Boolean(account?.specialist || account?.identity);
   return (
     <div className={styles.page}>
       <Link
@@ -77,11 +99,29 @@ export default async function SettingsPage({
       </div>
       <div className={styles.layout}>
         <nav aria-label={t.navigation} className={styles.navigation}>
+          {hasProfile && <a href="#profile">{t.profile}</a>}
           <a href="#language">{t.language}</a>
           <a href="#appearance">{t.appearance}</a>
           {account && <a href="#account">{t.account}</a>}
         </nav>
         <div className={styles.content}>
+          {hasProfile && account && (
+            <SettingsSection id="profile" title={t.profileTitle}>
+              {account.identity && (
+                <AccountIdentityForm
+                  key={account.id}
+                  locale={locale}
+                  initial={account.identity}
+                />
+              )}
+              {account.specialist && (
+                <ProfileSettingsLinks
+                  locale={locale}
+                  unfinished={account.specialist.unfinished}
+                />
+              )}
+            </SettingsSection>
+          )}
           <SettingsSection id="language" title={t.language}>
             <div className={styles.row}>
               <span>{t.languageLabel}</span>

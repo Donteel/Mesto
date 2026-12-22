@@ -101,6 +101,27 @@ test("keyboard menu closes with Escape and restores focus without motion", async
   await expect(trigger).toBeFocused();
 });
 
+for (const popup of ["menu", "language"] as const)
+  test(`going back closes the open ${popup} popup`, async ({ page }) => {
+    await page.goto("/ru/news");
+    await openHeaderMenu(page);
+    await page
+      .getByRole("dialog", { name: "Меню", exact: true })
+      .getByRole("link", { name: "Вопросы и ответы", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/ru\/questions$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    if (popup === "menu") await openHeaderMenu(page);
+    else
+      await page
+        .getByRole("button", { name: "Сменить язык, сейчас: Русский" })
+        .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/ru\/news$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
 test("opening city dismisses the menu and gives the city dialog focus", async ({
   page,
 }) => {

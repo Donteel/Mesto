@@ -5,6 +5,8 @@ import {
   needsProfileSetup,
   setupStepSchema,
   profileCompleteness,
+  setupBlockedAt,
+  isProfileCreated,
 } from "../../src/features/profiles/onboarding";
 
 describe("profile onboarding", () => {
@@ -100,5 +102,30 @@ describe("profile onboarding", () => {
         serviceCities: ["haifa"],
       }),
     ).toEqual([false, false, false, true]);
+  });
+  it("does not open screens past an empty category or service area", () => {
+    const empty = {
+      categoryCode: "",
+      serviceCountry: false,
+      serviceCities: [],
+      serviceRegions: [],
+    };
+    expect([0, 1, 2].map((step) => setupBlockedAt(step, empty))).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(setupBlockedAt(3, empty)).toBe(2);
+    const categorized = { ...empty, categoryCode: "beauty" };
+    expect(setupBlockedAt(3, categorized)).toBeNull();
+    expect(setupBlockedAt(4, categorized)).toBe(3);
+    const ready = { ...categorized, serviceCities: ["haifa"] };
+    expect(setupBlockedAt(6, ready)).toBeNull();
+    expect(isProfileCreated({ ...empty, onboardingStep: 2 })).toBe(false);
+    expect(isProfileCreated({ ...categorized, onboardingStep: 3 })).toBe(false);
+    expect(isProfileCreated({ ...ready, onboardingStep: 4 })).toBe(true);
+    // Finished and older pages stay as they are.
+    expect(isProfileCreated({ ...empty, onboardingStep: 6 })).toBe(true);
+    expect(isProfileCreated(empty)).toBe(true);
   });
 });

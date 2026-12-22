@@ -1,4 +1,6 @@
 // Pure formatting and delivery helpers for the site owner's Telegram alerts.
+import { slugPattern } from "@/features/profiles/slug";
+
 export type OwnerAlert = {
   id: number;
   kind: string;
@@ -37,7 +39,7 @@ const field = (payload: unknown, key: string) =>
     ? (payload as Record<string, unknown>)[key]
     : undefined;
 const profileLink = (origin: string, slug: unknown) =>
-  typeof slug === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
+  typeof slug === "string" && slugPattern.test(slug)
     ? `${origin}/ru/p/${slug}`
     : null;
 const time = (iso: string) =>
@@ -141,7 +143,7 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
     const code = field(p, "code");
     const postLink =
       typeof slug === "string" &&
-      /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) &&
+      slugPattern.test(slug) &&
       typeof code === "string" &&
       /^[a-z0-9]{8}$/.test(code)
         ? `${origin}/ru/p/${slug}/posts/${code}`

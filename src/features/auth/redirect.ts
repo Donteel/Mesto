@@ -20,7 +20,7 @@ export function authDestination(value: string | null, locale: Locale) {
       value,
     ) ||
       new RegExp(
-        `^/${locale}/messages/new\\?profile=[a-z0-9]+(-[a-z0-9]+)*(&product=${uuid})?$`,
+        `^/${locale}/messages/new\\?profile=[a-z0-9]+([_-][a-z0-9]+)*(&product=${uuid})?$`,
       ).test(value));
   // Any admin page (no query): the page itself still checks the role.
   const admin =

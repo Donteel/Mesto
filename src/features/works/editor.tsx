@@ -35,6 +35,7 @@ type QueuedFile = {
   file: File;
   preview: string;
   video: boolean;
+  caption: string;
   edit?: PhotoEdit;
   broken?: boolean;
 };
@@ -95,14 +96,14 @@ export function WorksEditor({
     locale === "ru"
       ? {
           title: "Мои работы",
-          hint: "Выберите сразу несколько фото или видео. Всего до 12 материалов, из них до 3 видео. Фото JPEG, HEIC/HEIF, PNG, WebP — до 25 МБ и 50 Мп, в том числе с iPhone. Мы сами уменьшим фото и уберём метаданные. Видео MP4, MOV, WebM — до 25 МБ и 60 секунд.",
+          hint: "Выберите сразу несколько фото или видео. Всего до 100 материалов, из них до 3 видео. Фото JPEG, HEIC/HEIF, PNG, WebP — до 25 МБ и 50 Мп, в том числе с iPhone. Мы сами уменьшим фото и уберём метаданные. Видео MP4, MOV, WebM — до 25 МБ и 60 секунд.",
           publication:
-            "Материалы готовятся в редакторе. Подписи сохраняйте кнопкой под материалом, затем сохраните раздел «Работы и услуги», чтобы применить изменения.",
+            "Материалы готовятся в редакторе. Описания сохраняйте кнопкой под материалом, затем сохраните раздел «Работы и услуги», чтобы применить изменения.",
           saveFirst: "Сначала сохраните профиль.",
           saveChanges: "Сначала сохраните изменения профиля.",
           add: "Добавить фото или видео",
-          caption: "Подпись",
-          save: "Сохранить подпись",
+          caption: "Описание",
+          save: "Сохранить описание",
           remove: "Удалить материал",
           pending: "Обрабатываем материал… Видео может занять около минуты.",
           saved: "Работы сохранены в редакторе профиля.",
@@ -112,7 +113,7 @@ export function WorksEditor({
             "Файл не подходит. Выберите корректное фото или видео в указанном формате.",
           tooLarge: "Превышен размер, разрешение или длительность файла.",
           conflict: "Профиль изменился в другой вкладке. Обновите страницу.",
-          limit: "Достигнут лимит: 12 материалов, из них не более 3 видео.",
+          limit: "Достигнут лимит: 100 материалов, из них не более 3 видео.",
           unavailable: "Не удалось сохранить материал. Попробуйте позже.",
           count: "Материалов",
           uploading: "Загружаем",
@@ -134,14 +135,14 @@ export function WorksEditor({
         }
       : {
           title: "העבודות שלי",
-          hint: "אפשר לבחור כמה תמונות או סרטונים יחד. עד 12 חומרים, מתוכם עד 3 סרטונים. תמונות JPEG, HEIC/HEIF, PNG, WebP עד 25MB ו־50 מגה־פיקסל, גם מ־iPhone. התמונות מוקטנות ונתוני המטא מוסרים אוטומטית. סרטוני MP4, MOV, WebM עד 25MB ו־60 שניות.",
+          hint: "אפשר לבחור כמה תמונות או סרטונים יחד. עד 100 חומרים, מתוכם עד 3 סרטונים. תמונות JPEG, HEIC/HEIF, PNG, WebP עד 25MB ו־50 מגה־פיקסל, גם מ־iPhone. התמונות מוקטנות ונתוני המטא מוסרים אוטומטית. סרטוני MP4, MOV, WebM עד 25MB ו־60 שניות.",
           publication:
-            "החומרים מוכנים בעורך. שמרו כיתובים בעזרת הכפתור שמתחת לחומר, ואז שמרו את אזור הקטלוג כדי להחיל את השינויים.",
+            "החומרים מוכנים בעורך. שמרו תיאורים בעזרת הכפתור שמתחת לחומר, ואז שמרו את אזור הקטלוג כדי להחיל את השינויים.",
           saveFirst: "שמרו קודם את הפרופיל.",
           saveChanges: "שמרו קודם את השינויים בפרופיל.",
           add: "הוספת תמונה או סרטון",
-          caption: "כיתוב",
-          save: "שמירת הכיתוב",
+          caption: "תיאור",
+          save: "שמירת התיאור",
           remove: "מחיקת החומר",
           pending: "מעבדים את החומר… סרטון עשוי להימשך כדקה.",
           saved: "העבודות נשמרו בעורך הפרופיל.",
@@ -150,7 +151,7 @@ export function WorksEditor({
             "הקובץ אינו מתאים. בחרו תמונה או סרטון תקינים בפורמט המצוין.",
           tooLarge: "הקובץ חורג ממגבלת הגודל, הרזולוציה או משך הסרטון.",
           conflict: "הפרופיל השתנה בלשונית אחרת. רעננו את העורך.",
-          limit: "הגעתם למגבלה: עד 12 חומרים ומתוכם עד 3 סרטונים.",
+          limit: "הגעתם למגבלה: עד 100 חומרים ומתוכם עד 3 סרטונים.",
           unavailable: "לא ניתן לשמור את החומר. נסו שוב מאוחר יותר.",
           count: "חומרים",
           uploading: "מעלים",
@@ -245,6 +246,7 @@ export function WorksEditor({
       file,
       preview: URL.createObjectURL(file),
       video: workFileType(file).startsWith("video/"),
+      caption: "",
     }));
     const next = [...queue, ...added];
     if (overLimit(next)) {
@@ -295,6 +297,7 @@ export function WorksEditor({
         }
         const form = new FormData();
         form.set("revision", String(nextRevision));
+        form.set("caption", entries[index].caption);
         form.set("file", file);
         const { status, data } = await sendWorkForm(
           editorApi("/api/works", editOwner),
@@ -382,11 +385,6 @@ export function WorksEditor({
             items.some((item) => captions[item.assetId] !== item.caption),
         }}
       />
-      <p className="text-sm leading-relaxed text-foreground/70">
-        {locale === "ru"
-          ? "Соберите отдельный альбом: фотографии и видео откроются в удобном просмотре внутри анкеты."
-          : "בנו אלבום נפרד: התמונות והסרטונים ייפתחו לצפייה בתוך הפרופיל."}
-      </p>
       <details className="text-sm leading-relaxed text-foreground/70">
         <summary className="min-h-11 cursor-pointer py-3 font-medium">
           {locale === "ru" ? "Форматы и ограничения" : "פורמטים ומגבלות"}
@@ -427,7 +425,7 @@ export function WorksEditor({
           <p className="text-sm font-medium">
             {t.chosen}: {queue.length}
           </p>
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {queue.map((entry) => (
               <li key={entry.id} className="works-queue-item">
                 <div className="works-queue-thumb">
@@ -505,6 +503,23 @@ export function WorksEditor({
                     {t.editPhoto}
                   </button>
                 )}
+                <textarea
+                  rows={2}
+                  dir="auto"
+                  maxLength={200}
+                  placeholder={t.caption}
+                  aria-label={`${t.caption}: ${entry.original.name}`}
+                  value={entry.caption}
+                  onChange={(event) => {
+                    const caption = event.target.value;
+                    setQueue((current) =>
+                      current.map((row) =>
+                        row.id === entry.id ? { ...row, caption } : row,
+                      ),
+                    );
+                  }}
+                  className="w-full rounded-lg border border-border bg-surface p-2 text-base"
+                />
               </li>
             ))}
           </ul>

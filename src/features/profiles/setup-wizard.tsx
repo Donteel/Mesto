@@ -25,6 +25,17 @@ import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { profileRecoverySchema, type ProfileValues } from "./recovery-schema";
 import { profileMessages } from "./messages";
 import { setupMessages } from "./setup-messages";
+import {
+  SETUP_ABOUT as ABOUT,
+  SETUP_AREA as AREA,
+  SETUP_CATEGORY as CATEGORY,
+  SETUP_CONTACTS as CONTACTS,
+  SETUP_NAME as NAME,
+  SETUP_PHOTO as PHOTO,
+  SETUP_STEPS as STEPS,
+  hasServiceArea,
+  setupBlockedAt,
+} from "./onboarding";
 import { AvatarPicker } from "./avatar-picker";
 import type { AvatarCrop } from "./avatar-crop";
 
@@ -42,24 +53,21 @@ const imageCodes = [
 ] as const;
 type ImageMessage = (typeof imageCodes)[number];
 
-// Steps: 0 name, 1 category, 2 service area, 3 about, 4 photo, 5 contacts.
-// The first four are what publication needs, so the last step publishes.
-const STEPS = 6;
-const PHOTO = 4;
-const CONTACTS = 5;
-
 export function ProfileSetupWizard({
   locale,
   ownerId,
   draft,
   categories,
   cities,
+  account,
 }: {
   locale: Locale;
   ownerId: string;
   draft: Draft | null;
   categories: ReferenceOption[];
   cities: ReferenceOption[];
+  /** Name and photo the account already has; offered as the starting point. */
+  account: { displayName: string; avatarUrl: string | null };
 }) {
   const t = setupMessages[locale];
   const p = profileMessages[locale];
@@ -69,11 +77,14 @@ export function ProfileSetupWizard({
     () => true,
     () => false,
   );
-  const [step, setStep] = useState(draft?.onboardingStep ?? 0);
+  const [step, setStep] = useState(() => {
+    const current = draft?.onboardingStep ?? NAME;
+    return (draft && setupBlockedAt(current, draft)) ?? current;
+  });
   const heading = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState<ProfileValues>(() => ({
     fields: {
-      displayName: draft?.displayName ?? "",
+      displayName: draft?.displayName || account.displayName,
       slug: draft?.slug ?? "",
       description: draft?.description ?? "",
       categoryCode: draft?.categoryCode ?? "",
@@ -99,6 +110,9 @@ export function ProfileSetupWizard({
   const { fields, area } = recovery.value;
   const [revision, setRevision] = useState(draft?.revision ?? 0);
   const [avatar, setAvatar] = useState(draft?.avatarUrl ?? null);
+  // The account photo becomes the page's own only when this step is confirmed.
+  const suggested = avatar ? null : account.avatarUrl;
+  const shownAvatar = avatar ?? (step <= PHOTO ? suggested : null);
   const cover = draft?.coverUrl ?? null;
   const [uploading, setUploading] = useState(false);
   const [imageMessage, setImageMessage] = useState<ImageMessage | null>(null);
@@ -112,9 +126,9 @@ export function ProfileSetupWizard({
       const submitted = new Set<keyof ProfileValues["fields"]>(["slug"]);
       const moving = !goingBack && !skipping;
       if (moving) {
-        if (step === 0) submitted.add("displayName");
-        if (step === 1) submitted.add("categoryCode");
-        if (step === 3) submitted.add("description");
+        if (step === NAME) submitted.add("displayName");
+        if (step === CATEGORY) submitted.add("categoryCode");
+        if (step === ABOUT) submitted.add("description");
         if (step === CONTACTS) {
           submitted.add("phone");
           submitted.add("whatsapp");
@@ -122,7 +136,7 @@ export function ProfileSetupWizard({
       }
       const values = { ...saved, fields: { ...saved.fields } };
       for (const key of submitted) values.fields[key] = fields[key];
-      const submitArea = step === 2 && moving;
+      const submitArea = step === AREA && moving;
       if (submitArea) values.area = area;
       if (
         step === CONTACTS &&
@@ -131,6 +145,10 @@ export function ProfileSetupWizard({
         !fields.whatsapp.trim()
       )
         return { status: "error", fields: { phone: true, whatsapp: true } };
+      if (moving && step === CATEGORY && !values.fields.categoryCode)
+        return { status: "error", fields: { categoryCode: true } };
+      if (submitArea && !hasServiceArea(values.area))
+        return { status: "error", fields: { serviceCities: true } };
       if ([...values.fields.displayName.trim()].length < 2)
         return {
           status: "error",
@@ -138,10 +156,17 @@ export function ProfileSetupWizard({
           fields: { displayName: true },
         };
       const target = intent === "back" ? Math.max(0, step - 1) : step + 1;
+      let current = revision;
+      if (step === PHOTO && moving && suggested) {
+        const adopted = await adoptAccountPhoto(suggested);
+        // The reason is shown next to the photo.
+        if (adopted === null) return { status: "idle" };
+        current = adopted;
+      }
       const body = new FormData();
       for (const [key, value] of Object.entries(values.fields))
         body.set(key, value);
-      body.set("revision", String(revision));
+      body.set("revision", String(current));
       body.set("onboardingStep", String(target));
       body.set("workingHours", JSON.stringify(values.hours));
       body.set("serviceCountry", String(values.area.serviceCountry));
@@ -167,8 +192,7 @@ export function ProfileSetupWizard({
         for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
           const skipField =
             skipping &&
-            ((step === 1 && key === "categoryCode") ||
-              (step === 3 && key === "description") ||
+            ((step === ABOUT && key === "description") ||
               (step === CONTACTS && (key === "phone" || key === "whatsapp")));
           if (
             !submitted.has(key) &&
@@ -177,11 +201,7 @@ export function ProfileSetupWizard({
           )
             retained.fields[key] = fields[key];
         }
-        if (
-          !submitArea &&
-          !(skipping && step === 2) &&
-          JSON.stringify(area) !== JSON.stringify(saved.area)
-        )
+        if (!submitArea && JSON.stringify(area) !== JSON.stringify(saved.area))
           retained.area = area;
         recovery.setValue(retained, JSON.stringify(result.saved));
         setImageMessage(null);
@@ -229,19 +249,34 @@ export function ProfileSetupWizard({
   const inputClass =
     "mt-2 min-h-11 w-full rounded-xl border border-border bg-background px-3 py-3 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
 
+  // Both return the page's new revision, or null after reporting an error.
+  async function adoptAccountPhoto(url: string) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Account photo unavailable");
+      const photo = await response.blob();
+      return await upload(
+        "avatar",
+        new File([photo], "avatar.webp", { type: photo.type }),
+      );
+    } catch {
+      setImageMessage("unavailable");
+      return null;
+    }
+  }
   async function upload(
     kind: "avatar" | "cover",
     file?: File,
     crop?: AvatarCrop,
   ) {
-    if (!file) return false;
+    if (!file) return null;
     if (file.size > 5 * 1024 * 1024) {
       setImageMessage("tooLarge");
-      return false;
+      return null;
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setImageMessage("invalidFile");
-      return false;
+      return null;
     }
     setUploading(true);
     setImageMessage(null);
@@ -251,27 +286,36 @@ export function ProfileSetupWizard({
       body.set("kind", kind);
       body.set("revision", String(revision));
       if (crop) body.set("crop", JSON.stringify(crop));
-      const response = await fetch("/api/images", { method: "POST", body });
+      const send = () => fetch("/api/images", { method: "POST", body });
+      let response = await send();
+      // The server handles one image at a time; wait for someone else's.
+      for (let retry = 0; response.status === 429 && retry < 3; retry += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        response = await send();
+      }
       const result: { error?: string; revision?: number; url?: string | null } =
         await response.json();
       if (!response.ok || !result.revision) {
         setImageMessage(
           imageCodes.find((code) => code === result.error) ?? "unavailable",
         );
-        return false;
+        return null;
       }
       setRevision(result.revision);
       if (kind === "avatar") setAvatar(result.url ?? null);
       setImageMessage("imageSaved");
-      return true;
+      return result.revision;
     } catch {
       setImageMessage("unavailable");
-      return false;
+      return null;
     } finally {
       setUploading(false);
     }
   }
 
+  // Name, category and area are required; a photo already saved needs no skip.
+  const canSkip =
+    step === ABOUT || step === CONTACTS || (step === PHOTO && !avatar);
   const mediaKind = "avatar";
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8">
@@ -334,7 +378,7 @@ export function ProfileSetupWizard({
                 </h2>
               </div>
             </div>
-            {step === 0 && (
+            {step === NAME && (
               <div>
                 <label htmlFor="displayName" className="text-sm font-medium">
                   {p.displayName}
@@ -364,19 +408,30 @@ export function ProfileSetupWizard({
                 )}
               </div>
             )}
-            {step === 1 && (
-              <CategorySelect
-                locale={locale}
-                options={categories}
-                id="categoryCode"
-                name="categoryCode"
-                value={fields.categoryCode}
-                onChange={(value) => update("categoryCode", value)}
-                emptyLabel={p.choose}
-                invalid={Boolean(state.fields?.categoryCode)}
-              />
+            {step === CATEGORY && (
+              <div>
+                <CategorySelect
+                  locale={locale}
+                  options={categories}
+                  id="categoryCode"
+                  name="categoryCode"
+                  value={fields.categoryCode}
+                  onChange={(value) => update("categoryCode", value)}
+                  emptyLabel={p.choose}
+                  invalid={Boolean(state.fields?.categoryCode)}
+                />
+                {state.fields?.categoryCode && (
+                  <p
+                    id="categoryCode-error"
+                    role="alert"
+                    className="mt-2 text-sm text-danger"
+                  >
+                    {t.categoryRequired}
+                  </p>
+                )}
+              </div>
             )}
-            {step === 2 && (
+            {step === AREA && (
               <ServiceAreaEditor
                 locale={locale}
                 cities={cities}
@@ -391,11 +446,11 @@ export function ProfileSetupWizard({
                 )}
               />
             )}
-            {step === 3 && (
+            {step === ABOUT && (
               <textarea
                 id="description"
                 name="description"
-                aria-label={t.steps[3]}
+                aria-label={t.steps[ABOUT]}
                 value={fields.description}
                 onChange={(event) => update("description", event.target.value)}
                 rows={7}
@@ -407,15 +462,12 @@ export function ProfileSetupWizard({
             )}
             {step === PHOTO && (
               <div className="flex flex-col gap-3">
-                <label
-                  htmlFor={`${mediaKind}-file`}
-                  className="text-sm font-medium"
-                >
+                <label htmlFor={`${mediaKind}-file`} className="sr-only">
                   {p[mediaKind]}
                 </label>
                 <AvatarPicker
                   kind={mediaKind}
-                  currentUrl={mediaKind === "avatar" ? avatar : cover}
+                  currentUrl={mediaKind === "avatar" ? shownAvatar : cover}
                   locale={locale}
                   disabled={busy}
                   busy={uploading}
@@ -425,7 +477,11 @@ export function ProfileSetupWizard({
                       : null
                   }
                   onSelect={() => setImageMessage(null)}
-                  onSave={(file, crop) => upload(mediaKind, file, crop)}
+                  onSave={(file, crop) =>
+                    upload(mediaKind, file, crop).then(
+                      (saved) => saved !== null,
+                    )
+                  }
                 />
                 <div role="status" aria-live="polite">
                   {uploading
@@ -515,7 +571,7 @@ export function ProfileSetupWizard({
                   {pending ? p.saving : step === CONTACTS ? t.finish : t.next}
                 </Button>
               </div>
-              {step > 0 && (
+              {canSkip && (
                 <Button
                   type="submit"
                   name="intent"
@@ -523,7 +579,11 @@ export function ProfileSetupWizard({
                   variant="ghost"
                   className="min-h-11 self-center"
                 >
-                  {step === CONTACTS ? t.later : t.skip}
+                  {step === CONTACTS
+                    ? t.later
+                    : step === PHOTO && suggested
+                      ? t.withoutPhoto
+                      : t.skip}
                 </Button>
               )}
             </div>
@@ -550,9 +610,9 @@ export function ProfileSetupWizard({
             </div>
             <div className="px-5 pb-6">
               <div className="relative -mt-10 mb-4 flex size-20 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-background text-2xl font-semibold text-primary">
-                {avatar ? (
+                {shownAvatar ? (
                   <Image
-                    src={avatar}
+                    src={shownAvatar}
                     alt={p.avatar}
                     fill
                     unoptimized

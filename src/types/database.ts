@@ -543,6 +543,7 @@ export type Database = {
       feed_post_media: {
         Row: {
           byte_size: number;
+          caption: string;
           created_at: string;
           height: number;
           id: string;
@@ -556,6 +557,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           byte_size: number;
+          caption?: string;
           created_at?: string;
           height: number;
           id: string;
@@ -568,6 +570,7 @@ export type Database = {
         };
         Update: {
           byte_size?: number;
+          caption?: string;
           created_at?: string;
           height?: number;
           id?: string;
@@ -890,6 +893,36 @@ export type Database = {
           sent_at?: string | null;
         };
         Relationships: [];
+      };
+      photo_albums: {
+        Row: {
+          created_at: string;
+          id: string;
+          profile_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          profile_id: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          profile_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "photo_albums_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       product_assets: {
         Row: {
@@ -2113,6 +2146,7 @@ export type Database = {
       };
       work_assets: {
         Row: {
+          album_id: string | null;
           byte_size: number;
           created_at: string;
           duration_seconds: number | null;
@@ -2125,6 +2159,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          album_id?: string | null;
           byte_size: number;
           created_at?: string;
           duration_seconds?: number | null;
@@ -2136,6 +2171,7 @@ export type Database = {
           width: number;
         };
         Update: {
+          album_id?: string | null;
           byte_size?: number;
           created_at?: string;
           duration_seconds?: number | null;
@@ -2147,6 +2183,13 @@ export type Database = {
           width?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: "work_assets_album_id_fkey";
+            columns: ["album_id"];
+            isOneToOne: false;
+            referencedRelation: "photo_albums";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "work_assets_profile_id_fkey";
             columns: ["profile_id"];
@@ -2456,7 +2499,12 @@ export type Database = {
         Returns: Json;
       };
       attach_profile_work: {
-        Args: { expected_revision: number; target_asset_id: string };
+        Args: {
+          expected_revision: number;
+          new_caption?: string;
+          target_album?: string;
+          target_asset_id: string;
+        };
         Returns: number;
       };
       catalog_search_patterns: {
@@ -2471,6 +2519,14 @@ export type Database = {
           target_asset_id: string;
         };
         Returns: number;
+      };
+      change_wall_photo: {
+        Args: {
+          new_caption?: string;
+          remove_photo?: boolean;
+          target_media: string;
+        };
+        Returns: undefined;
       };
       chat_email_is_current: {
         Args: { claim_token: string; job_id: string };
@@ -2600,6 +2656,10 @@ export type Database = {
         Returns: string;
       };
       delete_feed_post: { Args: { target_post: string }; Returns: undefined };
+      delete_photo_album: {
+        Args: { target_album: string };
+        Returns: undefined;
+      };
       feed_media_access: {
         Args: { target_media: string };
         Returns: {
@@ -2729,6 +2789,10 @@ export type Database = {
         Args: { message_id: number; target_thread: string };
         Returns: undefined;
       };
+      move_photo: {
+        Args: { target_album?: string; target_asset: string };
+        Returns: undefined;
+      };
       own_feed_posts: {
         Args: { page_size?: number };
         Returns: {
@@ -2749,6 +2813,7 @@ export type Database = {
           status: string;
         }[];
       };
+      own_photos: { Args: Record<PropertyKey, never>; Returns: Json };
       owner_digest: { Args: { digest_day: string }; Returns: Json };
       prepare_account_deletion: {
         Args: { target: string };
@@ -2770,6 +2835,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string[];
       };
+      profile_photos: { Args: { target_slug: string }; Returns: Json };
       profile_reminder_count: {
         Args: { min_age_days?: number };
         Returns: number;
@@ -2888,6 +2954,10 @@ export type Database = {
           target_avatar?: string;
         };
         Returns: number;
+      };
+      save_photo_album: {
+        Args: { album_title: string; target_album?: string };
+        Returns: string;
       };
       save_product: {
         Args: {

@@ -62,6 +62,11 @@ export async function signOutFromMenu(page: Page) {
     .getByRole("dialog", { name: /^(Меню|תפריט)$/ })
     .getByRole("button", { name: /^(Выйти|יציאה)$/ })
     .click();
+  // The header outlives the page, so the menu must not stay open over login.
+  await expect(page).toHaveURL(/\/(ru|he)\/login(?:[?#]|$)/);
+  await expect(
+    page.getByRole("dialog", { name: /^(Меню|תפריט)$/ }),
+  ).toHaveCount(0);
 }
 
 // The signed-in email is shown in the header menu, not on the dashboard page.

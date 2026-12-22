@@ -1,7 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SaveToast } from "@/components/ui/save-toast";
 import { direction, type Locale } from "@/i18n/config";
 import type { Database } from "@/types/database";
 import { saveBanner } from "./actions";
@@ -10,12 +9,11 @@ import { BannerImageField } from "./image-field";
 import { FeedBanner } from "./feed-card";
 import { bannerMessages } from "./messages";
 import {
-  bannerIcons,
   bannerImage,
   BODY_LIMIT,
+  BUTTON_DEFAULT,
   BUTTON_LIMIT,
   TITLE_LIMIT,
-  type BannerIcon,
 } from "./presentation";
 import type { BannerFormState } from "./schema";
 
@@ -46,7 +44,6 @@ export function BannerForm({
     image_ru: banner?.image_ru ?? "",
     image_he: banner?.image_he ?? "",
     url: banner?.url ?? "",
-    icon: (banner?.icon ?? "news") as BannerIcon,
     show_sides: banner?.show_sides ?? true,
     show_feed: banner?.show_feed ?? true,
     active: banner?.active ?? true,
@@ -134,7 +131,7 @@ export function BannerForm({
                 <input
                   name={`button_${language}`}
                   maxLength={BUTTON_LIMIT}
-                  required={Boolean(value.url.trim())}
+                  placeholder={BUTTON_DEFAULT[language]}
                   value={value[`button_${language}`]}
                   onChange={(event) =>
                     set({ [`button_${language}`]: event.target.value })
@@ -155,7 +152,7 @@ export function BannerForm({
           ))}
         </div>
         <div className={`grid gap-5 sm:grid-cols-2 ${box}`}>
-          <label className="min-w-0 text-sm">
+          <label className="min-w-0 text-sm sm:col-span-2">
             {t.url}
             <input
               name="url"
@@ -169,23 +166,6 @@ export function BannerForm({
               onChange={(event) => set({ url: event.target.value })}
               className={`${field} text-start`}
             />
-          </label>
-          <label className="min-w-0 text-sm">
-            {t.icon}
-            <select
-              name="icon"
-              value={value.icon}
-              onChange={(event) =>
-                set({ icon: event.target.value as BannerIcon })
-              }
-              className={field}
-            >
-              {bannerIcons.map((icon) => (
-                <option key={icon} value={icon}>
-                  {t.icons[icon]}
-                </option>
-              ))}
-            </select>
           </label>
           <label className="min-w-0 text-sm">
             {t.from}
@@ -223,10 +203,6 @@ export function BannerForm({
               {t.errors[state.error]}
             </p>
           )}
-          <SaveToast
-            message={state.status === "saved" ? t.saved : null}
-            trigger={state.count}
-          />
         </div>
       </form>
       <section className="space-y-4">
@@ -236,14 +212,15 @@ export function BannerForm({
           {languages.map(([language]) => {
             const view = {
               code: "00000000",
-              icon: value.icon,
               title: value[`title_${language}`] || t.heading,
               body: value[`body_${language}`] || (picture ? "" : t.text),
               image: bannerImage(value[`image_${language}`] || picture),
               link: value.url.trim()
                 ? {
                     href: "#",
-                    label: value[`button_${language}`] || t.button,
+                    label:
+                      value[`button_${language}`].trim() ||
+                      BUTTON_DEFAULT[language],
                     external: true,
                   }
                 : null,

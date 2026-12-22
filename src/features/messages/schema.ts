@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { slugPattern } from "@/features/profiles/slug";
 import type { PaletteId } from "@/features/appearance/palettes";
 // Order is the order of the swatches in dialog settings.
 export const chatBackgrounds = [
@@ -15,11 +16,7 @@ export function chatBackground(value: unknown): ChatBackground {
     ? (value as ChatBackground)
     : "none";
 }
-export const contactSlug = z
-  .string()
-  .min(3)
-  .max(60)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+export const contactSlug = z.string().min(3).max(60).regex(slugPattern);
 export const startMessageSchema = z
   .object({
     profile: contactSlug,

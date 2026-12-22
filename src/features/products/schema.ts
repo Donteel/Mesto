@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { slugPattern } from "@/features/profiles/slug";
 export const MAX_PRODUCTS = 50;
 export const priceSchema = z
   .string()
@@ -34,6 +35,6 @@ export const productAttachmentSchema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().max(2000).optional(),
   price_agorot: z.number().int().min(0).max(99999999),
-  profile_slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  profile_slug: z.string().regex(slugPattern),
 });
 export type ProductAttachment = z.infer<typeof productAttachmentSchema>;

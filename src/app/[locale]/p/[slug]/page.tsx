@@ -21,6 +21,8 @@ import {
   profilePreviewTitle,
 } from "@/features/seo/profile-preview";
 import { WorkGallery } from "@/features/works/gallery";
+import { PhotoSection } from "@/features/photos/section";
+import { readProfilePhotos } from "@/features/photos/data";
 import { chatMessages } from "@/features/messages/messages";
 import { serviceAreaNames } from "@/features/locations/summary";
 import { locationMessages } from "@/features/locations/messages";
@@ -231,12 +233,14 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         () => [],
       )
     : [];
+  const photos = await readProfilePhotos(feed.client, profile.slug);
+  const wall = feed.visible ? photos.wall : [];
   // Главная shows a preview of everything; the other tabs show one kind of
   // content in full. A tab with nothing in it is left out.
   const tabs: ProfileTab[] = [
     "main",
     ...(posts.length ? (["feed"] as const) : []),
-    ...(profile.works.length ? (["works"] as const) : []),
+    ...(profile.works.length || wall.length ? (["works"] as const) : []),
     ...(profile.products.length ? (["catalog"] as const) : []),
   ];
   const tab: ProfileTab =
@@ -492,8 +496,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               <WorkGallery
                 items={profile.works}
                 locale={locale}
-                palette={palette}
-                layout="strip"
+                pageUrl={profileUrl}
               />
             </div>
             <div data-slot="products" data-tabs="main">
@@ -567,13 +570,14 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 )}
               </section>
             )}
-            {profile.works.length > 0 && (
+            {(profile.works.length > 0 || wall.length > 0) && (
               <div data-slot="works-all" data-tabs="works">
-                <WorkGallery
-                  items={profile.works}
+                <PhotoSection
                   locale={locale}
                   palette={palette}
-                  layout="wall"
+                  works={profile.works}
+                  collections={{ albums: photos.albums, wall }}
+                  pageUrl={profileUrl}
                 />
               </div>
             )}
