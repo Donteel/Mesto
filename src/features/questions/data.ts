@@ -4,6 +4,14 @@ import type { Locale } from "@/i18n/config";
 import { publicClient } from "@/lib/supabase/public";
 import { readPublicReferences } from "@/features/references/data";
 import type { createClient } from "@/lib/supabase/server";
+import { plainAnswer } from "./answer-text";
+import {
+  cardText,
+  orderFeedQuestions,
+  pickRelated,
+  type FeedQuestion,
+  type RelatedRow,
+} from "./selection";
 import {
   QUESTIONS_PAGE_SIZE,
   slugSchema,
@@ -70,22 +78,63 @@ export const readTopicPair = cache(async (topic: string, locale: Locale) => {
   return data?.slug ?? null;
 });
 
-export async function readRelated(
-  locale: Locale,
-  section: Section,
-  exceptId: string,
-) {
+/** Questions close to this one; see pickRelated for the rules. */
+export async function readRelated(locale: Locale, question: RelatedRow) {
   const { data, error } = await publicClient()
     .from("qa_questions")
-    .select("slug,title")
+    .select("id,slug,title,section,category_code,published_at")
     .eq("locale", locale)
-    .eq("section", section)
-    .neq("id", exceptId)
-    .order("answer_count", { ascending: false })
     .order("published_at", { ascending: false })
-    .limit(5);
+    .order("id")
+    .limit(1000);
   if (error) throw new Error("Unable to load related questions");
-  return data;
+  return pickRelated(question, data);
+}
+
+/**
+ * Question cards for the feed, in the page's language. They read the original
+ * questions; nothing is copied. A failure must never take the feed down.
+ */
+export async function readFeedQuestions(
+  locale: Locale,
+  offset: number,
+  count: number,
+): Promise<FeedQuestion[]> {
+  if (count < 1) return [];
+  try {
+    const { data, error } = await publicClient()
+      .from("qa_questions")
+      .select(
+        "id,slug,title,body,section,category_code,answer_count,published_at",
+      )
+      .eq("locale", locale)
+      .order("published_at", { ascending: false })
+      .order("id")
+      .limit(200);
+    if (error) throw new Error("Unable to load feed questions");
+    const rows = orderFeedQuestions(data).slice(offset, offset + count);
+    const [labels, answers] = await Promise.all([
+      readQuestionLabels(locale),
+      Promise.all(
+        rows.map((row) => (row.answer_count ? readAnswers(row.id) : [])),
+      ),
+    ]);
+    return rows.map((row, index) => ({
+      slug: row.slug,
+      title: row.title,
+      text: cardText(
+        answers[index][0] ? plainAnswer(answers[index][0].body) : row.body,
+      ),
+      section: row.section as Section,
+      category:
+        labels.categories.find((item) => item.code === row.category_code)
+          ?.label ?? null,
+      answers: answers[index].length,
+    }));
+  } catch {
+    console.error("Feed questions unavailable");
+    return [];
+  }
 }
 
 /** Masters for the "find a master" block: same category, the question's city if any. */

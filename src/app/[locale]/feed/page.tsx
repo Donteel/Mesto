@@ -6,7 +6,14 @@ import { feedEnabled, feedViewer, readFeedNearby } from "@/features/feed/data";
 import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
-import { decodeFeedCursor, type PostKind } from "@/features/feed/schema";
+import {
+  decodeFeedCursor,
+  foldByMaster,
+  type PostKind,
+} from "@/features/feed/schema";
+import { QuestionCard } from "@/features/feed/question-card";
+import { readFeedQuestions } from "@/features/questions/data";
+import { questionOffset, questionSlots } from "@/features/questions/selection";
 import { readVisitorCity } from "@/features/locations/public-data";
 import { FeedTopBanner } from "@/features/banners/view";
 import "@/features/feed/feed.css";
@@ -58,6 +65,16 @@ export default async function FeedPage({ params, searchParams }: Props) {
     size: PAGE,
   });
   const signedIn = Boolean(viewer.user);
+  const hasMore = Boolean(next) && posts.length === PAGE;
+  // Questions from "Вопросы и ответы" between posts; offers stay on their own.
+  const offset = questionOffset(query.q);
+  const slots = kind ? [] : questionSlots(foldByMaster(posts).length, !hasMore);
+  const questions = await readFeedQuestions(locale, offset, slots.length);
+  const inserts = questions.map((question, index) => ({
+    after: slots[index],
+    key: question.slug,
+    card: <QuestionCard locale={locale} question={question} />,
+  }));
   return (
     <main className="feed-page" data-feed-page="">
       <PostImpressions />
@@ -80,19 +97,28 @@ export default async function FeedPage({ params, searchParams }: Props) {
         </Link>
       </nav>
       {!kind && !after && <FeedTopBanner locale={locale} />}
-      {posts.length > 0 ? (
+      {posts.length > 0 || inserts.length > 0 ? (
         <PostList
           locale={locale}
           posts={posts}
           signedIn={signedIn}
           ownSlug={viewer.ownSlug}
+          inserts={inserts}
         />
       ) : (
         !after && <p className="feed-empty">{t.empty}</p>
       )}
-      {next && posts.length === PAGE && (
+      {next && hasMore && (
         <div className="feed-more">
-          <Link href={href(locale, kind, { after: next })} rel="nofollow">
+          <Link
+            href={href(locale, kind, {
+              after: next,
+              ...(offset + questions.length
+                ? { q: String(offset + questions.length) }
+                : {}),
+            })}
+            rel="nofollow"
+          >
             {t.more}
           </Link>
         </div>
