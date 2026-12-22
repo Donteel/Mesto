@@ -24,6 +24,8 @@ jobs:
       - run: pnpm test:catalog:db
       - run: pnpm build
       # Catalog-dependent browser specs need disposable local Supabase, never a remote project.
+      # Supabase ports lie in the range Linux gives to outgoing connections; keep them free.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm db:start
       - run: pnpm db:env --uploads
       - run: pnpm exec playwright install --with-deps chromium
