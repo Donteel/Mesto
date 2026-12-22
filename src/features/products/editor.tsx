@@ -150,7 +150,7 @@ export function ProductsEditor({
       recovery.clear();
       setConfirmId(null);
       onDirty(false);
-      setMessage(t.saved);
+      setMessage(form.get("intent") === "remove" ? t.removed : t.saved);
     } catch {
       setMessage(t.unavailable);
     } finally {
@@ -200,7 +200,6 @@ export function ProductsEditor({
             : "המוצר השמור נמחק. הטקסט שוחזר כמוצר חדש; בחרו עבורו תמונה."}
         </p>
       )}
-      <p className="mt-2 text-sm text-foreground/70">{t.publication}</p>
       {!revision ? (
         <p className="mt-3 text-sm">{t.saveFirst}</p>
       ) : (

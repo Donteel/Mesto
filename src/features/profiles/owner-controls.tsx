@@ -66,7 +66,7 @@ const text = {
   },
 } as const;
 
-async function syncPublic(
+export async function syncPublic(
   locale: Locale,
   owner: OwnerSnapshot,
   section: "appearance" | "catalog",

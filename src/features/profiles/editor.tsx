@@ -804,7 +804,8 @@ export function ProfileEditor({
                 dirty={worksDirty}
                 onChange={(next) => {
                   setRevision(next);
-                  setCatalogStaged(true);
+                  // A hidden page has nothing public to update.
+                  if (publishedSlug) setCatalogStaged(true);
                 }}
                 onBusy={setProductBusy}
                 onDirty={setProductDirty}

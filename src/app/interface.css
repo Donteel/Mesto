@@ -1129,6 +1129,9 @@ html[data-standalone] .profile-back[data-catalog-back] {
 }
 .owner-add-row {
   display: flex;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
   align-items: center;
   gap: 10px;
   padding: 16px 18px;

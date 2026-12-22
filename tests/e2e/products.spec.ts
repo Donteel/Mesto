@@ -14,15 +14,14 @@ let owner: SupabaseClient<Database>;
 let userId: string;
 let profileId: string;
 
-// Product edits are staged; saving the catalog section applies them.
-async function saveCatalogSection(page: Page, editor: Locator) {
-  await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
-  await page.getByRole("button", { name: "Сохранить изменения" }).click();
-  await expect(page.getByText(/^Изменения сохранены/).first()).toBeVisible();
-}
-// On a visible page a prepared service goes live by itself, without a click.
-async function waitCatalogLive(page: Page, editor: Locator) {
-  await expect(editor.getByRole("status")).toContainText("Товар подготовлен");
+// A saved service needs no second "save the section" click: a visible page
+// updates by itself, a hidden one has nothing public to update.
+async function waitCatalogSaved(
+  page: Page,
+  editor: Locator,
+  message = "Товар сохранён",
+) {
+  await expect(editor.getByRole("status")).toContainText(message);
   await expect(
     page.getByRole("button", { name: "Сохранить изменения" }),
   ).toBeDisabled();
@@ -124,7 +123,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
   await editor
     .getByRole("button", { name: "Сохранить товар", exact: true })
     .click();
-  await saveCatalogSection(page, editor);
+  await waitCatalogSaved(page, editor);
   const row = await owner
     .from("profile_products")
     .select("id,asset_id,price_agorot")
@@ -186,7 +185,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
       .getByRole("button", { name: "Сохранить товар", exact: true })
       .click();
     // A changed service of a visible profile goes live at once.
-    await waitCatalogLive(page, editor);
+    await waitCatalogSaved(page, editor);
     await expect(
       page.getByRole("button", { name: "Обновить профиль", exact: true }),
     ).toHaveCount(0);
@@ -226,7 +225,7 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await editor
       .getByRole("button", { name: "Удалить товар", exact: true })
       .click();
-    await waitCatalogLive(page, editor);
+    await waitCatalogSaved(page, editor, "Товар удалён");
     await expect
       .poll(
         async () =>
@@ -242,6 +241,80 @@ test("optional catalog supports photo, exact prices, pending edits, hiding and r
     await expect(publicPage.locator("#products")).toHaveCount(0);
     expect((await request.get(`/api/product-images/${asset}`)).status()).toBe(
       404,
+    );
+  } finally {
+    await visitor.close();
+  }
+});
+
+test("the owner's page adds a service in place and visitors see it", async ({
+  page,
+  browser,
+}) => {
+  const photo = await sharp({
+    create: { width: 700, height: 500, channels: 3, background: "#c7dcbc" },
+  })
+    .jpeg()
+    .toBuffer();
+  await page.goto("/ru/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await expect(page).toHaveURL(/\/ru\/dashboard$/);
+  const add = page
+    .locator('[data-slot="products"]')
+    .getByRole("button", { name: "Добавить услугу" });
+  const dialog = page.getByRole("dialog");
+  const save = dialog.getByRole("button", { name: "Сохранить" });
+  await add.click();
+  await expect(page).toHaveURL(/\/ru\/dashboard$/);
+  await save.click();
+  await expect(dialog.getByRole("alert")).toContainText("Проверьте название");
+  await dialog.getByLabel("Название", { exact: true }).fill("Стрижка");
+  await dialog.getByLabel("Цена, ₪", { exact: true }).fill("120,50");
+  await save.click();
+  await expect(dialog.getByRole("alert")).toHaveText("Добавьте фото.");
+  // Closing the form keeps what was typed.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await add.click();
+  await expect(dialog.getByLabel("Название", { exact: true })).toHaveValue(
+    "Стрижка",
+  );
+  await dialog
+    .getByLabel("Фото", { exact: true })
+    .setInputFiles({ name: "cut.jpg", mimeType: "image/jpeg", buffer: photo });
+  // A change made elsewhere asks for one more click and loses nothing.
+  const current = await owner
+    .from("profiles")
+    .select("revision")
+    .eq("id", profileId)
+    .single();
+  const bumped = await owner.rpc("save_profile_section", {
+    expected_revision: current.data!.revision,
+    section: "hours",
+    changes: { working_hours: null, by_appointment: true },
+  });
+  expect(bumped.error).toBeNull();
+  await save.click();
+  await expect(dialog.getByRole("alert")).toContainText("в другой вкладке");
+  await expect(async () => {
+    if (await dialog.isVisible()) await save.click({ timeout: 2_000 });
+    await expect(dialog).toBeHidden({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.getByText("Услуга добавлена")).toBeVisible();
+  await expect(page.locator('[data-slot="products"]')).toContainText("Стрижка");
+  const saved = await owner
+    .from("profile_products")
+    .select("name,price_agorot")
+    .eq("profile_id", profileId);
+  expect(saved.data).toEqual([{ name: "Стрижка", price_agorot: 12050 }]);
+  const visitor = await browser.newContext();
+  try {
+    const publicPage = await visitor.newPage();
+    await publicPage.goto(`/ru/p/${slug}`);
+    await expect(publicPage.locator('[data-slot="products"]')).toContainText(
+      "Стрижка",
     );
   } finally {
     await visitor.close();
