@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { questionMessages } from "@/features/questions/messages";
+import { readPublicReferences } from "@/features/references/data";
 import { AskForm } from "@/features/questions/forms";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -20,6 +21,10 @@ export default async function AskPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = questionMessages[locale];
+  // The question can still be asked when the list is unavailable.
+  const categories = await readPublicReferences("categories", locale).catch(
+    () => [],
+  );
   return (
     <section className="mx-auto max-w-2xl space-y-6 py-10 sm:py-14">
       <Link
@@ -34,7 +39,14 @@ export default async function AskPage({ params }: Props) {
         </h1>
         <p className="text-foreground/70">{t.askIntro}</p>
       </header>
-      <AskForm locale={locale} />
+      <AskForm
+        locale={locale}
+        categories={categories.map((row) => ({
+          code: row.code,
+          label: locale === "he" ? row.name_he : row.name_ru,
+          search: `${row.name_ru} ${row.name_he}`,
+        }))}
+      />
     </section>
   );
 }

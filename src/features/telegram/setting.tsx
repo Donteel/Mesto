@@ -4,7 +4,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { connectTelegram, disconnectTelegram } from "./actions";
+import {
+  connectTelegram,
+  disconnectTelegram,
+  setQuestionNotices,
+} from "./actions";
 
 const messages = {
   ru: {
@@ -12,6 +16,7 @@ const messages = {
     connect: "Подключить Telegram",
     connected: "Подключено. Новые сообщения приходят в Telegram.",
     waiting: "Нажмите «Start» в Telegram, затем обновите страницу.",
+    questions: "Новые вопросы по моей теме",
     disconnect: "Отключить",
     failed: "Не получилось. Попробуйте ещё раз.",
   },
@@ -20,6 +25,7 @@ const messages = {
     connect: "חיבור Telegram",
     connected: "מחובר. הודעות חדשות מגיעות ל־Telegram.",
     waiting: "לחצו על Start ב־Telegram ואז רעננו את הדף.",
+    questions: "שאלות חדשות בתחום שלי",
     disconnect: "ניתוק",
     failed: "לא הצליח. נסו שוב.",
   },
@@ -29,10 +35,13 @@ const messages = {
 export function TelegramSetting({
   locale,
   linked,
+  questions,
   className,
 }: {
   locale: Locale;
   linked: boolean;
+  /** Notices about new questions; null for people without a page. */
+  questions: boolean | null;
   className?: string;
 }) {
   const t = messages[locale];
@@ -52,6 +61,17 @@ export function TelegramSetting({
       if (tab) tab.location.href = url;
       else window.location.href = url;
       setState("waiting");
+    });
+  };
+  const [asked, setAsked] = useState(questions ?? false);
+  const toggleQuestions = (enabled: boolean) => {
+    setAsked(enabled);
+    start(async () => {
+      if (await setQuestionNotices(locale, enabled)) setState("idle");
+      else {
+        setAsked(!enabled);
+        setState("failed");
+      }
     });
   };
   const disconnect = () =>
@@ -85,6 +105,18 @@ export function TelegramSetting({
           </Button>
         )}
       </div>
+      {linked && questions !== null && (
+        <label className="mt-3 flex min-h-11 w-fit items-center gap-3">
+          <input
+            type="checkbox"
+            checked={asked}
+            disabled={pending}
+            onChange={(event) => toggleQuestions(event.target.checked)}
+            className="size-5 accent-primary"
+          />
+          <span>{t.questions}</span>
+        </label>
+      )}
       <p aria-live="polite" role="status" className="mt-3 text-sm">
         {state === "waiting" && !linked && t.waiting}
         {state === "failed" && <span className="text-danger">{t.failed}</span>}

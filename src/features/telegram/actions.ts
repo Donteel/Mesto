@@ -18,6 +18,21 @@ export async function connectTelegram(locale: Locale) {
   }
 }
 
+export async function setQuestionNotices(locale: Locale, enabled: boolean) {
+  if (!isLocale(locale) || typeof enabled !== "boolean") return false;
+  try {
+    const client = await createClient(locale);
+    const result = await client.rpc("set_telegram_question_notices", {
+      enabled,
+    });
+    if (result.error) return false;
+    revalidatePath(`/${locale}/settings`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function disconnectTelegram(locale: Locale) {
   if (!isLocale(locale)) return false;
   try {

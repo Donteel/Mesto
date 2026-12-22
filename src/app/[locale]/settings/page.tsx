@@ -31,7 +31,10 @@ async function readAccount() {
   } = await client.auth.getUser();
   if (!user || user.is_anonymous) return null;
   const subscribed = await readMarketingConsent(client, user.id);
-  const telegram = await client.rpc("telegram_link_status");
+  const [telegram, questionNotices] = await Promise.all([
+    client.rpc("telegram_link_status"),
+    client.rpc("telegram_question_notices"),
+  ]);
   const profile = await client
     .from("profiles")
     .select("onboarding_step")
@@ -53,6 +56,7 @@ async function readAccount() {
     email: user.email ?? null,
     subscribed,
     telegram: telegram.data === true,
+    questionNotices: profile.data ? questionNotices.data === true : null,
   };
 }
 
@@ -157,6 +161,7 @@ export default async function SettingsPage({
               <TelegramSetting
                 locale={locale}
                 linked={account.telegram}
+                questions={account.questionNotices}
                 className={styles.section}
               />
               <NewsletterSetting

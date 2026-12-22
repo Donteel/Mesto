@@ -169,6 +169,15 @@ export const readQuestionLabels = cache(async (locale: Locale) => {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+/** Visitors' new questions in the signed-in master's categories. */
+export async function readCategoryQuestions(client: Client, locale: Locale) {
+  const { data, error } = await client.rpc("own_category_questions", {
+    question_locale: locale,
+  });
+  if (error) throw new Error("Unable to load questions for the master");
+  return data;
+}
+
 /** Own answer of the signed-in account: one answer per question. */
 export async function readOwnAnswer(
   client: Client,

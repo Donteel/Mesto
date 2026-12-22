@@ -33,6 +33,8 @@ import { feedViewer, readOwnPosts } from "@/features/feed/data";
 import { feedMessages } from "@/features/feed/messages";
 import { OwnPostCard } from "@/features/feed/post-card";
 import { WallComposer } from "@/features/feed/composer";
+import { readCategoryQuestions } from "@/features/questions/data";
+import { questionMessages } from "@/features/questions/messages";
 import "@/features/feed/feed.css";
 import { ProfileTabLink, ProfileTabs } from "./profile-tabs";
 import type { ProfileTab } from "./profile-tab-ids";
@@ -120,6 +122,11 @@ export async function ProfileHome({
   const ownPosts = feed.visible
     ? await readOwnPosts(feed.client).catch(() => [])
     : [];
+  // Visitors' fresh questions this master can answer.
+  const questions = visible
+    ? await readCategoryQuestions(feed.client, locale).catch(() => [])
+    : [];
+  const q = questionMessages[locale];
   const f = feedMessages[locale];
   // The owner always sees every tab, so empty ones still offer "add".
   const showFeed = feed.visible && (visible || ownPosts.length > 0);
@@ -303,6 +310,37 @@ export async function ProfileHome({
         <ProfileTabs locale={locale} tabs={tabs} initial="main" />
         <div className="profile-columns">
           <div className="profile-column" data-column="main">
+            {questions.length > 0 && (
+              <section
+                className="profile-section"
+                data-slot="questions"
+                data-tabs="main"
+                aria-labelledby="owner-questions-title"
+              >
+                <h2
+                  id="owner-questions-title"
+                  className="profile-section-title"
+                >
+                  {q.newForMaster}
+                </h2>
+                <ul className="owner-questions">
+                  {questions.map((question) => (
+                    <li key={question.slug}>
+                      <Link
+                        href={`/${locale}/questions/${question.slug}#your-answer`}
+                      >
+                        <span dir="auto">{question.title}</span>
+                        <small>
+                          {question.answer_count
+                            ? q.answers(question.answer_count)
+                            : q.noAnswers}
+                        </small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section
               className="profile-section"
               data-slot="about"

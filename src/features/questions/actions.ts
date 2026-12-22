@@ -42,6 +42,7 @@ export async function askQuestion(
       question_body: parsed.data.body,
       question_section: parsed.data.section,
       proposed_slug: questionSlug(parsed.data.title),
+      question_category: parsed.data.category || undefined,
     });
     if (result.error)
       return {

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
+import { chooseSearchOption } from "./search-select-helpers";
 import type { Database } from "../../src/types/database";
 import { CONSENT_VERSION } from "../../src/features/consent/version";
 
@@ -15,6 +16,7 @@ const emails = {
   reader: `reader-${slug}@mesto.test`,
   admin: `admin-${slug}@mesto.test`,
 };
+const asked = `Как подготовить стены к покраске ${suffix}?`;
 const newsText = `Уходим в отпуск с 1 по 7 января, запись на после праздников открыта ${suffix}`;
 const workText = `Свежая работа: покраска стены в гостиной ${suffix}`;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -98,6 +100,7 @@ test.afterAll(async () => {
   const paths = (media.data ?? []).map((row) => row.object_path);
   if (paths.length) await service.storage.from("post-media").remove(paths);
   await service.from("qa_questions").delete().eq("slug", question.slug);
+  await service.from("qa_questions").delete().eq("title", asked);
   for (const id of ids)
     if ((await service.auth.admin.deleteUser(id)).error)
       throw new Error("Unable to remove feed fixture");
@@ -250,6 +253,43 @@ test("the feed shows a question card that opens the original question", async ({
   await card.click({ position: { x: 30, y: 12 } });
   await expect(page).toHaveURL(new RegExp(`/ru/questions/${question.slug}$`));
   await expect(page.locator("h1")).toHaveText(question.title);
+});
+
+test("a guest's question reaches the master of that category", async ({
+  page,
+}) => {
+  const category = await service
+    .from("categories")
+    .select("name_ru")
+    .eq("code", "beauty")
+    .single();
+  await page.goto("/ru/questions/ask");
+  await page.locator('input[name="title"]').fill(asked);
+  await chooseSearchOption(
+    page,
+    "question-category",
+    category.data!.name_ru,
+    category.data!.name_ru,
+  );
+  await page.getByRole("button", { name: "Отправить вопрос" }).click();
+  await expect(page.getByText("Вопрос опубликован.")).toBeVisible();
+
+  await login(page, emails.owner);
+  await page.goto("/ru/dashboard");
+  const block = page.locator('[data-slot="questions"]');
+  await expect(block).toContainText("Пока без ответа");
+  await block.getByRole("link", { name: asked }).click();
+  await expect(page).toHaveURL(/#your-answer$/);
+  await page
+    .locator('textarea[name="body"]')
+    .fill("Снимите старую краску, зашпаклюйте и загрунтуйте стены.");
+  await page.getByRole("button", { name: "Опубликовать ответ" }).click();
+  await expect(page.getByText("Снимите старую краску")).toBeVisible();
+
+  // An answered question leaves the cabinet.
+  await page.goto("/ru/dashboard");
+  await expect(page.locator("#profile-name")).toBeVisible();
+  await expect(page.locator('[data-slot="questions"]')).toHaveCount(0);
 });
 
 test("an admin hides a reported post and the master is told why", async ({

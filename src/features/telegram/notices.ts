@@ -38,6 +38,42 @@ export function renderMessageNotice(notice: MessageNotice, origin: string) {
     .join("\n");
 }
 
+export type QuestionNotice = {
+  notice_ids: number[];
+  chat_id: number;
+  locale: string;
+  questions: unknown;
+};
+
+/** New visitor questions in the master's categories, one message for all. */
+export function renderQuestionNotice(notice: QuestionNotice, origin: string) {
+  const he = notice.locale === "he";
+  const base = `${origin}/${he ? "he" : "ru"}/questions`;
+  const rows = (Array.isArray(notice.questions) ? notice.questions : []).filter(
+    (row): row is { slug: string; title: string } =>
+      typeof row?.slug === "string" && typeof row?.title === "string",
+  );
+  if (!rows.length) return null;
+  const shown = rows.slice(0, 3);
+  const more = rows.length - shown.length;
+  const title = he
+    ? rows.length === 1
+      ? "❓ שאלה חדשה בתחום שלכם"
+      : "❓ שאלות חדשות בתחום שלכם"
+    : rows.length === 1
+      ? "❓ Новый вопрос по вашей теме"
+      : "❓ Новые вопросы по вашей теме";
+  return [
+    title,
+    ...shown.map(
+      (row) => `<b>${escape(row.title.slice(0, 200))}</b>\n${base}/${row.slug}`,
+    ),
+    more > 0 && (he ? `ועוד ${more}: ${base}` : `И ещё ${more}: ${base}`),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 /** The bot's answers to /start <token> and /stop in a person's chat. */
 export const linkReplies = {
   linked:
