@@ -98,7 +98,8 @@ test("an admin writes a banner; a mistake keeps the text", async ({ page }) => {
   await page.locator('[name="show_feed"]').check();
   await page.locator('[name="url"]').fill("http://127.0.0.1:3000/ru/about");
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page).toHaveURL(/\/ru\/admin\/banners$/);
+  await expect(page).toHaveURL(/\/ru\/admin\/banners\?saved=1$/);
+  await expect(page.getByText("Баннер сохранён")).toBeVisible();
   const row = page.locator("[data-admin-banner]", { hasText: support });
   await expect(row).toHaveAttribute("data-state", "live");
   await expect(row).toContainText("По краям: показывается");
@@ -218,8 +219,8 @@ test("a GIF in a banner moves by the page and in the feed", async ({
     timeout: 20_000,
   });
   await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page).toHaveURL(/\/ru\/admin\/banners\?saved=1$/);
   await expect(page.getByText("Баннер сохранён")).toBeVisible();
-  await expect(page.locator('[name="image_ru"]')).toHaveValue(/-a$/);
 
   const loaded = (target: Page, selector: string) =>
     expect

@@ -42,7 +42,7 @@ export type BannerError =
   | "missing"
   | "unavailable";
 export type BannerFormState = {
-  status: "idle" | "saved" | "error";
+  status: "idle" | "error";
   error?: BannerError;
   count: number;
 };

@@ -1,7 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SaveToast } from "@/components/ui/save-toast";
 import { direction, type Locale } from "@/i18n/config";
 import type { Database } from "@/types/database";
 import { saveBanner } from "./actions";
@@ -223,10 +222,6 @@ export function BannerForm({
               {t.errors[state.error]}
             </p>
           )}
-          <SaveToast
-            message={state.status === "saved" ? t.saved : null}
-            trigger={state.count}
-          />
         </div>
       </form>
       <section className="space-y-4">
