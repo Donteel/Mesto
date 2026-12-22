@@ -3,6 +3,7 @@ import {
   botUsername,
   linkCommand,
   renderMessageNotice,
+  renderQuestionNotice,
 } from "../../src/features/telegram/notices";
 
 describe("telegram message notices", () => {
@@ -35,6 +36,26 @@ describe("telegram message notices", () => {
     expect(text).toContain(
       "https://mesto.test/ru/messages/11111111-1111-4111-8111-111111111111",
     );
+  });
+  it("lists new questions in one message and counts the rest", () => {
+    const question = (n: number) => ({
+      slug: `q-${n}`,
+      title: `Вопрос <${n}>`,
+    });
+    const notice = (count: number) => ({
+      notice_ids: [1],
+      chat_id: 5,
+      locale: "ru",
+      questions: Array.from({ length: count }, (_, i) => question(i + 1)),
+    });
+    const one = renderQuestionNotice(notice(1), "https://mesto.test");
+    expect(one).toContain("Новый вопрос по вашей теме");
+    expect(one).toContain("<b>Вопрос &lt;1&gt;</b>");
+    expect(one).toContain("https://mesto.test/ru/questions/q-1");
+    const many = renderQuestionNotice(notice(5), "https://mesto.test");
+    expect(many).toContain("И ещё 2");
+    expect(many).not.toContain("q-4");
+    expect(renderQuestionNotice(notice(0), "https://mesto.test")).toBeNull();
   });
   it("uses a safe bot name", () => {
     expect(botUsername({})).toBe("mesto_il_bot");

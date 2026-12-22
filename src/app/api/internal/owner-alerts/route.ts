@@ -1,7 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { runOwnerAlerts } from "@/features/owner-alerts/run.server";
 import { runFeedCleanup } from "@/features/feed/cleanup.server";
-import { runTelegramNotices } from "@/features/telegram/run.server";
+import {
+  runQuestionNotices,
+  runTelegramNotices,
+} from "@/features/telegram/run.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +32,9 @@ export async function POST(request: Request) {
   // People's own "new message" notices share this poll too.
   await runTelegramNotices().catch(() =>
     console.error("Telegram message notices require retry"),
+  );
+  await runQuestionNotices().catch(() =>
+    console.error("Telegram question notices require retry"),
   );
   try {
     const result = await runOwnerAlerts();

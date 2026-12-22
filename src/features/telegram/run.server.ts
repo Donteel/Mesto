@@ -2,7 +2,13 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getServerEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
-import { botToken, renderMessageNotice, type MessageNotice } from "./notices";
+import {
+  botToken,
+  renderMessageNotice,
+  renderQuestionNotice,
+  type MessageNotice,
+  type QuestionNotice,
+} from "./notices";
 
 function serviceClient() {
   const env = getServerEnv();
@@ -72,6 +78,33 @@ export async function runTelegramNotices() {
     sent++;
     await client.rpc("finish_telegram_notification", {
       notification_id: notice.id,
+    });
+  }
+  return { sent, failed };
+}
+
+/** Tells masters about new questions in their categories, once a day at most. */
+export async function runQuestionNotices() {
+  const token = botToken(process.env);
+  if (!token) return { sent: 0, failed: 0 };
+  const client = serviceClient();
+  const origin = getServerEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const claimed = await client.rpc("claim_question_notices");
+  if (claimed.error) throw new Error("Question notice claim unavailable");
+  let sent = 0;
+  let failed = 0;
+  for (const notice of (claimed.data ?? []) as QuestionNotice[]) {
+    try {
+      const text = renderQuestionNotice(notice, origin);
+      if (text && (await send(token, notice.chat_id, text)) === "blocked")
+        await client.rpc("telegram_unlink_chat", { chat: notice.chat_id });
+    } catch {
+      failed++;
+      continue;
+    }
+    sent++;
+    await client.rpc("finish_question_notices", {
+      notice_ids: notice.notice_ids,
     });
   }
   return { sent, failed };

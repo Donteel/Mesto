@@ -3,6 +3,8 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
+import { CategorySelect } from "@/features/categories/select";
+import type { CategoryOption } from "@/features/categories/search";
 import { answerQuestion, askQuestion } from "./actions";
 import { questionMessages } from "./messages";
 import { SECTIONS, type AnswerState, type AskState } from "./schema";
@@ -10,7 +12,13 @@ import { SECTIONS, type AnswerState, type AskState } from "./schema";
 const field =
   "mt-2 w-full rounded-xl border border-border bg-background p-3 text-base";
 
-export function AskForm({ locale }: { locale: Locale }) {
+export function AskForm({
+  locale,
+  categories,
+}: {
+  locale: Locale;
+  categories: CategoryOption[];
+}) {
   const t = questionMessages[locale];
   const [state, action, pending] = useActionState(
     askQuestion.bind(null, locale),
@@ -76,6 +84,20 @@ export function AskForm({ locale }: { locale: Locale }) {
           ))}
         </select>
       </label>
+      {categories.length > 0 && (
+        <div className="text-sm font-medium">
+          <label htmlFor="question-category">{t.askCategoryLabel}</label>
+          <div className="mt-2">
+            <CategorySelect
+              locale={locale}
+              id="question-category"
+              name="category"
+              emptyLabel={t.askCategoryAny}
+              options={categories}
+            />
+          </div>
+        </div>
+      )}
       <label className="block text-sm font-medium">
         {t.askBodyLabel}
         <textarea

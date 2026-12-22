@@ -1446,6 +1446,9 @@ html[data-standalone] .profile-back[data-catalog-back] {
   .profile-page .profile-column {
     display: contents;
   }
+  .profile-page [data-slot="questions"] {
+    order: 0;
+  }
   .profile-page [data-slot="works"] {
     order: 1;
   }
@@ -1469,6 +1472,40 @@ html[data-standalone] .profile-back[data-catalog-back] {
   .profile-page [data-slot="related"] {
     order: 7;
   }
+}
+
+/* New visitor questions on the master's own page. */
+.owner-questions {
+  overflow: hidden;
+  margin-block-start: 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.owner-questions li + li {
+  border-block-start: 1px solid var(--border);
+}
+.owner-questions a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.owner-questions a:hover {
+  background: var(--muted);
+}
+.owner-questions a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.owner-questions span {
+  font-weight: 600;
+}
+.owner-questions small {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--foreground) 66%, transparent);
 }
 
 /* Profile tabs (Главная, Лента, Работы, Каталог). Every tab's content is in

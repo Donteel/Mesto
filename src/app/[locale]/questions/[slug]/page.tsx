@@ -331,7 +331,10 @@ export default async function QuestionPage({ params }: Props) {
             );
           })}
 
-          <section className="surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7">
+          <section
+            id="your-answer"
+            className="surface-card scroll-mt-24 rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
+          >
             <h2 className="mb-3 text-lg font-semibold">{t.yourAnswer}</h2>
             {!answers.length && <p className="mb-3 text-sm">{t.waiting}</p>}
             <p className="mb-4 rounded-xl bg-muted p-3 text-sm text-foreground/75">

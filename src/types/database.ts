@@ -1758,6 +1758,45 @@ export type Database = {
           },
         ];
       };
+      question_notices: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: number;
+          lease_until: string | null;
+          question_id: string;
+          sent_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          lease_until?: string | null;
+          question_id: string;
+          sent_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          lease_until?: string | null;
+          question_id?: string;
+          sent_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_notices_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "qa_questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       referral_attributions: {
         Row: {
           created_at: string;
@@ -1971,17 +2010,20 @@ export type Database = {
         Row: {
           chat_id: number;
           linked_at: string;
+          questions: boolean;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           chat_id: number;
           linked_at?: string;
+          questions?: boolean;
           user_id: string;
         };
         Update: {
           chat_id?: number;
           linked_at?: string;
+          questions?: boolean;
           user_id?: string;
         };
         Relationships: [];
@@ -2616,6 +2658,15 @@ export type Database = {
           title: string;
         }[];
       };
+      claim_question_notices: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          chat_id: number;
+          locale: string;
+          notice_ids: number[];
+          questions: Json;
+        }[];
+      };
       claim_referral: { Args: { referral_code: string }; Returns: boolean };
       claim_telegram_notifications: {
         Args: Record<PropertyKey, never>;
@@ -2764,6 +2815,10 @@ export type Database = {
         Args: { email_id: number };
         Returns: undefined;
       };
+      finish_question_notices: {
+        Args: { notice_ids: number[] };
+        Returns: undefined;
+      };
       finish_telegram_notification: {
         Args: { notification_id: number };
         Returns: undefined;
@@ -2792,6 +2847,15 @@ export type Database = {
       move_photo: {
         Args: { target_album?: string; target_asset: string };
         Returns: undefined;
+      };
+      own_category_questions: {
+        Args: { question_locale: string };
+        Returns: {
+          answer_count: number;
+          published_at: string;
+          slug: string;
+          title: string;
+        }[];
       };
       own_feed_posts: {
         Args: { page_size?: number };
@@ -3025,6 +3089,10 @@ export type Database = {
         Args: { granted: boolean; lang: string; version: string };
         Returns: undefined;
       };
+      set_telegram_question_notices: {
+        Args: { enabled: boolean };
+        Returns: undefined;
+      };
       start_chat: {
         Args: {
           customer_name: string;
@@ -3043,6 +3111,7 @@ export type Database = {
         Args: {
           proposed_slug: string;
           question_body: string;
+          question_category?: string;
           question_locale: string;
           question_section: string;
           question_title: string;
@@ -3054,6 +3123,10 @@ export type Database = {
         Returns: boolean;
       };
       telegram_link_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      telegram_question_notices: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };

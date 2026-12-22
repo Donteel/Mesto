@@ -44,6 +44,11 @@ export const askSchema = z.object({
   title: z.string().trim().min(10).max(200),
   body: z.string().trim().max(3000).default(""),
   section: z.enum(SECTIONS),
+  /** Which masters the question is for; may be left out. */
+  category: z
+    .string()
+    .regex(/^(?:[a-z0-9][a-z0-9-]{0,59})?$/)
+    .default(""),
   // Hidden field people do not see; bots fill it in.
   website: z.string().max(0).default(""),
 });

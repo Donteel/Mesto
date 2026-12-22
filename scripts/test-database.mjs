@@ -105,6 +105,10 @@ try {
   );
   console.log("Questions and answers: review, masters, privacy: PASS");
   await db[integration ? "query" : "exec"](
+    await read("tests/database/question-notices.sql"),
+  );
+  console.log("Question notices: categories, daily limit, opt-out: PASS");
+  await db[integration ? "query" : "exec"](
     await read("tests/database/master-feed.sql"),
   );
   console.log(
