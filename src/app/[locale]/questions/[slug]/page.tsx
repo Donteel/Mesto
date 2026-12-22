@@ -85,7 +85,7 @@ export default async function QuestionPage({ params }: Props) {
   const [answers, labels, related] = await Promise.all([
     readAnswers(question.id),
     readQuestionLabels(locale),
-    readRelated(locale, section, question.id),
+    readRelated(locale, question),
   ]);
   const category = labels.categories.find(
     (row) => row.code === question.category_code,

@@ -11,6 +11,7 @@ const ru = {
     joined: "Новый мастер",
   },
   offers: "Акции",
+  question: "Вопрос",
   empty: "Пока нет постов.",
   more: "Показать ещё",
   foldMore: (count: number, name: string) =>
@@ -103,6 +104,7 @@ const he: typeof ru = {
     joined: "בעל מקצוע חדש",
   },
   offers: "מבצעים",
+  question: "שאלה",
   empty: "עדיין אין פוסטים.",
   more: "להציג עוד",
   foldMore: (count: number, name: string) =>

@@ -22,6 +22,11 @@ let service: SupabaseClient<Database>;
 let owner: SupabaseClient<Database>;
 let reader: SupabaseClient<Database>;
 const ids: string[] = [];
+const question = {
+  slug: `q-${slug}`,
+  title: `Сколько стоит проверить карточку ${suffix}?`,
+  answer: `Ответ команды для карточки в ленте ${suffix}`,
+};
 let profileId = "";
 
 test.beforeAll(async () => {
@@ -92,6 +97,7 @@ test.afterAll(async () => {
     .eq("profile_id", profileId);
   const paths = (media.data ?? []).map((row) => row.object_path);
   if (paths.length) await service.storage.from("post-media").remove(paths);
+  await service.from("qa_questions").delete().eq("slug", question.slug);
   for (const id of ids)
     if ((await service.auth.admin.deleteUser(id)).error)
       throw new Error("Unable to remove feed fixture");
@@ -202,6 +208,48 @@ test("posts are plain: no contact buttons, the author leads to the page, likes w
       return own.data?.find((post) => post.body === workText)?.like_count;
     })
     .toBe(1);
+});
+
+test("the feed shows a question card that opens the original question", async ({
+  page,
+}) => {
+  const created = await service
+    .from("qa_questions")
+    .insert({
+      slug: question.slug,
+      locale: "ru",
+      section: "home",
+      title: question.title,
+      status: "published",
+    })
+    .select("id")
+    .single();
+  expect(created.error).toBeNull();
+  const answered = await service.from("qa_answers").insert({
+    question_id: created.data!.id,
+    author_kind: "team",
+    body: question.answer,
+    status: "published",
+  });
+  expect(answered.error).toBeNull();
+  const card = page.locator(`[data-question="${question.slug}"]`);
+
+  // Offers and the Hebrew feed do not show a Russian question.
+  await page.goto("/ru/feed?kind=offer");
+  await expect(page.locator("[data-question]")).toHaveCount(0);
+  await page.goto("/he/feed");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(card).toHaveCount(0);
+
+  await page.goto("/ru/feed");
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("Вопрос");
+  await expect(card).toContainText(question.answer);
+  await expect(card).toContainText("1 ответ");
+  // The whole card is the link, not only its title.
+  await card.click({ position: { x: 30, y: 12 } });
+  await expect(page).toHaveURL(new RegExp(`/ru/questions/${question.slug}$`));
+  await expect(page.locator("h1")).toHaveText(question.title);
 });
 
 test("an admin hides a reported post and the master is told why", async ({
