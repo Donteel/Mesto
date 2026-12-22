@@ -240,9 +240,13 @@ test("photos remain private until publication; captions and removals preserve th
   await expect
     .poll(async () => (await request.get(`/api/work-media/${asset}`)).status())
     .toBe(404);
-  expect(
-    (await service.from("work_assets").select("id").eq("id", asset)).data,
-  ).toEqual([]);
+  // The file is cleaned up after the page changes, in the same save request.
+  await expect
+    .poll(
+      async () =>
+        (await service.from("work_assets").select("id").eq("id", asset)).data,
+    )
+    .toEqual([]);
   revision = await currentRevision();
   const stale = await page.request.post("/api/works", {
     headers: { origin: "http://127.0.0.1:3000" },
