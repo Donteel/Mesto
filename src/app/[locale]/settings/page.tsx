@@ -37,20 +37,18 @@ async function readAccount() {
     .select("onboarding_step")
     .eq("owner_id", user.id)
     .maybeSingle();
-  // A failed read hides the profile section and keeps the other settings.
+  const unfinished =
+    profile.data !== null &&
+    needsProfileSetup({ onboardingStep: profile.data.onboarding_step });
+  // Until the specialist's page is set up, the person is known by the account's
+  // name and photo. A failed read hides the section, not the other settings.
   const identity =
-    profile.error || profile.data
+    profile.error || (profile.data && !unfinished)
       ? null
       : await readAccountIdentity(client, user.id).catch(() => null);
   return {
     id: user.id,
-    specialist: profile.data
-      ? {
-          unfinished: needsProfileSetup({
-            onboardingStep: profile.data.onboarding_step,
-          }),
-        }
-      : null,
+    specialist: profile.data ? { unfinished } : null,
     identity,
     email: user.email ?? null,
     subscribed,
@@ -109,19 +107,18 @@ export default async function SettingsPage({
         <div className={styles.content}>
           {hasProfile && account && (
             <SettingsSection id="profile" title={t.profileTitle}>
-              {account.specialist ? (
+              {account.identity && (
+                <AccountIdentityForm
+                  key={account.id}
+                  locale={locale}
+                  initial={account.identity}
+                />
+              )}
+              {account.specialist && (
                 <ProfileSettingsLinks
                   locale={locale}
                   unfinished={account.specialist.unfinished}
                 />
-              ) : (
-                account.identity && (
-                  <AccountIdentityForm
-                    key={account.id}
-                    locale={locale}
-                    initial={account.identity}
-                  />
-                )
               )}
             </SettingsSection>
           )}

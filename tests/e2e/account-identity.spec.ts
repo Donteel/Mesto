@@ -194,6 +194,8 @@ test("specialists reach every profile setting from the site settings", async ({
   await expect(section.getByRole("link")).toHaveText([
     "Продолжить регистрацию",
   ]);
+  // The page is not ready yet, so the account name and photo still matter.
+  await expect(section.locator("#personal-name")).toBeVisible();
 });
 
 test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", async ({
