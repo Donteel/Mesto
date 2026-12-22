@@ -6,7 +6,9 @@ import { requireUser } from "@/features/auth/session";
 import { draftSchema, type DraftState, type ProfileField } from "./schema";
 import {
   RANDOM_SLUG,
+  SETUP_CATEGORY,
   draftSlug,
+  setupBlockedAt,
   setupStepSchema,
   slugFromName,
 } from "./onboarding";
@@ -59,6 +61,16 @@ export async function saveDraft(
   const input = parsed.data;
   if (step && [...input.displayName].length < 2)
     return { status: "error", error: "invalid", fields: { displayName: true } };
+  const blocked = step ? setupBlockedAt(step.data, input) : null;
+  if (blocked !== null)
+    return {
+      status: "error",
+      error: "invalid",
+      fields:
+        blocked === SETUP_CATEGORY
+          ? { categoryCode: true }
+          : { serviceCities: true },
+    };
   try {
     const current = await client
       .from("profiles")

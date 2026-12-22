@@ -4,6 +4,7 @@ import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/features/auth/session";
 import { requireConsent } from "@/features/consent/server";
 import { readOwnProfile } from "@/features/profiles/data";
+import { isProfileCreated } from "@/features/profiles/onboarding";
 import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
@@ -24,7 +25,8 @@ export default async function Dashboard({
     user.id,
   );
   // People without a specialist page are clients and get a page of their own.
-  if (!draft) {
+  // A page still without category or area is not created yet either.
+  if (!draft || !isProfileCreated(draft)) {
     const identity = await readAccountIdentity(client, user.id);
     return (
       <AccountShell locale={locale} user={user}>
