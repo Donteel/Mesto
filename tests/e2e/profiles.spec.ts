@@ -157,12 +157,14 @@ test("address errors replace the hint and capital letters become small", async (
   await field.fill("ab");
   await expect(hint).toBeVisible();
   await save.click();
-  await expect(error).toHaveText("Слишком коротко. Нужно от 3 символов.");
+  await expect(error).toHaveText("Слишком коротко: меньше 3 символов.");
   await expect(hint).toHaveCount(0);
   await expect(field).toBeFocused();
   await expect(page.getByText("Проверьте отмеченные поля.")).toHaveCount(0);
   await field.fill("анна");
-  await expect(error).toContainText("Можно только латинские буквы");
+  await expect(error).toHaveText(
+    "В адресе могут быть только латинские буквы, цифры, - и _.",
+  );
   // Another account already uses this address.
   const taken = `taken_${suffix}`;
   expect(
@@ -171,7 +173,7 @@ test("address errors replace the hint and capital letters become small", async (
   await field.fill(taken.toUpperCase());
   await expect(hint).toBeVisible();
   await save.click();
-  await expect(error).toHaveText("Этот адрес уже занят. Выберите другой.");
+  await expect(error).toHaveText("Этот адрес уже занят.");
   await expect(hint).toHaveCount(0);
   await admin.from("profiles").delete().eq("slug", taken);
   await field.fill(`Anna_${suffix}`);

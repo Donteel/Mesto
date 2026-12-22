@@ -22,7 +22,7 @@ import {
 } from "./settings-sections";
 import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
-import { normalizeSlug, slugBadCharacters, slugProblem } from "./slug";
+import { normalizeSlug, slugProblem } from "./slug";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
 import { publicationGaps } from "./publication-schema";
@@ -302,12 +302,7 @@ export function ProfileEditor({
       // Wrong characters show while typing; the rest waits for Save.
       const typing = problem === "characters" || problem === "link";
       if (problem && (failed(name) || (typing && fields.slug !== "")))
-        return problem === "characters"
-          ? `${t.slugProblems.characters} ${slugBadCharacters(fields.slug)
-              .slice(0, 5)
-              .map((c) => (/\s/.test(c) ? t.slugSpace : `\u2068${c}\u2069`))
-              .join(", ")}`
-          : t.slugProblems[problem];
+        return t.slugProblems[problem];
       return failed(name) && !edited.includes(name) ? t.slugTaken : null;
     }
     if (!failed(name) || edited.includes(name)) return null;

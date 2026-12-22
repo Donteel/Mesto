@@ -30,8 +30,3 @@ export function slugProblem(value: string): SlugProblem | null {
   if (reservedSlugs.has(slug)) return "reserved";
   return null;
 }
-
-/** Characters the address cannot contain, each once. */
-export const slugBadCharacters = (value: string) => [
-  ...new Set([...normalizeSlug(value)].filter((c) => !/[a-z0-9_-]/.test(c))),
-];
