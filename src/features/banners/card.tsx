@@ -1,26 +1,12 @@
 import Link from "next/link";
-import type { MouseEventHandler, ReactNode } from "react";
+import type { MouseEventHandler } from "react";
 import type { Locale } from "@/i18n/config";
+import { TeamAvatar } from "@/features/questions/team-avatar";
 import { BannerPicture } from "./picture";
-import type { BannerIcon, BannerView } from "./presentation";
+import type { BannerView } from "./presentation";
 import styles from "./banners.module.css";
 
 const closeLabel = { ru: "Закрыть", he: "סגירה" } as const;
-
-const paths: Record<BannerIcon, ReactNode> = {
-  news: (
-    <path d="M4 5h13v14H6a2 2 0 0 1-2-2V5ZM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4" />
-  ),
-  heart: (
-    <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 11v5M12 8v.01" />
-    </>
-  ),
-};
 
 export type Handlers = { onClose?: () => void; onFollow?: () => void };
 
@@ -88,9 +74,9 @@ export function SideBanner({
       {banner.image ? (
         <BannerPicture image={banner.image} />
       ) : (
-        <span className={styles.icon} aria-hidden="true">
-          <svg viewBox="0 0 24 24">{paths[banner.icon]}</svg>
-        </span>
+        <div className={styles.sender}>
+          <TeamAvatar />
+        </div>
       )}
       <p className={styles.title} dir="auto">
         {banner.title}

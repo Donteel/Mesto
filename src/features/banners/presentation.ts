@@ -1,16 +1,14 @@
 import type { Locale } from "@/i18n/config";
 
-export const bannerIcons = ["news", "heart", "info"] as const;
-export type BannerIcon = (typeof bannerIcons)[number];
-
 export const TITLE_LIMIT = 60;
 export const BODY_LIMIT = 200;
 export const BUTTON_LIMIT = 24;
+/** The button of a link whose own text was left empty. */
+export const BUTTON_DEFAULT = { ru: "Подробнее", he: "לפרטים" } as const;
 
 /** A banner in one language, ready to draw. */
 export type BannerView = {
   code: string;
-  icon: BannerIcon;
   title: string;
   body: string;
   image: { src: string; still: string | null } | null;
