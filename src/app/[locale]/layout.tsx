@@ -13,6 +13,7 @@ import { siteOrigin } from "@/lib/site";
 import { teamName } from "@/features/seo/structured-data";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { ImpressionTracker } from "@/features/analytics/impression-tracker";
+import { PageSideBanners } from "@/features/banners/view";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "@fontsource-variable/rubik";
@@ -123,6 +124,9 @@ export default async function LocaleLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter locale={locale} />
         </div>
+        <Suspense>
+          <PageSideBanners locale={locale} />
+        </Suspense>
         <Suspense>
           <NavigationProgress locale={locale} />
         </Suspense>

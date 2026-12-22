@@ -89,6 +89,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_banner_events: {
+        Row: {
+          banner_id: string;
+          count: number;
+          day: string;
+          event: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          banner_id: string;
+          count?: number;
+          day?: string;
+          event: string;
+        };
+        Update: {
+          banner_id?: string;
+          count?: number;
+          day?: string;
+          event?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "analytics_banner_events_banner_id_fkey";
+            columns: ["banner_id"];
+            isOneToOne: false;
+            referencedRelation: "site_banners";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       analytics_category_searches: {
         Row: {
           category_code: string;
@@ -1821,6 +1851,64 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_banners: {
+        Row: {
+          active: boolean;
+          body_he: string;
+          body_ru: string;
+          button_he: string;
+          button_ru: string;
+          code: string;
+          created_at: string;
+          ends_on: string | null;
+          icon: string;
+          id: string;
+          show_feed: boolean;
+          show_sides: boolean;
+          starts_on: string | null;
+          title_he: string;
+          title_ru: string;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          body_he: string;
+          body_ru: string;
+          button_he?: string;
+          button_ru?: string;
+          code?: string;
+          created_at?: string;
+          ends_on?: string | null;
+          icon?: string;
+          id?: string;
+          show_feed?: boolean;
+          show_sides?: boolean;
+          starts_on?: string | null;
+          title_he: string;
+          title_ru: string;
+          url?: string;
+        };
+        Update: {
+          active?: boolean;
+          body_he?: string;
+          body_ru?: string;
+          button_he?: string;
+          button_ru?: string;
+          code?: string;
+          created_at?: string;
+          ends_on?: string | null;
+          icon?: string;
+          id?: string;
+          show_feed?: boolean;
+          show_sides?: boolean;
+          starts_on?: string | null;
+          title_he?: string;
+          title_ru?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       telegram_link_tokens: {
         Row: {
           expires_at: string;
@@ -2076,6 +2164,23 @@ export type Database = {
         };
         Returns: undefined;
       };
+      active_banners: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body_he: string;
+          body_ru: string;
+          button_he: string;
+          button_ru: string;
+          code: string;
+          icon: string;
+          show_feed: boolean;
+          show_sides: boolean;
+          shown_since: string;
+          title_he: string;
+          title_ru: string;
+          url: string;
+        }[];
+      };
       admin_allow_publication: {
         Args: { target_profile_id: string };
         Returns: undefined;
@@ -2087,6 +2192,15 @@ export type Database = {
       admin_banned_users: {
         Args: { target_users: string[] };
         Returns: string[];
+      };
+      admin_banner_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          banner_id: string;
+          clicked: number;
+          closed: number;
+          shown: number;
+        }[];
       };
       admin_begin_news_upload: {
         Args: {
@@ -2682,6 +2796,10 @@ export type Database = {
       queue_weekly_reports: {
         Args: { at_time?: string; send_hour?: number };
         Returns: number;
+      };
+      record_banner_event: {
+        Args: { action: string; banner_code: string };
+        Returns: undefined;
       };
       record_browser_event: {
         Args: {

@@ -136,6 +136,10 @@ try {
   console.log(
     "Referral links: visits, sign-ups, activity, admin-only access: PASS",
   );
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/site-banners.sql"),
+  );
+  console.log("Site banners: admin-only, live dates, links, counters: PASS");
   const deletionSql = await read("tests/database/account-deletion.sql");
   const deletionResults = integration
     ? await db.query(deletionSql)

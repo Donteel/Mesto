@@ -21,6 +21,7 @@
     "test:setup": "playwright test --config playwright.setup.config.ts",
     "test:publication": "playwright test --config playwright.publication.config.ts",
     "test:feed": "playwright test --config playwright.feed.config.ts",
+    "test:banners": "playwright test --config playwright.banners.config.ts",
     "test:db": "node scripts/test-database.mjs",
     "test:db:supabase": "node scripts/test-database.mjs --supabase",
     "db:start": "node scripts/supabase.mjs start --exclude studio,realtime,logflare,vector,edge-runtime",

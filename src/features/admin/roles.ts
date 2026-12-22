@@ -24,7 +24,8 @@ export type StaffPermission =
   | "team"
   | "categories"
   | "analytics"
-  | "links";
+  | "links"
+  | "banners";
 
 const granted: Record<Exclude<StaffRole, "admin">, readonly string[]> = {
   editor: [...shared, ...editorOnly],
@@ -53,6 +54,7 @@ export const adminSections = [
   ["categories", "categories"],
   ["analytics", "analytics"],
   ["links", "links"],
+  ["banners", "banners"],
 ] as const satisfies readonly (readonly [string, StaffPermission])[];
 
 /** Section path to its label key: «profiles» is shown as «Пользователи». */
@@ -65,4 +67,5 @@ export const sectionLabel = {
   categories: "categories",
   analytics: "analytics",
   links: "links",
+  banners: "banners",
 } as const;

@@ -1,0 +1,158 @@
+/* Cards beside the 1216px page column. They scroll away with the page, take
+   no room in it, and exist only where the screen is wide enough. */
+.rails {
+  display: none;
+}
+@media (min-width: 1536px) {
+  .rails {
+    display: contents;
+  }
+}
+@media print {
+  .rails {
+    display: none;
+  }
+}
+.rail {
+  --rail: clamp(128px, calc((100vw - 1216px) / 2 - 32px), 220px);
+  position: absolute;
+  inset-block-start: 113px;
+  width: var(--rail);
+}
+/* Centred between the page and the screen edge, at most 24px from the page. */
+.rail[data-side="end"] {
+  inset-inline-start: calc(
+    50% + 608px + min(24px, (50% - 608px - var(--rail)) / 2)
+  );
+}
+.rail[data-side="start"] {
+  inset-inline-end: calc(
+    50% + 608px + min(24px, (50% - 608px - var(--rail)) / 2)
+  );
+}
+.side {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  /* Only words too long for the narrow card are divided. */
+  hyphens: auto;
+  hyphenate-limit-chars: 14 5 5;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-block-end: 14px;
+  border-radius: 12px;
+  background: var(--muted);
+  color: var(--primary);
+}
+.icon svg,
+.close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.body {
+  margin-block-start: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-block-start: 12px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.side .button {
+  width: 100%;
+  margin-block-start: 14px;
+  padding-inline: 6px;
+}
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -6px;
+  margin-inline: auto -10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--foreground) 66%, transparent);
+  cursor: pointer;
+}
+.side .close {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  margin: 0;
+}
+.close svg {
+  width: 16px;
+  height: 16px;
+}
+.close:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .button:hover {
+    background: color-mix(in srgb, var(--primary) 16%, var(--muted));
+  }
+}
+@media (max-width: 1640px) {
+  .side {
+    padding: 12px;
+  }
+  .title {
+    font-size: 14px;
+  }
+  .side .button {
+    font-size: 13px;
+  }
+}
+.postTitle {
+  margin-block-start: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.postBody {
+  margin-block-start: 4px;
+}
+.feedPlace {
+  margin-block-end: 14px;
+}
