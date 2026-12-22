@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { isLocale } from "@/i18n/config";
+import { slugPattern } from "@/features/profiles/slug";
 import { requireAdmin } from "@/features/admin/access";
 import { teamAdminMessages } from "@/features/team-chat/messages";
 import { teamCardSchema } from "@/features/messages/team";
@@ -31,9 +32,7 @@ export default async function AdminTeamPage({
     .max(1000)
     .catch(1)
     .parse(query.page ?? 1);
-  const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(query.slug ?? "")
-    ? query.slug!
-    : null;
+  const slug = slugPattern.test(query.slug ?? "") ? query.slug! : null;
   const { client } = await requireAdmin(locale);
   const t = teamAdminMessages[locale];
   const [threads, preview] = await Promise.all([

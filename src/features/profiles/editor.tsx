@@ -22,6 +22,7 @@ import {
 } from "./settings-sections";
 import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
+import { normalizeSlug, slugProblem } from "./slug";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
 import { publicationGaps } from "./publication-schema";
@@ -66,6 +67,16 @@ const subscribeSection = (listener: () => void) => {
   };
 };
 const readSectionHash = () => window.location.hash;
+// Fields that show their own error, in page order.
+const errorFields = [
+  "displayName",
+  "slug",
+  "description",
+  "descriptionExtra",
+  "phone",
+  "whatsapp",
+  "categoryCode",
+] as const;
 const initialSection = () => "appearance" as const;
 
 export function ProfileEditor({
@@ -195,11 +206,14 @@ export function ProfileEditor({
   }
   const [avatarUrl, setAvatarUrl] = useState(draft?.avatarUrl ?? null);
   const [coverUrl, setCoverUrl] = useState(draft?.coverUrl ?? null);
+  // Fields changed since the last save: their old error no longer applies.
+  const [edited, setEdited] = useState<(keyof Fields)[]>([]);
   const [state, action, pending] = useActionState(
     async (previous: DraftState, data: FormData) => {
       let result: DraftState;
       try {
         setResultSection(section);
+        setEdited([]);
         const payload = sectionPayload(data, section);
         if (editOwner) payload.set("editOwner", editOwner);
         result = await saveProfileSection(locale, previous, payload);
@@ -273,25 +287,52 @@ export function ProfileEditor({
   const inputClass =
     "mt-2 w-full rounded-md border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-danger";
   const update = (name: keyof Fields, value: string) => {
+    setEdited((names) => (names.includes(name) ? names : [...names, name]));
     recovery.setValue({
       ...recovery.value,
       fields: { ...fields, [name]: value },
     });
   };
-  const errorFor = (name: keyof Fields) =>
-    resultSection === section && state.fields?.[name] ? (
-      <p id={`${name}-error`} className="mt-2 text-sm text-danger">
-        {name === "slug"
-          ? state.error === "slugTaken"
-            ? t.slugTaken
-            : t.slugInvalid
-          : name === "phone" || name === "whatsapp"
-            ? t.phoneInvalid
-            : name === "categoryCode"
-              ? t.categoryInvalid
-              : t.fieldError}
+  const failed = (name: keyof Fields) =>
+    resultSection === section && Boolean(state.fields?.[name]);
+  // What is wrong with a field now. It replaces the field's hint.
+  const problemOf = (name: keyof Fields): string | null => {
+    if (name === "slug") {
+      const problem = slugProblem(fields.slug);
+      // Wrong characters show while typing; the rest waits for Save.
+      const typing = problem === "characters" || problem === "link";
+      if (problem && (failed(name) || (typing && fields.slug !== "")))
+        return t.slugProblems[problem];
+      return failed(name) && !edited.includes(name) ? t.slugTaken : null;
+    }
+    if (!failed(name) || edited.includes(name)) return null;
+    if (name === "phone" || name === "whatsapp")
+      return noContacts ? null : t.phoneInvalid;
+    if (name === "categoryCode") return t.categoryInvalid;
+    if (name === "displayName") return setupMessages[locale].nameError;
+    if (name === "description" && !fields.description.trim())
+      return t.descriptionRequired;
+    return t.fieldError;
+  };
+  const noContacts = !fields.phone.trim() && !fields.whatsapp.trim();
+  const contactMissing = failed("phone") && failed("whatsapp") && noContacts;
+  const errorFor = (name: keyof Fields) => {
+    const problem = problemOf(name);
+    return problem ? (
+      <p id={`${name}-error`} role="alert" className="mt-2 text-sm text-danger">
+        {problem}
       </p>
     ) : null;
+  };
+  // Save sits below the form: bring the first wrong field into view.
+  useEffect(() => {
+    if (state.status !== "error" || !state.fields) return;
+    const field = errorFields.find((name) => state.fields?.[name]);
+    const element = field && document.getElementById(field);
+    if (!element) return;
+    element.scrollIntoView({ block: "center" });
+    element.focus({ preventScroll: true });
+  }, [state]);
 
   async function upload(
     kind: "avatar" | "cover",
@@ -404,6 +445,7 @@ export function ProfileEditor({
             <form
               id="profile-section-form"
               action={action}
+              noValidate
               className="space-y-5 surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7"
             >
               <fieldset
@@ -445,31 +487,36 @@ export function ProfileEditor({
                         name={name}
                         value={fields[name]}
                         onChange={(event) => update(name, event.target.value)}
+                        onBlur={
+                          name === "slug"
+                            ? () => {
+                                const slug = normalizeSlug(fields.slug);
+                                if (slug !== fields.slug) update(name, slug);
+                              }
+                            : undefined
+                        }
                         maxLength={max}
-                        minLength={name === "slug" ? 3 : undefined}
                         dir={name === "slug" ? "ltr" : "auto"}
                         autoComplete={name === "displayName" ? "name" : "off"}
-                        placeholder={name === "slug" ? "my-profile" : undefined}
+                        placeholder={name === "slug" ? "anna_haifa" : undefined}
                         autoCapitalize={name === "slug" ? "none" : undefined}
                         spellCheck={name === "slug" ? false : undefined}
-                        className={inputClass}
-                        aria-invalid={Boolean(state.fields?.[name])}
+                        className={`${inputClass} ${name === "slug" ? "lowercase" : ""}`}
+                        aria-invalid={Boolean(problemOf(name))}
                         aria-describedby={
-                          state.fields?.[name]
+                          problemOf(name)
                             ? `${name}-error`
                             : name === "slug"
                               ? "slug-hint"
                               : undefined
                         }
                       />
-                      {name === "slug" && (
+                      {name === "slug" && !problemOf(name) && (
                         <p
                           id="slug-hint"
-                          className="mt-2 text-xs leading-relaxed text-foreground/70"
+                          className="mt-2 text-sm text-foreground/70"
                         >
-                          {publishedSlug
-                            ? `${t.slugHint} ${t.slugChangeHint}`
-                            : `${t.slugOptional} ${t.slugHint}`}
+                          {t.slugHint}
                         </p>
                       )}
                       {errorFor(name)}
@@ -490,9 +537,9 @@ export function ProfileEditor({
                       maxLength={3000}
                       dir="auto"
                       className={inputClass}
-                      aria-invalid={Boolean(state.fields?.description)}
+                      aria-invalid={Boolean(problemOf("description"))}
                       aria-describedby={
-                        state.fields?.description
+                        problemOf("description")
                           ? "description-error"
                           : undefined
                       }
@@ -514,8 +561,14 @@ export function ProfileEditor({
                       maxLength={3000}
                       dir="auto"
                       className={inputClass}
-                      aria-invalid={Boolean(state.fields?.descriptionExtra)}
+                      aria-invalid={Boolean(problemOf("descriptionExtra"))}
+                      aria-describedby={
+                        problemOf("descriptionExtra")
+                          ? "descriptionExtra-error"
+                          : undefined
+                      }
                     />
+                    {errorFor("descriptionExtra")}
                   </div>
                   <div className="editor-media space-y-5">
                     <h2 className="editor-section-title">
@@ -562,12 +615,14 @@ export function ProfileEditor({
                         </p>
                       </div>
                     ))}
-                    <p
-                      id="image-hint"
-                      className="text-xs leading-relaxed text-foreground/70"
-                    >
-                      {t.imageHint}
-                    </p>
+                    {(!imageMessage || imageMessage === "imageSaved") && (
+                      <p
+                        id="image-hint"
+                        className="text-xs leading-relaxed text-foreground/70"
+                      >
+                        {t.imageHint}
+                      </p>
+                    )}
                     <div role="status" aria-live="polite">
                       {uploading && <p className="text-sm">{t.uploading}</p>}
                       {imageMessage && (
@@ -653,23 +708,36 @@ export function ProfileEditor({
                           maxLength={40}
                           dir="ltr"
                           className={inputClass}
-                          aria-invalid={Boolean(state.fields?.[name])}
+                          aria-invalid={
+                            contactMissing || Boolean(problemOf(name))
+                          }
                           aria-describedby={
-                            state.fields?.[name]
-                              ? `${name}-error`
-                              : "contact-hint"
+                            problemOf(name) ? `${name}-error` : "contact-hint"
                           }
                         />
                         {errorFor(name)}
                       </div>
                     ))}
                   </div>
-                  <p
-                    id="contact-hint"
-                    className="text-xs leading-relaxed text-foreground/70"
-                  >
-                    {t.contactHint}
-                  </p>
+                  {contactMissing ? (
+                    <p
+                      id="contact-hint"
+                      role="alert"
+                      className="text-sm text-danger"
+                    >
+                      {setupMessages[locale].contactRequired}
+                    </p>
+                  ) : (
+                    !problemOf("phone") &&
+                    !problemOf("whatsapp") && (
+                      <p
+                        id="contact-hint"
+                        className="text-xs leading-relaxed text-foreground/70"
+                      >
+                        {t.contactHint}
+                      </p>
+                    )
+                  )}
                 </fieldset>
                 <fieldset
                   id="hours"
@@ -727,7 +795,7 @@ export function ProfileEditor({
                       value={fields.categoryCode}
                       onChange={(value) => update("categoryCode", value)}
                       emptyLabel={t.choose}
-                      invalid={Boolean(state.fields?.categoryCode)}
+                      invalid={Boolean(problemOf("categoryCode"))}
                     />
                     {errorFor("categoryCode")}
                   </div>
@@ -839,7 +907,8 @@ export function ProfileEditor({
               <div role="status" aria-live="polite">
                 {resultSection === section &&
                   state.status === "error" &&
-                  state.error && (
+                  state.error &&
+                  !errorFields.some((name) => state.fields?.[name]) && (
                     <p className="text-sm text-danger">{t[state.error]}</p>
                   )}
                 {resultSection === section &&

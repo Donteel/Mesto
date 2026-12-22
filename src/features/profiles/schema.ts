@@ -2,19 +2,7 @@ import { z } from "zod";
 import { serviceAreaSchema, type ServiceArea } from "../locations/schema";
 import { workingHoursSchema, type WorkingHours } from "../hours/schema";
 import type { ProfileValues } from "./recovery-schema";
-
-const reservedSlugs = new Set([
-  "admin",
-  "api",
-  "auth",
-  "dashboard",
-  "login",
-  "register",
-  "settings",
-  "support",
-  "mesto",
-  "www",
-]);
+import { slugProblem } from "./slug";
 
 export function normalizePhone(value: string): string | null | undefined {
   if (!value.trim()) return null;
@@ -47,10 +35,9 @@ export const draftSchema = z
     slug: z
       .string()
       .trim()
-      .min(3)
+      .toLowerCase()
       .max(60)
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-      .refine((value) => !reservedSlugs.has(value)),
+      .refine((value) => slugProblem(value) === null),
     displayName: z.string().trim().max(100),
     description: z.string().trim().max(3000),
     descriptionExtra: z.string().trim().max(3000).default(""),

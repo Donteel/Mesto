@@ -145,6 +145,48 @@ test("unsaved profile input survives reload, validation errors and locale change
   await expect(page.locator("#phone")).toHaveValue("invalid-phone");
 });
 
+test("address errors replace the hint and capital letters become small", async ({
+  page,
+}) => {
+  await login(page, emailA);
+  const field = page.locator("#slug");
+  const hint = page.locator("#slug-hint");
+  const error = page.locator("#slug-error");
+  const save = page.getByRole("button", { name: "Сохранить изменения" });
+  await expect(hint).toBeVisible();
+  await field.fill("ab");
+  await expect(hint).toBeVisible();
+  await save.click();
+  await expect(error).toHaveText("Слишком коротко: меньше 3 символов.");
+  await expect(hint).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(page.getByText("Проверьте отмеченные поля.")).toHaveCount(0);
+  await field.fill("анна");
+  await expect(error).toHaveText(
+    "В адресе могут быть только латинские буквы, цифры, - и _.",
+  );
+  // Another account already uses this address.
+  const taken = `taken_${suffix}`;
+  expect(
+    (await clientB.from("profiles").insert({ slug: taken })).error,
+  ).toBeNull();
+  await field.fill(taken.toUpperCase());
+  await expect(hint).toBeVisible();
+  await save.click();
+  await expect(error).toHaveText("Этот адрес уже занят.");
+  await expect(hint).toHaveCount(0);
+  await admin.from("profiles").delete().eq("slug", taken);
+  await field.fill(`Anna_${suffix}`);
+  await expect(hint).toBeVisible();
+  await save.click();
+  await expect(
+    page.getByText("Изменения сохранены. Профиль пока виден только вам.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(field).toHaveValue(`anna_${suffix}`);
+});
+
 test("draft saves, survives reload and rejects stale tabs without losing their input", async ({
   page,
   context,
