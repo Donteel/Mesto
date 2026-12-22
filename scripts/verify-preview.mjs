@@ -110,7 +110,7 @@ try {
   assert.ok(image.url.startsWith("/api/profile-images/"));
   assert.equal((await page.request.get(image.url)).status(), 200);
   await page.getByText("Изображение сохранено.", { exact: true }).waitFor();
-  const area = page.getByRole("region", { name: "Мои работы", exact: true });
+  const area = page.getByRole("region", { name: "Фото", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles([
@@ -238,9 +238,7 @@ try {
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin + "/he/p/" + slug);
-  await page
-    .getByRole("heading", { name: "העבודות שלי", exact: true })
-    .waitFor();
+  await page.getByRole("heading", { name: "תמונות", exact: true }).waitFor();
   assert.equal(await page.locator("video").count(), 1);
   assert.equal(
     await page.evaluate(

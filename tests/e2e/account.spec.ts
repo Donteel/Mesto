@@ -207,7 +207,7 @@ test("account opens the owner's latest profile and offers cover editing without 
   // The dashboard album shows captions through its open buttons.
   await expect(
     page.getByRole("button", {
-      name: "Открыть альбом: Работа 1: Private portfolio example",
+      name: "Фото 1: Private portfolio example",
       exact: true,
     }),
   ).toBeVisible();
@@ -249,7 +249,7 @@ test("account opens the owner's latest profile and offers cover editing without 
   await expect(
     page
       .getByRole("button", {
-        name: "Открыть альбом: Работа 1: Private portfolio example",
+        name: "Фото 1: Private portfolio example",
         exact: true,
       })
       .locator("img"),

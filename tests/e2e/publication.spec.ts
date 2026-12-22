@@ -164,7 +164,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   ).toBeVisible();
   for (const gap of [
     "описание в разделе «Основное»",
-    "категорию в разделе «Работы и услуги»",
+    "категорию в разделе «Фото и услуги»",
     "территорию работы в разделе «Контакты и территория»",
   ])
     await expect(
@@ -181,7 +181,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   await page.getByLabel("Телефон", { exact: true }).fill("0501234567");
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await saveSection(page);
-  await openSection(page, "Работы и услуги");
+  await openSection(page, "Фото и услуги");
   await chooseSearchOption(
     page,
     "categoryCode",

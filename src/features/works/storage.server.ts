@@ -29,18 +29,29 @@ export async function discardWorkAsset(profileId: string, assetId: string) {
 export async function cleanupWorkAssets(profileId: string) {
   try {
     const service = imageStorageClient();
-    const result = await service
-      .from("work_assets")
-      .select("id")
-      .eq("profile_id", profileId)
-      .order("created_at")
-      .limit(50);
-    if (result.error) {
-      console.warn("Portfolio cleanup query failed", result.error.code);
+    const [assets, draft, published] = await Promise.all([
+      service.from("work_assets").select("id").eq("profile_id", profileId),
+      service
+        .from("profile_works")
+        .select("asset_id")
+        .eq("profile_id", profileId),
+      service
+        .from("published_works")
+        .select("asset_id,work_assets!inner(profile_id)")
+        .eq("work_assets.profile_id", profileId),
+    ]);
+    const failed = assets.error ?? draft.error ?? published.error;
+    if (failed || !assets.data) {
+      console.warn("Portfolio cleanup query failed", failed?.code);
       return;
     }
-    for (const asset of result.data ?? [])
-      await discardWorkAsset(profileId, asset.id);
+    const used = new Set(
+      [...(draft.data ?? []), ...(published.data ?? [])].map(
+        (row) => row.asset_id,
+      ),
+    );
+    for (const asset of assets.data)
+      if (!used.has(asset.id)) await discardWorkAsset(profileId, asset.id);
   } catch {
     console.warn("Portfolio cleanup unavailable");
   }

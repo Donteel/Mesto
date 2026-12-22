@@ -122,9 +122,9 @@ async function edit(page: Page) {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Работы и услуги", exact: true })
+    .getByRole("link", { name: "Фото и услуги", exact: true })
     .click();
-  await expect(page.locator("#settings-heading")).toHaveText("Работы и услуги");
+  await expect(page.locator("#settings-heading")).toHaveText("Фото и услуги");
 }
 // Work changes are staged; saving the catalog section applies them.
 async function saveCatalog(page: Page) {
@@ -146,7 +146,7 @@ test("photos remain private until publication; captions and removals preserve th
   request,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Мои работы", exact: true });
+  const area = page.getByRole("region", { name: "Фото", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "work.jpg", mimeType: "image/jpeg", buffer: photo });
@@ -172,13 +172,13 @@ test("photos remain private until publication; captions and removals preserve th
   ).data!;
   expect(stored).toEqual({ width: 400, height: 700 });
   await area
-    .getByLabel("Подпись 1", { exact: true })
+    .getByLabel("Описание 1", { exact: true })
     .fill("До и после · לפני ואחרי");
   await expect(
     page.getByRole("button", { name: "Сделать профиль видимым", exact: true }),
   ).toBeDisabled();
   await area
-    .getByRole("button", { name: "Сохранить подпись", exact: true })
+    .getByRole("button", { name: "Сохранить описание", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Сделать профиль видимым", exact: true }),
@@ -197,12 +197,10 @@ test("photos remain private until publication; captions and removals preserve th
   const single = await page.context().newPage();
   await single.goto("/ru/p/" + slug);
   const singleAlbum = single.getByRole("region", {
-    name: "Мои работы",
+    name: "Фото",
     exact: true,
   });
-  await singleAlbum
-    .getByRole("button", { name: "Открыть альбом", exact: true })
-    .click();
+  await singleAlbum.getByRole("button", { name: /^Фото 1/ }).click();
   // A single work opens straight in the viewer, with nothing to page to.
   const singleViewer = single.locator("dialog.astryx-lightbox[open]");
   await expect(singleViewer).toBeVisible();
@@ -213,13 +211,13 @@ test("photos remain private until publication; captions and removals preserve th
     singleViewer.getByText("До и после · לפני ואחרי", { exact: true }),
   ).toBeVisible();
   await single.close();
-  await expect(area.getByLabel("Подпись 1", { exact: true })).toBeEnabled();
-  await area.getByLabel("Подпись 1", { exact: true }).fill("Draft caption");
+  await expect(area.getByLabel("Описание 1", { exact: true })).toBeEnabled();
+  await area.getByLabel("Описание 1", { exact: true }).fill("Draft caption");
   await area
-    .getByRole("button", { name: "Сохранить подпись", exact: true })
+    .getByRole("button", { name: "Сохранить описание", exact: true })
     .click();
   await expect(
-    area.getByRole("button", { name: "Сохранить подпись", exact: true }),
+    area.getByRole("button", { name: "Сохранить описание", exact: true }),
   ).toBeDisabled();
   // On a visible page a saved caption goes live by itself.
   await expect
@@ -262,7 +260,7 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
   browser,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Мои работы", exact: true });
+  const area = page.getByRole("region", { name: "Фото", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: video });
@@ -309,11 +307,12 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
     const publicPage = await publicContext.newPage();
     await publicPage.goto(`http://127.0.0.1:3000/he/p/${slug}`);
     await expect(
-      publicPage.getByRole("heading", { name: "העבודות שלי", exact: true }),
+      publicPage.getByRole("heading", { name: "תמונות", exact: true }),
     ).toBeVisible();
     await expect(publicPage.locator("video")).toHaveCount(0);
     await publicPage
-      .getByRole("button", { name: "פתיחת האלבום", exact: true })
+      .getByRole("region", { name: "תמונות", exact: true })
+      .getByRole("button", { name: /^סרטון 1/ })
       .click();
     await expect(
       publicPage.locator("dialog.astryx-lightbox[open] video"),
@@ -429,7 +428,7 @@ test("batch phone photos are sequential, retain successful files and report indi
   page,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Мои работы", exact: true });
+  const area = page.getByRole("region", { name: "Фото", exact: true });
   const input = area.getByLabel("Добавить фото или видео", { exact: true });
   await expect(input).toHaveAttribute("multiple", "");
   const before = await currentRevision();
@@ -480,7 +479,7 @@ test("batch phone photos are sequential, retain successful files and report indi
     .select("asset_id")
     .eq("profile_id", profileId);
   await input.setInputFiles(
-    Array.from({ length: 13 }, (_, index) => ({
+    Array.from({ length: 98 }, (_, index) => ({
       name: `${index}.jpg`,
       mimeType: "image/jpeg",
       buffer: photo,
@@ -564,13 +563,10 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
     .locator("#profile-works")
     .screenshot({ path: ".impeccable/review/album/editor-390-he.png" });
   await editorPage.goto("/ru/dashboard");
-  await editorPage
-    .getByRole("button", { name: "Открыть альбом", exact: true })
-    .click();
+  await editorPage.getByRole("link", { name: /^Все · / }).click();
   await expect(
-    editorPage.getByRole("dialog", { name: "Мои работы", exact: true }),
+    editorPage.getByRole("heading", { name: /^Все фото/ }),
   ).toBeVisible();
-  await editorPage.keyboard.press("Escape");
   for (const [width, locale] of [
     [1440, "ru"],
     [768, "ru"],
@@ -592,14 +588,10 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
     try {
       await page.goto(`/${locale}/p/${slug}`);
       const album = page.getByRole("region", {
-        name: locale === "ru" ? "Мои работы" : "העבודות שלי",
+        name: locale === "ru" ? "Фото" : "תמונות",
         exact: true,
       });
-      const opener = album.getByRole("button", {
-        name: locale === "ru" ? "Открыть альбом" : "פתיחת האלבום",
-        exact: true,
-      });
-      // The cover grid shows every work up to its limit: all four here.
+      // The strip on the first tab shows all four photos and videos.
       await expect(album.locator("img")).toHaveCount(4);
       await expect(page.locator("video")).toHaveCount(0);
       await album.screenshot({
@@ -611,35 +603,27 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
             ".impeccable/review/album/profile-" + width + "-" + locale + ".png",
           fullPage: true,
         });
-      await opener.click();
-      const dialog = page.getByRole("dialog", {
-        name: locale === "ru" ? "Мои работы" : "העבודות שלי",
-        exact: true,
-      });
-      await expect(dialog).toBeVisible();
-      // The album opens as a large grid, three works a row.
-      const grid = dialog.getByLabel(
-        locale === "ru" ? "Все работы" : "כל העבודות",
-        { exact: true },
-      );
-      await expect(grid.getByRole("button")).toHaveCount(4);
-      const tiles = await grid
-        .getByRole("button")
-        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-      expect(tiles[0]).toBe(tiles[2]);
-      expect(tiles[3]).toBeGreaterThan(tiles[0]);
-      await dialog.screenshot({
-        path: `.impeccable/review/album/grid-${width}-${locale}.png`,
-      });
-      await grid
-        .getByRole("button", {
-          name: new RegExp(locale === "ru" ? "^Работа 1" : "^עבודה 1"),
+      // "All" leads to the photos tab: a large grid, three a row.
+      await album
+        .getByRole("link", {
+          name: locale === "ru" ? /^Все · 4/ : /^הכול · 4/,
         })
         .click();
+      await expect(page).toHaveURL(/tab=works/);
+      const tiles = album.locator("button[data-photo]");
+      await expect(tiles).toHaveCount(4);
+      const tops = await tiles.evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().top),
+      );
+      expect(tops[0]).toBe(tops[2]);
+      expect(tops[3]).toBeGreaterThan(tops[0]);
+      await album.screenshot({
+        path: `.impeccable/review/album/grid-${width}-${locale}.png`,
+      });
+      await tiles.first().click();
       // One work at a time opens in the full-screen viewer (Astryx Lightbox).
       const viewer = page.locator("dialog.astryx-lightbox[open]");
       await expect(viewer).toBeVisible();
-      await expect(dialog).toHaveCount(0);
       const prev = viewer.getByRole("button", {
         name: locale === "ru" ? "Назад" : "הקודם",
         exact: true,
@@ -692,36 +676,42 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      // Closing a work opened from the album returns to the album grid.
-      await page.keyboard.press("Escape");
-      await expect(viewer).toHaveCount(0);
-      await expect(dialog).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(dialog).toHaveCount(0);
-      await album
+      // Visitors get one action over a photo: share.
+      await viewer
         .getByRole("button", {
-          name: new RegExp(
-            locale === "ru"
-              ? "Открыть альбом: Работа 3"
-              : "פתיחת האלבום: עבודה 3",
-          ),
+          name: locale === "ru" ? "Действия с фото" : "פעולות בתמונה",
         })
         .click();
+      await expect(viewer.getByRole("menuitem")).toHaveText([
+        locale === "ru" ? "Поделиться" : "שיתוף",
+      ]);
+      // Escape closes the menu first and the viewer next.
+      await page.keyboard.press("Escape");
+      await expect(viewer.getByRole("menuitem")).toHaveCount(0);
+      await expect(viewer).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(viewer).toHaveCount(0);
+      await expect(page).not.toHaveURL(/photo=/);
+      // The browser's Back button closes a photo too.
+      await tiles.nth(2).click();
+      await expect(viewer.getByText("3 / 4", { exact: true })).toBeVisible();
+      await page.goBack();
+      await expect(viewer).toHaveCount(0);
+      await expect(tiles).toHaveCount(4);
+      // From the strip, the viewer returns the focus to the same photo.
+      await page
+        .getByRole("link", {
+          name: locale === "ru" ? "Главная" : "ראשי",
+          exact: true,
+        })
+        .click();
+      await tiles.nth(2).click();
       await expect(viewer.getByText("3 / 4", { exact: true })).toBeVisible();
       await page.keyboard.press(locale === "ru" ? "ArrowRight" : "ArrowLeft");
       await expect(viewer.getByText("4 / 4", { exact: true })).toBeVisible();
       await close.click();
       await expect(viewer).toHaveCount(0);
-      await expect(dialog).toHaveCount(0);
-      await expect(
-        album.getByRole("button", {
-          name: new RegExp(
-            locale === "ru"
-              ? "Открыть альбом: Работа 3"
-              : "פתיחת האלבום: עבודה 3",
-          ),
-        }),
-      ).toBeFocused();
+      await expect(tiles.nth(2)).toBeFocused();
       if (width === 1440) {
         await page.route("**/api/work-media/**", (route) =>
           route.request().url().includes(videoId)
@@ -739,4 +729,113 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
       await context.close();
     }
   }
+});
+
+test("ten photos get their own descriptions on upload; albums, viewer menu and post photos work", async ({
+  page,
+  browser,
+}) => {
+  await edit(page);
+  await page.goto("/ru/dashboard?tab=works");
+  const photos = page.getByRole("region", { name: "Фото", exact: true });
+  const tiles = photos.locator("button[data-photo]");
+  await expect(tiles).toHaveCount(4);
+
+  await photos.getByRole("button", { name: /Создать альбом/ }).click();
+  await page.getByLabel("Название альбома").fill("Свадебные торты");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(
+    photos.getByRole("heading", { name: /Свадебные торты/ }),
+  ).toBeVisible();
+  await expect(tiles).toHaveCount(0);
+
+  await photos.locator('input[type="file"]').setInputFiles(
+    Array.from({ length: 10 }, (_, index) => ({
+      name: `cake-${index + 1}.jpg`,
+      mimeType: "image/jpeg",
+      buffer: photo,
+    })),
+  );
+  const upload = page.getByRole("dialog", { name: "Новые фото" });
+  for (let index = 1; index <= 10; index++)
+    await upload
+      .getByLabel(`Описание: cake-${index}.jpg`, { exact: true })
+      .fill(`Торт ${index}`);
+  await upload.getByRole("button", { name: "Загрузить (10)" }).click();
+  await expect(upload).toHaveCount(0, { timeout: 60_000 });
+  await expect(tiles).toHaveCount(10);
+  await expect(
+    photos.getByRole("button", { name: "Фото 10: Торт 10", exact: true }),
+  ).toBeVisible();
+
+  // The visitor sees the album and the descriptions at once.
+  const context = await browser.newContext();
+  const visitor = await context.newPage();
+  await visitor.goto(`http://127.0.0.1:3000/ru/p/${slug}?tab=works`);
+  await visitor.getByRole("button", { name: /Свадебные торты/ }).click();
+  await expect(visitor.getByRole("button", { name: /Торт/ })).toHaveCount(10);
+  await expect(
+    visitor.getByRole("button", { name: /Создать альбом/ }),
+  ).toHaveCount(0);
+
+  // Description, move and removal from the menu of an open photo.
+  const viewer = page.locator("dialog.astryx-lightbox[open]");
+  const menu = async (name: string) => {
+    await viewer.getByRole("button", { name: "Действия с фото" }).click();
+    await viewer.getByRole("menuitem", { name, exact: true }).click();
+  };
+  await tiles.first().click();
+  await menu("Изменить описание");
+  await viewer.getByRole("textbox").fill("Новое описание");
+  await viewer.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(
+    viewer.getByText("Новое описание", { exact: true }).first(),
+  ).toBeVisible();
+  await menu("Переместить в альбом");
+  await viewer.getByRole("button", { name: "Без альбома" }).click();
+  await expect(tiles).toHaveCount(9);
+  await expect(viewer).toHaveCount(0);
+  await tiles.first().click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await menu("Удалить");
+  await expect(viewer).toHaveCount(0);
+  await expect(tiles).toHaveCount(8);
+  await expect
+    .poll(async () =>
+      (
+        await owner
+          .from("published_works")
+          .select("caption")
+          .eq("profile_slug", slug)
+      ).data?.map((row) => row.caption),
+    )
+    .not.toContain("Торт 2");
+
+  // A shared link opens the same photo for a visitor.
+  const shared = (
+    await owner
+      .from("published_works")
+      .select("asset_id")
+      .eq("caption", "Новое описание")
+      .single()
+  ).data!.asset_id;
+  await visitor.goto(
+    `http://127.0.0.1:3000/p/${slug}?tab=works&photo=${shared}`,
+  );
+  await expect(
+    visitor
+      .locator("dialog.astryx-lightbox[open]")
+      .getByText("Новое описание", { exact: true })
+      .first(),
+  ).toBeVisible();
+  await context.close();
+
+  // Deleting the album keeps its photos on the page.
+  page.once("dialog", (dialog) => void dialog.accept());
+  await photos.getByRole("button", { name: "Действия с альбомом" }).click();
+  await page.getByRole("menuitem", { name: "Удалить альбом" }).click();
+  await expect(
+    photos.getByRole("heading", { name: /^Все фото/ }),
+  ).toBeVisible();
+  await expect(tiles).toHaveCount(13);
 });

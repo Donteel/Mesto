@@ -61,21 +61,21 @@ delete from public.work_assets where id='92000000-0000-4000-8000-000000000001';
 insert into public.work_assets(id,profile_id,kind,object_path,byte_size,width,height,duration_seconds)
  select md5('work-video-'||n)::uuid,'91000000-0000-4000-8000-000000000001','video',md5('work-video-'||n)::uuid::text||'.mp4',100,640,480,1 from generate_series(1,4)n;
 insert into public.work_assets(id,profile_id,kind,object_path,byte_size,width,height)
- select md5('work-image-'||n)::uuid,'91000000-0000-4000-8000-000000000001','image',md5('work-image-'||n)::uuid::text||'.webp',100,640,480 from generate_series(1,10)n;
+ select md5('work-image-'||n)::uuid,'91000000-0000-4000-8000-000000000001','image',md5('work-image-'||n)::uuid::text||'.webp',100,640,480 from generate_series(1,98)n;
 set local role authenticated;
 do $$declare i integer;r bigint;begin
   for i in 1..3 loop select revision into r from public.profiles where slug='work-security-a';perform public.attach_profile_work(md5('work-video-'||i)::uuid,r);end loop;
 end$$;
 select pg_temp.work_expect($q$select public.attach_profile_work(md5('work-video-4')::uuid,(select revision from public.profiles where slug='work-security-a'))$q$,'23514','fourth video rejected');
 do $$declare i integer;r bigint;begin
-  for i in 1..9 loop select revision into r from public.profiles where slug='work-security-a';perform public.attach_profile_work(md5('work-image-'||i)::uuid,r);end loop;
+  for i in 1..97 loop select revision into r from public.profiles where slug='work-security-a';perform public.attach_profile_work(md5('work-image-'||i)::uuid,r);end loop;
 end$$;
-select pg_temp.work_expect($q$select public.attach_profile_work(md5('work-image-10')::uuid,(select revision from public.profiles where slug='work-security-a'))$q$,'23514','thirteenth work rejected');
+select pg_temp.work_expect($q$select public.attach_profile_work(md5('work-image-98')::uuid,(select revision from public.profiles where slug='work-security-a'))$q$,'23514','hundred-and-first work rejected');
 select public.publish_profile((select revision from public.profiles where slug='work-security-a'));
-select pg_temp.work_assert((select count(*)=12 from public.published_works where profile_slug='work-security-a'),'whole work gallery published atomically');
+select pg_temp.work_assert((select count(*)=100 from public.published_works where profile_slug='work-security-a'),'whole work gallery published atomically');
 select public.unpublish_profile();
 select pg_temp.work_assert((select count(*)=0 from public.published_works where profile_slug='work-security-a'),'unpublish cascades portfolio snapshot');
-select pg_temp.work_assert((select count(*)=12 from public.profile_works),'unpublish retains draft gallery');
+select pg_temp.work_assert((select count(*)=100 from public.profile_works),'unpublish retains draft gallery');
 set local role anon;
 select set_config('request.jwt.claim.sub','',true);
 select set_config('request.jwt.claims','{"role":"anon"}',true);
@@ -86,8 +86,8 @@ select set_config('request.jwt.claim.sub','90000000-0000-4000-8000-000000000001'
 select set_config('request.jwt.claims','{"sub":"90000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 create temporary table work_order as select array_agg(asset_id order by position desc, asset_id desc) ids from public.profile_works;
 grant all on work_order to authenticated;
-select pg_temp.work_expect($q$select public.reorder_profile_works((select ids[1:11] from work_order),(select revision from public.profiles where slug='work-security-a'))$q$,'23514','reorder must name every work');
-select pg_temp.work_expect($q$select public.reorder_profile_works((select ids[1:11]||ids[1] from work_order),(select revision from public.profiles where slug='work-security-a'))$q$,'23514','reorder rejects duplicates');
+select pg_temp.work_expect($q$select public.reorder_profile_works((select ids[1:99] from work_order),(select revision from public.profiles where slug='work-security-a'))$q$,'23514','reorder must name every work');
+select pg_temp.work_expect($q$select public.reorder_profile_works((select ids[1:99]||ids[1] from work_order),(select revision from public.profiles where slug='work-security-a'))$q$,'23514','reorder rejects duplicates');
 select pg_temp.work_expect($q$select public.reorder_profile_works((select ids from work_order),1)$q$,'40001','reorder revision conflict');
 select public.reorder_profile_works((select ids from work_order),(select revision from public.profiles where slug='work-security-a'));
 select pg_temp.work_assert((select array_agg(asset_id order by position)=(select ids from work_order) from public.profile_works),'reorder saves the new order');
