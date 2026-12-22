@@ -32,6 +32,8 @@ select pg_temp.photo_expect($q$update public.work_assets set album_id=null$q$,'4
 select pg_temp.photo_expect($q$select public.save_photo_album('   ')$q$,'22023','Empty title rejected');
 select pg_temp.photo_expect($q$select public.save_photo_album(repeat('a',61))$q$,'22023','Long title rejected');
 select set_config('test.album', public.save_photo_album('  Свадебные   торты ')::text, true);
+-- PGlite's clock ticks in milliseconds: keep the two albums in creation order.
+select pg_sleep(0.005);
 select set_config('test.empty', public.save_photo_album('Пустой')::text, true);
 
 -- A photo arrives with its caption and album; the old two-argument call works.
