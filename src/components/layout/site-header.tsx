@@ -8,6 +8,7 @@ import { ThemeSync } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
 import { BackButton } from "./back-button";
 import { HeaderLanguage, MenuLanguage } from "./header-language";
+import { usePagePopup } from "./use-page-popup";
 import styles from "./site-header.module.css";
 
 const labels = {
@@ -45,7 +46,7 @@ export function SiteHeader({
   feedLink?: ReactNode;
 }) {
   const t = labels[locale];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = usePagePopup();
   const [instant, setInstant] = useState(false);
   const popup = useRef<HTMLDivElement>(null);
   return (
