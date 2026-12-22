@@ -12,6 +12,7 @@ const ru = {
   },
   offers: "Акции",
   question: "Вопрос",
+  siteNews: "Новость",
   empty: "Пока нет постов.",
   more: "Показать ещё",
   foldMore: (count: number, name: string) =>
@@ -105,6 +106,7 @@ const he: typeof ru = {
   },
   offers: "מבצעים",
   question: "שאלה",
+  siteNews: "חדשות",
   empty: "עדיין אין פוסטים.",
   more: "להציג עוד",
   foldMore: (count: number, name: string) =>

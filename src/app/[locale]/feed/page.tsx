@@ -11,9 +11,12 @@ import {
   foldByMaster,
   type PostKind,
 } from "@/features/feed/schema";
+import { NewsCard } from "@/features/feed/news-card";
 import { QuestionCard } from "@/features/feed/question-card";
+import { readFeedNews } from "@/features/news/data";
+import { placeNews } from "@/features/news/feed";
 import { readFeedQuestions } from "@/features/questions/data";
-import { questionOffset, questionSlots } from "@/features/questions/selection";
+import { cardOffset, questionSlots } from "@/features/questions/selection";
 import { readVisitorCity } from "@/features/locations/public-data";
 import { FeedTopBanner } from "@/features/banners/view";
 import "@/features/feed/feed.css";
@@ -66,15 +69,32 @@ export default async function FeedPage({ params, searchParams }: Props) {
   });
   const signedIn = Boolean(viewer.user);
   const hasMore = Boolean(next) && posts.length === PAGE;
-  // Questions from "Вопросы и ответы" between posts; offers stay on their own.
-  const offset = questionOffset(query.q);
-  const slots = kind ? [] : questionSlots(foldByMaster(posts).length, !hasMore);
-  const questions = await readFeedQuestions(locale, offset, slots.length);
-  const inserts = questions.map((question, index) => ({
-    after: slots[index],
-    key: question.slug,
-    card: <QuestionCard locale={locale} question={question} />,
-  }));
+  // Site news and "Вопросы и ответы" between posts; offers stay on their own.
+  const offset = cardOffset(query.q);
+  const postCards = foldByMaster(posts).length;
+  const slots = kind ? [] : questionSlots(postCards, !hasMore);
+  const newsOffset = cardOffset(query.n);
+  const [questions, latestNews] = await Promise.all([
+    readFeedQuestions(locale, offset, slots.length),
+    kind ? [] : readFeedNews(locale, newsOffset),
+  ]);
+  const news = placeNews(latestNews, {
+    postCards,
+    first: !after,
+    last: !hasMore,
+  });
+  const inserts = [
+    ...news.map(({ after: place, item }) => ({
+      after: place,
+      key: item.id,
+      card: <NewsCard locale={locale} news={item} />,
+    })),
+    ...questions.map((question, index) => ({
+      after: slots[index],
+      key: question.slug,
+      card: <QuestionCard locale={locale} question={question} />,
+    })),
+  ];
   return (
     <main className="feed-page" data-feed-page="">
       <PostImpressions />
@@ -115,6 +135,9 @@ export default async function FeedPage({ params, searchParams }: Props) {
               after: next,
               ...(offset + questions.length
                 ? { q: String(offset + questions.length) }
+                : {}),
+              ...(newsOffset + news.length
+                ? { n: String(newsOffset + news.length) }
                 : {}),
             })}
             rel="nofollow"

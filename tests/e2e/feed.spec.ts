@@ -29,6 +29,13 @@ const question = {
   title: `Сколько стоит проверить карточку ${suffix}?`,
   answer: `Ответ команды для карточки в ленте ${suffix}`,
 };
+const news = {
+  id: randomUUID(),
+  title: `Новость для ленты ${suffix}`,
+  body: `Начало новости сайта ${suffix}`,
+  titleHe: `חדשות לפיד ${suffix}`,
+  bodyHe: `תחילת החדשות ${suffix}`,
+};
 let profileId = "";
 
 test.beforeAll(async () => {
@@ -100,6 +107,7 @@ test.afterAll(async () => {
   const paths = (media.data ?? []).map((row) => row.object_path);
   if (paths.length) await service.storage.from("post-media").remove(paths);
   await service.from("qa_questions").delete().eq("slug", question.slug);
+  await service.from("news_posts").delete().eq("id", news.id);
   await service.from("qa_questions").delete().eq("title", asked);
   for (const id of ids)
     if ((await service.auth.admin.deleteUser(id)).error)
@@ -290,6 +298,98 @@ test("a guest's question reaches the master of that category", async ({
   await page.goto("/ru/dashboard");
   await expect(page.locator("#profile-name")).toBeVisible();
   await expect(page.locator('[data-slot="questions"]')).toHaveCount(0);
+});
+
+test("site news opens the feed and follows its own publication", async ({
+  page,
+}) => {
+  const assetId = randomUUID();
+  const path = `${news.id}/${assetId}.webp`;
+  const image = await sharp({
+    create: { width: 1200, height: 630, channels: 3, background: "#6f8f7a" },
+  })
+    .webp()
+    .toBuffer();
+  const document = (text: string) => ({
+    version: 1,
+    type: "doc",
+    content: [
+      { type: "paragraph", content: [{ type: "text", text }] },
+      {
+        type: "newsImage",
+        attrs: { assetId, width: 1200, height: 630, caption: "", alt: "" },
+      },
+    ],
+  });
+  const content = {
+    id: news.id,
+    title: news.title,
+    body: news.body,
+    title_he: news.titleHe,
+    body_he: news.bodyHe,
+    document_ru: document(news.body),
+    document_he: document(news.bodyHe),
+  };
+  for (const saved of [
+    await service.from("news_posts").insert(content),
+    await service.from("news_assets").insert({
+      id: assetId,
+      news_id: news.id,
+      object_path: path,
+      status: "ready",
+      width: 1200,
+      height: 630,
+      byte_size: image.length,
+    }),
+    await service.storage
+      .from("news-images")
+      .upload(path, image, { contentType: "image/webp" }),
+  ])
+    expect(saved.error).toBeNull();
+  const card = page.locator(`[data-news="${news.id}"]`);
+
+  // A draft stays out of the feed.
+  await page.goto("/ru/feed");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(card).toHaveCount(0);
+
+  for (const saved of [
+    await service.from("published_news").insert(content),
+    await service
+      .from("news_asset_refs")
+      .insert({ news_id: news.id, asset_id: assetId, snapshot: true }),
+  ])
+    expect(saved.error).toBeNull();
+  await page.goto("/ru/feed?kind=offer");
+  await expect(page.locator("[data-news]")).toHaveCount(0);
+  await page.goto("/he/feed");
+  await expect(card).toContainText(news.titleHe);
+
+  await page.goto("/ru/feed");
+  await expect(page.locator(".feed-list > article").first()).toHaveAttribute(
+    "data-news",
+    news.id,
+  );
+  await expect(card).toContainText("Команда Mesto");
+  await expect(card).toContainText(news.body);
+  await expect
+    .poll(() =>
+      card
+        .locator("img")
+        .evaluate((el) => (el as HTMLImageElement).naturalWidth),
+    )
+    .toBe(1200);
+  await card.click({ position: { x: 30, y: 12 } });
+  await expect(page).toHaveURL(new RegExp(`/ru/news/${news.id}$`));
+  await expect(page.locator("h1")).toHaveText(news.title);
+
+  // Taken off publication: gone from the feed too.
+  await service.from("published_news").delete().eq("id", news.id);
+  await page.goto("/ru/feed");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await service.storage.from("news-images").remove([path]);
+  await service.from("news_assets").delete().eq("id", assetId);
 });
 
 test("an admin hides a reported post and the master is told why", async ({
