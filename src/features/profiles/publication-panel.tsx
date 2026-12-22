@@ -65,7 +65,7 @@ export function PublicationPanel({
           gaps: {
             displayName: "имя (от 2 символов) в разделе «Основное»",
             description: "описание в разделе «Основное»",
-            categoryCode: "категорию в разделе «Фото и услуги»",
+            categoryCode: "категорию в разделе «Работы и услуги»",
             serviceArea: "территорию работы в разделе «Контакты и территория»",
             contacts: "телефон или WhatsApp в разделе «Контакты и территория»",
             media:
@@ -97,7 +97,7 @@ export function PublicationPanel({
           gaps: {
             displayName: "שם (לפחות 2 תווים) באזור „פרטים עיקריים”",
             description: "תיאור באזור „פרטים עיקריים”",
-            categoryCode: "תחום באזור „תמונות ושירותים”",
+            categoryCode: "תחום באזור „עבודות ושירותים”",
             serviceArea: "אזורי שירות באזור „קשר ואזורי שירות”",
             contacts: "טלפון או WhatsApp באזור „קשר ואזורי שירות”",
             media:

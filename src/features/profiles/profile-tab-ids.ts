@@ -4,8 +4,8 @@ export const profileTabIds = ["main", "feed", "works", "catalog"] as const;
 export type ProfileTab = (typeof profileTabIds)[number];
 
 export const profileTabLabels: Record<Locale, Record<ProfileTab, string>> = {
-  ru: { main: "Главная", feed: "Лента", works: "Фото", catalog: "Каталог" },
-  he: { main: "ראשי", feed: "פיד", works: "תמונות", catalog: "קטלוג" },
+  ru: { main: "Главная", feed: "Лента", works: "Работы", catalog: "Каталог" },
+  he: { main: "ראשי", feed: "פיד", works: "עבודות", catalog: "קטלוג" },
 };
 
 export function isProfileTab(value: unknown): value is ProfileTab {
