@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { slugProblem } from "../../src/features/profiles/slug";
 import {
   draftSchema,
   normalizePhone,
@@ -30,6 +31,24 @@ describe("profile drafts", () => {
       expect(draftSchema.safeParse({ ...draft, slug }).success).toBe(false);
     },
   );
+  it("accepts underscores and turns capital letters into small ones", () => {
+    expect(draftSchema.parse({ ...draft, slug: " Anna_Haifa-2 " }).slug).toBe(
+      "anna_haifa-2",
+    );
+  });
+  it.each([
+    ["", "empty"],
+    ["https://mesto-dev.com/ru/p/anna", "link"],
+    ["анна", "characters"],
+    ["anna haifa", "characters"],
+    ["_anna", "separators"],
+    ["anna__haifa", "separators"],
+    ["ab", "short"],
+    ["Admin", "reserved"],
+    ["Anna_Haifa", null],
+  ])("names what is wrong with address %s", (slug, problem) => {
+    expect(slugProblem(slug)).toBe(problem);
+  });
   it("rejects excessive text and unsafe revision values", () => {
     expect(
       draftSchema.safeParse({ ...draft, description: "x".repeat(3001) })

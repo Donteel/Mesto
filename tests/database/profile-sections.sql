@@ -50,6 +50,19 @@ do $$ begin
   raise exception 'Empty public service area accepted';
  exception when check_violation then null; end;
 end $$;
+select public.save_profile_section((select revision from public.profiles),'appearance','{"slug":"section_owner-2"}');
+select pg_temp.check_section(exists(select 1 from public.published_profiles where slug='section_owner-2'),'An address may use an underscore');
+select public.save_profile_section((select revision from public.profiles),'appearance','{"slug":"section_owner"}');
+select pg_temp.check_section(public.resolve_profile_slug('section_owner-2')='section_owner','An earlier address with an underscore must redirect');
+do $$ declare bad text; begin
+ foreach bad in array array['_anna','anna_','anna__b','Anna_b'] loop
+  begin
+   perform public.save_profile_section((select revision from public.profiles),'appearance',jsonb_build_object('slug',bad));
+   raise exception 'Bad address accepted: %',bad;
+  exception when check_violation then null; end;
+ end loop;
+end $$;
+select public.save_profile_section((select revision from public.profiles),'appearance','{"slug":"section-owner"}');
 select public.unpublish_profile();
 select public.save_profile_section((select revision from public.profiles),'appearance','{"display_name":"Hidden changes"}');
 select pg_temp.check_section(not exists(select 1 from public.published_profiles where slug='section-owner'),'Hidden save must stay hidden');

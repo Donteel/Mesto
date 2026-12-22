@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { slugPattern } from "@/features/profiles/slug";
 
 export const analyticsEvents = [
   "registration_started",
@@ -13,11 +14,7 @@ export const analyticsEvents = [
 ] as const;
 export type AnalyticsEvent = (typeof analyticsEvents)[number];
 const locale = z.enum(["ru", "he"]);
-const slug = z
-  .string()
-  .min(3)
-  .max(60)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const slug = z.string().min(3).max(60).regex(slugPattern);
 // Category codes and city/zone codes as used in catalog links.
 const code = z
   .string()

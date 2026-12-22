@@ -45,9 +45,13 @@ export const readPublishedProfile = cache(async (slug: string) => {
 
 // Earlier address of a renamed visible profile -> its current address.
 export const currentProfileSlug = cache(async (slug: string) => {
-  if (!draftSchema.shape.slug.safeParse(slug).success) return null;
+  const parsed = draftSchema.shape.slug.safeParse(slug);
+  if (!parsed.success) return null;
+  // /p/Anna typed by hand opens /p/anna.
+  if (parsed.data !== slug && (await readPublishedProfile(parsed.data)))
+    return parsed.data;
   const { data, error } = await publicClient().rpc("resolve_profile_slug", {
-    old_slug: slug,
+    old_slug: parsed.data,
   });
   if (error) throw new Error("Unable to resolve profile address");
   return data && data !== slug ? data : null;

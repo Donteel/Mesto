@@ -116,3 +116,25 @@ it("rejects malformed hours rather than erasing the saved schedule", async () =>
   });
   expect(fixtures.rpc).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["23505", "slugTaken", { slug: true }],
+  ["23514", "invalid", { description: true }],
+])("names the field behind database error %s", async (code, error, fields) => {
+  fixtures.rpc.mockResolvedValue({ data: null, error: { code } });
+  const form = new FormData();
+  Object.entries({
+    section: "appearance",
+    revision: "7",
+    slug: "Anna_Haifa",
+    displayName: "Anna",
+    description: "",
+    themeColor: "#245C46",
+  }).forEach(([k, v]) => form.set(k, v));
+  expect(await saveProfileSection("ru", { status: "idle" }, form)).toEqual({
+    status: "error",
+    error,
+    fields,
+  });
+  expect(fixtures.rpc.mock.calls[0][1].changes.slug).toBe("anna_haifa");
+});
