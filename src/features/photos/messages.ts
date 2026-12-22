@@ -3,7 +3,7 @@ import { MAX_VIDEOS, MAX_WORKS } from "@/features/works/schema";
 import { MAX_ALBUMS } from "./schema";
 
 const ru = {
-  title: "Фото",
+  title: "Мои работы",
   all: "Все",
   allPhotos: "Все фото",
   albums: "Альбомы",
@@ -16,7 +16,7 @@ const ru = {
   albumName: "Название альбома",
   renameAlbum: "Переименовать",
   deleteAlbum: "Удалить альбом",
-  deleteAlbumConfirm: "Удалить альбом? Фото останутся в разделе «Фото».",
+  deleteAlbumConfirm: "Удалить альбом? Фото останутся в разделе «Мои работы».",
   albumActions: "Действия с альбомом",
   actions: "Действия с фото",
   share: "Поделиться",
@@ -54,7 +54,7 @@ const ru = {
 };
 
 const he: typeof ru = {
-  title: "תמונות",
+  title: "העבודות שלי",
   all: "הכול",
   allPhotos: "כל התמונות",
   albums: "אלבומים",
@@ -67,7 +67,7 @@ const he: typeof ru = {
   albumName: "שם האלבום",
   renameAlbum: "שינוי שם",
   deleteAlbum: "מחיקת האלבום",
-  deleteAlbumConfirm: "למחוק את האלבום? התמונות יישארו במדור ״תמונות״.",
+  deleteAlbumConfirm: "למחוק את האלבום? התמונות יישארו במדור ״העבודות שלי״.",
   albumActions: "פעולות באלבום",
   actions: "פעולות בתמונה",
   share: "שיתוף",

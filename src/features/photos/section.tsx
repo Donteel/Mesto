@@ -24,7 +24,7 @@ import { goToPhotoPlace, usePhotoPlace } from "./use-photo-place";
 import { PhotoViewer } from "./viewer";
 import "./photos.css";
 
-/** The «Фото» tab of a master's page: albums, then every photo. */
+/** The «Мои работы» tab of a master's page: albums, then every photo. */
 export function PhotoSection({
   locale,
   palette,

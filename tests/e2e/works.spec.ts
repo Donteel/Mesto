@@ -122,9 +122,9 @@ async function edit(page: Page) {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Фото и услуги", exact: true })
+    .getByRole("link", { name: "Работы и услуги", exact: true })
     .click();
-  await expect(page.locator("#settings-heading")).toHaveText("Фото и услуги");
+  await expect(page.locator("#settings-heading")).toHaveText("Работы и услуги");
 }
 // Work changes are staged; saving the catalog section applies them.
 async function saveCatalog(page: Page) {
@@ -146,7 +146,7 @@ test("photos remain private until publication; captions and removals preserve th
   request,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Фото", exact: true });
+  const area = page.getByRole("region", { name: "Мои работы", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "work.jpg", mimeType: "image/jpeg", buffer: photo });
@@ -197,7 +197,7 @@ test("photos remain private until publication; captions and removals preserve th
   const single = await page.context().newPage();
   await single.goto("/ru/p/" + slug);
   const singleAlbum = single.getByRole("region", {
-    name: "Фото",
+    name: "Мои работы",
     exact: true,
   });
   await singleAlbum.getByRole("button", { name: /^Фото 1/ }).click();
@@ -264,7 +264,7 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
   browser,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Фото", exact: true });
+  const area = page.getByRole("region", { name: "Мои работы", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: video });
@@ -311,11 +311,11 @@ test("videos are converted, poster and byte ranges work, and blocked profiles ca
     const publicPage = await publicContext.newPage();
     await publicPage.goto(`http://127.0.0.1:3000/he/p/${slug}`);
     await expect(
-      publicPage.getByRole("heading", { name: "תמונות", exact: true }),
+      publicPage.getByRole("heading", { name: "העבודות שלי", exact: true }),
     ).toBeVisible();
     await expect(publicPage.locator("video")).toHaveCount(0);
     await publicPage
-      .getByRole("region", { name: "תמונות", exact: true })
+      .getByRole("region", { name: "העבודות שלי", exact: true })
       .getByRole("button", { name: /^סרטון 1/ })
       .click();
     await expect(
@@ -432,7 +432,7 @@ test("batch phone photos are sequential, retain successful files and report indi
   page,
 }) => {
   await edit(page);
-  const area = page.getByRole("region", { name: "Фото", exact: true });
+  const area = page.getByRole("region", { name: "Мои работы", exact: true });
   const input = area.getByLabel("Добавить фото или видео", { exact: true });
   await expect(input).toHaveAttribute("multiple", "");
   const before = await currentRevision();
@@ -592,7 +592,7 @@ test("work album opens compactly, navigates mixed media, restores focus and supp
     try {
       await page.goto(`/${locale}/p/${slug}`);
       const album = page.getByRole("region", {
-        name: locale === "ru" ? "Фото" : "תמונות",
+        name: locale === "ru" ? "Мои работы" : "העבודות שלי",
         exact: true,
       });
       // The strip on the first tab shows all four photos and videos.
@@ -741,7 +741,7 @@ test("ten photos get their own descriptions on upload; albums, viewer menu and p
 }) => {
   await edit(page);
   await page.goto("/ru/dashboard?tab=works");
-  const photos = page.getByRole("region", { name: "Фото", exact: true });
+  const photos = page.getByRole("region", { name: "Мои работы", exact: true });
   const tiles = photos.locator("button[data-photo]");
   await expect(tiles).toHaveCount(4);
 

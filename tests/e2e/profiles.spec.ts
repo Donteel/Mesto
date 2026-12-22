@@ -179,7 +179,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   await page.getByLabel("WhatsApp", { exact: true }).fill("0501234567");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(saved).toBeVisible();
-  await openSection(page, "Фото и услуги");
+  await openSection(page, "Работы и услуги");
   await openSearchSelect(page, "categoryCode");
   await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(
     categoryCount.count!,
