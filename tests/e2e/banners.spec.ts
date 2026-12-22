@@ -83,7 +83,6 @@ test("an admin writes a banner; a mistake keeps the text", async ({ page }) => {
   await page.locator('[name="body_he"]').fill("האתר חינם לבעלי מקצוע וללקוחות");
   await page.locator('[name="button_ru"]').fill("Поддержать");
   await page.locator('[name="button_he"]').fill("לתמיכה");
-  await page.locator('[name="icon"]').selectOption("heart");
   await page.locator('[name="url"]').fill("javascript:alert(1)");
   await page.locator('[name="show_feed"]').uncheck();
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -91,7 +90,6 @@ test("an admin writes a banner; a mistake keeps the text", async ({ page }) => {
     "Проверьте ссылку",
   );
   await expect(page.locator('[name="title_ru"]')).toHaveValue(support);
-  await expect(page.locator('[name="icon"]')).toHaveValue("heart");
   await expect(page.locator('[name="show_feed"]')).not.toBeChecked();
   await expect(page.locator('[name="show_sides"]')).toBeChecked();
 

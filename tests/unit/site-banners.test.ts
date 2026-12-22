@@ -123,7 +123,6 @@ describe("banner form", () => {
       title_he: "כותרת",
       body_ru: "Текст",
       body_he: "טקסט",
-      icon: "heart",
       show_sides: "yes",
       active: "yes",
       ...patch,
@@ -141,6 +140,17 @@ describe("banner form", () => {
       active: true,
       starts_on: null,
     }));
+  it("needs nothing but the address for a link", () => {
+    expect(form({ url: "https://a.test/pay" }).row).toMatchObject({
+      url: "https://a.test/pay",
+      button_ru: "Подробнее",
+      button_he: "לפרטים",
+    });
+    expect(form({ url: "/news", button_ru: "Да" }).row).toMatchObject({
+      button_ru: "Да",
+      button_he: "לפרטים",
+    });
+  });
   it("lets a picture stand without a text", () => {
     const image = "0b9c1d2e-0000-4000-8000-000000000001-a";
     expect(
@@ -155,11 +165,10 @@ describe("banner form", () => {
     [{ title_he: " " }, "title"],
     [{ body_ru: "я".repeat(201) }, "body"],
     [{ url: "javascript:alert(1)" }, "url"],
-    [{ url: "/news", button_ru: "Да" }, "button"],
+    [{ url: "/news", button_ru: "я".repeat(25) }, "button"],
     [{ show_sides: "-" }, "place"],
     [{ starts_on: "2026-12-22", ends_on: "2026-12-21" }, "dates"],
     [{ starts_on: "2026-02-31" }, "invalid"],
-    [{ icon: "bomb" }, "invalid"],
   ])("explains %o", (patch, error) =>
     expect(form(patch as Record<string, string>).error).toBe(error),
   );
