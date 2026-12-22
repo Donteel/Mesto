@@ -5,6 +5,9 @@ import type { Locale } from "@/i18n/config";
 import { profileMessages } from "./messages";
 import type { Draft } from "./schema";
 import { WorkGallery } from "@/features/works/gallery";
+import { AddPhotos } from "@/features/photos/add-photos";
+import { PhotoSection } from "@/features/photos/section";
+import type { PhotoCollections } from "@/features/photos/schema";
 import type { WorkItem } from "@/features/works/schema";
 import { serviceAreaNames } from "@/features/locations/summary";
 import { locationMessages } from "@/features/locations/messages";
@@ -18,11 +21,7 @@ import {
 import { ClampedText } from "./public-actions";
 import { InviteFriendsCard } from "./invite-friends";
 import { mastersInviteUrl } from "./invite";
-import {
-  OwnerAddWorks,
-  OwnerImageButton,
-  type OwnerSnapshot,
-} from "./owner-controls";
+import { OwnerImageButton, type OwnerSnapshot } from "./owner-controls";
 import { OwnerAddProduct } from "./owner-add-product";
 import { siteOrigin } from "@/lib/site";
 import { ProductGallery } from "@/features/products/gallery";
@@ -42,12 +41,14 @@ export async function ProfileHome({
   locale,
   profile,
   works,
+  photos,
   products,
   category,
 }: {
   locale: Locale;
   profile: Draft;
   works: WorkItem[];
+  photos: PhotoCollections;
   products: ProductItem[];
   category: string;
 }) {
@@ -138,13 +139,14 @@ export async function ProfileHome({
       products={products.length}
     />
   );
+  const photoOwner = {
+    ...owner,
+    works: works.length,
+    videos: works.filter((w) => w.kind === "video").length,
+    albums: photos.albums,
+  };
   const addWorks = (
-    <OwnerAddWorks
-      locale={locale}
-      owner={owner}
-      works={works.length}
-      videos={works.filter((w) => w.kind === "video").length}
-    />
+    <AddPhotos locale={locale} owner={photoOwner} palette={palette} />
   );
   const postCard = (post: (typeof ownPosts)[number]) => (
     <OwnPostCard
@@ -321,10 +323,10 @@ export async function ProfileHome({
             <div data-slot="works" data-tabs="main">
               <WorkGallery
                 items={works}
-                palette={palette}
                 locale={locale}
-                layout="strip"
                 leading={addWorks}
+                owner={photoOwner}
+                pageUrl={publicUrl}
               />
             </div>
             <div data-slot="products" data-tabs="main">
@@ -384,12 +386,16 @@ export async function ProfileHome({
               </section>
             )}
             <div data-slot="works-all" data-tabs="works">
-              <WorkGallery
-                items={works}
-                palette={palette}
+              <PhotoSection
                 locale={locale}
-                layout="wall"
-                leading={addWorks}
+                palette={palette}
+                works={works}
+                collections={{
+                  albums: photos.albums,
+                  wall: feed.visible ? photos.wall : [],
+                }}
+                owner={photoOwner}
+                pageUrl={publicUrl}
               />
             </div>
             <div data-slot="catalog" data-tabs="catalog">

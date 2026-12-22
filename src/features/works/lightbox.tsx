@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import "./lightbox.css";
 import { MestoAstryx } from "@/components/astryx/provider";
 import type { Locale } from "@/i18n/config";
-import { workMediaPath, type WorkItem } from "./schema";
+import { photoPath } from "@/features/photos/schema";
+import type { WorkItem } from "./schema";
 
 /**
- * Full-screen viewer for a specialist's works: swipe or arrows between them,
+ * Full-screen viewer for a specialist's photos: swipe or arrows between them,
  * pinch or double-tap to zoom a photo, drag a photo down to close on a phone,
  * native controls for videos. A video starts playing as soon as it is shown,
  * so nobody has to find the small play button. Loaded only when someone opens
@@ -20,13 +22,18 @@ export default function WorksLightbox({
   index,
   onIndexChange,
   onClose,
+  children,
 }: {
   items: WorkItem[];
   locale: Locale;
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  /** Extra controls for the current photo, shown over it. */
+  children?: ReactNode;
 }) {
+  // Only what is inside the modal dialog can be seen and used over it.
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const photo = locale === "ru" ? "Фото работы" : "תמונת עבודה";
   const video = locale === "ru" ? "Видео работы" : "סרטון עבודה";
   // The tap that opened the viewer lets the video play with sound. When the
@@ -61,12 +68,13 @@ export default function WorksLightbox({
   return (
     <MestoAstryx locale={locale}>
       <Lightbox
+        ref={setDialog}
         isOpen
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
         media={items.map((item, i) => ({
-          src: workMediaPath(item.assetId),
+          src: photoPath(item),
           type: item.kind,
           alt:
             item.caption || `${item.kind === "video" ? video : photo} ${i + 1}`,
@@ -76,6 +84,7 @@ export default function WorksLightbox({
         onIndexChange={onIndexChange}
         hasZoom
       />
+      {dialog && children && createPortal(children, dialog)}
     </MestoAstryx>
   );
 }

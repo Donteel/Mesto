@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/config";
 
 import { profileTabLabels, type ProfileTab } from "./profile-tab-ids";
 
-const EVENT = "mesto:profile-tab";
+export const PROFILE_TAB_EVENT = "mesto:profile-tab";
 
 const tabHref = (tab: ProfileTab) => (tab === "main" ? "?" : `?tab=${tab}`);
 
@@ -18,8 +18,13 @@ function switchTab(tab: ProfileTab) {
   const url = new URL(window.location.href);
   if (tab === "main") url.searchParams.delete("tab");
   else url.searchParams.set("tab", tab);
+  // An open album or photo belongs to the tab that was left.
+  url.searchParams.delete("album");
+  url.searchParams.delete("photo");
   window.history.replaceState(window.history.state, "", url);
-  window.dispatchEvent(new CustomEvent<ProfileTab>(EVENT, { detail: tab }));
+  window.dispatchEvent(
+    new CustomEvent<ProfileTab>(PROFILE_TAB_EVENT, { detail: tab }),
+  );
 }
 
 const plainClick = (event: React.MouseEvent) =>
@@ -43,13 +48,13 @@ export function ProfileTabs({
   useEffect(() => {
     const update = (event: Event) =>
       setActive((event as CustomEvent<ProfileTab>).detail);
-    window.addEventListener(EVENT, update);
+    window.addEventListener(PROFILE_TAB_EVENT, update);
     // Pages that render without the address (the owner's cabinet) pick the
     // tab up from ?tab= once they load.
     const wanted = new URL(window.location.href).searchParams.get("tab");
     const tab = tabs.find((id) => id === wanted);
     if (tab && tab !== initial) switchTab(tab);
-    return () => window.removeEventListener(EVENT, update);
+    return () => window.removeEventListener(PROFILE_TAB_EVENT, update);
     // Only on the first render: later changes come from the tab links.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

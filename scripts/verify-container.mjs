@@ -70,14 +70,14 @@ try {
   // Works live in the catalog section of the settings editor.
   await page
     .getByRole("navigation", { name: "Разделы настроек профиля" })
-    .getByRole("link", { name: "Работы и услуги", exact: true })
+    .getByRole("link", { name: "Фото и услуги", exact: true })
     .click();
   const photo = await sharp({
     create: { width: 1200, height: 900, channels: 3, background: "#235c48" },
   })
     .jpeg()
     .toBuffer();
-  const area = page.getByRole("region", { name: "Мои работы", exact: true });
+  const area = page.getByRole("region", { name: "Фото", exact: true });
   await area
     .getByLabel("Добавить фото или видео", { exact: true })
     .setInputFiles([
@@ -139,17 +139,14 @@ try {
     200,
   );
   await page.goto(origin + "/he/p/" + slug);
-  await page
-    .getByRole("heading", { name: "העבודות שלי", exact: true })
-    .waitFor();
-  // Videos play inside the album dialog, not inline on the profile.
+  await page.getByRole("heading", { name: "תמונות", exact: true }).waitFor();
+  // Videos play inside the viewer, not inline on the profile.
   assert.equal(await page.locator("video").count(), 0);
-  await page.getByRole("button", { name: "פתיחת האלבום", exact: true }).click();
-  const album = page.getByRole("dialog");
-  // The album opens as a grid; the first tile opens the full-screen viewer.
-  await album
-    .getByLabel("כל העבודות", { exact: true })
-    .getByRole("button")
+  await page.getByRole("link", { name: /^הכול · 3/ }).click();
+  // The photos tab is a grid; the first tile opens the full-screen viewer.
+  await page
+    .getByRole("region", { name: "תמונות", exact: true })
+    .locator("button[data-photo]")
     .first()
     .click();
   const viewer = page.locator("dialog.astryx-lightbox[open]");

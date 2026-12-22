@@ -5,6 +5,7 @@ import { requireUser } from "@/features/auth/session";
 import { requireConsent } from "@/features/consent/server";
 import { readOwnProfile } from "@/features/profiles/data";
 import { isProfileCreated } from "@/features/profiles/onboarding";
+import { readOwnPhotos } from "@/features/photos/data";
 import { ProfileHome } from "@/features/profiles/home";
 import { AccountShell } from "@/components/layout/account-shell";
 import { readAccountIdentity } from "@/features/account/data";
@@ -39,12 +40,14 @@ export default async function Dashboard({
       </AccountShell>
     );
   }
+  const photos = await readOwnPhotos(client);
   return (
     <AccountShell locale={locale} user={user}>
       <ProfileHome
         locale={locale}
         profile={draft}
         works={works}
+        photos={photos}
         products={products}
         category={
           (locale === "ru" ? category?.name_ru : category?.name_he) ?? ""

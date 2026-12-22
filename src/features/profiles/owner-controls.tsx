@@ -9,16 +9,6 @@ import { saveProfileSection } from "./section-actions";
 import { AvatarCropDialog } from "./avatar-crop-dialog";
 import type { AvatarCrop } from "./avatar-crop";
 import { profileMessages } from "./messages";
-import {
-  MAX_WORK_PHOTO_BYTES,
-  isWorkPhoto,
-  workFileType,
-} from "@/features/works/photo-limits";
-import {
-  MAX_VIDEO_BYTES,
-  MAX_VIDEOS,
-  MAX_WORKS,
-} from "@/features/works/schema";
 
 /**
  * Saved values the owner's page already shows. Uploads change the draft only;
@@ -40,11 +30,6 @@ const text = {
     changeCover: "Изменить обложку",
     addCover: "Добавить обложку",
     changePhoto: "Изменить фото профиля",
-    addWork: "Добавить",
-    addWorkLabel: "Добавить фото или видео работы",
-    uploading: "Загружаем…",
-    limit: "Можно до 12 работ, из них до 3 видео.",
-    tooLarge: "Файл слишком большой.",
     failed: "Не удалось загрузить. Попробуйте ещё раз.",
     conflict: "Профиль изменился в другой вкладке. Обновите страницу.",
     notPublic:
@@ -54,11 +39,6 @@ const text = {
     changeCover: "שינוי תמונת נושא",
     addCover: "הוספת תמונת נושא",
     changePhoto: "שינוי תמונת הפרופיל",
-    addWork: "הוספה",
-    addWorkLabel: "הוספת תמונה או סרטון של עבודה",
-    uploading: "מעלים…",
-    limit: "אפשר עד 12 עבודות, מתוכן עד 3 סרטונים.",
-    tooLarge: "הקובץ גדול מדי.",
     failed: "ההעלאה נכשלה. נסו שוב.",
     conflict: "הפרופיל השתנה בלשונית אחרת. רעננו את הדף.",
     notPublic:
@@ -66,13 +46,14 @@ const text = {
   },
 } as const;
 
-export async function syncPublic(
+/** Returns the profile revision after the copy, or null when it failed. */
+export async function syncPublicRevision(
   locale: Locale,
   owner: OwnerSnapshot,
   section: "appearance" | "catalog",
   revision: number,
-) {
-  if (!owner.published) return true;
+): Promise<number | null> {
+  if (!owner.published) return revision;
   const form = new FormData();
   form.set("section", section);
   form.set("revision", String(revision));
@@ -84,10 +65,16 @@ export async function syncPublic(
   } else form.set("categoryCode", owner.categoryCode);
   try {
     const result = await saveProfileSection(locale, { status: "idle" }, form);
-    return result.status === "saved";
+    return result.status === "saved" ? (result.revision ?? null) : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function syncPublic(
+  ...args: Parameters<typeof syncPublicRevision>
+) {
+  return (await syncPublicRevision(...args)) !== null;
 }
 
 function Notice({ message }: { message: string | null }) {
@@ -229,112 +216,5 @@ export function OwnerImageButton({
           document.body,
         )}
     </>
-  );
-}
-
-/** First tile of "My works": choose photos or videos, they appear at once. */
-export function OwnerAddWorks({
-  locale,
-  owner,
-  works,
-  videos,
-}: {
-  locale: Locale;
-  owner: OwnerSnapshot;
-  works: number;
-  videos: number;
-}) {
-  const t = text[locale];
-  const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  async function upload(files: File[]) {
-    if (!files.length || busy) return;
-    const newVideos = files.filter((file) =>
-      workFileType(file).startsWith("video/"),
-    ).length;
-    if (works + files.length > MAX_WORKS || videos + newVideos > MAX_VIDEOS)
-      return setNotice(t.limit);
-    setBusy(true);
-    setNotice(t.uploading);
-    let revision = owner.revision;
-    let added = 0;
-    let failure: string | null = null;
-    try {
-      for (const file of files) {
-        const mime = workFileType(file);
-        if (
-          file.size >
-          (isWorkPhoto(mime) ? MAX_WORK_PHOTO_BYTES : MAX_VIDEO_BYTES)
-        ) {
-          failure = t.tooLarge;
-          continue;
-        }
-        const form = new FormData();
-        form.set("revision", String(revision));
-        form.set("file", file);
-        const response = await fetch("/api/works", {
-          method: "POST",
-          body: form,
-        });
-        const data: { error?: string; revision?: number } = await response
-          .json()
-          .catch(() => ({}));
-        if (!response.ok || !data.revision) {
-          failure =
-            data.error === "conflict"
-              ? t.conflict
-              : data.error === "tooLarge"
-                ? t.tooLarge
-                : data.error === "limit"
-                  ? t.limit
-                  : t.failed;
-          if ([401, 403, 409, 429, 503].includes(response.status)) break;
-          continue;
-        }
-        revision = data.revision;
-        added++;
-      }
-      if (added && !(await syncPublic(locale, owner, "catalog", revision)))
-        failure = t.notPublic;
-      setNotice(failure);
-      if (added) router.refresh();
-    } catch {
-      setNotice(t.failed);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="owner-add-work">
-      <button
-        type="button"
-        aria-label={t.addWorkLabel}
-        disabled={busy || owner.revision < 1 || works >= MAX_WORKS}
-        onClick={() => input.current?.click()}
-      >
-        <span aria-hidden="true" className="owner-add-plus">
-          +
-        </span>
-        <span>{busy ? t.uploading : t.addWork}</span>
-      </button>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
-        tabIndex={-1}
-        aria-hidden="true"
-        className="sr-only"
-        onChange={(event) => {
-          upload([...(event.target.files ?? [])]);
-          event.target.value = "";
-        }}
-      />
-      <Notice message={busy ? null : notice} />
-    </div>
   );
 }
