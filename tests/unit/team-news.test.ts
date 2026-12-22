@@ -194,7 +194,10 @@ describe("publishing", () => {
 it("turns strangers away before reading the post", async () => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://mesto.test");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.mesto.test");
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test_key_1234567890");
+  vi.stubEnv(
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "sb_publishable_test_key_1234567890",
+  );
   const fetched = vi.spyOn(globalThis, "fetch");
   for (const authorization of [undefined, "Bearer wrong", "Basic x"]) {
     const response = await POST(
