@@ -23,6 +23,7 @@ import {
   OwnerImageButton,
   type OwnerSnapshot,
 } from "./owner-controls";
+import { OwnerAddProduct } from "./owner-add-product";
 import { siteOrigin } from "@/lib/site";
 import { ProductGallery } from "@/features/products/gallery";
 import type { ProductItem } from "@/features/products/schema";
@@ -60,7 +61,6 @@ export async function ProfileHome({
           hiddenNow: "Скрыт от клиентов",
           makeVisible: "Сделать видимым",
           account: "Настройки аккаунта",
-          addProduct: "Добавить услугу",
           about: "О себе",
           products: "Товары и услуги",
           allProducts: "Все услуги",
@@ -76,7 +76,6 @@ export async function ProfileHome({
           hiddenNow: "מוסתר מלקוחות",
           makeVisible: "להפוך לגלוי",
           account: "הגדרות החשבון",
-          addProduct: "הוספת שירות",
           about: "אודות",
           products: "מוצרים ושירותים",
           allProducts: "כל השירותים",
@@ -132,10 +131,12 @@ export async function ProfileHome({
   const PRODUCT_PREVIEW = 3;
   const POST_PREVIEW = 3;
   const addProduct = (
-    <Link href={`${edit}#profile-products`} className="owner-add-row">
-      <span aria-hidden="true">+</span>
-      {t.addProduct}
-    </Link>
+    <OwnerAddProduct
+      locale={locale}
+      owner={owner}
+      palette={palette}
+      products={products.length}
+    />
   );
   const addWorks = (
     <OwnerAddWorks
