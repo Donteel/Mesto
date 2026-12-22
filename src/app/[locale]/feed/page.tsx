@@ -8,6 +8,7 @@ import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
 import { decodeFeedCursor, type PostKind } from "@/features/feed/schema";
 import { readVisitorCity } from "@/features/locations/public-data";
+import { FeedTopBanner } from "@/features/banners/view";
 import "@/features/feed/feed.css";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +79,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
           {t.offers}
         </Link>
       </nav>
+      {!kind && !after && <FeedTopBanner locale={locale} />}
       {posts.length > 0 ? (
         <PostList
           locale={locale}

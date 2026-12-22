@@ -17,6 +17,7 @@ describe("staff roles", () => {
       "roles",
       "categories",
       "links",
+      "banners",
       "team",
     ] as const)
       expect(staffCan("editor", permission)).toBe(false);

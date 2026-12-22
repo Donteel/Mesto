@@ -10,6 +10,7 @@ export const centerMessages = {
     categories: "Категории",
     analytics: "Аналитика",
     links: "Ссылки",
+    banners: "Баннеры",
     team: "Команда Mesto",
   },
   he: {
@@ -23,6 +24,7 @@ export const centerMessages = {
     categories: "תחומי שירות",
     analytics: "נתוני שימוש",
     links: "קישורים",
+    banners: "באנרים",
     team: "צוות Mesto",
   },
 };

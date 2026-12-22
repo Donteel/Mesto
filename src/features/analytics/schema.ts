@@ -79,6 +79,13 @@ export const browserEventSchema = z.discriminatedUnion("event", [
       post: postCode,
     })
     .strict(),
+  z
+    .object({
+      // A site banner (short code) was on screen, followed or closed.
+      event: z.enum(["banner_shown", "banner_clicked", "banner_closed"]),
+      banner: z.string().regex(/^[a-f0-9]{8}$/),
+    })
+    .strict(),
 ]);
 export type BrowserEvent = z.infer<typeof browserEventSchema>;
 export type AggregateRow = {
