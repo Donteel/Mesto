@@ -445,6 +445,8 @@ test("batch phone photos are sequential, retain successful files and report indi
   const heic = await readFile(
     new URL("../fixtures/portfolio.heic", import.meta.url),
   );
+  // Messengers save WebP under a .jpg name.
+  const messenger = await sharp(photo).webp().toBuffer();
   await input.setInputFiles([
     { name: "IMG_0001.JPG", mimeType: "image/jpeg", buffer: phone },
     {
@@ -457,13 +459,15 @@ test("batch phone photos are sequential, retain successful files and report indi
       mimeType: "application/octet-stream",
       buffer: heic,
     },
-    { name: "IMG_0003.JPG", mimeType: "image/jpeg", buffer: photo },
+    { name: "IMG_0003.JPG", mimeType: "image/jpeg", buffer: messenger },
   ]);
   await area.getByRole("button", { name: /^Загрузить \(\d+\)$/ }).click();
   await expect(area.getByRole("status")).toContainText("Добавлено: 3/4", {
     timeout: 90_000,
   });
-  await expect(area.getByRole("status")).toContainText("broken.jpg");
+  await expect(area.getByRole("status")).toContainText(
+    "broken.jpg: Этот формат не поддерживается",
+  );
   await expect(input).toBeEnabled();
   expect(await currentRevision()).toBe(before + 3);
   const assets = await owner

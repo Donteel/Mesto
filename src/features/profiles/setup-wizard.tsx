@@ -36,11 +36,13 @@ import {
   hasServiceArea,
   setupBlockedAt,
 } from "./onboarding";
+import { photoErrorCodes } from "@/features/uploads/messages";
 import { AvatarPicker } from "./avatar-picker";
 import type { AvatarCrop } from "./avatar-crop";
 
 const subscribe = () => () => {};
 const imageCodes = [
+  ...photoErrorCodes,
   "invalidFile",
   "tooLarge",
   "busy",

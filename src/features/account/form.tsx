@@ -1,5 +1,6 @@
 "use client";
 
+import { photoErrors } from "@/features/uploads/messages";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { SaveToast } from "@/components/ui/save-toast";
@@ -67,6 +68,7 @@ export function AccountIdentityForm({
     }
     const code = result.error as string;
     const messages: Record<string, string> = {
+      ...photoErrors[locale],
       invalid: t.invalid,
       invalidFile: p.invalidFile,
       tooLarge: p.tooLarge,

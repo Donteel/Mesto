@@ -399,7 +399,11 @@ test("images are processed, private and protected against malformed and stale re
     (
       await context.request.post("/api/images", {
         headers,
-        multipart: multipart(image, "image/png"),
+        // A photo that was not copied to the end.
+        multipart: multipart(
+          image.subarray(0, Math.floor(image.length / 2)),
+          "image/jpeg",
+        ),
       })
     ).status(),
   ).toBe(415);

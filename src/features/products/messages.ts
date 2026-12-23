@@ -1,3 +1,4 @@
+import { photoErrors } from "@/features/uploads/messages";
 export const productMessages = {
   ru: {
     title: "Товары",
@@ -35,9 +36,8 @@ export const productMessages = {
     invalid:
       "Проверьте название, описание и цену. Цена — до 999999,99 ₪, не больше двух знаков после запятой.",
     photoRequired: "Добавьте фотографию товара.",
-    invalidFile:
-      "Не удалось прочитать фото. Выберите JPEG, PNG, WebP или HEIC/HEIF.",
-    tooLarge: "Фото превышает 25 МБ или 50 Мп.",
+    ...photoErrors.ru,
+    tooLarge: "Фото слишком большое: можно до 25 МБ.",
     limit: "Достигнут лимит: 50 товаров на профиль.",
     unavailable: "Не удалось сохранить товар. Попробуйте ещё раз.",
     contact: "Уточнить о товаре",
@@ -80,8 +80,8 @@ export const productMessages = {
     invalid:
       "בדקו את השם, התיאור והמחיר. המחיר עד 999999.99 ₪, עם עד שתי ספרות אחרי הנקודה.",
     photoRequired: "הוסיפו תמונה של המוצר.",
-    invalidFile: "לא ניתן לקרוא את התמונה. בחרו JPEG, PNG, WebP או HEIC/HEIF.",
-    tooLarge: "התמונה חורגת מ־25MB או 50 מגה־פיקסל.",
+    ...photoErrors.he,
+    tooLarge: "התמונה גדולה מדי: אפשר עד 25MB.",
     limit: "הגעתם למגבלה: 50 מוצרים לפרופיל.",
     unavailable: "לא ניתן לשמור את המוצר. נסו שוב.",
     contact: "בירור לגבי המוצר",

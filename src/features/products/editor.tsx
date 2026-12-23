@@ -13,11 +13,7 @@ import {
   type ProductItem,
 } from "./schema";
 import { productMessages } from "./messages";
-import {
-  isWorkPhoto,
-  workFileType,
-  MAX_WORK_PHOTO_BYTES,
-} from "@/features/works/photo-limits";
+import { preparePhoto } from "@/features/uploads/shrink-image";
 
 const productDraftSchema = z
   .object({
@@ -111,14 +107,18 @@ export function ProductsEditor({
       }
       const file = form.get("file");
       if (file instanceof File && file.size) {
-        if (!isWorkPhoto(workFileType(file))) {
-          setMessage(t.invalidFile);
+        busy.current = true;
+        setPending(true);
+        setMessage("");
+        const ready = await preparePhoto(file, { raw: true });
+        busy.current = false;
+        if (!ready.file) {
+          setPending(false);
+          const code = ready.error;
+          setMessage(code in t ? t[code as keyof typeof t] : t.unavailable);
           return;
         }
-        if (file.size > MAX_WORK_PHOTO_BYTES) {
-          setMessage(t.tooLarge);
-          return;
-        }
+        form.set("file", ready.file);
       } else if (editing === null) {
         setMessage(t.photoRequired);
         return;
@@ -296,7 +296,7 @@ export function ProductsEditor({
                 name="file"
                 type="file"
                 required={!editing}
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif"
                 className={input}
               />
             </label>

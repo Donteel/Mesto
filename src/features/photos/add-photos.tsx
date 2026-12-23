@@ -60,7 +60,7 @@ export function AddPhotos({
         ref={input}
         type="file"
         multiple
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
         tabIndex={-1}
         aria-hidden="true"
         className="sr-only"

@@ -1,4 +1,6 @@
 "use client";
+import { photoErrors } from "@/features/uploads/messages";
+import { preparePhoto } from "@/features/uploads/shrink-image";
 import { SaveToast } from "@/components/ui/save-toast";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -17,11 +19,7 @@ import { sendWorkForm } from "./upload";
 import { isEdited, type PhotoEdit } from "./photo-edit";
 import { WorkPhotoDialog } from "./photo-edit-dialog";
 import "./editor.css";
-import {
-  MAX_WORK_PHOTO_BYTES,
-  isWorkPhoto,
-  workFileType,
-} from "./photo-limits";
+import { MAX_WORK_PHOTO_BYTES, workFileType } from "./photo-limits";
 
 const captionsSchema = z.record(z.string().max(100), z.string().max(200));
 const captionValues = (items: WorkItem[]) =>
@@ -109,9 +107,10 @@ export function WorksEditor({
           saved: "Работы сохранены в редакторе профиля.",
           empty:
             "Покажите примеры своих работ — добавьте фото или короткое видео.",
-          invalidFile:
-            "Файл не подходит. Выберите корректное фото или видео в указанном формате.",
-          tooLarge: "Превышен размер, разрешение или длительность файла.",
+          ...photoErrors.ru,
+          invalidFile: "Видео не читается. Подойдёт MP4, MOV или WebM.",
+          tooLarge:
+            "Файл слишком большой: можно до 25 МБ, видео — до 60 секунд.",
           conflict: "Профиль изменился в другой вкладке. Обновите страницу.",
           limit: "Достигнут лимит: 100 материалов, из них не более 3 видео.",
           unavailable: "Не удалось сохранить материал. Попробуйте позже.",
@@ -147,9 +146,9 @@ export function WorksEditor({
           pending: "מעבדים את החומר… סרטון עשוי להימשך כדקה.",
           saved: "העבודות נשמרו בעורך הפרופיל.",
           empty: "הציגו דוגמאות לעבודות שלכם — הוסיפו תמונה או סרטון קצר.",
-          invalidFile:
-            "הקובץ אינו מתאים. בחרו תמונה או סרטון תקינים בפורמט המצוין.",
-          tooLarge: "הקובץ חורג ממגבלת הגודל, הרזולוציה או משך הסרטון.",
+          ...photoErrors.he,
+          invalidFile: "לא ניתן לקרוא את הסרטון. אפשר MP4,‏ MOV או WebM.",
+          tooLarge: "הקובץ גדול מדי: אפשר עד 25MB, וסרטון עד 60 שניות.",
           conflict: "הפרופיל השתנה בלשונית אחרת. רעננו את העורך.",
           limit: "הגעתם למגבלה: עד 100 חומרים ומתוכם עד 3 סרטונים.",
           unavailable: "לא ניתן לשמור את החומר. נסו שוב מאוחר יותר.",
@@ -287,10 +286,16 @@ export function WorksEditor({
     try {
       for (const [index, file] of files.entries()) {
         setProgress({ current: index + 1, total: files.length, share: 0 });
-        const mime = workFileType(file);
+        const { video } = entries[index];
+        const ready = video
+          ? { file }
+          : await preparePhoto(file, { raw: true });
+        if (!ready.file) {
+          failures.push(`${file.name}: ${failure(ready.error)}`);
+          continue;
+        }
         if (
-          file.size >
-          (isWorkPhoto(mime) ? MAX_WORK_PHOTO_BYTES : MAX_VIDEO_BYTES)
+          ready.file.size > (video ? MAX_VIDEO_BYTES : MAX_WORK_PHOTO_BYTES)
         ) {
           failures.push(`${file.name}: ${t.tooLarge}`);
           continue;
@@ -298,7 +303,7 @@ export function WorksEditor({
         const form = new FormData();
         form.set("revision", String(nextRevision));
         form.set("caption", entries[index].caption);
-        form.set("file", file);
+        form.set("file", ready.file);
         const { status, data } = await sendWorkForm(
           editorApi("/api/works", editOwner),
           "POST",
@@ -406,7 +411,7 @@ export function WorksEditor({
         <input
           type="file"
           multiple
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm"
           disabled={blocked || items.length + queue.length >= MAX_WORKS}
           className="mt-3 block max-w-full text-sm file:me-3 file:rounded-lg file:border file:border-border file:bg-background file:px-4 file:py-3 disabled:opacity-50"
           onChange={(event) => {

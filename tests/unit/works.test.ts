@@ -15,14 +15,14 @@ it("keeps portfolio photo proportions and avoids enlarging small photos", async 
   })
     .png()
     .toBuffer();
-  const small = await processImage(portrait, "image/png", "work");
+  const small = await processImage(portrait, "work");
   expect([small.width, small.height]).toEqual([400, 700]);
   const landscape = await sharp({
     create: { width: 2400, height: 1200, channels: 3, background: "#235c48" },
   })
     .jpeg()
     .toBuffer();
-  const resized = await processImage(landscape, "image/jpeg", "work");
+  const resized = await processImage(landscape, "work");
   expect([resized.width, resized.height]).toEqual([1600, 800]);
   expect((await sharp(resized.bytes).metadata()).format).toBe("webp");
 });
@@ -53,7 +53,7 @@ it("accepts a 48 MP phone JPEG, applies EXIF orientation and strips metadata", a
     .jpeg()
     .withMetadata({ orientation: 6 })
     .toBuffer();
-  const result = await processWorkPhoto(jpeg, "image/jpeg");
+  const result = await processWorkPhoto(jpeg);
   expect([result.width, result.height]).toEqual([1200, 1600]);
   const metadata = await sharp(result.bytes).metadata();
   expect(metadata.exif).toBeUndefined();
@@ -67,15 +67,19 @@ it("accepts phone JPEGs over the old 5 MB limit and still bounds dimensions", as
     .jpeg()
     .toBuffer();
   const padded = Buffer.concat([jpeg, Buffer.alloc(6 * 1024 * 1024)]);
-  expect((await processWorkPhoto(padded, "image/jpeg")).height).toBe(200);
-  const wide = await sharp({
-    create: { width: 8193, height: 1, channels: 3, background: "red" },
+  expect((await processWorkPhoto(padded)).height).toBe(200);
+  const panorama = await sharp({
+    create: { width: 12000, height: 3000, channels: 3, background: "red" },
   })
     .jpeg()
     .toBuffer();
-  await expect(processWorkPhoto(wide, "image/jpeg")).rejects.toThrow(
-    "tooLarge",
-  );
+  expect((await processWorkPhoto(panorama)).width).toBe(1600);
+  const huge = await sharp({
+    create: { width: 9000, height: 6000, channels: 3, background: "red" },
+  })
+    .jpeg()
+    .toBuffer();
+  await expect(processWorkPhoto(huge)).rejects.toThrow("tooManyPixels");
 });
 
 it("recognizes HEIC from file pickers with missing MIME and rejects forged HEIC", async () => {
@@ -86,16 +90,16 @@ it("recognizes HEIC from file pickers with missing MIME and rejects forged HEIC"
   expect(workFileType({ name: "attack.heic", type: "image/svg+xml" })).toBe(
     "image/svg+xml",
   );
-  await expect(
-    processWorkPhoto(Buffer.from("fake"), "image/heic"),
-  ).rejects.toThrow("invalidFile");
+  await expect(processWorkPhoto(Buffer.from("fake"))).rejects.toThrow(
+    "unsupported",
+  );
 });
 
 it("decodes the primary HEIC image to a bounded WebP without private metadata", async () => {
   const fixture = await readFile(
     new URL("../fixtures/portfolio.heic", import.meta.url),
   );
-  const result = await processWorkPhoto(fixture, "image/heic");
+  const result = await processWorkPhoto(fixture);
   expect(result.width).toBe(1280);
   expect(result.height).toBe(854);
   const metadata = await sharp(result.bytes).metadata();

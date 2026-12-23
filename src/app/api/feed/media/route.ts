@@ -3,11 +3,7 @@ import { actForOwner, requestedOwner } from "@/features/profiles/editor-access";
 import { readImageForm, UploadError } from "@/features/uploads/images";
 import { imageStorageClient } from "@/features/uploads/storage.server";
 import { processWorkPhoto } from "@/features/works/photos";
-import {
-  MAX_WORK_PHOTO_BYTES,
-  isWorkPhoto,
-  workFileType,
-} from "@/features/works/photo-limits";
+import { MAX_WORK_PHOTO_BYTES } from "@/features/works/photo-limits";
 import { FEED_STORAGE_QUOTA } from "@/features/feed/schema";
 import {
   fail,
@@ -75,16 +71,10 @@ export async function POST(request: Request) {
     const file = form.get("file");
     if (
       [...form.keys()].some((key) => key !== "file") ||
-      !(file instanceof File) ||
-      !file.size
+      !(file instanceof File)
     )
       return fail("invalidFile", 400);
-    const mime = workFileType(file);
-    if (!isWorkPhoto(mime)) return fail("invalidFile", 415);
-    const photo = await processWorkPhoto(
-      Buffer.from(await file.arrayBuffer()),
-      mime,
-    );
+    const photo = await processWorkPhoto(Buffer.from(await file.arrayBuffer()));
     const id = randomUUID();
     const path = `${id}.webp`;
     const saved = await service.storage

@@ -40,11 +40,13 @@ import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { profileRecoverySchema, type ProfileValues } from "./recovery-schema";
 import { profileCompleteness } from "./onboarding";
 import { setupMessages } from "./setup-messages";
+import { photoErrorCodes } from "@/features/uploads/messages";
 import { AvatarPicker } from "./avatar-picker";
 import type { AvatarCrop } from "./avatar-crop";
 
 type Fields = ProfileValues["fields"];
 const uploadCodes = [
+  ...photoErrorCodes,
   "invalidFile",
   "tooLarge",
   "busy",

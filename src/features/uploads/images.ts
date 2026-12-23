@@ -1,5 +1,7 @@
 import sharp from "sharp";
 import { avatarCropSchema, type AvatarCrop } from "../profiles/avatar-crop";
+import type { PhotoErrorCode } from "./messages";
+import { photoKind } from "./photo-kind";
 import {
   MAX_WORK_PHOTO_BYTES,
   MAX_WORK_PHOTO_PIXELS,
@@ -11,11 +13,32 @@ export type ImageKind = "avatar" | "cover" | "work" | "news";
 
 export class UploadError extends Error {
   constructor(
-    public readonly code: "invalidFile" | "tooLarge",
+    public readonly code: "invalidFile" | "tooLarge" | PhotoErrorCode,
     public readonly status: number,
   ) {
     super(code);
   }
+}
+
+/**
+ * An error for a photo that cannot be used. The log line has no personal data:
+ * it only tells which real files masters are refused, and why.
+ */
+export function refusePhoto(
+  code: "tooLarge" | PhotoErrorCode,
+  bytes: Buffer,
+  detail?: unknown,
+) {
+  console.warn("photo refused", {
+    code,
+    kind: photoKind(bytes) ?? bytes.toString("hex", 0, 12),
+    bytes: bytes.length,
+    detail: detail instanceof Error ? detail.message.split("\n")[0] : detail,
+  });
+  return new UploadError(
+    code,
+    code === "tooLarge" || code === "tooManyPixels" ? 413 : 415,
+  );
 }
 
 export async function readImageForm(
@@ -59,7 +82,6 @@ export async function readImageForm(
 
 export async function processImage(
   bytes: Buffer,
-  mime: string,
   kind: ImageKind,
   crop?: AvatarCrop,
 ) {
@@ -69,50 +91,39 @@ export async function processImage(
       !avatarCropSchema.safeParse(crop).success)
   )
     throw new UploadError("invalidFile", 400);
-  const maxPixels = kind === "work" ? MAX_WORK_PHOTO_PIXELS : 20_000_000;
+  if (!bytes.length) throw refusePhoto("damaged", bytes);
   if (
-    !bytes.length ||
     bytes.length >
-      (kind === "work"
-        ? MAX_WORK_PHOTO_BYTES
-        : kind === "news"
-          ? MAX_NEWS_IMAGE_BYTES
-          : MAX_IMAGE_BYTES)
+    (kind === "work"
+      ? MAX_WORK_PHOTO_BYTES
+      : kind === "news"
+        ? MAX_NEWS_IMAGE_BYTES
+        : MAX_IMAGE_BYTES)
   )
-    throw new UploadError("tooLarge", 413);
-  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const png = bytes
-    .subarray(0, 8)
-    .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  const webp =
-    bytes.toString("ascii", 0, 4) === "RIFF" &&
-    bytes.toString("ascii", 8, 12) === "WEBP";
-  if (!(
-    (jpeg && mime === "image/jpeg") ||
-    (png && mime === "image/png") ||
-    (webp && mime === "image/webp")
-  ))
-    throw new UploadError("invalidFile", 415);
+    throw refusePhoto("tooLarge", bytes);
+  const format = photoKind(bytes);
+  // HEIC needs its own decoder: see processWorkPhoto.
+  if (!format || format === "heic") throw refusePhoto("unsupported", bytes);
   try {
     const image = sharp(bytes, {
-      limitInputPixels: maxPixels,
-      failOn: "warning",
+      // Checked below, where the answer can name the reason.
+      limitInputPixels: false,
+      // Phones and editors write JPEGs with harmless slips ("Invalid SOS
+      // parameters", extra bytes) that every viewer ignores. Only a photo that
+      // is cut short is refused.
+      failOn: "truncated",
       sequentialRead: true,
     });
     const metadata = await image.metadata();
-    if (
-      !metadata.width ||
-      !metadata.height ||
-      !["jpeg", "png", "webp"].includes(metadata.format ?? "") ||
-      (metadata.pages ?? 1) > 1
-    )
-      throw new UploadError("invalidFile", 415);
-    if (
-      metadata.width > (kind === "work" ? 8192 : 8000) ||
-      metadata.height > (kind === "work" ? 8192 : 8000) ||
-      metadata.width * metadata.height > maxPixels
-    )
-      throw new UploadError("tooLarge", 413);
+    if (!metadata.width || !metadata.height)
+      throw refusePhoto("damaged", bytes);
+    if ((metadata.pages ?? 1) > 1) throw refusePhoto("animated", bytes);
+    if (metadata.width * metadata.height > MAX_WORK_PHOTO_PIXELS)
+      throw refusePhoto(
+        "tooManyPixels",
+        bytes,
+        `${metadata.width}x${metadata.height}`,
+      );
     const [width, height] =
       kind === "avatar"
         ? [512, 512]
@@ -159,7 +170,7 @@ export async function processImage(
       .webp({ quality: 82, effort: 4 })
       .toBuffer({ resolveWithObject: true });
     if (output.data.length > MAX_IMAGE_BYTES)
-      throw new UploadError("tooLarge", 413);
+      throw refusePhoto("tooLarge", bytes);
     return {
       bytes: output.data,
       width: output.info.width,
@@ -167,6 +178,6 @@ export async function processImage(
     };
   } catch (error) {
     if (error instanceof UploadError) throw error;
-    throw new UploadError("invalidFile", 400);
+    throw refusePhoto("damaged", bytes, error);
   }
 }

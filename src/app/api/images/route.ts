@@ -83,7 +83,6 @@ export async function POST(request: Request) {
     const file = form.get("file");
     if (!parsed.success || !(file instanceof File))
       return reply("invalidFile", 400);
-    if (!file.size) return reply("invalidFile", 400);
     if (file.size > MAX_IMAGE_BYTES) return reply("tooLarge", 413);
     const { data: profile, error } = await client
       .from("profiles")
@@ -97,7 +96,6 @@ export async function POST(request: Request) {
     const service = imageStorageClient();
     const image = await processImage(
       Buffer.from(await file.arrayBuffer()),
-      file.type,
       parsed.data.kind,
       parsed.data.crop,
     );

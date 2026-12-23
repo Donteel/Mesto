@@ -1,5 +1,7 @@
 "use client";
 
+import { photoErrorCodes } from "@/features/uploads/messages";
+import { preparePhoto } from "@/features/uploads/shrink-image";
 import { initials } from "@/features/catalog/presentation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -27,6 +29,7 @@ const DRAFT_KEY = "mesto-feed-draft";
 
 const errorName = (value: unknown): ErrorName => {
   const known: ErrorName[] = [
+    ...photoErrorCodes,
     "invalid",
     "links",
     "busy",
@@ -175,25 +178,29 @@ export function PostComposer({
       })),
     ]);
     for (const item of fresh) {
-      const form = new FormData();
-      form.append("file", item.file);
       let id: string | null = null;
       let problem: ErrorName | null = null;
       try {
-        const response = await fetch(`/api/feed/media${ownerQuery}`, {
-          method: "POST",
-          body: form,
-        });
-        const data = await response.json().catch(() => ({}));
-        if (response.ok && typeof data.id === "string") id = data.id;
-        else
-          problem =
-            data.error === "invalidFile" ? "invalid" : errorName(data.error);
+        const prepared = await preparePhoto(item.file, { raw: true });
+        if (!prepared.file) problem = errorName(prepared.error);
+        else {
+          const form = new FormData();
+          form.append("file", prepared.file);
+          const response = await fetch(`/api/feed/media${ownerQuery}`, {
+            method: "POST",
+            body: form,
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok && typeof data.id === "string") id = data.id;
+          // "busy" of a post means the daily limit; here the server is busy.
+          else
+            problem = data.error === "busy" ? "photo" : errorName(data.error);
+        }
       } catch {
         problem = "unavailable";
       }
       if (problem) {
-        setError(problem === "invalid" ? "invalid" : problem);
+        setError(problem);
         URL.revokeObjectURL(item.preview);
         setPhotos((current) => current.filter((p) => p.key !== item.key));
       } else
@@ -358,7 +365,7 @@ export function PostComposer({
                     +
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+                      accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif"
                       multiple
                       className="sr-only"
                       onChange={(event) => {
