@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { feedEnabled, feedViewer, readFeedNearby } from "@/features/feed/data";
+import { feedEnabled, feedViewer, readFeed } from "@/features/feed/data";
 import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
@@ -17,8 +17,7 @@ import { readFeedNews } from "@/features/news/data";
 import { placeNews } from "@/features/news/feed";
 import { readFeedQuestions } from "@/features/questions/data";
 import { cardOffset, questionSlots } from "@/features/questions/selection";
-import { readVisitorCity } from "@/features/locations/public-data";
-import { FeedTopBanner } from "@/features/banners/view";
+import { FeedPageBanner } from "@/features/banners/view";
 import "@/features/feed/feed.css";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +26,8 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 const PAGE = 10;
+/** The banner of the site comes after this many post cards. */
+const BANNER_AFTER = 2;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -59,10 +60,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
   // Everything, or offers only.
   const kind: PostKind | null = query.kind === "offer" ? "offer" : null;
   const after = decodeFeedCursor(query.after);
-  const visitor = await readVisitorCity(locale);
-  // One list, nearest first: city, then its zone, then the whole country.
-  const { posts, next } = await readFeedNearby(viewer.client, {
-    place: visitor.code,
+  const { posts, next } = await readFeed(viewer.client, {
     kind,
     after,
     size: PAGE,
@@ -71,24 +69,33 @@ export default async function FeedPage({ params, searchParams }: Props) {
   const hasMore = Boolean(next) && posts.length === PAGE;
   // Site news and "Вопросы и ответы" between posts; offers stay on their own.
   const offset = cardOffset(query.q);
-  const postCards = foldByMaster(posts).length;
-  const slots = kind ? [] : questionSlots(postCards, !hasMore);
-  const newsOffset = cardOffset(query.n);
+  const cards = foldByMaster(posts).map(({ first }) => first);
+  const slots = kind ? [] : questionSlots(cards.length, !hasMore);
   const [questions, latestNews] = await Promise.all([
     readFeedQuestions(locale, offset, slots.length),
-    kind ? [] : readFeedNews(locale, newsOffset),
+    kind
+      ? []
+      : readFeedNews(locale, {
+          before: after?.at,
+          since: hasMore ? decodeFeedCursor(next)?.at : undefined,
+        }),
   ]);
-  const news = placeNews(latestNews, {
-    postCards,
-    first: !after,
-    last: !hasMore,
-  });
+  const news = placeNews(latestNews, cards, !after);
   const inserts = [
     ...news.map(({ after: place, item }) => ({
       after: place,
       key: item.id,
       card: <NewsCard locale={locale} news={item} />,
     })),
+    ...(kind || after
+      ? []
+      : [
+          {
+            after: Math.min(BANNER_AFTER, cards.length),
+            key: "banner",
+            card: <FeedPageBanner locale={locale} />,
+          },
+        ]),
     ...questions.map((question, index) => ({
       after: slots[index],
       key: question.slug,
@@ -116,17 +123,15 @@ export default async function FeedPage({ params, searchParams }: Props) {
           {t.offers}
         </Link>
       </nav>
-      {!kind && !after && <FeedTopBanner locale={locale} />}
-      {posts.length > 0 || inserts.length > 0 ? (
-        <PostList
-          locale={locale}
-          posts={posts}
-          signedIn={signedIn}
-          ownSlug={viewer.ownSlug}
-          inserts={inserts}
-        />
-      ) : (
-        !after && <p className="feed-empty">{t.empty}</p>
+      <PostList
+        locale={locale}
+        posts={posts}
+        signedIn={signedIn}
+        ownSlug={viewer.ownSlug}
+        inserts={inserts}
+      />
+      {!after && !posts.length && !news.length && !questions.length && (
+        <p className="feed-empty">{t.empty}</p>
       )}
       {next && hasMore && (
         <div className="feed-more">
@@ -135,9 +140,6 @@ export default async function FeedPage({ params, searchParams }: Props) {
               after: next,
               ...(offset + questions.length
                 ? { q: String(offset + questions.length) }
-                : {}),
-              ...(newsOffset + news.length
-                ? { n: String(newsOffset + news.length) }
                 : {}),
             })}
             rel="nofollow"

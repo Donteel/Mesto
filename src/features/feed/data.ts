@@ -98,20 +98,19 @@ function toPost(row: Row): FeedPost {
   };
 }
 
-/** The common feed, nearest first: the visitor's city, its zone, the rest. */
-export async function readFeedNearby(
+/** The common feed, newest first, the same for every city. */
+export async function readFeed(
   client: Client,
   options: {
-    place: string;
     kind: PostKind | null;
     after: FeedCursor | null;
     size?: number;
   },
 ) {
   const result = await client.rpc("feed_nearby", {
-    place: options.place,
+    place: "", // no city: the order is by date alone
     kind_filter: options.kind as string, // null = every kind
-    after_tier: options.after?.tier,
+    after_tier: options.after ? 0 : undefined,
     before_at: options.after?.at,
     before_id: options.after?.id,
     page_size: options.size ?? 10,

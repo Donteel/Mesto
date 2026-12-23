@@ -26,8 +26,8 @@ export async function PageSideBanners({ locale }: { locale: Locale }) {
   );
 }
 
-/** The banner that opens the feed, as a post of «Команда Mesto». */
-export async function FeedTopBanner({ locale }: { locale: Locale }) {
+/** The banner of the feed, as a post of «Команда Mesto». */
+export async function FeedPageBanner({ locale }: { locale: Locale }) {
   const closed = (await cookies()).get(CLOSED_COOKIE)?.value ?? "";
   const [row] = placeBanners(await readActiveBanners()).feed;
   if (!row) return null;

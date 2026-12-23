@@ -3,7 +3,6 @@ import type { Locale } from "@/i18n/config";
 import { FeedBanner } from "./feed-card";
 import { bannerActions, Seen, useClosed } from "./live";
 import type { BannerView } from "./presentation";
-import styles from "./banners.module.css";
 
 export function LiveFeedBanner({
   locale,
@@ -18,7 +17,7 @@ export function LiveFeedBanner({
 }) {
   if (useClosed(closed).includes(banner.code)) return null;
   return (
-    <Seen code={banner.code} className={styles.feedPlace}>
+    <Seen code={banner.code}>
       <FeedBanner
         locale={locale}
         banner={banner}
