@@ -542,6 +542,8 @@ button.feed-read-more {
 .feed-dialog {
   width: min(100% - 24px, 560px);
   max-height: min(92vh, 860px);
+  /* The CSS reset drops the browser's own centering. */
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: 24px;
