@@ -831,6 +831,16 @@ html[data-standalone] .profile-back[data-catalog-back] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.profile-bio a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.profile-bio a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 .profile-bio[data-clamped] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
