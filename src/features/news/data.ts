@@ -3,7 +3,7 @@ import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
-import { FEED_NEWS_PAGE, newsCover, newsLead, type FeedNews } from "./feed";
+import { newsCover, newsLead, type FeedNews } from "./feed";
 import { localizeNews } from "./presentation";
 import { NEWS_PAGE_SIZE } from "./schema";
 
@@ -22,22 +22,26 @@ export async function readNewsPage(page: number, locale: Locale) {
   };
 }
 /**
- * News for the feed, newest first. The cards read the published articles;
+ * News for one page of the feed, newest first: older than the page before it
+ * and not older than its own last post. The cards read the published articles;
  * nothing is copied. A failure must never take the feed down.
  */
 export async function readFeedNews(
   locale: Locale,
-  offset: number,
+  { before, since }: { before?: string; since?: string },
 ): Promise<FeedNews[]> {
   try {
-    const { data, error } = await publicClient()
+    let query = publicClient()
       .from("published_news")
       .select(
         "id,title,body,title_he,body_he,document_ru,document_he,published_at",
       )
       .order("published_at", { ascending: false })
       .order("id")
-      .range(offset, offset + FEED_NEWS_PAGE - 1);
+      .limit(20);
+    if (before) query = query.lt("published_at", before);
+    if (since) query = query.gte("published_at", since);
+    const { data, error } = await query;
     if (error) throw new Error("Unable to load feed news");
     return data.map((row) => {
       const post = localizeNews(row, locale);

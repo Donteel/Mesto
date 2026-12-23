@@ -1,42 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { newsCover, newsLead, placeNews } from "@/features/news/feed";
 
-const now = new Date("2026-12-22T12:00:00Z");
-const fresh = { id: "fresh", publishedAt: "2026-12-15T09:00:00Z" };
-const old = { id: "old", publishedAt: "2026-11-17T00:00:00Z" };
-const older = { id: "older", publishedAt: "2026-11-01T00:00:00Z" };
-const places = (
-  news: (typeof fresh)[],
-  postCards: number,
-  first: boolean,
-  last: boolean,
-) =>
-  placeNews(news, { postCards, first, last }, now).map(
+const on = (day: string) => ({
+  id: day,
+  publishedAt: `2026-12-${day}T09:00:00Z`,
+});
+const places = (news: string[], posts: string[], firstPage = true) =>
+  placeNews(news.map(on), posts.map(on), firstPage).map(
     ({ after, item }) => `${item.id}@${after}`,
   );
 
 describe("news in the feed", () => {
-  it("opens the feed with fresh news and ends it with an older one", () => {
-    expect(places([fresh, old, older], 2, true, true)).toEqual([
-      "fresh@0",
-      "old@2",
-    ]);
-    expect(places([fresh, old, older], 10, true, false)).toEqual([
-      "fresh@0",
-      "old@5",
-      "older@10",
-    ]);
+  it("stands between posts by date", () => {
+    expect(places(["22", "15"], ["23", "20", "10"])).toEqual(["22@1", "15@2"]);
+    expect(places(["05"], ["23", "20"])).toEqual(["05@2"]);
   });
 
-  it("keeps older news and later pages off the top", () => {
-    expect(places([old, older], 3, true, true)).toEqual(["old@3"]);
-    expect(places([old, older], 3, true, false)).toEqual([]);
-    expect(places([fresh, old], 5, false, false)).toEqual(["fresh@5"]);
+  it("never opens the feed, however new it is", () => {
+    expect(places(["24"], ["23", "20"])).toEqual(["24@1"]);
+    expect(places(["19"], ["18", "17"], false)).toEqual(["19@0"]);
+  });
+
+  it("shows only the newest of several news in one place", () => {
+    expect(places(["24", "22", "21", "15"], ["23", "20"])).toEqual([
+      "24@1",
+      "15@2",
+    ]);
   });
 
   it("copes with no news and with no posts", () => {
-    expect(places([], 10, true, true)).toEqual([]);
-    expect(places([fresh, old], 0, true, true)).toEqual(["fresh@0", "old@0"]);
+    expect(places([], ["23"])).toEqual([]);
+    expect(places(["22", "15"], [])).toEqual(["22@0"]);
   });
 
   it("shows the opening of the article up to a subheading", () => {

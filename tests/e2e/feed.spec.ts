@@ -305,7 +305,7 @@ test("a guest's question reaches the master of that category", async ({
   await expect(page.locator('[data-slot="questions"]')).toHaveCount(0);
 });
 
-test("site news opens the feed and follows its own publication", async ({
+test("site news follows a master's post and its own publication", async ({
   page,
 }) => {
   const assetId = randomUUID();
@@ -371,10 +371,13 @@ test("site news opens the feed and follows its own publication", async ({
   await expect(card).toContainText(news.titleHe);
 
   await page.goto("/ru/feed");
-  await expect(page.locator(".feed-list > article").first()).toHaveAttribute(
-    "data-news",
-    news.id,
+  // The newest thing in the feed, and still a master's post goes first.
+  const cards = page.locator(".feed-list article");
+  await expect(cards.first()).toHaveAttribute("data-post", /.+/);
+  const order = await cards.evaluateAll((all) =>
+    all.map((el) => (el as HTMLElement).dataset.news ?? null),
   );
+  expect(order.indexOf(news.id)).toBeGreaterThan(0);
   await expect(card).toContainText("Команда Mesto");
   await expect(card).toContainText(news.body);
   await expect

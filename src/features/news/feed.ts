@@ -10,34 +10,25 @@ export type FeedNews = {
   image: { id: string; width: number; height: number; alt: string } | null;
 };
 
-/** Most news cards one page of the feed can take: on top and two between posts. */
-export const FEED_NEWS_PAGE = 3;
-const EVERY = 5;
-const FRESH = 14 * 86_400_000;
-
 /**
- * Places for news, newest first: news of the last 14 days opens the feed, the
- * rest go one after every five post cards. The last page always shows one more.
+ * Places for news among the posts of one page by date, both newest first.
+ * News never opens the feed: a master's post goes first. Of several news
+ * between the same two posts only the newest is shown, so they never pile up.
  */
 export function placeNews<T extends { publishedAt: string }>(
   news: T[],
-  page: { postCards: number; first: boolean; last: boolean },
-  now = new Date(),
+  posts: { publishedAt: string }[],
+  firstPage: boolean,
 ) {
-  const slots: number[] = [];
-  if (
-    page.first &&
-    news[0] &&
-    now.getTime() - Date.parse(news[0].publishedAt) < FRESH
-  )
-    slots.push(0);
-  const top = slots.length;
-  for (let after = EVERY; after <= page.postCards; after += EVERY)
-    slots.push(after);
-  if (page.last && slots.length === top) slots.push(page.postCards);
-  return news
-    .slice(0, slots.length)
-    .map((item, index) => ({ after: slots[index], item }));
+  const least = firstPage ? Math.min(1, posts.length) : 0;
+  const places = new Map<number, T>();
+  for (const item of news) {
+    const at = Date.parse(item.publishedAt);
+    const newer = posts.filter((post) => Date.parse(post.publishedAt) > at);
+    const after = Math.max(least, newer.length);
+    if (!places.has(after)) places.set(after, item);
+  }
+  return [...places].map(([after, item]) => ({ after, item }));
 }
 
 /** The opening of an article up to its first subheading, for the card. */

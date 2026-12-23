@@ -142,10 +142,6 @@
 .postBody {
   margin-block-start: 4px;
 }
-.feedPlace {
-  margin-block-end: 14px;
-}
-
 .picture {
   display: block;
   overflow: hidden;
