@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
+import { useMenu } from "@/components/ui/use-menu";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 import { feedMessages } from "./messages";
 import { REPORT_REASONS, type OwnPost, type ReportReason } from "./schema";
 import { PostComposer } from "./composer";
@@ -99,32 +101,20 @@ export function PostMenu({
 }) {
   const t = feedMessages[locale];
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, root, button, onKeyDown } = useMenu();
   const [reporting, setReporting] = useState(false);
   const [editing, setEditing] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
   const listId = useId();
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
-      if (
-        event instanceof MouseEvent &&
-        menu.current?.contains(event.target as Node)
-      )
-        return;
-      setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
+
+  // The chosen item disappears with the menu, so focus goes to the button
+  // first: a dialog opened from here returns it there.
+  function close() {
+    setOpen(false);
+    button.current?.focus({ preventScroll: true });
+  }
 
   async function remove() {
-    setOpen(false);
+    close();
     if (!window.confirm(t.removeConfirm)) return;
     const response = await fetch(`/api/feed/posts${ownerQuery}`, {
       method: "DELETE",
@@ -136,14 +126,15 @@ export function PostMenu({
   }
 
   return (
-    <div className="feed-menu" ref={menu}>
+    <div className="feed-menu" ref={root} onKeyDown={onKeyDown}>
       <button
+        ref={button}
         type="button"
         className="feed-menu-button"
         aria-label={t.actions}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
         onClick={() => setOpen(!open)}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -160,7 +151,7 @@ export function PostMenu({
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  setOpen(false);
+                  close();
                   setEditing(true);
                 }}
               >
@@ -180,7 +171,7 @@ export function PostMenu({
               type="button"
               role="menuitem"
               onClick={() => {
-                setOpen(false);
+                close();
                 setReporting(true);
               }}
             >
@@ -229,6 +220,7 @@ function ReportDialog({
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
   );
+  useReturnFocus(open);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
