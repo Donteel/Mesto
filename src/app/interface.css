@@ -2823,62 +2823,96 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   }
 }
 
-/* "Tell friends" card on the specialist's own page (profiles/invite-friends.tsx). */
-.invite-friends-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* "Share" next to the owner's page actions, above the tabs
+   (profiles/share-menu.tsx). */
+.share-menu {
+  position: relative;
+  margin-block-start: 8px;
 }
-.invite-friends-actions a,
-.invite-friends-actions button {
-  display: inline-flex;
+.mesto-interface .share-menu-button {
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding-inline: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 20px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--foreground);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
-.invite-friends-actions svg {
-  width: 18px;
-  height: 18px;
+.share-menu svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.invite-friends-actions [data-network="whatsapp"] svg {
+.share-menu-list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+}
+.mesto-interface .share-menu-list [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.share-menu-list [data-network="whatsapp"] svg {
   color: #25a35a;
 }
-.invite-friends-actions [data-network="telegram"] svg {
+.share-menu-list [data-network="telegram"] svg {
   color: #229ed9;
 }
-.invite-friends-actions a:focus-visible,
-.invite-friends-actions button:focus-visible {
+.share-menu-button:focus-visible,
+.share-menu-list [role="menuitem"]:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+.share-menu-list [role="menuitem"]:focus-visible {
+  outline-offset: -2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .invite-friends-actions a:hover,
-  .invite-friends-actions button:hover {
+  .mesto-interface .share-menu-button:hover {
     border-color: var(--primary);
     background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   }
+  .share-menu-list [role="menuitem"]:hover {
+    background: var(--muted);
+  }
 }
-/* A secondary action: the page keeps one filled button (edit profile). */
-.mesto-interface .invite-friends-actions .invite-friends-share {
-  flex-basis: 100%;
-  justify-content: center;
-  min-height: 48px;
-  font-size: 15px;
-}
-.invite-friends-actions a {
-  flex: 1 1 0;
-  justify-content: center;
+@media (min-width: 1024px) {
+  .profile-owner-view .profile-actions-anchor {
+    display: flex;
+    gap: 8px;
+  }
+  .share-menu {
+    margin-block-start: 0;
+  }
+  .share-menu-list {
+    inset-inline: auto 0;
+    width: 250px;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
+import { useMenu } from "@/components/ui/use-menu";
 
 export type DotsMenuItem = {
   label: string;
@@ -16,40 +17,8 @@ export function DotsMenu({
   label: string;
   items: DotsMenuItem[];
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, root, button, onKeyDown } = useMenu();
   const listId = useId();
-  useEffect(() => {
-    if (!open) return;
-    root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside, true);
-    return () => document.removeEventListener("pointerdown", outside, true);
-  }, [open]);
-
-  function onKeyDown(event: React.KeyboardEvent) {
-    if (!open) return;
-    if (event.key === "Escape") {
-      // Closes only the menu, not the photo viewer around it.
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(false);
-      button.current?.focus();
-      return;
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const list = [
-      ...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
-        []),
-    ];
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    const step = event.key === "ArrowDown" ? 1 : -1;
-    list[(at + step + list.length) % list.length]?.focus();
-  }
 
   return (
     <div className="photo-menu" ref={root} onKeyDown={onKeyDown}>

@@ -19,8 +19,7 @@ import {
   openStatus,
 } from "@/features/catalog/presentation";
 import { ClampedText } from "./public-actions";
-import { InviteFriendsCard } from "./invite-friends";
-import { mastersInviteUrl } from "./invite";
+import { ShareMenu } from "./share-menu";
 import { OwnerImageButton, type OwnerSnapshot } from "./owner-controls";
 import { OwnerAddProduct } from "./owner-add-product";
 import { siteOrigin } from "@/lib/site";
@@ -306,6 +305,7 @@ export async function ProfileHome({
               </svg>
             </Link>
           </div>
+          {publicUrl && <ShareMenu locale={locale} pageUrl={publicUrl} />}
         </div>
         <ProfileTabs locale={locale} tabs={tabs} initial="main" />
         <div className="profile-columns">
@@ -471,13 +471,6 @@ export async function ProfileHome({
                 <p className="profile-areas">{areas.join(" · ")}</p>
               </section>
             )}
-            <div data-slot="invite" data-tabs="main">
-              <InviteFriendsCard
-                locale={locale}
-                mastersUrl={mastersInviteUrl(siteOrigin())}
-                pageUrl={publicUrl}
-              />
-            </div>
           </div>
         </div>
       </div>
