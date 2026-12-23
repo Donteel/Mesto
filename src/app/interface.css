@@ -2866,6 +2866,19 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   border-radius: 14px;
   background: var(--surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+  transform-origin: top center;
+  animation: share-menu-pop 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes share-menu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-menu-list {
+    animation: none;
+  }
 }
 .mesto-interface .share-menu-list [role="menuitem"] {
   display: flex;
@@ -2914,5 +2927,9 @@ html[lang="he"] .mesto-interface :is(h1, h2) {
   .share-menu-list {
     inset-inline: auto 0;
     width: 250px;
+    transform-origin: top right;
+  }
+  [dir="rtl"] .share-menu-list {
+    transform-origin: top left;
   }
 }
