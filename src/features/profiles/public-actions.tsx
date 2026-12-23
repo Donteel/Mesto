@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Locale } from "@/i18n/config";
+import { splitTextLinks } from "@/lib/text-links";
 import { shareProfile } from "./sharing";
 
 /**
@@ -143,7 +144,21 @@ export function ClampedText({
         className="profile-bio"
         data-clamped={open ? undefined : ""}
       >
-        {children}
+        {splitTextLinks(children).map((part, index) =>
+          part.href ? (
+            <a
+              key={index}
+              href={part.href}
+              dir="ltr"
+              target="_blank"
+              rel="noopener noreferrer nofollow ugc"
+            >
+              {part.text}
+            </a>
+          ) : (
+            part.text
+          ),
+        )}
       </p>
       {(long || open) && (
         <button
