@@ -7,10 +7,7 @@ import { getServerEnv } from "@/lib/env";
 import { imageStorageClient } from "@/features/uploads/storage.server";
 import { readImageForm, UploadError } from "@/features/uploads/images";
 import { processWorkPhoto } from "@/features/works/photos";
-import {
-  MAX_WORK_PHOTO_BYTES,
-  workFileType,
-} from "@/features/works/photo-limits";
+import { MAX_WORK_PHOTO_BYTES } from "@/features/works/photo-limits";
 import {
   productSchema,
   removeProductSchema,
@@ -103,7 +100,6 @@ export async function POST(request: Request) {
       if (file instanceof File && file.size) {
         const photo = await processWorkPhoto(
           Buffer.from(await file.arrayBuffer()),
-          workFileType(file),
         );
         assetId = randomUUID();
         const path = assetId + ".webp";

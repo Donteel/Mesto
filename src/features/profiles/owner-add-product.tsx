@@ -7,8 +7,11 @@ import { Dialog } from "@base-ui/react/dialog";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { SaveToast } from "@/components/ui/save-toast";
-import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
-import { MAX_WORK_PHOTO_BYTES } from "@/features/works/photo-limits";
+import {
+  photoErrorCodes,
+  type PhotoErrorCode,
+} from "@/features/uploads/messages";
+import { imageAccept, preparePhoto } from "@/features/uploads/shrink-image";
 import { productMessages } from "@/features/products/messages";
 import { MAX_PRODUCTS, priceSchema } from "@/features/products/schema";
 import { syncPublic, type OwnerSnapshot } from "./owner-controls";
@@ -93,8 +96,10 @@ export function OwnerAddProduct({
     if (!original) return;
     setError(null);
     // The server also reads HEIC that this browser cannot open.
-    const file = (await shrinkImage(original)) ?? original;
-    if (file.size > MAX_WORK_PHOTO_BYTES) return setError(p.tooLarge);
+    const { file, error: problem } = await preparePhoto(original, {
+      raw: true,
+    });
+    if (!file) return setError(problem === "busy" ? t.failed : p[problem]);
     setPhoto({ file, url: URL.createObjectURL(file) });
   }
 
@@ -131,8 +136,8 @@ export function OwnerAddProduct({
               ? t.limit
               : data.error === "invalid"
                 ? t.invalid
-                : data.error === "invalidFile"
-                  ? p.invalidFile
+                : photoErrorCodes.some((code) => code === data.error)
+                  ? p[data.error as PhotoErrorCode]
                   : data.error === "tooLarge"
                     ? p.tooLarge
                     : t.failed,

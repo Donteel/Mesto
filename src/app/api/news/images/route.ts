@@ -51,7 +51,6 @@ export async function POST(request: Request) {
     }
     const image = await processImage(
       Buffer.from(await input.file.arrayBuffer()),
-      input.file.type,
       "news",
     );
     await cleanupNewsImages();

@@ -8,7 +8,7 @@ import { readImageForm, UploadError } from "@/features/uploads/images";
 import { imageStorageClient } from "@/features/uploads/storage.server";
 import { processVideo } from "@/features/works/video";
 import { processWorkPhoto } from "@/features/works/photos";
-import { isWorkPhoto, workFileType } from "@/features/works/photo-limits";
+import { workFileType } from "@/features/works/photo-limits";
 import {
   workUploadSchema,
   workChangeSchema,
@@ -82,15 +82,12 @@ async function handle(request: Request, upload: boolean) {
     if (upload) {
       const details = workUploadSchema.parse(Object.fromEntries(form));
       const file = form.get("file");
-      if (!(file instanceof File) || !file.size)
-        return reply("invalidFile", 400);
+      if (!(file instanceof File)) return reply("invalidFile", 400);
+      const bytes = Buffer.from(await file.arrayBuffer());
       const mime = workFileType(file);
-      const image = isWorkPhoto(mime);
-      if (
-        !image &&
-        !["video/mp4", "video/webm", "video/quicktime"].includes(mime)
-      )
-        return reply("invalidFile", 415);
+      const image = !["video/mp4", "video/webm", "video/quicktime"].includes(
+        mime,
+      );
       const works = await readOwnWorks(client, profile.data.id);
       if (
         works.length >= MAX_WORKS ||
@@ -98,7 +95,6 @@ async function handle(request: Request, upload: boolean) {
           works.filter((work) => work.kind === "video").length >= MAX_VIDEOS)
       )
         return reply("limit", 422);
-      const bytes = Buffer.from(await file.arrayBuffer());
       const media: {
         bytes: Buffer;
         width: number;
@@ -106,7 +102,7 @@ async function handle(request: Request, upload: boolean) {
         poster?: Buffer;
         duration?: number;
       } = image
-        ? await processWorkPhoto(bytes, mime)
+        ? await processWorkPhoto(bytes)
         : await processVideo(bytes, mime);
       const assetId = randomUUID();
       const path = assetId + (image ? ".webp" : ".mp4");

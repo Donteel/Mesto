@@ -5,6 +5,7 @@ import {
   processImage,
   readImageForm,
 } from "../../src/features/uploads/images";
+import { photoKind } from "../../src/features/uploads/photo-kind";
 
 describe("safe image processing", () => {
   it("preserves portrait news photos without cropping or enlargement", async () => {
@@ -18,7 +19,7 @@ describe("safe image processing", () => {
         .png()
         .withMetadata()
         .toBuffer();
-      const result = await processImage(bytes, "image/png", "news");
+      const result = await processImage(bytes, "news");
       expect(result).toMatchObject({
         width: expectedWidth,
         height: expectedHeight,
@@ -33,7 +34,7 @@ describe("safe image processing", () => {
       .jpeg()
       .withMetadata({ orientation: 6 })
       .toBuffer();
-    const result = await processImage(jpeg, "image/jpeg", "avatar");
+    const result = await processImage(jpeg, "avatar");
     const metadata = await sharp(result.bytes).metadata();
     expect(metadata).toMatchObject({ format: "webp", width: 512, height: 512 });
     expect(metadata.exif).toBeUndefined();
@@ -45,37 +46,84 @@ describe("safe image processing", () => {
     })
       .png()
       .toBuffer();
-    const result = await processImage(png, "image/png", "cover");
+    const result = await processImage(png, "cover");
     expect(result).toMatchObject({ width: 1600, height: 900 });
   });
-  it("rejects fake MIME, SVG and corrupt files", async () => {
-    const png = await sharp({
-      create: { width: 10, height: 10, channels: 3, background: "red" },
-    })
-      .png()
-      .toBuffer();
-    await expect(processImage(png, "image/jpeg", "avatar")).rejects.toThrow();
+  it("rejects SVG, corrupt and unknown files with the reason", async () => {
     await expect(
       processImage(
         Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
-        "image/svg+xml",
         "avatar",
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow("unsupported");
     await expect(
-      processImage(Buffer.from([255, 216, 255, 0]), "image/jpeg", "avatar"),
-    ).rejects.toThrow();
+      processImage(Buffer.from([255, 216, 255, 0]), "avatar"),
+    ).rejects.toThrow("damaged");
+    await expect(processImage(Buffer.alloc(0), "avatar")).rejects.toThrow(
+      "damaged",
+    );
+  });
+  it("accepts phone JPEGs with harmless slips but not a cut photo", async () => {
+    const jpeg = await sharp({
+      create: {
+        width: 600,
+        height: 400,
+        channels: 3,
+        background: "#888",
+        noise: { type: "gaussian", mean: 128, sigma: 30 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    // Samsung cameras: wrong end of the spectral range in the scan header.
+    const scan = jpeg.indexOf(Buffer.from([0xff, 0xda]));
+    const samsung = Buffer.from(jpeg);
+    samsung[scan + 2 + jpeg.readUInt16BE(scan + 2) - 2] = 0;
+    // Editors: stray bytes between segments.
+    const table = jpeg.indexOf(Buffer.from([0xff, 0xc0]));
+    const stray = Buffer.concat([
+      jpeg.subarray(0, table),
+      Buffer.from([0, 0, 0]),
+      jpeg.subarray(table),
+    ]);
+    for (const bytes of [samsung, stray])
+      expect(await processImage(bytes, "work")).toMatchObject({
+        width: 600,
+        height: 400,
+      });
+    await expect(
+      processImage(jpeg.subarray(0, jpeg.length / 2), "work"),
+    ).rejects.toThrow("damaged");
+  });
+  it("reads AVIF and refuses an animation by name", async () => {
+    const frame = sharp({
+      create: { width: 60, height: 40, channels: 3, background: "red" },
+    });
+    const avif = await frame.clone().avif({ effort: 0 }).toBuffer();
+    expect(photoKind(avif)).toBe("avif");
+    expect((await processImage(avif, "work")).width).toBe(60);
+    const frames = await Promise.all(
+      ["red", "blue"].map((background) =>
+        sharp({ create: { width: 60, height: 40, channels: 3, background } })
+          .png()
+          .toBuffer(),
+      ),
+    );
+    const moving = await sharp(frames, { join: { animated: true } })
+      .webp()
+      .toBuffer();
+    await expect(processImage(moving, "work")).rejects.toThrow("animated");
   });
   it("rejects oversized bytes and image dimensions", async () => {
     await expect(
-      processImage(Buffer.alloc(MAX_IMAGE_BYTES + 1), "image/png", "avatar"),
-    ).rejects.toThrow();
-    const wide = await sharp({
-      create: { width: 8001, height: 1, channels: 3, background: "red" },
+      processImage(Buffer.alloc(MAX_IMAGE_BYTES + 1), "avatar"),
+    ).rejects.toThrow("tooLarge");
+    const huge = await sharp({
+      create: { width: 9000, height: 6000, channels: 3, background: "red" },
     })
-      .png()
+      .png({ compressionLevel: 1 })
       .toBuffer();
-    await expect(processImage(wide, "image/png", "avatar")).rejects.toThrow();
+    await expect(processImage(huge, "avatar")).rejects.toThrow("tooManyPixels");
   });
 });
 

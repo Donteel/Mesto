@@ -48,7 +48,7 @@ it("saves the selected top or bottom 16:9 cover instead of the automatic center"
     [0, 0],
     [0.5, 2],
   ] as const) {
-    const result = await processImage(png, "image/png", "cover", {
+    const result = await processImage(png, "cover", {
       x: 0,
       y,
       width: 1,
@@ -154,7 +154,7 @@ it("saves the selected left or right half rather than the automatic center crop"
     [0, 0],
     [0.5, 2],
   ] as const) {
-    const result = await processImage(png, "image/png", "avatar", {
+    const result = await processImage(png, "avatar", {
       x,
       y: 0,
       width: 0.5,
@@ -174,7 +174,7 @@ it("rejects non-square avatar crops and non-16:9 cover crops", async () => {
     .png()
     .toBuffer();
   await expect(
-    processImage(png, "image/png", "avatar", {
+    processImage(png, "avatar", {
       x: 0,
       y: 0,
       width: 1,
@@ -182,7 +182,7 @@ it("rejects non-square avatar crops and non-16:9 cover crops", async () => {
     }),
   ).rejects.toThrow("invalidFile");
   await expect(
-    processImage(png, "image/png", "cover", {
+    processImage(png, "cover", {
       x: 0,
       y: 0,
       width: 0.5,
@@ -199,7 +199,6 @@ it("accepts edge crops at half-pixel boundaries on odd-sized photos", async () =
     .toBuffer();
   const result = await processImage(
     png,
-    "image/png",
     "avatar",
     avatarCrop(801, 401, 2, -1, -1),
   );
@@ -217,7 +216,7 @@ it("applies EXIF orientation before interpreting the selected crop", async () =>
     .jpeg()
     .withMetadata({ orientation: 6 })
     .toBuffer();
-  const result = await processImage(jpeg, "image/jpeg", "avatar", {
+  const result = await processImage(jpeg, "avatar", {
     x: 0,
     y: 0.5,
     width: 1,
@@ -244,7 +243,6 @@ it("keeps full-height cover frames valid on images wider than 16:9", async () =>
     }
   const result = await processImage(
     wide,
-    "image/png",
     "cover",
     avatarCrop(width, height, 1, 0, 0, 16 / 9),
   );

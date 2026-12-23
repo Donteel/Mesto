@@ -1,5 +1,5 @@
 "use client";
-import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
+import { imageAccept, preparePhoto } from "@/features/uploads/shrink-image";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -58,11 +58,9 @@ export function AvatarPicker({
   }, [selected]);
   async function select(original?: File) {
     if (!original) return;
-    const file = await shrinkImage(original);
+    const { file, error: problem } = await preparePhoto(original);
     if (!file) {
-      setLocalError(
-        original.size > 5 * 1024 * 1024 ? p.tooLarge : p.invalidFile,
-      );
+      setLocalError(p[problem]);
       return;
     }
     setLocalError(null);

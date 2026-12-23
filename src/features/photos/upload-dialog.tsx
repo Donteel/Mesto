@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { syncPublicRevision } from "@/features/profiles/owner-controls";
 import {
   MAX_WORK_PHOTO_BYTES,
-  isWorkPhoto,
   workFileType,
 } from "@/features/works/photo-limits";
+import { preparePhoto } from "@/features/uploads/shrink-image";
 import { MAX_VIDEO_BYTES } from "@/features/works/schema";
 import { sendWorkForm } from "@/features/works/upload";
 import { photoError, photoMessages } from "./messages";
@@ -88,13 +88,17 @@ export function UploadDialog({
     else setRows((current) => current.filter((row) => row.id !== id));
   }
 
-  async function send(row: Row, onProgress: (share: number) => void) {
+  async function send(
+    row: Row,
+    file: File,
+    onProgress: (share: number) => void,
+  ) {
     for (let attempt = 0; ; attempt++) {
       const form = new FormData();
       form.set("revision", String(revision.current));
       form.set("caption", row.caption);
       if (target) form.set("albumId", target);
-      form.set("file", row.file);
+      form.set("file", file);
       const reply = await sendWorkForm("/api/works", "POST", form, onProgress);
       if (reply.data.error !== "busy" || attempt >= BUSY_RETRIES) return reply;
       await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
@@ -109,14 +113,18 @@ export function UploadDialog({
     let stopped = false;
     for (const [index, row] of rows.entries()) {
       setProgress({ current: index + 1, total, share: 0 });
-      const limit = isWorkPhoto(workFileType(row.file))
-        ? MAX_WORK_PHOTO_BYTES
-        : MAX_VIDEO_BYTES;
+      // Phone photos are made smaller here, which also makes HEIC readable.
+      const ready = row.video
+        ? { file: row.file }
+        : await preparePhoto(row.file, { raw: true });
+      const limit = row.video ? MAX_VIDEO_BYTES : MAX_WORK_PHOTO_BYTES;
       let error: string | null = null;
-      if (row.file.size > limit) error = t.tooLarge;
+      if (!ready.file) error = photoError(t, ready.error);
+      else if (ready.file.size > limit)
+        error = photoError(t, "tooLarge", row.video);
       else
         try {
-          const { status, data } = await send(row, (share) =>
+          const { status, data } = await send(row, ready.file, (share) =>
             setProgress({ current: index + 1, total, share }),
           );
           if (status >= 200 && status <= 299 && data.revision) {
@@ -126,7 +134,7 @@ export function UploadDialog({
               current.filter((entry) => entry.id !== row.id),
             );
           } else {
-            error = photoError(t, data.error);
+            error = photoError(t, data.error, row.video);
             // The next file would fail the same way.
             stopped = [401, 403, 409, 429, 503].includes(status);
           }

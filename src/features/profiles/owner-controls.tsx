@@ -1,5 +1,5 @@
 "use client";
-import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
+import { imageAccept, preparePhoto } from "@/features/uploads/shrink-image";
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -120,11 +120,8 @@ export function OwnerImageButton({
   async function pick(original?: File) {
     if (!original) return;
     setNotice(null);
-    const file = await shrinkImage(original);
-    if (!file)
-      return setNotice(
-        original.size > 5 * 1024 * 1024 ? p.tooLarge : p.invalidFile,
-      );
+    const { file, error: problem } = await preparePhoto(original);
+    if (!file) return setNotice(p[problem]);
     setError(null);
     setSelected({ file, url: URL.createObjectURL(file) });
   }

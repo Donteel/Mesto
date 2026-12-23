@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -126,9 +127,23 @@ test("avatar crop is explicit, keeps the selected region and permits replacing o
       "src",
       `/api/profile-images/${avatar.data!.avatar_asset_id}`,
     );
-    await page
-      .locator("#cover-file")
-      .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+    // The reason is named, and a phone's HEIC opens although Chrome cannot
+    // read it.
+    await page.locator("#cover-file").setInputFiles({
+      name: "cover.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("GIF89a not a photo"),
+    });
+    await expect(
+      page.getByText("Этот формат не поддерживается."),
+    ).toBeVisible();
+    await page.locator("#cover-file").setInputFiles({
+      name: "IMG_0001.HEIC",
+      mimeType: "image/heic",
+      buffer: await readFile(
+        new URL("../fixtures/portfolio.heic", import.meta.url),
+      ),
+    });
     const coverModal = page.getByRole("dialog", { name: "Настроить обложку" });
     const coverFrame = await coverModal
       .getByRole("group", { name: "Кадр обложки", exact: true })

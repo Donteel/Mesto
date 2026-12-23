@@ -66,7 +66,6 @@ export async function POST(request: Request) {
       return accountReply({ error: "conflict" }, 409);
     const image = await processImage(
       Buffer.from(await file.arrayBuffer()),
-      file.type,
       "avatar",
       parsed.data.crop,
     );

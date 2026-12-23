@@ -1,13 +1,6 @@
 export const MAX_WORK_PHOTO_BYTES = 25 * 1024 * 1024;
-export const MAX_WORK_PHOTO_PIXELS = 50_000_000;
-export const WORK_PHOTO_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/heic",
-  "image/heif",
-];
-export const isWorkPhoto = (mime: string) => WORK_PHOTO_TYPES.includes(mime);
+// "50 MP" phone cameras give up to 8192 x 6144. Same limit: process-heic.mjs.
+export const MAX_WORK_PHOTO_PIXELS = 51_000_000;
 
 // iOS/filesystem pickers can omit HEIC MIME. The server still verifies bytes.
 export function workFileType(file: Pick<File, "name" | "type">) {

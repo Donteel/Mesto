@@ -75,6 +75,14 @@ const nextConfig: NextConfig = {
       : {}),
   },
   outputFileTracingIncludes: {
+    "/api/images/convert": [
+      "./scripts/process-heic.mjs",
+      "./node_modules/libheif-js/**/*",
+    ],
+    "/api/feed/media": [
+      "./scripts/process-heic.mjs",
+      "./node_modules/libheif-js/**/*",
+    ],
     "/api/products": [
       "./scripts/process-heic.mjs",
       "./node_modules/libheif-js/**/*",

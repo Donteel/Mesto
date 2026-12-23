@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { MAX_VIDEOS, MAX_WORKS } from "@/features/works/schema";
+import { photoErrors } from "@/features/uploads/messages";
 import { MAX_ALBUMS } from "./schema";
 
 const ru = {
@@ -44,8 +45,10 @@ const ru = {
   album: "Альбом",
   limit: `Можно до ${MAX_WORKS} фото и видео, из них до ${MAX_VIDEOS} видео.`,
   albumLimit: `Можно до ${MAX_ALBUMS} альбомов.`,
-  tooLarge: "Файл слишком большой.",
-  invalidFile: "Этот файл не подходит. Нужны фото или короткое видео.",
+  ...photoErrors.ru,
+  tooLarge: "Фото слишком большое: можно до 25 МБ.",
+  videoTooLarge: "Видео слишком большое: можно до 25 МБ и 60 секунд.",
+  invalidFile: "Видео не читается. Подойдёт MP4, MOV или WebM.",
   busy: "Сервер занят. Попробуйте ещё раз через минуту.",
   failed: "Не получилось. Попробуйте ещё раз.",
   conflict: "Профиль изменился в другой вкладке. Обновите страницу.",
@@ -95,8 +98,10 @@ const he: typeof ru = {
   album: "אלבום",
   limit: `אפשר עד ${MAX_WORKS} תמונות וסרטונים, מתוכם עד ${MAX_VIDEOS} סרטונים.`,
   albumLimit: `אפשר עד ${MAX_ALBUMS} אלבומים.`,
-  tooLarge: "הקובץ גדול מדי.",
-  invalidFile: "הקובץ לא מתאים. צריך תמונה או סרטון קצר.",
+  ...photoErrors.he,
+  tooLarge: "התמונה גדולה מדי: אפשר עד 25MB.",
+  videoTooLarge: "הסרטון גדול מדי: אפשר עד 25MB ו־60 שניות.",
+  invalidFile: "לא ניתן לקרוא את הסרטון. אפשר MP4,‏ MOV או WebM.",
   busy: "השרת עסוק. נסו שוב בעוד דקה.",
   failed: "לא הצלחנו. נסו שוב.",
   conflict: "הפרופיל השתנה בלשונית אחרת. רעננו את הדף.",
@@ -108,12 +113,17 @@ export type PhotoMessages = typeof ru;
 export const photoMessages: Record<Locale, PhotoMessages> = { ru, he };
 
 /** Text for an error code of the works API or of a photo action. */
-export function photoError(t: PhotoMessages, code?: string) {
+export function photoError(t: PhotoMessages, code?: string, video = false) {
+  if (video && code === "tooLarge") return t.videoTooLarge;
   switch (code) {
     case "conflict":
     case "limit":
     case "tooLarge":
     case "invalidFile":
+    case "unsupported":
+    case "animated":
+    case "damaged":
+    case "tooManyPixels":
     case "busy":
       return t[code];
     default:

@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { imageAccept, shrinkImage } from "@/features/uploads/shrink-image";
+import { imageAccept, preparePhoto } from "@/features/uploads/shrink-image";
 import { bannerMessages } from "./messages";
 import { BannerPicture } from "./picture";
 import { bannerImage } from "./presentation";
@@ -37,8 +37,17 @@ export function BannerImageField({
       const gif = file.type === "image/gif";
       if (gif && file.size > GIF_LIMIT) return setError("tooLarge");
       // Phone photos are made smaller here; a GIF must keep its frames.
-      const ready = gif ? file : await shrinkImage(file);
-      if (!ready) return setError("invalidFile");
+      const { file: ready, error: problem } = gif
+        ? { file }
+        : await preparePhoto(file);
+      if (!ready)
+        return setError(
+          problem === "tooLarge" ||
+            problem === "busy" ||
+            problem === "unavailable"
+            ? problem
+            : "invalidFile",
+        );
       const body = new FormData();
       body.set("file", ready);
       const response = await fetch("/api/banner-images", {

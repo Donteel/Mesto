@@ -14,14 +14,8 @@ try {
   if (!image) process.exit(3);
   const width = image.get_width();
   const height = image.get_height();
-  if (
-    !width ||
-    !height ||
-    width > 8192 ||
-    height > 8192 ||
-    width * height > 50_000_000
-  )
-    process.exit(2);
+  if (!width || !height) process.exit(3);
+  if (width * height > 51_000_000) process.exit(2);
   const pixels = await new Promise((resolve, reject) => {
     image.display(
       { data: new Uint8ClampedArray(width * height * 4), width, height },

@@ -133,6 +133,11 @@ test("a master writes plain posts and marks one as an offer", async ({
   // One kind of post: no tabs and no language choice.
   await section.getByRole("button", { name: "Что у вас нового?" }).click();
   const dialog = page.getByRole("dialog", { name: "Пост в ленту" });
+  // Centred on a computer, not stuck to the top corner.
+  const box = (await dialog.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(12);
+  expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(12);
   await expect(dialog.getByRole("radio")).toHaveCount(0);
   await expect(dialog.locator("select")).toHaveCount(0);
   const publish = dialog.getByRole("button", { name: "Опубликовать" });
