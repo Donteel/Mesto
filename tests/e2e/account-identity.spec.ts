@@ -216,6 +216,18 @@ test("personal data navigation, stale tabs, upload feedback and mobile Hebrew", 
     mimeType: "image/jpeg",
     buffer: Buffer.from("invalid"),
   });
+  // A file that is not a photo is refused before the crop dialog.
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Этот формат не поддерживается" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.locator("#avatar-file").setInputFiles({
+    name: "broken.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]),
+  });
   // The crop dialog reports a decoding error without changing stored data.
   await expect(
     page.getByRole("dialog", { name: "Настроить аватар", exact: true }),
