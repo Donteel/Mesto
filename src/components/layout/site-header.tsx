@@ -38,12 +38,14 @@ export function SiteHeader({
   account,
   accountMenu,
   feedLink,
+  themeItem,
 }: {
   locale: Locale;
   city: ReactNode;
   account: ReactNode;
   accountMenu: ReactNode;
   feedLink?: ReactNode;
+  themeItem?: ReactNode;
 }) {
   const t = labels[locale];
   const [open, setOpen] = usePagePopup();
@@ -115,7 +117,7 @@ export function SiteHeader({
                   onClickCapture={(event) => {
                     if (
                       event.target instanceof Element &&
-                      event.target.closest("a")
+                      event.target.closest("a, [data-menu-row]")
                     )
                       setOpen(false);
                   }}
@@ -202,6 +204,7 @@ export function SiteHeader({
                         <path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-7v-1M7 8.5h4" />
                       </svg>
                     </Link>
+                    {themeItem}
                     {accountMenu}
                     <Suspense>
                       <MenuLanguage locale={locale} />

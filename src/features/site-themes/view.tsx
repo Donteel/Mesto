@@ -1,7 +1,9 @@
 import "server-only";
 import { readRunningTheme, type RunningTheme } from "./data";
 import { themeAttributes, themeBootstrapSource, themeCss } from "./css";
+import type { Locale } from "@/i18n/config";
 import { SiteThemeLive } from "./live";
+import { RemoveThemeItem } from "./remove-item";
 import "./winter.css";
 
 export { readRunningTheme };
@@ -16,7 +18,7 @@ export function SiteThemeHead({ running }: { running: RunningTheme | null }) {
       {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       <script
         dangerouslySetInnerHTML={{
-          __html: themeBootstrapSource(themeAttributes(theme, settings)),
+          __html: themeBootstrapSource(theme, settings),
         }}
       />
     </>
@@ -32,8 +34,22 @@ export function SiteThemeEffects({
   if (!running) return null;
   return (
     <SiteThemeLive
+      theme={running.theme.id}
       attributes={themeAttributes(running.theme, running.settings)}
       snow={running.settings.snow ? running.settings : null}
     />
   );
+}
+
+/** The visitor's own way out, in the header menu. */
+export function SiteThemeMenuItem({
+  running,
+  locale,
+}: {
+  running: RunningTheme | null;
+  locale: Locale;
+}) {
+  return running ? (
+    <RemoveThemeItem locale={locale} theme={running.theme.id} />
+  ) : null;
 }

@@ -187,7 +187,8 @@
   background: transparent;
   font-size: 16px;
 }
-.catalogLink {
+.catalogLink,
+.menuNavigation :global([data-menu-row]) {
   display: flex;
   min-height: 48px;
   align-items: center;
@@ -207,7 +208,13 @@
   color: var(--foreground);
   font-weight: 600;
 }
-.catalogLink svg {
+.menuNavigation :global([data-menu-row]) {
+  text-align: start;
+  cursor: pointer;
+}
+.catalogLink svg,
+.menuNavigation :global([data-menu-row]) svg {
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
 }
@@ -215,6 +222,7 @@
 .back:focus-visible,
 .menuTrigger:focus-visible,
 .catalogLink:focus-visible,
+.menuNavigation :global([data-menu-row]:focus-visible),
 .header :global(.header-account-link:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
@@ -224,7 +232,8 @@
   .back:hover {
     background: var(--muted);
   }
-  .catalogLink:hover {
+  .catalogLink:hover,
+  .menuNavigation :global([data-menu-row]:hover) {
     color: var(--primary);
   }
   .header :global(.header-account-link:hover) {

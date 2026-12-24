@@ -4,6 +4,7 @@ import {
   type SiteTheme,
   type ThemeColors,
 } from "./registry";
+import { removedSource } from "./removed";
 import type { SiteThemeSettings } from "./settings";
 
 export function colorVariables(colors: ThemeColors): Record<string, string> {
@@ -71,6 +72,10 @@ export function themeAttributes(
 }
 
 /** Sets the attributes before the first paint, like ThemeScript does. */
-export function themeBootstrapSource(attributes: ThemeAttributes) {
-  return `if(!new RegExp(${JSON.stringify(quiet)}).test(location.pathname))Object.assign(document.documentElement.dataset,${JSON.stringify(attributes)})`;
+export function themeBootstrapSource(
+  theme: SiteTheme,
+  settings: SiteThemeSettings,
+) {
+  const attributes = themeAttributes(theme, settings);
+  return `if(!new RegExp(${JSON.stringify(quiet)}).test(location.pathname)&&!${removedSource(theme.id)})Object.assign(document.documentElement.dataset,${JSON.stringify(attributes)})`;
 }

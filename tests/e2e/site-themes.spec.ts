@@ -229,6 +229,41 @@ test("the snow moves, lets clicks through and stays under the menu", async ({
   expect(await fits(page)).toBe(true);
 });
 
+test("a visitor removes the festive look and the row is gone", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    baseURL: "http://127.0.0.1:3000",
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  const problems = errors(page);
+  await page.goto("/ru");
+  await expect(snow(page)).toHaveCount(1);
+  const open = () =>
+    page.getByRole("button", { name: "Меню", exact: true }).click();
+  const row = page.getByRole("button", {
+    name: "Убрать праздничное оформление",
+  });
+  await open();
+  await row.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(snow(page)).toHaveCount(0);
+  expect(await look(page)).toEqual(usual);
+  await page.reload();
+  expect(await look(page)).toEqual(usual);
+  await open();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Все услуги" }),
+  ).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await page.goto("/he/services");
+  expect(await look(page)).toEqual(usual);
+  await expect(snow(page)).toHaveCount(0);
+  expect(problems).toEqual([]);
+  await context.close();
+});
+
 test("no snow for those who asked for less motion", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: "http://127.0.0.1:3000",

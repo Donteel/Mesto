@@ -13,6 +13,7 @@ import {
   siteThemes,
   type SiteTheme,
 } from "@/features/site-themes/registry";
+import { removedFor } from "@/features/site-themes/removed";
 import {
   currentTheme,
   readSettings,
@@ -109,16 +110,26 @@ describe("theme style", () => {
       expect(quietPage(path)).toBe(true);
     for (const path of ["/ru", "/he/login", "/ru/p/admin", "/ru/questions"])
       expect(quietPage(path)).toBe(false);
-    const run = (pathname: string) => {
+    const run = (pathname: string, removed: string | null = null) => {
       const documentElement = { dataset: {} as Record<string, string> };
       new Function(
         "document",
         "location",
-        themeBootstrapSource(themeAttributes(winter, winter.defaults)),
-      )({ documentElement }, { pathname });
+        "localStorage",
+        themeBootstrapSource(winter, winter.defaults),
+      )({ documentElement }, { pathname }, { getItem: () => removed });
       return documentElement.dataset;
     };
     expect(run("/ru/admin/themes")).toEqual({});
+    // Removed by the visitor: for this season, not for the next one.
+    const day = 86_400_000;
+    expect(run("/he", `winter:${Date.now() - day}`)).toEqual({});
+    expect(run("/he", `spring:${Date.now()}`)).toHaveProperty("eventLogo");
+    expect(run("/he", `winter:${Date.now() - 300 * day}`)).toHaveProperty(
+      "eventLogo",
+    );
+    expect(removedFor(`winter:${Date.now()}`, "winter", Date.now())).toBe(true);
+    expect(removedFor("winter", "winter", Date.now())).toBe(false);
     expect(run("/he")).toEqual({
       eventColors: "winter",
       eventLogo: "winter",
