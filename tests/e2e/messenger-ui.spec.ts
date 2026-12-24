@@ -516,10 +516,15 @@ test("touch Enter inserts a line and the composer remains visible when the viewp
       fullPage: false,
     });
     await page.setViewportSize({ width: 390, height: 420 });
-    const box = await page
-      .getByRole("button", { name: "Отправить", exact: true })
-      .boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(420);
+    // The page lays itself out again a moment after the viewport changes.
+    await expect
+      .poll(async () => {
+        const box = await page
+          .getByRole("button", { name: "Отправить", exact: true })
+          .boundingBox();
+        return box!.y + box!.height;
+      })
+      .toBeLessThanOrEqual(420);
   } finally {
     await context.close();
   }
