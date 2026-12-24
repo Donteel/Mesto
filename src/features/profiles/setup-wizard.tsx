@@ -17,7 +17,7 @@ import { useTabDraft } from "@/components/forms/use-tab-draft";
 import { RecoveryNotice } from "@/components/forms/recovery-notice";
 import { paletteForColor } from "@/features/appearance/palettes";
 import { CategorySelect } from "@/features/categories/select";
-import { ServiceAreaEditor } from "@/features/locations/editor";
+import { loadCityField, ServiceAreaEditor } from "@/features/locations/editor";
 import { saveDraft } from "./actions";
 import { changePublication } from "./publication-actions";
 import { profileSaveError } from "./save-error";
@@ -234,6 +234,10 @@ export function ProfileSetupWizard({
 
   useEffect(() => {
     heading.current?.focus();
+  }, [step]);
+  // The next step's city search downloads while the category is being picked.
+  useEffect(() => {
+    if (step === CATEGORY) loadCityField().catch(() => {});
   }, [step]);
   useEffect(() => {
     if (state.status === "error") {

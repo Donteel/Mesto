@@ -769,6 +769,15 @@ test("ten photos get their own descriptions on upload; albums, viewer menu and p
     await upload
       .getByLabel(`Описание: cake-${index}.jpg`, { exact: true })
       .fill(`Торт ${index}`);
+  // Typed descriptions are not lost to an accidental Escape.
+  page.once("dialog", (question) => {
+    expect(question.message()).toContain("Описания фото не сохранятся");
+    void question.dismiss();
+  });
+  await page.keyboard.press("Escape");
+  await expect(
+    upload.getByLabel("Описание: cake-10.jpg", { exact: true }),
+  ).toHaveValue("Торт 10");
   await upload.getByRole("button", { name: "Загрузить (10)" }).click();
   await expect(upload).toHaveCount(0, { timeout: 60_000 });
   await expect(tiles).toHaveCount(10);

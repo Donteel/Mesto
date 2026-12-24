@@ -6,6 +6,7 @@ import { initials } from "@/features/catalog/presentation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 import { feedMessages, type FeedMessages } from "./messages";
 import {
   MAX_OFFER_DAYS,
@@ -104,6 +105,7 @@ export function PostComposer({
   const [error, setError] = useState<ErrorName | null>(null);
   const [sending, setSending] = useState(false);
   const nonce = useRef<string>("");
+  useReturnFocus(open);
 
   useEffect(() => {
     const element = dialog.current;
@@ -212,6 +214,24 @@ export function PostComposer({
     }
   }
 
+  // The text of a new post is kept as a draft; photos and edits are not.
+  function requestClose() {
+    if (sending) return;
+    const question = post
+      ? body !== post.body ||
+        offer !== (post.kind === "offer") ||
+        (offer &&
+          (until !== (post.offerUntil ?? until) ||
+            price !==
+              (post.offerPrice != null ? String(post.offerPrice / 100) : "")))
+        ? t.closeEditConfirm
+        : null
+      : photos.length
+        ? t.closePhotosConfirm
+        : null;
+    if (!question || window.confirm(question)) onClose();
+  }
+
   function removePhoto(key: string) {
     setPhotos((current) => {
       const photo = current.find((p) => p.key === key);
@@ -290,7 +310,12 @@ export function PostComposer({
       className="feed-dialog"
       aria-labelledby={titleId}
       onClose={onClose}
-      onCancel={onClose}
+      onCancel={(event) => {
+        // The file picker inside sends its own "cancel", which bubbles here.
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        requestClose();
+      }}
     >
       <form onSubmit={submit} noValidate>
         <div className="feed-dialog-head">
@@ -299,7 +324,8 @@ export function PostComposer({
             type="button"
             className="feed-dialog-close"
             aria-label={t.close}
-            onClick={onClose}
+            disabled={sending}
+            onClick={requestClose}
           >
             ✕
           </button>

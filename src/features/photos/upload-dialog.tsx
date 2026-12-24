@@ -173,7 +173,9 @@ export function UploadDialog({
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open && !busy) onClose("cancelled");
+        if (open || busy) return;
+        const typed = rows.some((row) => row.caption.trim());
+        if (!typed || window.confirm(t.closeConfirm)) onClose("cancelled");
       }}
       disablePointerDismissal
     >

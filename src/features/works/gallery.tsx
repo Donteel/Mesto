@@ -81,6 +81,8 @@ export function PhotoPreview({
           }
           unoptimized
           loading={eager ? "eager" : undefined}
+          // Ready before its tab opens, but never ahead of the page's cover.
+          fetchPriority={eager ? "low" : undefined}
           onError={() => setFailed(true)}
         />
       )}

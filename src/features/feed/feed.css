@@ -168,6 +168,15 @@
   font-weight: 600;
   font-size: 14px;
 }
+/* The tap area is taller than the line of text. */
+.feed-read-more {
+  position: relative;
+}
+.feed-read-more::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px;
+}
 button.feed-read-more {
   padding: 0;
   border: 0;
@@ -416,6 +425,7 @@ button.feed-read-more {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 .feed-lead {
   margin-block-start: 6px;
@@ -555,6 +565,29 @@ button.feed-read-more {
 }
 .feed-dialog::backdrop {
   background: rgb(20 30 24 / 0.5);
+}
+.feed-dialog[open] {
+  animation: feed-dialog-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.feed-dialog[open]::backdrop {
+  animation: feed-backdrop-in 180ms ease-out;
+}
+@keyframes feed-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes feed-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed-dialog[open],
+  .feed-dialog[open]::backdrop {
+    animation: none;
+  }
 }
 @media (max-width: 640px) {
   .feed-dialog {

@@ -170,12 +170,44 @@ test("a master writes plain posts and marks one as an offer", async ({
   await expect(dialog.locator("[data-busy]")).toHaveCount(0, {
     timeout: 30_000,
   });
+  // Closing by accident does not throw away the photo without a question.
+  page.once("dialog", (question) => {
+    expect(question.message()).toContain("фото не сохранятся");
+    void question.dismiss();
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".feed-upload")).toHaveCount(1);
   await publish.click();
   await expect(dialog).toBeHidden();
   await expect(section.locator("[data-own-post]")).toHaveCount(2);
   const second = section.locator("[data-own-post]").first();
   await expect(second).toContainText(workText);
   await expect(second.locator(".feed-kind")).toHaveCount(0);
+
+  // The keyboard goes back to the control that opened the dialog or the menu,
+  // and a dialog with nothing to lose closes without a question.
+  const prompt = section.getByRole("button", { name: "Что у вас нового?" });
+  await prompt.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(prompt).toBeFocused();
+  const menu = second.getByRole("button", { name: "Действия с постом" });
+  await menu.click();
+  await expect(second.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await second.getByRole("menuitem", { name: "Изменить" }).click();
+  const edit = page.locator("dialog.feed-dialog[open]");
+  await edit.locator("textarea").fill(`${workText} — правка`);
+  page.once("dialog", (question) => void question.dismiss());
+  await edit.getByRole("button", { name: "Закрыть" }).click();
+  await expect(edit.locator("textarea")).toHaveValue(`${workText} — правка`);
+  page.once("dialog", (question) => void question.accept());
+  await page.keyboard.press("Escape");
+  await expect(edit).toHaveCount(0);
+  await expect(menu).toBeFocused();
 });
 
 test("posts are plain: no contact buttons, the author leads to the page, likes work", async ({

@@ -85,6 +85,9 @@ export function HowToVideo({
                 alt=""
                 fill
                 unoptimized
+                // Hidden on phones, so it stays lazy; on a computer it is the
+                // largest thing on the first screen.
+                fetchPriority="high"
                 sizes="(min-width: 900px) 40vw, 100vw"
                 className="object-cover"
               />

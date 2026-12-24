@@ -7,21 +7,25 @@ import { draftSchema } from "./schema";
 // React cache deduplicates metadata/page reads within this request only.
 export const readPublishedProfile = cache(async (slug: string) => {
   if (!draftSchema.shape.slug.safeParse(slug).success) return null;
-  const { data, error } = await publicClient()
-    .from("published_profiles")
-    .select(
-      "slug,display_name,description,description_extra,category_code,extra_category_codes,by_appointment,phone,whatsapp,theme_color,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,categories(name_ru,name_he),published_works(asset_id,caption,position,kind,width,height,duration_seconds)",
-    )
-    .eq("slug", slug)
-    .maybeSingle();
+  const client = publicClient();
+  // Both are found by the address, so neither waits for the other.
+  const [{ data, error }, products] = await Promise.all([
+    client
+      .from("published_profiles")
+      .select(
+        "slug,display_name,description,description_extra,category_code,extra_category_codes,by_appointment,phone,whatsapp,theme_color,avatar_asset_id,cover_asset_id,working_hours,service_country,service_city_codes,service_region_codes,categories(name_ru,name_he),published_works(asset_id,caption,position,kind,width,height,duration_seconds)",
+      )
+      .eq("slug", slug)
+      .maybeSingle(),
+    client
+      .from("published_products")
+      .select("id,asset_id,name,description,price_agorot,position")
+      .eq("profile_slug", slug)
+      .order("position")
+      .order("id"),
+  ]);
   if (error) throw new Error("Unable to load published profile");
   if (!data) return null;
-  const products = await publicClient()
-    .from("published_products")
-    .select("id,asset_id,name,description,price_agorot,position")
-    .eq("profile_slug", slug)
-    .order("position")
-    .order("id");
   if (products.error) throw new Error("Unable to load product catalog");
   const { published_works, ...profile } = data;
   return {

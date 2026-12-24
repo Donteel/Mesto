@@ -152,6 +152,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// Latest posts and photo albums of the master. The posts are left out while the
+// feed is off or the master has written nothing.
+async function readWall(locale: Locale, slug: string) {
+  const feed = await feedViewer(locale);
+  const [posts, photos] = await Promise.all([
+    feed.visible
+      ? readProfilePosts(feed.client, slug, null, 11).catch(() => [])
+      : [],
+    readProfilePhotos(feed.client, slug),
+  ]);
+  return { feed, posts, photos };
+}
+
 export default async function PublicProfile({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
@@ -159,7 +172,6 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   if (!profile) return redirectOrNotFound(locale, slug);
   const query = await searchParams;
   const preview = query.preview === "1";
-  const countVisit = !preview && !(await viewerManagesProfile(profile.slug));
   const returnSection =
     typeof query.section === "string" &&
     settingsSections.includes(query.section as SettingsSection)
@@ -203,37 +215,33 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   const now = new Date();
   const status = openStatus(profile.working_hours, now, profile.by_appointment);
   const hours = workingHoursSchema.safeParse(profile.working_hours);
-  const areas = await serviceAreaNames({
-    locale,
-    country: profile.service_country,
-    cities: profile.service_city_codes,
-    regions: profile.service_region_codes,
-  });
+  // Independent reads: each is a round trip to the database, so they go
+  // together instead of one after another.
+  const [managed, areas, related, { feed, posts, photos }] = await Promise.all([
+    preview || viewerManagesProfile(profile.slug),
+    serviceAreaNames({
+      locale,
+      country: profile.service_country,
+      cities: profile.service_city_codes,
+      regions: profile.service_region_codes,
+    }),
+    // Landing pages "other masters of this category here"; optional.
+    category?.trim() ? profileLocalLinks(locale, profile).catch(() => []) : [],
+    readWall(locale, profile.slug),
+  ]);
+  const countVisit = !managed;
   const areaShort =
     areas.length > 2
       ? `${areas.slice(0, 2).join(", ")} +${areas.length - 2}`
       : areas.join(", ");
   // Shared links carry no language: /p/<slug> opens in the visitor's language.
   const profileUrl = `${siteOrigin()}/p/${profile.slug}`;
-  // Landing pages "other masters of this category here"; optional.
-  const related = category?.trim()
-    ? await profileLocalLinks(locale, profile).catch(() => [])
-    : [];
   const about = descriptionFor(
     locale,
     profile.description,
     profile.description_extra,
   );
   const description = about.trim();
-  // Latest posts of the master; the block is left out while the feed is off
-  // or the master has written nothing.
-  const feed = await feedViewer(locale);
-  const posts = feed.visible
-    ? await readProfilePosts(feed.client, profile.slug, null, 11).catch(
-        () => [],
-      )
-    : [];
-  const photos = await readProfilePhotos(feed.client, profile.slug);
   const wall = feed.visible ? photos.wall : [];
   // Главная shows a preview of everything; the other tabs show one kind of
   // content in full. A tab with nothing in it is left out.
@@ -297,6 +305,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             alt={labels.cover}
             fill
             priority
+            fetchPriority="high"
             unoptimized
             sizes="100vw"
             className="object-cover"

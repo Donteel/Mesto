@@ -1,6 +1,7 @@
 import { createElement, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import CityField from "@/features/locations/city-field";
 import { ServiceAreaEditor } from "@/features/locations/editor";
 import { PublicationPanel } from "@/features/profiles/publication-panel";
 import { ProfileEditor } from "@/features/profiles/editor";
@@ -219,23 +220,26 @@ it.each(["ru", "he"] as const)(
       label: `А ${i}`,
     }));
     cities.push({ code: "haifa", label: locale === "ru" ? "Хайфа" : "חיפה" });
+    const props = {
+      locale,
+      cities,
+      area: {
+        serviceCountry: false,
+        serviceCities: ["city-44", "haifa"],
+        serviceRegions: [],
+      },
+      onChange: () => {},
+    };
+    // Cities are found by search; the chosen ones show as tokens, however far
+    // down the list they are.
+    const field = renderToStaticMarkup(createElement(CityField, props));
+    expect(field).toContain(cities.at(-1)!.label);
+    expect(field).toContain("А 44");
+    // The search field downloads later than the form, so the chosen cities
+    // travel in the form's own hidden inputs.
     const html = renderToStaticMarkup(
-      createElement(ServiceAreaEditor, {
-        locale,
-        cities,
-        area: {
-          serviceCountry: false,
-          serviceCities: ["city-44", "haifa"],
-          serviceRegions: [],
-        },
-        onChange: () => {},
-        invalid: false,
-      }),
+      createElement(ServiceAreaEditor, { ...props, invalid: false }),
     );
-    // Cities are found by search; the chosen ones show as tokens and travel
-    // in hidden inputs, however far down the list they are.
-    expect(html).toContain(cities.at(-1)!.label);
-    expect(html).toContain("А 44");
     expect(html.match(/name="serviceCities"/g)).toHaveLength(2);
     // "Whole country" and the seven zones.
     expect(html.match(/type="checkbox"/g)).toHaveLength(8);

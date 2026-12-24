@@ -98,6 +98,12 @@
   font: inherit;
   font-size: 14px;
 }
+/* An iPhone zooms the page into a field with text under 16px. */
+@media (pointer: coarse) {
+  .search input {
+    font-size: 16px;
+  }
+}
 .threadScroll {
   flex: 1;
   overflow-y: auto;
