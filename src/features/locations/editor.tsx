@@ -1,15 +1,10 @@
 "use client";
-import { useMemo } from "react";
-import { Tokenizer } from "@astryxdesign/core/Tokenizer";
-import type { SearchSource } from "@astryxdesign/core/Typeahead";
-import { MestoAstryx } from "@/components/astryx/provider";
+import { LazyPartFallback, useLazyPart } from "@/components/ui/use-lazy-part";
 import type { Locale } from "@/i18n/config";
 import { locationMessages } from "./messages";
 import { regionCodes, type LocationOption, type ServiceArea } from "./schema";
-import { matchesLocation } from "./search";
-import "./editor.css";
 
-type CityItem = { id: string; label: string };
+export const loadCityField = () => import("./city-field");
 
 export function ServiceAreaEditor({
   locale,
@@ -17,30 +12,21 @@ export function ServiceAreaEditor({
   area,
   onChange,
   invalid,
+  active = true,
 }: {
   locale: Locale;
   cities: LocationOption[];
   area: ServiceArea;
   onChange: (area: ServiceArea) => void;
   invalid: boolean;
+  /** False while the section is out of sight: its field waits to download. */
+  active?: boolean;
 }) {
   const t = locationMessages[locale];
-  const byCode = useMemo(
-    () => new Map(cities.map((city) => [city.code, city])),
-    [cities],
+  const { Part, failed, retry } = useLazyPart(
+    loadCityField,
+    active && !area.serviceCountry,
   );
-  const source = useMemo<SearchSource<CityItem>>(() => {
-    const all = cities.map((city) => ({ id: city.code, label: city.label }));
-    return {
-      search: (query) =>
-        all.filter((item) => matchesLocation(byCode.get(item.id)!, query)),
-      bootstrap: () => all,
-    };
-  }, [cities, byCode]);
-  const chosen = area.serviceCities.map((code) => ({
-    id: code,
-    label: byCode.get(code)?.label ?? code,
-  }));
   const toggle = (key: "serviceCities" | "serviceRegions", code: string) =>
     onChange({
       ...area,
@@ -104,26 +90,21 @@ export function ServiceAreaEditor({
             </div>
           </fieldset>
           <div id="service-cities">
-            <MestoAstryx locale={locale}>
-              <Tokenizer<CityItem>
-                label={t.cities}
-                description={`${t.selected}: ${area.serviceCities.length}`}
-                placeholder={t.search}
-                searchSource={source}
-                value={chosen}
-                onChange={(items) =>
-                  onChange({
-                    ...area,
-                    serviceCities: items.map((item) => item.id),
-                  })
-                }
-                hasEntriesOnFocus
-                maxMenuItems={50}
-                emptySearchText={t.empty}
-                startIcon="search"
-                width="100%"
+            {Part ? (
+              <Part
+                locale={locale}
+                cities={cities}
+                area={area}
+                onChange={onChange}
               />
-            </MestoAstryx>
+            ) : (
+              <LazyPartFallback
+                locale={locale}
+                failed={failed}
+                retry={retry}
+                className="min-h-[6.5rem]"
+              />
+            )}
           </div>
         </>
       )}

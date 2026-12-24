@@ -141,3 +141,27 @@ test("hours validate, save and publish with days off, render RTL and can be remo
     page.getByRole("heading", { name: "График работы", exact: true }),
   ).toHaveCount(0);
 });
+test("hours fields that fail to download can be tried again without losing edits", async ({
+  page,
+}) => {
+  await page.goto("/ru/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+  await page.waitForURL("**/ru/dashboard");
+  await page.goto("/ru/dashboard/profile", { waitUntil: "networkidle" });
+  await page.locator("#displayName").fill("Несохранённое имя");
+  await page.route("**/_next/static/**", (route) => route.abort());
+  await page
+    .getByRole("navigation", { name: "Разделы настроек профиля" })
+    .getByRole("link", { name: "График", exact: true })
+    .click();
+  const hours = page.locator("#working-hours");
+  await expect(hours.getByRole("alert")).toContainText("Не удалось загрузить.");
+  await page.unroute("**/_next/static/**");
+  await hours.getByRole("button", { name: "Попробовать снова" }).click();
+  await expect(
+    hours.getByLabel("Указать график работы", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("#displayName")).toHaveValue("Несохранённое имя");
+});

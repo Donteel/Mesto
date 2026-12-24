@@ -28,10 +28,10 @@ import { PublicationPanel } from "./publication-panel";
 import { publicationGaps } from "./publication-schema";
 import { WorksEditor } from "@/features/works/editor";
 import type { WorkItem } from "@/features/works/schema";
-import { ServiceAreaEditor } from "@/features/locations/editor";
+import { loadCityField, ServiceAreaEditor } from "@/features/locations/editor";
 import { CategorySelect } from "@/features/categories/select";
 import type { ServiceArea } from "@/features/locations/schema";
-import { HoursEditor } from "@/features/hours/editor";
+import { HoursEditor, loadWeekFields } from "@/features/hours/editor";
 import type { WorkingHours } from "@/features/hours/schema";
 import { ProductsEditor } from "@/features/products/editor";
 import type { ProductItem } from "@/features/products/schema";
@@ -79,6 +79,14 @@ const errorFields = [
   "whatsapp",
   "categoryCode",
 ] as const;
+// Reaching for a section starts its download a moment before it opens.
+const preload: Partial<Record<SettingsSection, () => Promise<unknown>>> = {
+  contacts: loadCityField,
+  hours: loadWeekFields,
+};
+const warmUp = (name: SettingsSection) => {
+  preload[name]?.().catch(() => {});
+};
 const initialSection = () => "appearance" as const;
 
 export function ProfileEditor({
@@ -430,6 +438,8 @@ export function ProfileEditor({
               <a
                 key={name}
                 href={`#${name}`}
+                onPointerEnter={() => warmUp(name)}
+                onFocus={() => warmUp(name)}
                 aria-current={section === name ? "page" : undefined}
                 className={`flex min-h-11 items-center rounded-xl px-4 py-3 text-sm ${section === name ? "bg-primary/10 font-semibold text-primary" : "text-foreground/70 hover:bg-surface"}`}
               >
@@ -679,6 +689,7 @@ export function ProfileEditor({
                   className="min-w-0 space-y-5"
                 >
                   <ServiceAreaEditor
+                    active={section === "contacts"}
                     locale={locale}
                     cities={cities}
                     area={area}
@@ -750,6 +761,7 @@ export function ProfileEditor({
                   className="min-w-0 space-y-5"
                 >
                   <HoursEditor
+                    active={section === "hours"}
                     locale={locale}
                     value={hours}
                     onChange={(next) => {
