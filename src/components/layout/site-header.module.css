@@ -59,6 +59,21 @@
   background: currentColor;
   mask: url("/icons/mesto-mark.svg") center / contain no-repeat;
 }
+/* A running site theme puts its own drawing over the same place. */
+:global([data-event-logo]) .mark {
+  position: relative;
+  background: none;
+  mask: none;
+}
+:global([data-event-logo]) .mark::before {
+  content: "";
+  position: absolute;
+  left: var(--event-logo-x);
+  top: var(--event-logo-y);
+  width: var(--event-logo-width);
+  height: var(--event-logo-height);
+  background: var(--event-logo) center / 100% 100% no-repeat;
+}
 .wordmark {
   display: none;
   font-size: 32px;

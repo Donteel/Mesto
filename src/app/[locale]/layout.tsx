@@ -14,6 +14,11 @@ import { teamName } from "@/features/seo/structured-data";
 import { GoogleTag } from "@/features/analytics/google-tag";
 import { ImpressionTracker } from "@/features/analytics/impression-tracker";
 import { PageSideBanners } from "@/features/banners/view";
+import {
+  readRunningTheme,
+  SiteThemeEffects,
+  SiteThemeHead,
+} from "@/features/site-themes/view";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "@fontsource-variable/rubik";
@@ -88,10 +93,12 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const theme = await readRunningTheme();
   return (
     <html lang={locale} dir={direction(locale)} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <SiteThemeHead running={theme} />
       </head>
       <body className="mesto-interface">
         <GoogleTag />
@@ -130,6 +137,7 @@ export default async function LocaleLayout({
         <Suspense>
           <NavigationProgress locale={locale} />
         </Suspense>
+        <SiteThemeEffects running={theme} />
       </body>
     </html>
   );

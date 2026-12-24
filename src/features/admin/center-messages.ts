@@ -11,6 +11,7 @@ export const centerMessages = {
     analytics: "Аналитика",
     links: "Ссылки",
     banners: "Баннеры",
+    themes: "Темы и события",
     team: "Команда Mesto",
   },
   he: {
@@ -25,6 +26,7 @@ export const centerMessages = {
     analytics: "נתוני שימוש",
     links: "קישורים",
     banners: "באנרים",
+    themes: "ערכות נושא ואירועים",
     team: "צוות Mesto",
   },
 };

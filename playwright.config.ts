@@ -26,6 +26,7 @@ export default defineConfig({
     "**/works.spec.ts",
     "**/feed.spec.ts",
     "**/banners.spec.ts",
+    "**/site-themes.spec.ts",
     "**/products.spec.ts",
     "**/messages.spec.ts",
     "**/account.spec.ts",

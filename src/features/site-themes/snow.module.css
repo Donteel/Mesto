@@ -1,0 +1,27 @@
+/* Over the page, under docked actions (40), menus and dialogs. */
+.page,
+.inside {
+  pointer-events: none;
+  user-select: none;
+  width: 100%;
+}
+.page {
+  position: fixed;
+  z-index: 39;
+  inset-block-start: 0;
+  inset-inline: 0;
+  /* The largest height: phone browser bars coming and going resize nothing. */
+  height: 100vh;
+  height: 100lvh;
+}
+.inside {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  height: 100%;
+}
+@media print {
+  .page {
+    display: none;
+  }
+}
