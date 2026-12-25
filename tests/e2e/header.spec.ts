@@ -47,7 +47,7 @@ test("mobile header keeps city and labelled account on one row even with a long 
       httpOnly: true,
     },
   ]);
-  for (const width of [320, 390, 430, 768, 1440]) {
+  for (const width of [320, 360, 375, 390, 430, 640, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     for (const locale of ["ru", "he"]) {
       await page.goto("/" + locale);
@@ -75,6 +75,22 @@ test("mobile header keeps city and labelled account on one row even with a long 
         ),
       ).toBe(true);
     }
+  }
+});
+
+test("the header switches dark mode and the choice stays", async ({ page }) => {
+  for (const [locale, dark, light] of [
+    ["ru", "Включить тёмную тему", "Включить светлую тему"],
+    ["he", "מעבר למצב כהה", "מעבר למצב בהיר"],
+  ]) {
+    await page.goto(`/${locale}`);
+    const header = page.getByRole("banner");
+    await header.getByRole("button", { name: dark, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await header.getByRole("button", { name: light, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   }
 });
 

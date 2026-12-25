@@ -45,7 +45,11 @@ export async function switchSiteLanguage(page: Page, language: string) {
 
 export async function setSiteTheme(page: Page, label: string) {
   await openSettingsPage(page);
-  await page.getByRole("button", { name: label, exact: true }).click();
+  // The header has the same switch.
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: label, exact: true })
+    .click();
   await returnFromSettings(page);
 }
 

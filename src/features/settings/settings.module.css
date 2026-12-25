@@ -80,6 +80,9 @@
   font-size: 14px;
   font-weight: 500;
 }
+.row + .row {
+  margin-top: 16px;
+}
 .row + .palette {
   border-top: 1px solid var(--border);
   margin-top: 24px;

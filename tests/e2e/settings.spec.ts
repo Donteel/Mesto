@@ -24,6 +24,7 @@ test("settings replace menu controls and retain source filters after changing la
   await expect(page).toHaveTitle("Настройки · Mesto");
   await page.getByRole("button", { name: "Графит", exact: true }).click();
   await page
+    .getByRole("main")
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
   await page.reload({ waitUntil: "commit" });
@@ -77,7 +78,7 @@ test("settings are public, responsive and keyboard accessible in both languages"
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      const theme = page.getByRole("button", {
+      const theme = page.getByRole("main").getByRole("button", {
         name: locale === "ru" ? "Включить тёмную тему" : "מעבר למצב כהה",
         exact: true,
       });
@@ -90,6 +91,7 @@ test("settings are public, responsive and keyboard accessible in both languages"
           fullPage: true,
         });
       await page
+        .getByRole("main")
         .getByRole("button", {
           name: locale === "ru" ? "Включить светлую тему" : "מעבר למצב בהיר",
           exact: true,

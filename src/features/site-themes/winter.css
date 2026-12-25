@@ -1,0 +1,37 @@
+/* Decorations of the winter theme (registry.ts), for the site and the admin
+   preview alike. Pictures only: nothing here takes clicks or room, except
+   the small gap above the footer. */
+[data-event-decor="winter"] .site-header::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  height: 20px;
+  pointer-events: none;
+  background: url("/events/winter/garland.svg") center top / 192px 20px round
+    no-repeat;
+}
+[data-event-decor="winter"] .site-footer {
+  position: relative;
+  margin-block-start: 80px;
+}
+[data-event-decor="winter"] .site-footer::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  height: 64px;
+  pointer-events: none;
+  background: url("/events/winter/forest.svg") center bottom / 640px 64px
+    repeat-x;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+[data-event-decor="winter"][data-theme="dark"] .site-footer::before {
+  background-image: url("/events/winter/forest-dark.svg");
+}

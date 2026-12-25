@@ -4,7 +4,7 @@ import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Popover } from "@base-ui/react/popover";
 import type { Locale } from "@/i18n/config";
-import { ThemeSync } from "./theme-toggle";
+import { ThemeSync, ThemeToggle } from "./theme-toggle";
 import { PaletteSync } from "./palette-select";
 import { BackButton } from "./back-button";
 import { HeaderLanguage, MenuLanguage } from "./header-language";
@@ -70,6 +70,7 @@ export function SiteHeader({
           <Suspense>
             <HeaderLanguage locale={locale} />
           </Suspense>
+          <ThemeToggle locale={locale} className={styles.themeButton} />
           {account}
           <Popover.Root
             open={open}

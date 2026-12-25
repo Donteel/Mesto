@@ -1,0 +1,202 @@
+/* A small copy of the site drawn at its real width and scaled to fit. */
+.viewport {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  padding-inline: 32px;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--page-glow) 0%, transparent 38%),
+    var(--background);
+  color: var(--foreground);
+}
+.page[data-device="phone"] {
+  padding-inline: 16px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-block: 20px;
+  border-block-end: 1px solid var(--border);
+}
+.brand {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--brand-ink);
+}
+.wordmark {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+.city {
+  flex: 1;
+  font-size: 14px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.outline {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  align-items: center;
+  gap: 32px;
+  margin-block: 32px;
+  padding: 40px;
+  border-radius: 24px;
+  background: var(--hero-start);
+}
+.title {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.text {
+  margin-block: 14px 24px;
+  color: color-mix(in srgb, var(--foreground) 84%, var(--hero-start));
+}
+.search {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 60%, var(--surface));
+  border-radius: 16px;
+  background: var(--surface);
+}
+.search span:first-child {
+  flex: 1;
+  align-self: center;
+  padding-inline: 10px;
+  color: color-mix(in srgb, var(--foreground) 76%, var(--surface));
+}
+.menu {
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--foreground) 16%, transparent);
+  font-size: 14px;
+}
+.menu span {
+  display: block;
+  padding: 12px;
+  border-radius: 12px;
+}
+.menu span:first-child {
+  background: var(--muted);
+  font-weight: 600;
+}
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 20px;
+}
+.subtitle {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.link {
+  color: var(--primary);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-block-end: 12px;
+  border-radius: 14px;
+  background: var(--muted);
+  font-weight: 600;
+}
+.card b {
+  display: block;
+  font-weight: 600;
+}
+.card em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--primary);
+}
+.card small {
+  display: block;
+  margin-block-start: 10px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 78%, var(--surface));
+}
+.more {
+  margin-block: 24px;
+}
+.footer {
+  display: block;
+  padding-block: 24px;
+  border-block-start: 1px solid var(--border);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+.page[data-device="phone"] .header {
+  gap: 8px;
+  padding-block: 14px;
+}
+.page[data-device="phone"] .hero {
+  grid-template-columns: 1fr;
+  margin-block: 24px;
+  padding: 24px;
+}
+.page[data-device="phone"] .title {
+  font-size: 34px;
+}
+.page[data-device="phone"] .subtitle {
+  font-size: 24px;
+}
+.page[data-device="phone"] .cards {
+  grid-template-columns: 1fr;
+}
+.page[data-device="phone"] .wordmark {
+  display: none;
+}

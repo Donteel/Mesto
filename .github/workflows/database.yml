@@ -49,6 +49,7 @@ jobs:
       - run: pnpm test:works
       - run: pnpm test:feed
       - run: pnpm test:banners
+      - run: pnpm test:site-themes
       - run: pnpm test:messages
       - run: pnpm test:account
       - run: pnpm test:locations

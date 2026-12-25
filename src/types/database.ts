@@ -1987,6 +1987,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_themes: {
+        Row: {
+          ends_on: string | null;
+          mode: string;
+          settings: NonNullable<Json>;
+          starts_on: string | null;
+          theme: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ends_on?: string | null;
+          mode?: string;
+          settings?: NonNullable<Json>;
+          starts_on?: string | null;
+          theme: string;
+          updated_at?: string;
+        };
+        Update: {
+          ends_on?: string | null;
+          mode?: string;
+          settings?: NonNullable<Json>;
+          starts_on?: string | null;
+          theme?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       telegram_link_tokens: {
         Row: {
           expires_at: string;
@@ -2272,6 +2300,13 @@ export type Database = {
           title_he: string;
           title_ru: string;
           url: string;
+        }[];
+      };
+      active_site_theme: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          settings: Json;
+          theme: string;
         }[];
       };
       admin_allow_publication: {
