@@ -47,6 +47,7 @@ test("visitors without a manual choice get light sky regardless of system theme"
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await openSettingsPage(page);
   await page
+    .getByRole("main")
     .getByRole("button", { name: "מעבר למצב כהה", exact: true })
     .click();
   await page.reload();
