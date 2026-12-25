@@ -256,7 +256,9 @@ test("a visitor removes the festive look in the settings", async ({
   await page.reload();
   expect(await look(page)).toEqual(usual);
   await expect(
-    page.getByRole("button", { name: "Включить тёмную тему" }),
+    page
+      .getByRole("main")
+      .getByRole("button", { name: "Включить тёмную тему" }),
   ).toBeVisible();
   await expect(row).toHaveCount(0);
   await page.goto("/he/services");

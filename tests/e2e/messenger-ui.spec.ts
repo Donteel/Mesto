@@ -54,6 +54,7 @@ test("settings hide language, theme and palettes behind a dedicated section", as
   await openSettingsPage(page);
   await page.getByRole("button", { name: "Графит", exact: true }).click();
   await page
+    .getByRole("main")
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
   await expect(page.locator("html")).toHaveAttribute(

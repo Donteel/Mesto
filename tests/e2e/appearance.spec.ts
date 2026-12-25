@@ -69,6 +69,7 @@ test("blocked storage uses the site standard and preserves a manual choice durin
   await expect(page.locator("html")).toHaveAttribute("data-palette", "sky");
   await openSettingsPage(page);
   await page
+    .getByRole("main")
     .getByRole("button", { name: "Включить тёмную тему", exact: true })
     .click();
   await page.getByRole("button", { name: "Графит", exact: true }).click();

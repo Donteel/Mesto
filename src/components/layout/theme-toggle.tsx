@@ -48,7 +48,13 @@ export function ThemeSync() {
   }, [pathname]);
   return null;
 }
-export function ThemeToggle({ locale }: { locale: Locale }) {
+export function ThemeToggle({
+  locale,
+  className = "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+}: {
+  locale: Locale;
+  className?: string;
+}) {
   const dark = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const label =
     locale === "ru"
@@ -75,7 +81,7 @@ export function ThemeToggle({ locale }: { locale: Locale }) {
         }
         window.dispatchEvent(new Event("mesto-theme"));
       }}
-      className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-surface text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={className}
     >
       <svg
         aria-hidden="true"
