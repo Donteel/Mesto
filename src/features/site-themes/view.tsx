@@ -3,7 +3,7 @@ import { readRunningTheme, type RunningTheme } from "./data";
 import { themeAttributes, themeBootstrapSource, themeCss } from "./css";
 import type { Locale } from "@/i18n/config";
 import { SiteThemeLive } from "./live";
-import { RemoveThemeItem } from "./remove-item";
+import { RemoveTheme } from "./remove";
 import "./winter.css";
 
 export { readRunningTheme };
@@ -41,15 +41,21 @@ export function SiteThemeEffects({
   );
 }
 
-/** The visitor's own way out, in the header menu. */
-export function SiteThemeMenuItem({
+/** The visitor's own way out, in the settings, next to the palette. */
+export function SiteThemeRemoval({
   running,
   locale,
+  className,
 }: {
   running: RunningTheme | null;
   locale: Locale;
+  className: string;
 }) {
   return running ? (
-    <RemoveThemeItem locale={locale} theme={running.theme.id} />
+    <RemoveTheme
+      locale={locale}
+      theme={running.theme.id}
+      className={className}
+    />
   ) : null;
 }

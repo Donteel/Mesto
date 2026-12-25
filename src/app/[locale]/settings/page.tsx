@@ -20,6 +20,10 @@ import { accountMessages } from "@/features/account/messages";
 import { readAccountIdentity } from "@/features/account/data";
 import { AccountIdentityForm } from "@/features/account/form";
 import { needsProfileSetup } from "@/features/profiles/onboarding";
+import {
+  readRunningTheme,
+  SiteThemeRemoval,
+} from "@/features/site-themes/view";
 import { ProfileSettingsLinks } from "@/features/settings/profile-links";
 
 /** The signed-in account behind the settings page, if any. */
@@ -84,7 +88,10 @@ export default async function SettingsPage({
   if (!isLocale(locale)) notFound();
   const { next } = await searchParams;
   const t = settingsMessages[locale];
-  const account = await readAccount();
+  const [account, siteTheme] = await Promise.all([
+    readAccount(),
+    readRunningTheme(),
+  ]);
   const a = accountMessages[locale];
   const hasProfile = Boolean(account?.specialist || account?.identity);
   return (
@@ -141,6 +148,11 @@ export default async function SettingsPage({
               <span>{t.theme}</span>
               <ThemeToggle locale={locale} />
             </div>
+            <SiteThemeRemoval
+              running={siteTheme}
+              locale={locale}
+              className={styles.row}
+            />
             <div className={styles.palette}>
               <h3>{t.palette}</h3>
               <PaletteSelect locale={locale} inline />

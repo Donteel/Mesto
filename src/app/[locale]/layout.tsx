@@ -18,7 +18,6 @@ import {
   readRunningTheme,
   SiteThemeEffects,
   SiteThemeHead,
-  SiteThemeMenuItem,
 } from "@/features/site-themes/view";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
@@ -127,7 +126,6 @@ export default async function LocaleLayout({
                 <FeedMenuLink locale={locale} />
               </Suspense>
             }
-            themeItem={<SiteThemeMenuItem running={theme} locale={locale} />}
           />
           <InstallBanner locale={locale} />
           <main className="flex-1">{children}</main>

@@ -229,7 +229,7 @@ test("the snow moves, lets clicks through and stays under the menu", async ({
   expect(await fits(page)).toBe(true);
 });
 
-test("a visitor removes the festive look and the row is gone", async ({
+test("a visitor removes the festive look in the settings", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -239,22 +239,24 @@ test("a visitor removes the festive look and the row is gone", async ({
   const page = await context.newPage();
   const problems = errors(page);
   await page.goto("/ru");
-  await expect(snow(page)).toHaveCount(1);
-  const open = () =>
-    page.getByRole("button", { name: "Меню", exact: true }).click();
+  await page.getByRole("button", { name: "Меню", exact: true }).click();
+  const menu = page.getByRole("dialog");
+  const settings = menu.getByRole("link", { name: "Настройки", exact: true });
+  await expect(settings).toBeVisible();
+  await expect(menu.getByText("Убрать праздничное оформление")).toHaveCount(0);
+  await settings.click();
   const row = page.getByRole("button", {
     name: "Убрать праздничное оформление",
   });
-  await open();
+  await expect(snow(page)).toHaveCount(1);
   await row.click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(row).toHaveCount(0);
   await expect(snow(page)).toHaveCount(0);
   expect(await look(page)).toEqual(usual);
   await page.reload();
   expect(await look(page)).toEqual(usual);
-  await open();
   await expect(
-    page.getByRole("dialog").getByRole("link", { name: "Все услуги" }),
+    page.getByRole("button", { name: "Включить тёмную тему" }),
   ).toBeVisible();
   await expect(row).toHaveCount(0);
   await page.goto("/he/services");
