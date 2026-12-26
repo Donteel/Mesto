@@ -1,8 +1,8 @@
 // Read-only SEO check of public pages: status, <h1>, robots, canonical,
 // hreflang, title and description length, JSON-LD presence.
-// Usage: node scripts/seo-audit.mjs [origin]   (default https://mesto-dev.com)
+// Usage: node scripts/seo-audit.mjs [origin]   (default https://mesto.co.il)
 // Sends only GET requests; safe against production.
-const origin = (process.argv[2] ?? "https://mesto-dev.com").replace(/\/$/, "");
+const origin = (process.argv[2] ?? "https://mesto.co.il").replace(/\/$/, "");
 
 const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

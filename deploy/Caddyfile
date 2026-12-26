@@ -11,3 +11,19 @@
 		}
 	}
 }
+
+# www and the previous domain lead to the main address with the same path.
+www.{$MESTO_DOMAIN} {
+	redir https://{$MESTO_DOMAIN}{uri} permanent
+}
+
+mesto-dev.com, www.mesto-dev.com {
+	# Telegram does not follow redirects, so the bot webhook keeps answering here.
+	@direct path /api/telegram/webhook /api/health
+	handle @direct {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle {
+		redir https://{$MESTO_DOMAIN}{uri} permanent
+	}
+}

@@ -5,7 +5,7 @@ it("checks production using only GET without cookies or redirects", async () => 
   const requests: string[] = [];
   const fetcher: typeof fetch = async (url, init) => {
     requests.push(String(url));
-    expect(new URL(String(url)).origin).toBe("https://mesto-dev.com");
+    expect(new URL(String(url)).origin).toBe("https://mesto.co.il");
     expect(init?.method).toBe("GET");
     expect(init?.credentials).toBe("omit");
     expect(init?.redirect).toBe("error");

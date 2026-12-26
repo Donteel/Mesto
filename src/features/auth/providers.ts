@@ -9,13 +9,14 @@ export function googleSignInEnabled() {
 }
 
 /**
- * Public Web client ID of the Google project behind mesto-dev.com (it is
+ * Public Web client ID of the Google project behind mesto.co.il (it is
  * printed in every page that shows the button, so it is not a secret). Its
- * Authorized JavaScript origins include https://mesto-dev.com only.
+ * Authorized JavaScript origins must include every address listed below;
+ * mesto-dev.com is the previous one, kept so a rollback still works.
  */
 const PRODUCTION_CLIENT_ID =
   "509539056682-ectlaa1orid5cur8q8dj2nd2bjn1apgi.apps.googleusercontent.com";
-const PRODUCTION_SITE = "https://mesto-dev.com";
+const PRODUCTION_SITES = ["https://mesto.co.il", "https://mesto-dev.com"];
 
 /**
  * Google OAuth Web client ID (runtime, no rebuild). When set, the button
@@ -30,6 +31,7 @@ export function googleClientId() {
   if (configured === "off") return undefined;
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
   const id =
-    configured || (site === PRODUCTION_SITE ? PRODUCTION_CLIENT_ID : "");
+    configured ||
+    (site && PRODUCTION_SITES.includes(site) ? PRODUCTION_CLIENT_ID : "");
   return /^[\w-]+\.apps\.googleusercontent\.com$/.test(id) ? id : undefined;
 }

@@ -41,7 +41,7 @@ export const landingMessages = {
       benefits: [
         [
           "Своя ссылка",
-          "mesto-dev.com/p/ваше-имя: удобно для WhatsApp, Instagram и визитки.",
+          "mesto.co.il/p/ваше-имя: удобно для WhatsApp, Instagram и визитки.",
         ],
         [
           "Работы и цены",

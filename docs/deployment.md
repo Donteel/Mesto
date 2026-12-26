@@ -1,7 +1,7 @@
 # Контейнер и постоянное размещение
 
-Репозиторий: https://github.com/Donteel/Mesto. Домен: mesto-dev.com,
-зарегистрирован на GoDaddy. DNS меняется после выбора сервера/платформы.
+Репозиторий: https://github.com/Donteel/Mesto. Домен: mesto.co.il
+(MyNames), прежний mesto-dev.com (GoDaddy) перенаправляет на него: [переезд](domain-move.md). DNS меняется после выбора сервера/платформы.
 
 ## Что подготовлено
 
@@ -50,7 +50,7 @@ docker compose --env-file .env.production -f compose.production.yml up -d
 
 Compose слушает только 127.0.0.1:3000; сам по себе он не открывает публичный сайт.
 На VPS нужен HTTPS reverse proxy. deploy/Caddyfile — шаблон для установленного
-на хосте современного Caddy: передать MESTO_DOMAIN=mesto-dev.com, настроить A-запись
+на хосте современного Caddy: передать MESTO_DOMAIN=mesto.co.il, настроить A-запись
 домена на IP сервера и открыть 80/443. Лимит тела — 32 MB, время ожидания обработки
 — 150 секунд. Значения в приложении остаются строже (файл до 25 MiB).
 Если изменён MESTO_PORT, изменить upstream Caddyfile соответственно.

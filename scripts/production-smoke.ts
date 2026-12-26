@@ -8,7 +8,7 @@ export async function productionSmoke(fetcher: typeof fetch = fetch) {
     "/he/news",
     "/manifest.webmanifest",
   ]) {
-    const response = await fetcher(`https://mesto-dev.com${path}`, {
+    const response = await fetcher(`https://mesto.co.il${path}`, {
       method: "GET",
       credentials: "omit",
       redirect: "error",
