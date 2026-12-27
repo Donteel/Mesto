@@ -6,7 +6,7 @@
 // Read-only for the site: one GET of /sitemap.xml and the key file.
 const args = process.argv.slice(2);
 const origin = (
-  args.find((a) => a.startsWith("http")) ?? "https://mesto-dev.com"
+  args.find((a) => a.startsWith("http")) ?? "https://mesto.co.il"
 ).replace(/\/$/, "");
 const all = args.includes("--all");
 const days = Number(args.find((a) => a.startsWith("--days="))?.slice(7) ?? 2);

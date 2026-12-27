@@ -22,6 +22,8 @@ insert into public.profiles(id,owner_id,slug,display_name) values
 alter table public.profiles disable trigger user;
 update public.profiles set created_at=now()-interval '5 days', updated_at=now()-interval '4 days'
   where id<>'b9000000-0000-4000-8000-000000000004';
+-- The automatic address marks an admin-made page only before 2026-12-21, so this date is fixed.
+update public.profiles set created_at='2026-12-10' where id='b9000000-0000-4000-8000-000000000007';
 update public.profiles set first_published_at=now()-interval '3 days' where id='b9000000-0000-4000-8000-000000000003';
 alter table public.profiles enable trigger user;
 insert into public.user_consents(user_id,kind,granted,policy_version,source,locale) values

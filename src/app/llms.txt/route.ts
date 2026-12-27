@@ -24,7 +24,7 @@ export async function GET() {
     "",
     `> ${mestoSummary.ru}`,
     "",
-    "Mesto (mesto-dev.com) is a free directory of service professionals in Israel (repair, beauty, cleaning, tutoring, events and more), in Russian and Hebrew. Clients choose a city and a service, see work photos, prices and service areas, and contact the professional directly by chat on the site, phone or WhatsApp. Mesto takes no commission and is not part of the deal or the payment. There are no paid or fake reviews or ratings on the site.",
+    "Mesto (mesto.co.il) is a free directory of service professionals in Israel (repair, beauty, cleaning, tutoring, events and more), in Russian and Hebrew. Clients choose a city and a service, see work photos, prices and service areas, and contact the professional directly by chat on the site, phone or WhatsApp. Mesto takes no commission and is not part of the deal or the payment. There are no paid or fake reviews or ratings on the site.",
     "",
     "## Main pages",
     "",

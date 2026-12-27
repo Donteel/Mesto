@@ -112,18 +112,18 @@ Google возвращает подписанный ID token, сервер пер
 Включение:
 
 1. Google Cloud → Google Auth Platform → Clients → наш Web-клиент:
-   в Authorized JavaScript origins должен быть адрес сайта (`https://mesto-dev.com`,
-   при необходимости и `https://www.mesto-dev.com`).
+   в Authorized JavaScript origins должен быть адрес сайта (`https://mesto.co.il`;
+   прежний `https://mesto-dev.com` оставить на случай отката).
 2. Supabase → Authentication → Providers → Google: Client ID этого клиента
    должен быть в списке Client IDs (уже так, если вставлен при настройке).
-3. Для `NEXT_PUBLIC_SITE_URL=https://mesto-dev.com` Client ID нашего клиента
+3. Для `NEXT_PUBLIC_SITE_URL=https://mesto.co.il` Client ID нашего клиента
    уже записан в коде (`src/features/auth/providers.ts`, он публичный), на
    сервере ничего задавать не нужно. `AUTH_GOOGLE_CLIENT_ID=<id>` в
    `.env.production` заменяет его, `AUTH_GOOGLE_CLIENT_ID=off` возвращает
    прежний переход через Supabase. На других адресах (локально, тесты) без
    переменной работает прежний вариант.
 4. Google Auth Platform → Branding: название Mesto, логотип, домашняя страница,
-   политика конфиденциальности, Authorized domains `mesto-dev.com`.
+   политика конфиденциальности, Authorized domains `mesto.co.il`, `mesto-dev.com`.
    После проверки бренда Google показывает «Mesto» и логотип вместо домена.
 
 Если окно Google не загрузилось, работает прежний вариант. Полностью убрать адрес

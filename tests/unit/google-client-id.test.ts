@@ -10,11 +10,14 @@ const PRODUCTION =
 describe("googleClientId", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("uses the production client on mesto-dev.com without configuration", () => {
-    vi.stubEnv("AUTH_GOOGLE_CLIENT_ID", "");
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://mesto-dev.com/");
-    expect(googleClientId()).toBe(PRODUCTION);
-  });
+  it.each(["https://mesto.co.il", "https://mesto-dev.com/"])(
+    "uses the production client on %s without configuration",
+    (site) => {
+      vi.stubEnv("AUTH_GOOGLE_CLIENT_ID", "");
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
+      expect(googleClientId()).toBe(PRODUCTION);
+    },
+  );
 
   it("keeps the redirect flow on other hosts", () => {
     vi.stubEnv("AUTH_GOOGLE_CLIENT_ID", "");
