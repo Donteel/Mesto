@@ -4,6 +4,7 @@ import { siteOrigin } from "@/lib/site";
 import { localizedAlternates } from "@/features/seo/metadata";
 import { staticPaths } from "@/features/seo/sitemap-pages";
 import { localPagePaths } from "@/features/local-pages/data";
+import { articleList, articlePath } from "@/features/articles/content";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   // Public pages that do not come from the database, in both languages.
   for (const path of staticPaths) addPage(path);
+  // Articles: nothing on the site links to them, so search engines find them
+  // here. The empty section stays out until the first article.
+  const articles = articleList();
+  if (articles.length) addPage("/articles");
+  for (const article of articles)
+    addPage(articlePath(article.slug), new Date(article.updated));
   // Landing pages "category" and "category + place" that have masters.
   for (const path of await localPagePaths()) addPage(path);
   const client = publicClient();

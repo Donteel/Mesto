@@ -122,6 +122,42 @@ export function newsStructuredData(
   };
 }
 
+/** One article of the Mesto team, with real dates. */
+export function articleStructuredData(
+  origin: string,
+  locale: Locale,
+  article: {
+    path: string;
+    title: string;
+    description: string;
+    published: string;
+    updated: string;
+  },
+) {
+  const url = `${origin}/${locale}${article.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        url,
+        mainEntityOfPage: url,
+        headline: article.title.slice(0, 110),
+        description: article.description,
+        inLanguage: locale,
+        image: [`${origin}/og/home-${locale}.jpg`],
+        isPartOf: { "@id": `${origin}/#website` },
+        ...authored(origin, locale, {
+          published: article.published,
+          modified: article.updated,
+        }),
+      },
+      organization(origin, locale),
+    ],
+  };
+}
+
 export function websiteStructuredData(
   origin: string,
   locale: Locale,
