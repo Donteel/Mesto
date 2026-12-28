@@ -193,6 +193,9 @@ describe("coming back after signing in", () => {
   it("returns to the reviews of a master and nowhere else", () => {
     const target = "/ru/p/anna_nails-2?tab=reviews";
     expect(authDestination(target, "ru")).toBe(target);
+    expect(authDestination(`${target}&write=1`, "ru")).toBe(
+      `${target}&write=1`,
+    );
     for (const value of [
       "/he/p/anna?tab=reviews",
       "/ru/p/anna?tab=reviews&next=//evil.test",

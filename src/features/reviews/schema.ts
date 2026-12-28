@@ -76,7 +76,7 @@ export const reportReviewSchema = z.object({
   note: z.string().trim().max(500),
 });
 
-/** A review typed by a guest, kept in the browser until they sign in. */
+/** A review kept in the browser while its author signs in. */
 export const draftSchema = z.object({
   stars: z.number().int().min(0).max(5),
   body: z.string().max(REVIEW_MAX),

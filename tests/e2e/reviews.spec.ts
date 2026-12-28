@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { test, expect, type Browser, type Page } from "@playwright/test";
+import { confirmationLink } from "./mail-helpers";
 import type { Database } from "../../src/types/database";
 import { CONSENT_VERSION } from "../../src/features/consent/version";
 
@@ -153,7 +154,7 @@ test("a new master has a neutral label and no zero rating", async ({
   await expect(header(page)).toHaveText("עדיין אין ביקורות");
 });
 
-test("a guest signs in without losing the review, then edits and deletes it", async ({
+test("a guest has to sign in first, then writes, edits and deletes a review", async ({
   page,
 }) => {
   await page.goto(`/ru/p/${slugs.fresh}`);
@@ -162,6 +163,16 @@ test("a guest signs in without losing the review, then edits and deletes it", as
   await expect(block(page)).toBeInViewport();
   await block(page).getByRole("button", { name: "Оставить отзыв" }).click();
   const dialog = page.getByRole("dialog");
+  // No form for a guest, only the way in, and the form opens on return.
+  await expect(dialog).toHaveAccessibleName("Войдите, чтобы оставить отзыв");
+  await expect(dialog.locator("form, textarea, .star-picker")).toHaveCount(0);
+  await expect(
+    dialog.getByRole("link", { name: "Зарегистрироваться" }),
+  ).toHaveAttribute("href", /\/ru\/register\?next=/);
+  await dialog.getByRole("link", { name: "Войти" }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await submitLogin(page, "guest");
+  await expect(page).toHaveURL(new RegExp(`/p/${slugs.fresh}\\?tab=reviews`));
   await expect(dialog).toHaveAccessibleName("Ваш отзыв");
   const publish = dialog.getByRole("button", { name: "Опубликовать" });
   // Stars are required, a text is not, but a typed one needs ten characters.
@@ -179,6 +190,8 @@ test("a guest signs in without losing the review, then edits and deletes it", as
   await expect(dialog).toBeHidden();
   await block(page).getByRole("button", { name: "Оставить отзыв" }).click();
   await expect(dialog.locator("textarea")).toHaveValue(guestText);
+  // A session that ended meanwhile does not take the text with it.
+  await page.context().clearCookies();
   await publish.click();
   await expect(dialog).toHaveAccessibleName(/Войдите/);
   await dialog.getByRole("link", { name: "Войти" }).click();
@@ -219,6 +232,41 @@ test("a guest signs in without losing the review, then edits and deletes it", as
   await dialog.getByRole("button", { name: "Отмена" }).click();
   await expect(dialog).toBeHidden();
 });
+
+for (const sameBrowser of [true, false])
+  test(`a new account comes back to its review: letter opened in ${sameBrowser ? "the same" : "another"} browser`, async ({
+    page,
+    browser,
+    request,
+  }) => {
+    const who = `new-${sameBrowser ? "same" : "other"}`;
+    await page.goto(`/ru/p/${slugs.fresh}`);
+    await block(page).getByRole("button", { name: "Оставить отзыв" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Зарегистрироваться" })
+      .click();
+    await expect(page).toHaveURL(/\/ru\/register\?next=/);
+    await page.locator("#email").fill(email(who));
+    await page.locator("#password").fill(password);
+    await page.locator("#consent-terms").check();
+    await page.getByRole("button", { name: "Продолжить", exact: true }).click();
+    await expect(page).toHaveURL(/\/login\?notice=check-email/);
+    const { data } = await service.auth.admin.listUsers({ perPage: 1000 });
+    ids.set(who, data.users.find((user) => user.email === email(who))!.id);
+
+    const link = await confirmationLink(request, email(who), new Set());
+    const context = sameBrowser ? page.context() : await browser.newContext();
+    const back = sameBrowser ? page : await context.newPage();
+    await back.goto(link);
+    if (!sameBrowser) await submitLogin(back, who);
+    await expect(back.getByRole("dialog")).toHaveAccessibleName("Ваш отзыв");
+    // Reloading the page does not open the form again.
+    await expect(back).toHaveURL(
+      new RegExp(`/p/${slugs.fresh}\\?tab=reviews$`),
+    );
+    if (!sameBrowser) await context.close();
+  });
 
 test("the server refuses what the page does not offer", async ({
   page,
@@ -430,11 +478,20 @@ for (const [locale, theme] of [
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`/${locale}/p/${slugs.rated}?tab=reviews`);
-    await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
-    }, theme);
-    await expect(block(page)).toBeVisible();
+    const open = async () => {
+      await page.goto(`/${locale}/p/${slugs.rated}?tab=reviews`);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      await expect(block(page)).toBeVisible();
+    };
+    await open();
+    await block(page).locator(".review-write").tap();
+    await expect(page.locator(".review-sign-in a")).toHaveCount(2);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/${locale}.png` });
+    await login(page, "guest");
+    await open();
     const overflow = () =>
       page.evaluate(
         () =>

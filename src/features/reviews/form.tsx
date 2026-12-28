@@ -92,7 +92,9 @@ export function ReviewForm({
   const t = reviewMessages[locale];
   const titleId = useId();
   const errorId = useId();
-  const [state, setState] = useState<"idle" | "sending" | "signIn">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "signIn">(
+    viewer === "guest" ? "signIn" : "idle",
+  );
   const [error, setError] = useState<ReviewError | null>(null);
   const problem = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -104,7 +106,8 @@ export function ReviewForm({
     onDraft({ ...draft, ...next });
   }
 
-  // The draft waits in this browser while its author signs in.
+  // The session ended while the review was being written: the draft waits in
+  // this browser until its author signs in again.
   function askToSignIn() {
     try {
       window.localStorage.setItem(
@@ -123,7 +126,6 @@ export function ReviewForm({
     const body = draft.body.trim();
     if (!draft.stars) return setError("stars");
     if (body && body.length < REVIEW_MIN) return setError("short");
-    if (viewer === "guest") return askToSignIn();
     setError(null);
     setState("sending");
     const response = await fetch("/api/reviews", {
@@ -148,7 +150,7 @@ export function ReviewForm({
     );
   }
 
-  const next = encodeURIComponent(`/${locale}/p/${slug}?tab=reviews`);
+  const next = encodeURIComponent(`/${locale}/p/${slug}?tab=reviews&write=1`);
   return (
     <ReviewDialog
       titleId={titleId}
@@ -174,13 +176,15 @@ export function ReviewForm({
           >
             {t.signUp}
           </a>
-          <button
-            type="button"
-            className="review-link"
-            onClick={() => setState("idle")}
-          >
-            {t.back}
-          </button>
+          {viewer !== "guest" && (
+            <button
+              type="button"
+              className="review-link"
+              onClick={() => setState("idle")}
+            >
+              {t.back}
+            </button>
+          )}
         </div>
       ) : (
         <form onSubmit={submit} noValidate>

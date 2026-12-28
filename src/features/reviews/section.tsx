@@ -59,10 +59,17 @@ export function ReviewSection({
   const rating = ratingFromStars(page.stars);
   const loginHref = `/${locale}/login?next=${encodeURIComponent(`/${locale}/p/${slug}?tab=reviews`)}`;
 
-  // Back from signing in: the review typed before is waiting in the form.
+  // Back from signing in or up: the form opens, with the text if there was any.
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.has("write");
+    if (asked) {
+      // Reloading or sharing the page must not open the form again.
+      url.searchParams.delete("write");
+      window.history.replaceState(window.history.state, "", url);
+    }
     if (viewer !== "client") return;
-    const saved = takeDraft(slug);
+    const saved = takeDraft(slug) ?? (asked && !own ? emptyDraft : null);
     if (!saved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is read once after mount
     setDraft(saved);
