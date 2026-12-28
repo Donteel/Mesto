@@ -25,7 +25,7 @@ export const settingsMessages = {
     languageLabel: "שפת האתר",
     appearance: "מראה",
     account: "חשבון",
-    cookies: "קובצי Cookie",
+    cookies: "עוגיות",
     theme: "מצב בהיר / כהה",
     palette: "צבעי האתר",
   },

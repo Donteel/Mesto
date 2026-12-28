@@ -21,12 +21,12 @@ test("Google Analytics loads only after acceptance and can be turned off", async
   await page.goto("/ru/about");
   await expect(notice(page)).toBeVisible();
   expect(google).toEqual([]);
-  await page.getByRole("button", { name: "Принять", exact: true }).click();
+  await page.getByRole("button", { name: "Хорошо", exact: true }).click();
   await expect(notice(page)).toHaveCount(0);
   await expect.poll(() => google.length).toBe(1);
   await page.goto("/ru/settings");
   const setting = page.getByRole("checkbox", {
-    name: "Аналитические cookie",
+    name: "Аналитические куки",
   });
   await expect(setting).toBeChecked();
   await expect(notice(page)).toHaveCount(0);
@@ -56,7 +56,9 @@ test("only necessary keeps Google off and the notice fits a narrow Hebrew screen
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "רק הכרחיים", exact: true }).click();
+  await page
+    .getByRole("button", { name: "רק את ההכרחיות", exact: true })
+    .click();
   await page.goto("/ru/about");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.waitForLoadState("networkidle");
@@ -71,7 +73,7 @@ test("Do Not Track is a refusal, so nothing is asked", async ({ page }) => {
   );
   await page.goto("/ru/settings");
   await expect(
-    page.getByRole("checkbox", { name: "Аналитические cookie" }),
+    page.getByRole("checkbox", { name: "Аналитические куки" }),
   ).toBeDisabled();
   await page.waitForLoadState("networkidle");
   await expect(notice(page)).toHaveCount(0);
@@ -94,7 +96,7 @@ test("the city is asked some time after the cookie answer, never together", asyn
   await expect(notice(page)).toBeVisible();
   await page.clock.runFor(120_000);
   expect(await asked()).toBeNull();
-  await page.getByRole("button", { name: "Принять", exact: true }).click();
+  await page.getByRole("button", { name: "Хорошо", exact: true }).click();
   await expect(notice(page)).toHaveCount(0);
   await page.clock.runFor(15_000);
   expect(await asked()).toBeNull();
@@ -117,7 +119,7 @@ test.describe("phone", () => {
     const card = page.locator("[data-install-banner]");
     await expect(card).toBeHidden();
     await page
-      .getByRole("button", { name: "Только необходимые", exact: true })
+      .getByRole("button", { name: "только необходимые", exact: true })
       .click();
     await expect(notice(page)).toHaveCount(0);
     await expect(card).toBeHidden();

@@ -1,64 +1,68 @@
+/* Phones: a strip along the bottom edge. Wide screens: a small card. */
 .notice {
   position: fixed;
-  inset-inline: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  inset-inline: 0;
+  bottom: 0;
   z-index: 45;
   display: grid;
   gap: 12px;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  border-radius: 16px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--border) 60%, transparent);
   background: color-mix(in srgb, var(--surface) 68%, transparent);
   backdrop-filter: blur(14px);
   color: var(--foreground);
   font-size: 14px;
   line-height: 1.5;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
   animation: cookie-notice-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 /* On a master's page the contact buttons dock to the bottom of phones. */
 :global(body:has(.profile-actions[data-docked])) .notice {
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
 }
-.notice a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.actions button {
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--muted) 70%, transparent);
-  color: var(--foreground);
-  font-weight: 500;
-  line-height: 1.25;
+.notice a,
+.necessary {
+  color: var(--primary);
   cursor: pointer;
 }
-.actions .accept {
+.accept {
+  min-height: 44px;
+  padding: 8px 24px;
+  border-radius: 12px;
   background: var(--primary);
   color: var(--primary-foreground);
+  font-weight: 500;
+  cursor: pointer;
 }
 .notice a:focus-visible,
-.actions button:focus-visible {
+.notice button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
+@media (hover: hover) {
+  .notice a:hover,
+  .necessary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 @media (min-width: 768px) {
   .notice {
+    inset-inline: 20px;
     bottom: 20px;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 20px;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px 12px 12px 20px;
+    border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
   }
-  .actions button {
-    white-space: nowrap;
+  .notice:dir(rtl) {
+    padding: 12px 20px 12px 12px;
   }
 }
 @keyframes cookie-notice-in {

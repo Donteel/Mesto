@@ -4,27 +4,31 @@ export const cookieMessages: Record<
   Locale,
   {
     title: string;
-    text: string;
-    more: string;
-    accept: string;
+    /** "We use [cookies]. You can keep [only the necessary] ones." */
+    use: string;
+    cookies: string;
+    keep: string;
     necessary: string;
+    accept: string;
     analytics: string;
   }
 > = {
   ru: {
     title: "Куки",
-    text: "Мы используем файлы cookie для работы сайта и анализа посещений.",
-    more: "Подробнее",
-    accept: "Принять",
-    necessary: "Только необходимые",
-    analytics: "Аналитические cookie",
+    use: "Мы используем",
+    cookies: "куки",
+    keep: "Можно оставить",
+    necessary: "только необходимые",
+    accept: "Хорошо",
+    analytics: "Аналитические куки",
   },
   he: {
-    title: "קובצי Cookie",
-    text: "אנחנו משתמשים בקובצי Cookie לצורך פעילות האתר וניתוח הביקורים בו.",
-    more: "פרטים נוספים",
-    accept: "אישור",
-    necessary: "רק הכרחיים",
-    analytics: "קובצי Cookie לניתוח ביקורים",
+    title: "עוגיות",
+    use: "אנחנו משתמשים",
+    cookies: "בעוגיות",
+    keep: "אפשר להשאיר",
+    necessary: "רק את ההכרחיות",
+    accept: "בסדר",
+    analytics: "עוגיות לניתוח ביקורים",
   },
 };

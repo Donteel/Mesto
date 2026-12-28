@@ -18,20 +18,23 @@ export function CookieNotice({ locale }: { locale: Locale }) {
       data-nosnippet=""
     >
       <p>
-        {t.text} <a href={`/${locale}/privacy`}>{t.more}</a>
-      </p>
-      <div className={styles.actions}>
-        <button type="button" onClick={() => chooseCookies("necessary")}>
-          {t.necessary}
-        </button>
+        {t.use} <a href={`/${locale}/privacy`}>{t.cookies}</a>. {t.keep}{" "}
         <button
           type="button"
-          className={styles.accept}
-          onClick={() => chooseCookies("all")}
+          className={styles.necessary}
+          onClick={() => chooseCookies("necessary")}
         >
-          {t.accept}
+          {t.necessary}
         </button>
-      </div>
+        .
+      </p>
+      <button
+        type="button"
+        className={styles.accept}
+        onClick={() => chooseCookies("all")}
+      >
+        {t.accept}
+      </button>
     </section>
   );
 }
