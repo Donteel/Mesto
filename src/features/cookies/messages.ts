@@ -13,18 +13,18 @@ export const cookieMessages: Record<
 > = {
   ru: {
     title: "Куки",
-    text: "Куки нужны для работы сайта. Если разрешите, Google Analytics поможет нам считать посещения и переходы с рекламы.",
+    text: "Мы используем файлы cookie для работы сайта и анализа посещений.",
     more: "Подробнее",
     accept: "Принять",
     necessary: "Только необходимые",
-    analytics: "Разрешить Google Analytics",
+    analytics: "Аналитические cookie",
   },
   he: {
     title: "קובצי Cookie",
-    text: "האתר צריך קובצי Cookie כדי לפעול. אם תאשרו, Google Analytics יעזור לנו למדוד ביקורים וכניסות מפרסומות.",
+    text: "אנחנו משתמשים בקובצי Cookie לצורך פעילות האתר וניתוח הביקורים בו.",
     more: "פרטים נוספים",
     accept: "אישור",
     necessary: "רק הכרחיים",
-    analytics: "לאפשר את Google Analytics",
+    analytics: "קובצי Cookie לניתוח ביקורים",
   },
 };

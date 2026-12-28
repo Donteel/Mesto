@@ -26,7 +26,7 @@ test("Google Analytics loads only after acceptance and can be turned off", async
   await expect.poll(() => google.length).toBe(1);
   await page.goto("/ru/settings");
   const setting = page.getByRole("checkbox", {
-    name: "Разрешить Google Analytics",
+    name: "Аналитические cookie",
   });
   await expect(setting).toBeChecked();
   await expect(notice(page)).toHaveCount(0);
@@ -71,7 +71,7 @@ test("Do Not Track is a refusal, so nothing is asked", async ({ page }) => {
   );
   await page.goto("/ru/settings");
   await expect(
-    page.getByRole("checkbox", { name: "Разрешить Google Analytics" }),
+    page.getByRole("checkbox", { name: "Аналитические cookie" }),
   ).toBeDisabled();
   await page.waitForLoadState("networkidle");
   await expect(notice(page)).toHaveCount(0);
