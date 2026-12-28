@@ -13,6 +13,10 @@
     display: block;
   }
 }
+/* One notice at a time: not on a page opened before the cookie answer. */
+:global(html[data-cookie-notice][data-install-platform]) .banner {
+  display: none;
+}
 .summary {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) 44px;

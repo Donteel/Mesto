@@ -12,6 +12,7 @@ import { InstallBanner } from "@/components/install/install-banner";
 import { siteOrigin } from "@/lib/site";
 import { teamName } from "@/features/seo/structured-data";
 import { GoogleTag } from "@/features/analytics/google-tag";
+import { CookieNotice } from "@/features/cookies/notice";
 import { ImpressionTracker } from "@/features/analytics/impression-tracker";
 import { PageSideBanners } from "@/features/banners/view";
 import {
@@ -138,6 +139,7 @@ export default async function LocaleLayout({
           <NavigationProgress locale={locale} />
         </Suspense>
         <SiteThemeEffects running={theme} />
+        <CookieNotice locale={locale} />
       </body>
     </html>
   );

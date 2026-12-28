@@ -13,8 +13,11 @@ import {
   useLocationOptions,
 } from "./use-location-options";
 import { DEFAULT_VISITOR_CITY } from "./visitor";
+import { BUSY_RETRY_MS, cityPromptDelay, visitorBusy } from "./city-prompt";
+import { useCookieState } from "@/features/cookies/store";
 import {
   beginBackgroundCityDefault,
+  manualCityPreferred,
   preferManualCity,
 } from "./visitor-preference";
 import { Dialog } from "@base-ui/react/dialog";
@@ -48,7 +51,8 @@ const messages = {
     saveFailed: "לא הצלחנו לשמור את היישוב. נסו שוב.",
   },
 };
-type Mode = "locating" | "confirm" | "manual" | "fallback" | "closed";
+type Mode =
+  "waiting" | "locating" | "confirm" | "manual" | "fallback" | "closed";
 
 export function VisitorCityControl({
   locale,
@@ -70,33 +74,51 @@ export function VisitorCityControl({
     mode: Mode;
     chosen: string;
     error: string;
-  }>({ mode: hasPreference ? "closed" : "locating", chosen: code, error: "" });
+  }>({ mode: hasPreference ? "closed" : "waiting", chosen: code, error: "" });
+  const cookies = useCookieState();
   const [pending, startTransition] = useTransition();
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
   useEffect(() => {
     if (hasPreference) return;
+    const delay = cityPromptDelay(cookies, Date.now());
+    if (delay === null) return;
     let active = true;
-    void loadLocationOptions(locale)
-      .catch(() => initialOptions)
-      .then((list) => automaticCity(list.map((option) => option.code)))
-      .then((city) => {
-        if (active)
-          setState((current) =>
-            current.mode !== "locating"
-              ? current
-              : {
-                  mode: city ? "confirm" : "fallback",
-                  chosen: city ?? DEFAULT_VISITOR_CITY,
-                  error: "",
-                },
-          );
-      });
+    let timer = setTimeout(ask, delay);
+    function ask() {
+      if (manualCityPreferred()) return;
+      if (visitorBusy()) {
+        timer = setTimeout(ask, BUSY_RETRY_MS);
+        return;
+      }
+      setState((current) =>
+        current.mode === "waiting" ? { ...current, mode: "locating" } : current,
+      );
+      locate();
+    }
+    function locate() {
+      void loadLocationOptions(locale)
+        .catch(() => initialOptions)
+        .then((list) => automaticCity(list.map((option) => option.code)))
+        .then((city) => {
+          if (active)
+            setState((current) =>
+              current.mode !== "locating"
+                ? current
+                : {
+                    mode: city ? "confirm" : "fallback",
+                    chosen: city ?? DEFAULT_VISITOR_CITY,
+                    error: "",
+                  },
+            );
+        });
+    }
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [hasPreference, locale, initialOptions]);
+  }, [hasPreference, locale, initialOptions, cookies]);
   useEffect(() => {
     if (state.mode !== "fallback") return;
     let active = true;

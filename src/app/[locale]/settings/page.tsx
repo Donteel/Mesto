@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { PaletteSelect } from "@/components/layout/palette-select";
 import { SettingsSection } from "@/features/settings/section";
 import { settingsMessages } from "@/features/settings/messages";
+import { CookieSetting } from "@/features/cookies/setting";
 import { settingsReturnHref } from "@/features/settings/navigation";
 import styles from "@/features/settings/settings.module.css";
 import { authenticated } from "@/features/auth/authenticated";
@@ -113,6 +114,7 @@ export default async function SettingsPage({
           {hasProfile && <a href="#profile">{t.profile}</a>}
           <a href="#language">{t.language}</a>
           <a href="#appearance">{t.appearance}</a>
+          <a href="#cookies">{t.cookies}</a>
           {account && <a href="#account">{t.account}</a>}
         </nav>
         <div className={styles.content}>
@@ -157,6 +159,9 @@ export default async function SettingsPage({
               <h3>{t.palette}</h3>
               <PaletteSelect locale={locale} inline />
             </div>
+          </SettingsSection>
+          <SettingsSection id="cookies" title={t.cookies}>
+            <CookieSetting locale={locale} />
           </SettingsSection>
           {account && (
             <>
