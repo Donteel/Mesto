@@ -152,24 +152,29 @@ export async function startMessengerFixture(): Promise<Server> {
         return;
       }
     } else if (url.pathname.endsWith("/chat_threads")) {
-      const id = url.searchParams.get("id")?.replace("eq.", "");
-      // A new profile contact has no existing thread.
-      data = id
-        ? {
-            id,
-            customer_id: userId,
-            professional_id: ownerId,
-            customer_name: "Михаил",
-            professional_name: id === secondId ? "Давид Коэн" : "Анна Леви",
-            profile_slug: "anna-fixture",
-            customer_blocked: fixture.blocked,
-            professional_blocked: false,
-            customer_read_id: 4,
-            professional_read_id: 3,
-            customer_background: fixture.background,
-            professional_background: "none",
-          }
-        : null;
+      const filter = url.searchParams.get("id");
+      const thread = (id: string) => ({
+        id,
+        customer_id: userId,
+        professional_id: ownerId,
+        customer_name: "Михаил",
+        professional_name: id === secondId ? "Давид Коэн" : "Анна Леви",
+        profile_slug: "anna-fixture",
+        customer_blocked: fixture.blocked,
+        professional_blocked: false,
+        customer_read_id: 4,
+        professional_read_id: 3,
+        customer_background: fixture.background,
+        professional_background: "none",
+        team: false,
+      });
+      // The chat list asks for several threads at once: id=in.(a,b). A new
+      // profile contact has no existing thread.
+      data = filter?.startsWith("in.")
+        ? filter.slice(4, -1).split(",").map(thread)
+        : filter
+          ? thread(filter.replace("eq.", ""))
+          : null;
     } else if (url.pathname.endsWith("/chat_messages")) {
       let rows = fixture.messages;
       const cursor = url.searchParams.get("id");
