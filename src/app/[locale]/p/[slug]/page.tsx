@@ -55,6 +55,12 @@ import { feedMessages } from "@/features/feed/messages";
 import { PostList } from "@/features/feed/post-list";
 import { PostImpressions } from "@/features/feed/trackers";
 import "@/features/feed/feed.css";
+import { readReviewPage } from "@/features/reviews/data";
+import { HeaderRating } from "@/features/reviews/header-rating";
+import { ratingFromStars } from "@/features/reviews/rating";
+import { reviewMessages } from "@/features/reviews/messages";
+import { ReviewSection } from "@/features/reviews/section";
+import "@/features/reviews/reviews.css";
 import { ProfileTabLink, ProfileTabs } from "@/features/profiles/profile-tabs";
 import {
   isProfileTab,
@@ -152,17 +158,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Latest posts and photo albums of the master. The posts are left out while the
-// feed is off or the master has written nothing.
+// Latest posts, photo albums and reviews of the master. The posts are left out
+// while the feed is off or the master has written nothing; the reviews are
+// null while they are switched off.
 async function readWall(locale: Locale, slug: string) {
   const feed = await feedViewer(locale);
-  const [posts, photos] = await Promise.all([
+  const [posts, photos, reviews] = await Promise.all([
     feed.visible
       ? readProfilePosts(feed.client, slug, null, 11).catch(() => [])
       : [],
     readProfilePhotos(feed.client, slug),
+    readReviewPage(feed.client, slug),
   ]);
-  return { feed, posts, photos };
+  return { feed, posts, photos, reviews };
 }
 
 export default async function PublicProfile({ params, searchParams }: Props) {
@@ -217,18 +225,21 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   const hours = workingHoursSchema.safeParse(profile.working_hours);
   // Independent reads: each is a round trip to the database, so they go
   // together instead of one after another.
-  const [managed, areas, related, { feed, posts, photos }] = await Promise.all([
-    preview || viewerManagesProfile(profile.slug),
-    serviceAreaNames({
-      locale,
-      country: profile.service_country,
-      cities: profile.service_city_codes,
-      regions: profile.service_region_codes,
-    }),
-    // Landing pages "other masters of this category here"; optional.
-    category?.trim() ? profileLocalLinks(locale, profile).catch(() => []) : [],
-    readWall(locale, profile.slug),
-  ]);
+  const [managed, areas, related, { feed, posts, photos, reviews }] =
+    await Promise.all([
+      preview || viewerManagesProfile(profile.slug),
+      serviceAreaNames({
+        locale,
+        country: profile.service_country,
+        cities: profile.service_city_codes,
+        regions: profile.service_region_codes,
+      }),
+      // Landing pages "other masters of this category here"; optional.
+      category?.trim()
+        ? profileLocalLinks(locale, profile).catch(() => [])
+        : [],
+      readWall(locale, profile.slug),
+    ]);
   const countVisit = !managed;
   const areaShort =
     areas.length > 2
@@ -250,6 +261,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
     ...(posts.length ? (["feed"] as const) : []),
     ...(profile.works.length || wall.length ? (["works"] as const) : []),
     ...(profile.products.length ? (["catalog"] as const) : []),
+    ...(reviews ? (["reviews"] as const) : []),
   ];
   const tab: ProfileTab =
     isProfileTab(query.tab) && tabs.includes(query.tab) ? query.tab : "main";
@@ -300,6 +312,18 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             price: product.price_agorot / 100,
           })),
           hours: hours.success ? hours.data : null,
+          // Only what every visitor sees, and only real reviews.
+          reviews: reviews?.open
+            ? {
+                ...ratingFromStars(reviews.stars),
+                items: reviews.reviews.map((review) => ({
+                  author: review.author ?? reviewMessages[locale].anonymous,
+                  rating: review.rating,
+                  body: review.body,
+                  published: review.created_at,
+                })),
+              }
+            : null,
           // The last of the related links is the category in the whole
           // country; without it the category has no page of its own.
           crumbs: related.length
@@ -368,6 +392,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
               <bdi>{profile.display_name}</bdi>
             </h1>
             {category?.trim() && <p className="profile-category">{category}</p>}
+            {reviews && <HeaderRating locale={locale} page={reviews} />}
             {(status || areaShort || profile.by_appointment) && (
               <ul className="profile-chips">
                 {status && (
@@ -622,6 +647,20 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                   contact={contact}
                 />
               </div>
+            )}
+            {reviews && (
+              <section
+                className="profile-section"
+                data-slot="reviews"
+                data-tabs="main reviews"
+                aria-labelledby="profile-reviews-title"
+              >
+                <ReviewSection
+                  locale={locale}
+                  slug={profile.slug}
+                  initial={reviews}
+                />
+              </section>
             )}
           </div>
           <div className="profile-column" data-column="side">

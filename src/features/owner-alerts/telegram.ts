@@ -177,6 +177,28 @@ export function renderAlert(alert: OwnerAlert, origin: string) {
       .filter(Boolean)
       .join("\n");
   }
+  if (alert.kind === "review_published" || alert.kind === "review_reported") {
+    const link = profileLink(origin, field(p, "slug"));
+    const reported = alert.kind === "review_reported";
+    const reasons: Record<string, string> = {
+      abuse: "оскорбления",
+      spam: "спам",
+      false: "ложная информация",
+      manipulation: "накрутка",
+      personal: "персональные данные",
+      other: "другое",
+    };
+    const body = field(p, "body");
+    return [
+      `${reported ? `⚠️ <b>Жалоба на отзыв</b> (${escape(reasons[String(field(p, "reason"))] ?? "другое")})` : "⭐ <b>Новый отзыв</b>"}: ${escape(field(p, "name"))}, ${Number(field(p, "rating")) || 0} из 5`,
+      body ? `«${escape(body)}»` : null,
+      link ? escape(`${link}?tab=reviews`) : null,
+      `Модерация: ${escape(`${origin}/ru/admin/reviews${reported ? "?filter=reported" : ""}`)}`,
+      when,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   return `🔔 ${escape(alert.kind)}\n${when}`;
 }
 

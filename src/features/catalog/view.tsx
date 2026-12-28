@@ -29,6 +29,9 @@ import {
 import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { readProfileExtras, type ProfileExtras } from "./extras";
 import { SpecialistRow } from "./row";
+import { reviewMessages } from "@/features/reviews/messages";
+import { ratingOf } from "@/features/reviews/rating";
+import { CardRating } from "@/features/reviews/stars";
 
 export async function Catalog({
   locale,
@@ -47,7 +50,7 @@ export async function Catalog({
   const parsed = catalogSchema.safeParse(searchParams);
   const baseFilters = parsed.success
     ? parsed.data
-    : { q: "", city: "", category: "", page: 1 };
+    : { q: "", city: "", category: "", sort: "" as const, page: 1 };
   let preferredCity = DEFAULT_VISITOR_CITY;
   try {
     preferredCity = (await readVisitorCity(locale)).code;
@@ -113,6 +116,7 @@ export async function Catalog({
     categories,
     categoryLabels,
     recommendations,
+    ratings,
   } = result;
   const invalid =
     !parsed.success ||
@@ -163,6 +167,7 @@ export async function Catalog({
       className={`catalog-filter grid items-end gap-4 rounded-[1.5rem] bg-surface p-5 sm:grid-cols-2 sm:p-6 ${compact ? "lg:grid-cols-[1fr_1fr_auto]" : "lg:grid-cols-[1.25fr_1fr_1fr_auto]"}`}
     >
       <input type="hidden" name="view" value="catalog" />
+      {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
       {compact ? (
         <input type="hidden" name="q" value={filters.q} />
       ) : (
@@ -254,12 +259,37 @@ export async function Catalog({
       )}
       {!invalid && (
         <>
-          <p
-            role="status"
-            className="catalog-status text-sm text-foreground/70"
-          >
-            {t.count}: {count}
-          </p>
+          <div className="catalog-toolbar">
+            <p
+              role="status"
+              className="catalog-status text-sm text-foreground/70"
+            >
+              {t.count}: {count}
+            </p>
+            {ratings.rated && displayedProfiles.length > 1 && (
+              <nav
+                className="catalog-sort"
+                aria-label={reviewMessages[locale].sort}
+              >
+                {(
+                  [
+                    ["", reviewMessages[locale].sortDefault],
+                    ["rating", reviewMessages[locale].sortRating],
+                  ] as const
+                ).map(([sort, label]) => (
+                  <Link
+                    key={sort}
+                    href={`${catalogHref(locale, { ...filters, sort, page: 1 })}#catalog`}
+                    rel="nofollow"
+                    scroll={false}
+                    aria-current={sort === filters.sort ? "true" : undefined}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
           {!profiles.length && (
             <div className="catalog-empty">
               <h3 className="text-xl font-semibold">
@@ -387,6 +417,7 @@ export async function Catalog({
                         240,
                       )}
                       extras={extras.get(profile.slug)}
+                      rating={ratings.enabled ? ratingOf(profile) : undefined}
                     />
                   );
                 return (
@@ -436,6 +467,12 @@ export async function Catalog({
                           >
                             {category ? name(category) : ""}
                           </div>
+                          {ratings.enabled && (
+                            <CardRating
+                              rating={ratingOf(profile)}
+                              locale={locale}
+                            />
+                          )}
                         </div>
                       </div>
                       {description && (

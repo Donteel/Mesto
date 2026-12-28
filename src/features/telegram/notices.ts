@@ -74,6 +74,39 @@ export function renderQuestionNotice(notice: QuestionNotice, origin: string) {
     .join("\n\n");
 }
 
+/** A new review for the master, or the master's reply for its author. */
+export type ReviewNotice = {
+  id: number;
+  kind: string;
+  chat_id: number;
+  locale: string;
+  slug: string;
+  master_name: string;
+  author_name: string | null;
+  rating: number;
+  body: string;
+};
+
+export function renderReviewNotice(notice: ReviewNotice, origin: string) {
+  const he = notice.locale === "he";
+  const body = notice.body ? escape(notice.body.slice(0, 300)) : "";
+  const master = escape(notice.master_name.slice(0, 80));
+  const author = escape((notice.author_name ?? "").slice(0, 80));
+  return [
+    notice.kind === "reply"
+      ? he
+        ? `💬 <b>${master}</b> הגיב לביקורת שלך ב־Mesto`
+        : `💬 <b>${master}</b>: ответ на ваш отзыв на Mesto`
+      : he
+        ? `⭐ ביקורת חדשה בדף שלך ב־Mesto: ${notice.rating} מתוך 5${author ? ` (${author})` : ""}`
+        : `⭐ Новый отзыв на вашей странице Mesto: ${notice.rating} из 5${author ? ` (${author})` : ""}`,
+    body && `«${body}»`,
+    `${origin}/${he ? "he" : "ru"}/p/${notice.slug}?tab=reviews`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** The bot's answers to /start <token> and /stop in a person's chat. */
 export const linkReplies = {
   linked:

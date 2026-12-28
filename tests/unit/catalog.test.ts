@@ -7,6 +7,7 @@ describe("catalog URL validation", () => {
       q: "Мастер שלום",
       city: "",
       category: "",
+      sort: "",
       page: 1,
     });
   });

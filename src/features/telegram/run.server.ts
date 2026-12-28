@@ -6,8 +6,10 @@ import {
   botToken,
   renderMessageNotice,
   renderQuestionNotice,
+  renderReviewNotice,
   type MessageNotice,
   type QuestionNotice,
+  type ReviewNotice,
 } from "./notices";
 
 function serviceClient() {
@@ -106,6 +108,36 @@ export async function runQuestionNotices() {
     await client.rpc("finish_question_notices", {
       notice_ids: notice.notice_ids,
     });
+  }
+  return { sent, failed };
+}
+
+/** New reviews for masters and replies for the people who wrote them. */
+export async function runReviewNotices() {
+  const token = botToken(process.env);
+  if (!token) return { sent: 0, failed: 0 };
+  const client = serviceClient();
+  const origin = getServerEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const claimed = await client.rpc("claim_review_notices", {
+    by_telegram: true,
+  });
+  if (claimed.error) throw new Error("Review notice claim unavailable");
+  let sent = 0;
+  let failed = 0;
+  for (const notice of (claimed.data ?? []) as ReviewNotice[]) {
+    try {
+      const text = renderReviewNotice(notice, origin);
+      if ((await send(token, notice.chat_id, text)) === "blocked") {
+        // Not finished: without a linked chat the email job takes it over.
+        await client.rpc("telegram_unlink_chat", { chat: notice.chat_id });
+        continue;
+      }
+    } catch {
+      failed++;
+      continue;
+    }
+    sent++;
+    await client.rpc("finish_review_notice", { notice_id: notice.id });
   }
   return { sent, failed };
 }

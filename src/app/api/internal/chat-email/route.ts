@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runChatEmails } from "@/features/messages/email.server";
 import { runQuestionEmails } from "@/features/questions/question-email.server";
+import { runReviewEmails } from "@/features/reviews/email.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,17 +20,24 @@ export async function POST(request: Request) {
     !timingSafeEqual(received, expected)
   )
     return json({ error: "unauthorized" }, 401);
-  // Emails to question askers share this poll and the email
+  // Emails to question askers and about reviews share this poll and the email
   // settings; a failure there must not hold back chat emails, or the reverse.
-  const [chat, questions] = await Promise.allSettled([
+  const [chat, questions, reviews] = await Promise.allSettled([
     runChatEmails(),
     runQuestionEmails(),
+    runReviewEmails(),
   ]);
   if (questions.status === "rejected")
     console.error("Question email worker unavailable");
   else if (questions.value.failed)
     console.error("Question email delivery requires retry", {
       count: questions.value.failed,
+    });
+  if (reviews.status === "rejected")
+    console.error("Review email worker unavailable");
+  else if (reviews.value.failed)
+    console.error("Review email delivery requires retry", {
+      count: reviews.value.failed,
     });
   if (chat.status === "rejected") {
     console.error("Chat email worker unavailable");
@@ -42,5 +50,6 @@ export async function POST(request: Request) {
   return json({
     ...chat.value,
     questions: questions.status === "fulfilled" ? questions.value : null,
+    reviews: reviews.status === "fulfilled" ? reviews.value : null,
   });
 }

@@ -17,6 +17,8 @@ export const catalogSchema = z.object({
     scalar,
     z.string().regex(/^(?:[a-z0-9][a-z0-9-]{0,59})?$/),
   ),
+  // Anything unknown means the usual order.
+  sort: z.enum(["", "rating"]).catch(""),
   page: z.preprocess(
     (v) => (v === undefined || v === "" ? "1" : v),
     z
@@ -36,6 +38,7 @@ export function catalogHref(
   query.set("city", filters.city);
   for (const key of ["q", "city", "category"] as const)
     if (filters[key]) query.set(key, filters[key]);
+  if (filters.sort) query.set("sort", filters.sort);
   if (page > 1) query.set("page", String(page));
   return `/${locale}${query.size ? `?${query}` : ""}`;
 }

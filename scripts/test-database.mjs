@@ -152,6 +152,12 @@ try {
     await read("tests/database/site-themes.sql"),
   );
   console.log("Site themes: admin-only, by hand, by date, one at a time: PASS");
+  await db[integration ? "query" : "exec"](
+    await read("tests/database/reviews.sql"),
+  );
+  console.log(
+    "Reviews: one per account, limits, replies, reports, moderation, rating, catalog order, notices: PASS",
+  );
   const deletionSql = await read("tests/database/account-deletion.sql");
   const deletionResults = integration
     ? await db.query(deletionSql)

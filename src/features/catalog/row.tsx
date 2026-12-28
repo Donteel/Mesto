@@ -9,10 +9,13 @@ import { catalogMessages } from "./messages";
 import { initials, type OpenStatus } from "./presentation";
 import { formatPrice, lowestPrice, type ProfileExtras } from "./price";
 import { CardShareButton } from "./share-button";
+import { CardRating } from "@/features/reviews/stars";
+import type { Rating } from "@/features/reviews/rating";
+import "@/features/reviews/reviews.css";
 
 /**
  * One specialist as a card: round photo (green dot while open), category,
- * name, the lowest price, tags for area/hours/works, a short description, a
+ * name, rating, the lowest price, tags for area/hours/works, a short description, a
  * strip of works with "+N", a few prices, "Share" and "Open profile". The
  * whole card opens the profile; "Open profile" is only a visual cue for the
  * same link, while "Share" sits above the link overlay.
@@ -25,6 +28,7 @@ export function SpecialistRow({
   status,
   description,
   extras,
+  rating,
   headingLevel = "h3",
 }: {
   locale: Locale;
@@ -39,6 +43,8 @@ export function SpecialistRow({
   status: OpenStatus | null;
   description: string;
   extras?: ProfileExtras;
+  /** Left out while reviews are switched off. */
+  rating?: Rating;
   headingLevel?: "h2" | "h3";
 }) {
   const t = catalogMessages[locale];
@@ -90,6 +96,7 @@ export function SpecialistRow({
               <bdi>{profile.display_name}</bdi>
             </Link>
           </Heading>
+          {rating && <CardRating rating={rating} locale={locale} />}
         </div>
         {lowest !== null && (
           <p className="specialist-row-from">

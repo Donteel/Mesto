@@ -1,4 +1,5 @@
 import type { Locale } from "../../i18n/config";
+import { averageOf } from "../reviews/rating";
 import { mestoSummary, officialProfiles, type Faq } from "../about/content";
 
 export function serializeJsonLd(data: Record<string, unknown>) {
@@ -346,6 +347,17 @@ export function profileStructuredData(
     services?: { name: string; description?: string; price: number }[];
     /** Weekly hours as shown on the page, Sunday first; null = closed. */
     hours?: ({ open: string; close: string } | null)[] | null;
+    /** Published reviews as shown on the page; null while there are none to show. */
+    reviews?: {
+      count: number;
+      sum: number;
+      items: {
+        author: string;
+        rating: number;
+        body: string;
+        published: string;
+      }[];
+    } | null;
     /** Section pages above this one. */
     crumbs?: Crumb[];
   },
@@ -353,8 +365,9 @@ export function profileStructuredData(
   const url = `${origin}/${locale}/p/${profile.slug}`;
   const category = profile.category?.trim();
   const services = profile.services ?? [];
+  const reviews = profile.reviews?.count ? profile.reviews : null;
   // Only what the page itself shows: no address (masters work on site), no
-  // ratings or reviews (the site has none), no person/company guess.
+  // person/company guess, a rating only from real published reviews.
   const business = {
     "@type": "ProfessionalService",
     "@id": `${url}#business`,
@@ -391,6 +404,29 @@ export function profileStructuredData(
                 ]
               : [],
           ),
+        }
+      : {}),
+    ...(reviews
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: averageOf(reviews),
+            reviewCount: reviews.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.items.map((item) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: item.author },
+            datePublished: item.published.slice(0, 10),
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: item.rating,
+              bestRating: 5,
+              worstRating: 1,
+            },
+            ...(item.body ? { reviewBody: item.body } : {}),
+          })),
         }
       : {}),
     ...(services.length

@@ -45,6 +45,7 @@ export async function generateMetadata({
       filters.data.q ||
       filters.data.city ||
       filters.data.category ||
+      filters.data.sort ||
       filters.data.page > 1,
     );
   return {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 
 import { profileTabLabels, type ProfileTab } from "./profile-tab-ids";
@@ -58,9 +58,22 @@ export function ProfileTabs({
     // Only on the first render: later changes come from the tab links.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // On a narrow phone the tabs scroll sideways: keep the open one in sight.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const box = nav.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.left < box.left) nav.scrollLeft += item.left - box.left - 16;
+    else if (item.right > box.right)
+      nav.scrollLeft += item.right - box.right + 16;
+  }, [active]);
   const labels = profileTabLabels[locale];
   return (
     <nav
+      ref={bar}
       className="profile-tabs"
       aria-label={locale === "ru" ? "Разделы профиля" : "מדורי הפרופיל"}
     >
@@ -87,9 +100,12 @@ export function ProfileTabLink({
   tab,
   className,
   children,
+  reveal = false,
 }: {
   tab: ProfileTab;
   className?: string;
+  /** For links above the tabs: brings the opened content into view. */
+  reveal?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -102,7 +118,15 @@ export function ProfileTabLink({
         switchTab(tab);
         const bar = document.querySelector<HTMLElement>(".profile-tabs");
         const top = bar ? bar.getBoundingClientRect().top : 0;
-        if (bar && top < 0) bar.scrollIntoView({ block: "start" });
+        if (bar && (reveal || top < 0))
+          bar.scrollIntoView({
+            block: "start",
+            behavior:
+              reveal &&
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "smooth"
+                : "auto",
+          });
       }}
     >
       {children}

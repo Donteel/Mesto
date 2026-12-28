@@ -1,6 +1,6 @@
 /**
  * Staff roles. Mirrors private.staff_can() in the database
- * (migration 20261222000100_staff_roles.sql); the database is what enforces
+ * (last in migration 20261228000100_reviews.sql); the database is what enforces
  * it, this copy only decides which sections and buttons to show.
  */
 export const staffRoles = ["admin", "editor", "moderator"] as const;
@@ -12,6 +12,7 @@ const shared = [
   "news.moderate",
   "questions.moderate",
   "feed.moderate",
+  "reviews.moderate",
 ] as const;
 const editorOnly = ["profiles.edit", "news.edit", "questions.edit"] as const;
 
@@ -51,6 +52,7 @@ export const adminSections = [
   ["news", "news.moderate"],
   ["questions", "questions.moderate"],
   ["feed", "feed.moderate"],
+  ["reviews", "reviews.moderate"],
   ["team", "team"],
   ["categories", "categories"],
   ["analytics", "analytics"],
@@ -65,6 +67,7 @@ export const sectionLabel = {
   news: "news",
   questions: "questions",
   feed: "feed",
+  reviews: "reviews",
   team: "team",
   categories: "categories",
   analytics: "analytics",

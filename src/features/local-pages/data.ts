@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
+import { readReviewConfig } from "@/features/reviews/data";
 import { publicClient } from "@/lib/supabase/public";
 import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
@@ -25,7 +26,7 @@ import {
 import { localMessages } from "./messages";
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra,rating_count,rating_sum";
 const MAX_PROFILES = 500;
 
 export const localPath = (category: string, place?: string) =>
@@ -38,7 +39,7 @@ export const readLocalIndex = cache(async (locale: Locale) => {
   const client = publicClient();
   const [profiles, cities, categories] = await Promise.all([
     client
-      .rpc("search_catalog", { search_text: "" })
+      .rpc("search_catalog_ranked", { search_text: "" })
       .select(profileColumns)
       .range(0, MAX_PROFILES - 1),
     readPublicCities(locale),
@@ -154,6 +155,8 @@ export async function readLocalPage(
     .map((entry) => entry.profile);
   if (!profiles.length) return null;
   let extras = new Map<string, ProfileExtras>();
+  // Never fails: without an answer the cards just show no rating.
+  const ratings = readReviewConfig();
   try {
     extras = await readProfileExtras(profiles.map((profile) => profile.slug));
   } catch {
@@ -209,6 +212,7 @@ export async function readLocalPage(
       : null,
     profiles,
     extras,
+    rated: (await ratings).enabled,
     cities: index.cities,
     otherPlaces,
     otherCategories,
