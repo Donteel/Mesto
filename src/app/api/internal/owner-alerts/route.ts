@@ -3,6 +3,7 @@ import { runOwnerAlerts } from "@/features/owner-alerts/run.server";
 import { runFeedCleanup } from "@/features/feed/cleanup.server";
 import {
   runQuestionNotices,
+  runReviewNotices,
   runTelegramNotices,
 } from "@/features/telegram/run.server";
 
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   );
   await runQuestionNotices().catch(() =>
     console.error("Telegram question notices require retry"),
+  );
+  await runReviewNotices().catch(() =>
+    console.error("Telegram review notices require retry"),
   );
   try {
     const result = await runOwnerAlerts();

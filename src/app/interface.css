@@ -1478,6 +1478,9 @@ html[data-standalone] .profile-back[data-catalog-back] {
   .profile-page [data-slot="posts"] {
     order: 6;
   }
+  .profile-page [data-slot="reviews"] {
+    order: 6;
+  }
   /* Links to other masters come after the master's own content. */
   .profile-page [data-slot="related"] {
     order: 7;
@@ -1518,7 +1521,7 @@ html[data-standalone] .profile-back[data-catalog-back] {
   color: color-mix(in srgb, var(--foreground) 66%, transparent);
 }
 
-/* Profile tabs (Главная, Лента, Работы, Каталог). Every tab's content is in
+/* Profile tabs (Главная, Лента, Работы, Каталог, Отзывы). Every tab's content is in
    the page; data-tab on the article decides which shows. On wide screens the
    side column (hours, areas) stays beside every tab. */
 .profile-tabs {
@@ -1582,7 +1585,10 @@ html[data-standalone] .profile-back[data-catalog-back] {
   > [data-tabs]:not([data-tabs~="works"]),
 .profile-page[data-tab="catalog"]
   [data-column="main"]
-  > [data-tabs]:not([data-tabs~="catalog"]) {
+  > [data-tabs]:not([data-tabs~="catalog"]),
+.profile-page[data-tab="reviews"]
+  [data-column="main"]
+  > [data-tabs]:not([data-tabs~="reviews"]) {
   display: none;
 }
 .mesto-interface
@@ -1609,7 +1615,8 @@ html[data-standalone] .profile-back[data-catalog-back] {
   .profile-page[data-tab="main"] [data-tabs]:not([data-tabs~="main"]),
   .profile-page[data-tab="feed"] [data-tabs]:not([data-tabs~="feed"]),
   .profile-page[data-tab="works"] [data-tabs]:not([data-tabs~="works"]),
-  .profile-page[data-tab="catalog"] [data-tabs]:not([data-tabs~="catalog"]) {
+  .profile-page[data-tab="catalog"] [data-tabs]:not([data-tabs~="catalog"]),
+  .profile-page[data-tab="reviews"] [data-tabs]:not([data-tabs~="reviews"]) {
     display: none;
   }
 }

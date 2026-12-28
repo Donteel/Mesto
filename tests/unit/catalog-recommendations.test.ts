@@ -43,7 +43,7 @@ beforeEach(() => {
       if (url.pathname.endsWith("/cities")) rows = [city];
       else if (url.pathname.endsWith("/categories"))
         rows = [{ code: "beauty", name_ru: "Красота", name_he: "יופי" }];
-      else if (url.pathname.endsWith("/rpc/search_catalog")) {
+      else if (url.pathname.endsWith("/rpc/search_catalog_ranked")) {
         const args = init?.body
           ? JSON.parse(String(init.body))
           : Object.fromEntries(url.searchParams);

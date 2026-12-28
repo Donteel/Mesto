@@ -8,6 +8,7 @@ import {
   openStatus,
 } from "@/features/catalog/presentation";
 import { SpecialistRow } from "@/features/catalog/row";
+import { ratingOf } from "@/features/reviews/rating";
 import { formatPrice } from "@/features/catalog/price";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
@@ -270,7 +271,7 @@ export function ServiceGroupView({
   masterBand?: boolean;
 }) {
   const t = serviceMessages[locale];
-  const { categories, profiles, extras, cities, directory } = data;
+  const { categories, profiles, extras, cities, directory, rated } = data;
   const withSpecialists = categories.filter((category) => category.count > 0);
   const others = categories.filter((category) => category.count === 0);
   const cityName = (code: string) => {
@@ -363,6 +364,7 @@ export function ServiceGroupView({
                       240,
                     )}
                     extras={extras.get(profile.slug)}
+                    rating={rated ? ratingOf(profile) : undefined}
                   />
                 ))}
               </div>

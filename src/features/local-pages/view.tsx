@@ -7,6 +7,7 @@ import {
   openStatus,
 } from "@/features/catalog/presentation";
 import { SpecialistRow } from "@/features/catalog/row";
+import { ratingOf } from "@/features/reviews/rating";
 import { locationMessages } from "@/features/locations/messages";
 import { regionCodes } from "@/features/locations/schema";
 import { findServiceGroup } from "@/features/services/groups";
@@ -130,6 +131,7 @@ export function LocalPageView({
                     240,
                   )}
                   extras={page.extras.get(profile.slug)}
+                  rating={page.rated ? ratingOf(profile) : undefined}
                 />
               ))}
             </div>

@@ -6,6 +6,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { readPublicReferences } from "@/features/references/data";
 import { readPublicCities } from "@/features/locations/public-data";
 import { readProfileExtras } from "@/features/catalog/extras";
+import { readReviewConfig } from "@/features/reviews/data";
 import { lowestPrice, type ProfileExtras } from "@/features/catalog/price";
 import {
   OTHER_GROUP,
@@ -71,7 +72,7 @@ export async function readServiceDirectory(
 }
 
 const profileColumns =
-  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra";
+  "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra,rating_count,rating_sum";
 
 /**
  * One section page: its categories with how many specialists and the lowest
@@ -79,13 +80,14 @@ const profileColumns =
  */
 export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
   const client = publicClient();
-  const [directory, profiles, cities] = await Promise.all([
+  const [directory, profiles, cities, ratings] = await Promise.all([
     readServiceDirectory(locale),
     client
-      .rpc("search_catalog", { search_text: "" })
+      .rpc("search_catalog_ranked", { search_text: "" })
       .select(profileColumns)
       .range(0, MAX_PROFILES - 1),
     readPublicCities(locale),
+    readReviewConfig(),
   ]);
   if (profiles.error) throw new Error("Unable to load section specialists");
   const group = directory.find((row) => row.slug === slug);
@@ -116,5 +118,6 @@ export async function readServiceGroup(slug: ServiceGroupSlug, locale: Locale) {
     extras,
     cities,
     directory,
+    rated: ratings.enabled,
   };
 }

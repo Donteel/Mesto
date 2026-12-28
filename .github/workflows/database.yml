@@ -48,6 +48,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm test:works
       - run: pnpm test:feed
+      - run: pnpm test:reviews
       - run: pnpm test:banners
       - run: pnpm test:site-themes
       - run: pnpm test:messages

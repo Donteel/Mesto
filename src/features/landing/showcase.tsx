@@ -12,6 +12,10 @@ import { publicImagePath } from "@/features/profiles/public-data";
 import { workMediaPath } from "@/features/works/schema";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { landingMessages } from "./messages";
+import { readReviewConfig } from "@/features/reviews/data";
+import { ratingOf } from "@/features/reviews/rating";
+import { CardRating } from "@/features/reviews/stars";
+import "@/features/reviews/reviews.css";
 
 type Showcase = {
   slug: string;
@@ -19,6 +23,8 @@ type Showcase = {
   avatar_asset_id: string | null;
   theme_color: string | null;
   category_code: string | null;
+  rating_count: number;
+  rating_sum: number;
   extras: ProfileExtras;
 };
 
@@ -36,7 +42,9 @@ function readCandidates(): Promise<Showcase[]> {
   const rows = (async () => {
     const { data, error } = await publicClient()
       .from("published_profiles")
-      .select("slug,display_name,avatar_asset_id,theme_color,category_code")
+      .select(
+        "slug,display_name,avatar_asset_id,theme_color,category_code,rating_count,rating_sum",
+      )
       .not("avatar_asset_id", "is", null)
       .order("slug")
       .limit(CANDIDATES);
@@ -77,10 +85,12 @@ export async function ProfileShowcase({
 }) {
   let candidates: Showcase[];
   let categories: Awaited<ReturnType<typeof readPublicReferences>>;
+  let rated: boolean;
   try {
-    [candidates, categories] = await Promise.all([
+    [candidates, categories, { enabled: rated }] = await Promise.all([
       readCandidates(),
       readPublicReferences("categories", locale),
+      readReviewConfig(),
     ]);
   } catch {
     return null;
@@ -137,6 +147,7 @@ export async function ProfileShowcase({
           <span className="showcase-name">
             <bdi>{profile.display_name}</bdi>
             {categoryName && <small>{categoryName}</small>}
+            {rated && <CardRating rating={ratingOf(profile)} locale={locale} />}
           </span>
         </span>
         {price && (

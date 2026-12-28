@@ -35,6 +35,10 @@ import { WallComposer } from "@/features/feed/composer";
 import { readCategoryQuestions } from "@/features/questions/data";
 import { questionMessages } from "@/features/questions/messages";
 import "@/features/feed/feed.css";
+import { readReviewPage } from "@/features/reviews/data";
+import { HeaderRating } from "@/features/reviews/header-rating";
+import { ReviewSection } from "@/features/reviews/section";
+import "@/features/reviews/reviews.css";
 import { ProfileTabLink, ProfileTabs } from "./profile-tabs";
 import type { ProfileTab } from "./profile-tab-ids";
 
@@ -125,6 +129,10 @@ export async function ProfileHome({
   const questions = visible
     ? await readCategoryQuestions(feed.client, locale).catch(() => [])
     : [];
+  const reviews =
+    visible && profile.publishedSlug
+      ? await readReviewPage(feed.client, profile.publishedSlug)
+      : null;
   const q = questionMessages[locale];
   const f = feedMessages[locale];
   // The owner always sees every tab, so empty ones still offer "add".
@@ -134,6 +142,7 @@ export async function ProfileHome({
     ...(showFeed ? (["feed"] as const) : []),
     "works",
     "catalog",
+    ...(reviews ? (["reviews"] as const) : []),
   ];
   const PRODUCT_PREVIEW = 3;
   const POST_PREVIEW = 3;
@@ -237,6 +246,7 @@ export async function ProfileHome({
               {profile.displayName || p.placeholderName}
             </h1>
             {category && <p className="profile-category">{category}</p>}
+            {reviews && <HeaderRating locale={locale} page={reviews} />}
             {(status || areaShort) && (
               <ul className="profile-chips">
                 {status && (
@@ -447,6 +457,21 @@ export async function ProfileHome({
                 footer={addProduct}
               />
             </div>
+            {reviews && profile.publishedSlug && (
+              <section
+                className="profile-section"
+                data-slot="reviews"
+                data-tabs="main reviews"
+                aria-labelledby="profile-reviews-title"
+              >
+                <ReviewSection
+                  locale={locale}
+                  slug={profile.publishedSlug}
+                  initial={reviews}
+                  askUrl={`${publicUrl}?tab=reviews`}
+                />
+              </section>
+            )}
           </div>
           <div className="profile-column" data-column="side">
             {hours.success && hours.data && (

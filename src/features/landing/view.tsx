@@ -91,6 +91,7 @@ async function PopularCategories({ locale }: { locale: Locale }) {
             q: "",
             city: "",
             category: category.code,
+            sort: "",
             page: 1,
           })}#catalog`}
         >

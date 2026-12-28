@@ -10,6 +10,9 @@ vi.mock("@/features/messages/email.server", () => ({ runChatEmails: run }));
 vi.mock("@/features/questions/question-email.server", () => ({
   runQuestionEmails: runQuestions,
 }));
+vi.mock("@/features/reviews/email.server", () => ({
+  runReviewEmails: vi.fn(async () => ({ sent: 0, failed: 0 })),
+}));
 import { POST } from "@/app/api/internal/chat-email/route";
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -44,6 +47,7 @@ it("runs authorized work without exposing job data or caching the response", asy
     failed: 0,
     skipped: 0,
     questions: { sent: 0, failed: 0 },
+    reviews: { sent: 0, failed: 0 },
   });
 });
 it("keeps sending chat emails when question emails fail", async () => {

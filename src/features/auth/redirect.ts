@@ -27,7 +27,14 @@ export function authDestination(value: string | null, locale: Locale) {
     value &&
     value.length <= 160 &&
     new RegExp(`^/${locale}/admin(/[a-z0-9-]+)*$`).test(value);
-  return value && (allowed.includes(value) || chat || admin)
+  // The reviews of a master: a guest comes back to the review they typed.
+  const reviews =
+    value &&
+    value.length <= 160 &&
+    new RegExp(`^/${locale}/p/[a-z0-9]+([_-][a-z0-9]+)*\\?tab=reviews$`).test(
+      value,
+    );
+  return value && (allowed.includes(value) || chat || admin || reviews)
     ? value
     : `/${locale}`;
 }

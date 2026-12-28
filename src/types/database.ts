@@ -1151,6 +1151,81 @@ export type Database = {
           },
         ];
       };
+      profile_reviews: {
+        Row: {
+          announced_at: string | null;
+          author_id: string;
+          body: string;
+          created_at: string;
+          deleted_at: string | null;
+          edited_at: string | null;
+          id: string;
+          moderated_at: string | null;
+          moderated_by: string | null;
+          moderation_reason: string | null;
+          profile_id: string;
+          rating: number;
+          reply: string | null;
+          reply_at: string | null;
+          reply_edited_at: string | null;
+          service_date: string | null;
+          status: string;
+          updated_at: string;
+          verified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          announced_at?: string | null;
+          author_id: string;
+          body?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          moderation_reason?: string | null;
+          profile_id: string;
+          rating: number;
+          reply?: string | null;
+          reply_at?: string | null;
+          reply_edited_at?: string | null;
+          service_date?: string | null;
+          status?: string;
+          updated_at?: string;
+          verified_at?: string | null;
+        };
+        Update: {
+          announced_at?: string | null;
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          edited_at?: string | null;
+          id?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          moderation_reason?: string | null;
+          profile_id?: string;
+          rating?: number;
+          reply?: string | null;
+          reply_at?: string | null;
+          reply_edited_at?: string | null;
+          service_date?: string | null;
+          status?: string;
+          updated_at?: string;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_reviews_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profile_slug_redirects: {
         Row: {
           created_at: string;
@@ -1439,6 +1514,8 @@ export type Database = {
           extra_category_codes: string[];
           phone: string | null;
           published_at: string;
+          rating_count: number;
+          rating_sum: number;
           search_document: string;
           service_city_codes: string[];
           service_country: boolean;
@@ -1461,6 +1538,8 @@ export type Database = {
           extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
+          rating_count?: number;
+          rating_sum?: number;
           search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -1482,6 +1561,8 @@ export type Database = {
           extra_category_codes?: string[];
           phone?: string | null;
           published_at?: string;
+          rating_count?: number;
+          rating_sum?: number;
           search_document?: string;
           service_city_codes?: string[];
           service_country?: boolean;
@@ -1901,6 +1982,121 @@ export type Database = {
           id?: string;
           name?: string;
           note?: string;
+        };
+        Relationships: [];
+      };
+      review_notices: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: number;
+          kind: string;
+          lease_until: string | null;
+          review_id: string;
+          sent_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          lease_until?: string | null;
+          review_id: string;
+          sent_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          lease_until?: string | null;
+          review_id?: string;
+          sent_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "review_notices_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      review_reports: {
+        Row: {
+          created_at: string;
+          id: number;
+          note: string;
+          reason: string;
+          reporter_id: string;
+          resolved_at: string | null;
+          review_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          note?: string;
+          reason: string;
+          reporter_id: string;
+          resolved_at?: string | null;
+          review_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          note?: string;
+          reason?: string;
+          reporter_id?: string;
+          resolved_at?: string | null;
+          review_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "review_reports_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "profile_reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      review_settings: {
+        Row: {
+          enabled: boolean;
+          id: boolean;
+          mean_min_reviews: number;
+          min_votes: number;
+          neutral_mean: number;
+          reputation_days: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          enabled?: boolean;
+          id?: boolean;
+          mean_min_reviews?: number;
+          min_votes?: number;
+          neutral_mean?: number;
+          reputation_days?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          enabled?: boolean;
+          id?: boolean;
+          mean_min_reviews?: number;
+          min_votes?: number;
+          neutral_mean?: number;
+          reputation_days?: number;
+          updated_at?: string;
+          updated_by?: string | null;
         };
         Relationships: [];
       };
@@ -2385,6 +2581,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_moderate_review: {
+        Args: { decision: string; reason?: string; target_review: string };
+        Returns: undefined;
+      };
       admin_referral_accounts: {
         Args: { target_link: string };
         Returns: {
@@ -2435,6 +2635,27 @@ export type Database = {
       admin_restore_feed_post: {
         Args: { target_post: string };
         Returns: undefined;
+      };
+      admin_reviews: {
+        Args: { filter?: string; page_number?: number; stars?: number };
+        Returns: {
+          author_email: string;
+          author_name: string;
+          body: string;
+          created_at: string;
+          display_name: string;
+          edited_at: string;
+          id: string;
+          moderated: boolean;
+          moderation_reason: string;
+          page_visible: boolean;
+          profile_slug: string;
+          rating: number;
+          reply: string;
+          reports: Json;
+          service_date: string;
+          status: string;
+        }[];
       };
       admin_save_category: {
         Args: {
@@ -2522,6 +2743,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      admin_set_reviews_enabled: {
+        Args: { turn_on: boolean };
+        Returns: undefined;
+      };
       admin_set_staff_role: {
         Args: { new_role: string; target_user: string };
         Returns: string;
@@ -2581,6 +2806,20 @@ export type Database = {
           new_caption?: string;
           target_album?: string;
           target_asset_id: string;
+        };
+        Returns: number;
+      };
+      catalog_boost_days: {
+        Args: {
+          category: string;
+          city: string;
+          mean: number;
+          min_votes: number;
+          p: Omit<
+            Database["public"]["Tables"]["published_profiles"]["Row"],
+            Database["public"]["Tables"]["published_profiles"]["ComputedFields"]
+          >;
+          reputation_days: number;
         };
         Returns: number;
       };
@@ -2703,6 +2942,21 @@ export type Database = {
         }[];
       };
       claim_referral: { Args: { referral_code: string }; Returns: boolean };
+      claim_review_notices: {
+        Args: { by_telegram: boolean };
+        Returns: {
+          author_name: string;
+          body: string;
+          chat_id: number;
+          id: number;
+          kind: string;
+          locale: string;
+          master_name: string;
+          rating: number;
+          recipient_email: string;
+          slug: string;
+        }[];
+      };
       claim_telegram_notifications: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2744,6 +2998,11 @@ export type Database = {
       delete_feed_post: { Args: { target_post: string }; Returns: undefined };
       delete_photo_album: {
         Args: { target_album: string };
+        Returns: undefined;
+      };
+      delete_review: { Args: { target_review: string }; Returns: undefined };
+      delete_review_reply: {
+        Args: { target_review: string };
         Returns: undefined;
       };
       feed_media_access: {
@@ -2854,6 +3113,7 @@ export type Database = {
         Args: { notice_ids: number[] };
         Returns: undefined;
       };
+      finish_review_notice: { Args: { notice_id: number }; Returns: undefined };
       finish_telegram_notification: {
         Args: { notification_id: number };
         Returns: undefined;
@@ -2938,6 +3198,19 @@ export type Database = {
       profile_reminder_count: {
         Args: { min_age_days?: number };
         Returns: number;
+      };
+      profile_review_list: {
+        Args: {
+          before_at?: string;
+          before_id?: string;
+          page_size?: number;
+          target_slug: string;
+        };
+        Returns: Json;
+      };
+      profile_review_page: {
+        Args: { page_size?: number; target_slug: string };
+        Returns: Json;
       };
       publish_profile: {
         Args: { expected_revision: number };
@@ -3040,11 +3313,29 @@ export type Database = {
         };
         Returns: undefined;
       };
+      report_review: {
+        Args: {
+          report_note?: string;
+          report_reason: string;
+          target_review: string;
+        };
+        Returns: undefined;
+      };
       requeue_feed_media_trash: {
         Args: { paths: string[] };
         Returns: undefined;
       };
       resolve_profile_slug: { Args: { old_slug: string }; Returns: string };
+      review_config: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          enabled: boolean;
+          mean: number;
+          min_votes: number;
+          rated: boolean;
+          reputation_days: number;
+        }[];
+      };
       save_account_identity: {
         Args: {
           change_avatar?: boolean;
@@ -3073,6 +3364,19 @@ export type Database = {
         Args: { changes: Json; expected_revision: number; section: string };
         Returns: number;
       };
+      save_review: {
+        Args: {
+          review_body: string;
+          served_on?: string;
+          stars: number;
+          target_slug: string;
+        };
+        Returns: Json;
+      };
+      save_review_reply: {
+        Args: { reply_body: string; target_review: string };
+        Returns: Json;
+      };
       search_catalog: {
         Args: { category?: string; city?: string; search_text?: string };
         Returns: {
@@ -3087,6 +3391,45 @@ export type Database = {
           extra_category_codes: string[];
           phone: string | null;
           published_at: string;
+          rating_count: number;
+          rating_sum: number;
+          search_document: string;
+          service_city_codes: string[];
+          service_country: boolean;
+          service_region_codes: string[];
+          slug: string;
+          theme_color: string;
+          whatsapp: string | null;
+          working_hours: Json | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "published_profiles";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      search_catalog_ranked: {
+        Args: {
+          category?: string;
+          city?: string;
+          order_by?: string;
+          search_text?: string;
+        };
+        Returns: {
+          avatar_asset_id: string | null;
+          by_appointment: boolean;
+          category_code: string;
+          city_code: string | null;
+          cover_asset_id: string | null;
+          description: string;
+          description_extra: string;
+          display_name: string;
+          extra_category_codes: string[];
+          phone: string | null;
+          published_at: string;
+          rating_count: number;
+          rating_sum: number;
           search_document: string;
           service_city_codes: string[];
           service_country: boolean;
@@ -3180,6 +3523,10 @@ export type Database = {
           until_date: string;
         };
         Returns: undefined;
+      };
+      weighted_rating: {
+        Args: { c: number; m: number; total: number; votes: number };
+        Returns: number;
       };
     };
     Enums: {
