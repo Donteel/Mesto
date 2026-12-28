@@ -11,6 +11,7 @@ import {
 } from "../../src/features/articles/content";
 
 const client = vi.hoisted(() => ({ from: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/public", () => ({ publicClient: () => client }));
 vi.mock("@/features/local-pages/data", () => ({
   localPagePaths: async () => [],

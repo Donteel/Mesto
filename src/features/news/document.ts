@@ -269,3 +269,20 @@ export function canonicalNewsDocument(json: unknown): NewsDocument {
   }
   return parseNewsDocument({ ...record(clean(json)), version: 1 });
 }
+
+const imageIds = (nodes: NewsNode[] = []): string[] =>
+  nodes.flatMap((node) =>
+    node.type === "newsImage" && node.attrs?.assetId
+      ? [node.attrs.assetId]
+      : imageIds(node.content),
+  );
+
+/** Ids of the pictures in a stored post, in order; none if it is not valid. */
+export function newsImageIds(document: unknown) {
+  if (!document) return [];
+  try {
+    return imageIds(parseNewsDocument(document).content);
+  } catch {
+    return [];
+  }
+}

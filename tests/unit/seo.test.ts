@@ -113,6 +113,50 @@ describe("public SEO", () => {
       ]),
     });
   });
+  it("adds visible hours and the path to the page, only when given", () => {
+    const base = {
+      slug: "anna",
+      display_name: "Анна",
+      description: "Ремонт",
+      areas: [],
+    };
+    const plain = JSON.stringify(
+      profileStructuredData("https://mesto.co.il", "ru", base),
+    );
+    expect(plain).not.toMatch(/openingHours|BreadcrumbList/);
+    const closed = Array(6).fill(null);
+    const data = profileStructuredData("https://mesto.co.il", "ru", {
+      ...base,
+      hours: [{ open: "09:00", close: "18:00" }, ...closed],
+      crumbs: [{ name: "Все услуги", path: "/ru/services" }],
+    });
+    expect(data["@graph"][1]).toMatchObject({
+      openingHoursSpecification: [
+        {
+          dayOfWeek: "https://schema.org/Sunday",
+          opens: "09:00",
+          closes: "18:00",
+        },
+      ],
+    });
+    expect(data["@graph"][2]).toEqual({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Все услуги",
+          item: "https://mesto.co.il/ru/services",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Анна",
+          item: "https://mesto.co.il/ru/p/anna",
+        },
+      ],
+    });
+  });
   it("cannot close the JSON-LD script with user-supplied text", () => {
     const value = {
       name: '</script><script>alert("x")</script>',

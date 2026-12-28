@@ -8,6 +8,8 @@ import { newsPageSchema } from "@/features/news/schema";
 import { NewsDate, NewsPagination } from "@/features/news/view";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { listStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -42,6 +44,19 @@ export default async function NewsPage({ params, searchParams }: Props) {
   if (page > 1 && rows.length === 0) notFound();
   return (
     <section className="mx-auto max-w-3xl space-y-10 py-10 sm:py-16">
+      {page === 1 && (
+        <JsonLd
+          data={listStructuredData(siteOrigin(), locale, {
+            path: "/news",
+            name: t.title,
+            description: t.intro,
+            items: rows.map((post) => ({
+              name: post.title,
+              path: `/${locale}/news/${post.id}`,
+            })),
+          })}
+        />
+      )}
       <header className="space-y-3">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
           {t.title}

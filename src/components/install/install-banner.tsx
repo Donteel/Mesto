@@ -86,7 +86,9 @@ export function InstallBanner({ locale }: { locale: Locale }) {
           />
         </span>
         <div className={styles.copy}>
-          <h2 id={`${id}-title`}>{t.title}</h2>
+          <p id={`${id}-title`} className={styles.title}>
+            {t.title}
+          </p>
           <p>{t.description}</p>
         </div>
         <button
@@ -130,7 +132,7 @@ export function InstallBanner({ locale }: { locale: Locale }) {
         hidden={!expanded}
         className={styles.instructions}
       >
-        <h3>{t.how}</h3>
+        <p className={styles.how}>{t.how}</p>
         <ol>
           {t[platform ?? "ios"].map((step) => (
             <li key={step}>{step}</li>

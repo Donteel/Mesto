@@ -5,7 +5,8 @@ import { isLocale } from "@/i18n/config";
 import { readPublishedNews } from "@/features/news/data";
 import { newsMessages } from "@/features/news/messages";
 import { newsIdSchema } from "@/features/news/schema";
-import { NewsArticle } from "@/features/news/article";
+import { NewsArticle, newsImageUrl } from "@/features/news/article";
+import { newsImageIds } from "@/features/news/document";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
 import { summary } from "@/features/profiles/presentation";
@@ -59,6 +60,9 @@ export default async function NewsDetail({ params }: Props) {
           description: summary(post.body),
           published_at: post.published_at,
           updated_at: post.updated_at,
+          images: newsImageIds(post.document).map(
+            (image) => `${siteOrigin()}${newsImageUrl(image)}`,
+          ),
         })}
       />
       <article className="space-y-6">

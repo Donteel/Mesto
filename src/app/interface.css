@@ -1833,7 +1833,7 @@ html[data-standalone] .profile-back[data-catalog-back] {
 .services-group:last-child {
   border-bottom: 0;
 }
-.services-group h3 a {
+.services-group :is(h2, h3) a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1856,7 +1856,7 @@ html[data-standalone] .profile-back[data-catalog-back] {
   color: color-mix(in srgb, var(--foreground) 86%, var(--surface));
 }
 .services-group li a:hover,
-.services-group h3 a:hover {
+.services-group :is(h2, h3) a:hover {
   color: var(--primary);
 }
 .services-group .services-all a {
@@ -2406,6 +2406,13 @@ html[data-standalone] .profile-back[data-catalog-back] {
 html[lang="he"] .mesto-interface :is(h1, h2) {
   line-height: 1.2;
   letter-spacing: 0;
+}
+
+/* Section names of the service directory are small links, not headlines. */
+html .mesto-interface .services-group h2 {
+  font-family: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
 }
 
 /* A real published page beside the hero text (home and /masters). Wide

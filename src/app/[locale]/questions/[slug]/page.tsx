@@ -158,6 +158,11 @@ export default async function QuestionPage({ params }: Props) {
                         organization: false,
                       },
             })),
+            [
+              { name: t.home, path: `/${locale}` },
+              { name: t.title, path: `/${locale}/questions` },
+              { name: question.title, path: `/${locale}/questions/${slug}` },
+            ],
           )}
         />
       )}
@@ -181,7 +186,7 @@ export default async function QuestionPage({ params }: Props) {
         </Link>
       </nav>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
-        <main className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-5">
           <article className="surface-card rounded-[1.5rem] border border-border bg-surface p-5 sm:p-7">
             <h1
               dir="auto"
@@ -368,7 +373,7 @@ export default async function QuestionPage({ params }: Props) {
                 />
               ))}
           </section>
-        </main>
+        </div>
 
         <aside className="space-y-5">
           <section className="rounded-[1.5rem] bg-primary p-6 text-primary-foreground">

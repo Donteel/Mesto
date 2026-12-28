@@ -253,6 +253,9 @@ export default async function PublicProfile({ params, searchParams }: Props) {
   ];
   const tab: ProfileTab =
     isProfileTab(query.tab) && tabs.includes(query.tab) ? query.tab : "main";
+  const subject = [profile.display_name, category?.trim()]
+    .filter(Boolean)
+    .join(", ");
   const PRODUCT_PREVIEW = 3;
   const contact = {
     slug: profile.slug,
@@ -296,13 +299,28 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             description: product.description,
             price: product.price_agorot / 100,
           })),
+          hours: hours.success ? hours.data : null,
+          // The last of the related links is the category in the whole
+          // country; without it the category has no page of its own.
+          crumbs: related.length
+            ? [
+                {
+                  name: localMessages[locale].allServices,
+                  path: `/${locale}/services`,
+                },
+                {
+                  name: category?.trim() || "",
+                  path: related[related.length - 1].href,
+                },
+              ]
+            : [],
         })}
       />
       <div className="profile-cover profile-hero">
         {profile.cover_asset_id && (
           <Image
             src={publicImagePath(profile.cover_asset_id)}
-            alt={labels.cover}
+            alt={`${labels.cover}: ${profile.display_name}`}
             fill
             priority
             fetchPriority="high"
@@ -335,7 +353,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             {profile.avatar_asset_id ? (
               <Image
                 src={publicImagePath(profile.avatar_asset_id)}
-                alt={labels.avatar}
+                alt={`${labels.avatar}: ${profile.display_name}`}
                 fill
                 unoptimized
                 sizes="140px"
@@ -506,6 +524,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 items={profile.works}
                 locale={locale}
                 pageUrl={profileUrl}
+                subject={subject}
               />
             </div>
             <div data-slot="products" data-tabs="main">
@@ -587,6 +606,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                   works={profile.works}
                   collections={{ albums: photos.albums, wall }}
                   pageUrl={profileUrl}
+                  subject={subject}
                 />
               </div>
             )}

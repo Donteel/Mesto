@@ -53,7 +53,7 @@ export default async function ProfilePostsPage({
   if (!posts.length && !before) notFound();
   const counted = !(await viewerManagesProfile(profile.slug));
   return (
-    <main className="feed-page">
+    <div className="feed-page">
       <PostImpressions enabled={counted} />
       <h1 dir="auto">{t.newsOf(profile.display_name)}</h1>
       <div className="mt-5">
@@ -75,6 +75,6 @@ export default async function ProfilePostsPage({
           </Link>
         </div>
       )}
-    </main>
+    </div>
   );
 }

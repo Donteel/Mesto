@@ -2,12 +2,22 @@ import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/supabase/public";
 import { siteOrigin } from "@/lib/site";
 import { localizedAlternates } from "@/features/seo/metadata";
-import { staticPaths } from "@/features/seo/sitemap-pages";
+import { pageUpdated, staticPaths } from "@/features/seo/sitemap-pages";
 import { localPagePaths } from "@/features/local-pages/data";
 import { articleList, articlePath } from "@/features/articles/content";
+import { groupOfCategory, OTHER_GROUP } from "@/features/services/groups";
+import { feedEnabled, readFeed } from "@/features/feed/data";
+import {
+  decodeFeedCursor,
+  indexablePost,
+  postPath,
+  type FeedCursor,
+} from "@/features/feed/schema";
 
 export const dynamic = "force-dynamic";
 
+// 3,000 newest posts; far below the 50,000 addresses one sitemap may hold.
+const MAX_FEED_PAGES = 100;
 const locales = ["ru", "he"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -23,7 +33,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
   };
   // Public pages that do not come from the database, in both languages.
-  for (const path of staticPaths) addPage(path);
+  for (const path of staticPaths) {
+    const updated = pageUpdated[path];
+    addPage(path, updated ? new Date(updated) : undefined);
+  }
   // Articles: nothing on the site links to them, so search engines find them
   // here. The empty section stays out until the first article.
   const articles = articleList();
@@ -31,7 +44,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const article of articles)
     addPage(articlePath(article.slug), new Date(article.updated));
   // Landing pages "category" and "category + place" that have masters.
-  for (const path of await localPagePaths()) addPage(path);
+  const localPaths = await localPagePaths();
+  for (const path of localPaths) addPage(path);
+  // The section "Other services" exists while some category falls into it.
+  if (
+    localPaths.some(
+      (path) => groupOfCategory(path.split("/")[2]) === OTHER_GROUP.slug,
+    )
+  )
+    addPage(`/services/${OTHER_GROUP.slug}`);
   const client = publicClient();
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client
@@ -54,6 +75,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const post of data ?? [])
       addPage(`/news/${post.id}`, new Date(post.updated_at));
     if (!data || data.length < 100) break;
+  }
+  // Posts of masters that may appear in search. A post lives in one language.
+  if (feedEnabled()) {
+    let after: FeedCursor | null = null;
+    for (let page = 0; page < MAX_FEED_PAGES; page++) {
+      const feed = await readFeed(client, { kind: null, after, size: 30 });
+      for (const post of feed.posts)
+        if (indexablePost(post))
+          entries.push({
+            url: `${origin}${postPath(post.lang, post.profileSlug, post.code)}`,
+            lastModified: new Date(post.editedAt ?? post.publishedAt),
+          });
+      after = decodeFeedCursor(feed.next);
+      if (!after || feed.posts.length < 30) break;
+    }
   }
   const questions: {
     slug: string;

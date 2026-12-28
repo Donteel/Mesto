@@ -1,4 +1,6 @@
 import { serviceGroups } from "@/features/services/groups";
+import { ABOUT_UPDATED } from "@/features/about/content";
+import { LEGAL_UPDATED } from "@/features/legal/content";
 
 /**
  * Every public page that does not come from a database row, listed in the
@@ -16,3 +18,10 @@ export const staticPaths = [
   "/privacy",
   "/terms",
 ];
+
+/** Pages whose text carries a real date of its last change. */
+export const pageUpdated: Record<string, string | undefined> = {
+  "/about": ABOUT_UPDATED,
+  "/privacy": LEGAL_UPDATED,
+  "/terms": LEGAL_UPDATED,
+};

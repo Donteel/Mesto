@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { catalogHref } from "@/features/catalog/schema";
@@ -14,13 +13,17 @@ import {
   teamPageStructuredData,
 } from "@/features/seo/structured-data";
 import { siteOrigin } from "@/lib/site";
+import { Streamed } from "@/features/seo/streamed";
 
 export function ClientIntro({
   locale,
   query = "",
   city,
+  whole = false,
 }: {
   locale: Locale;
+  /** The reader is a robot: send the page in one piece. */
+  whole?: boolean;
   /** Current catalog text search, shown back in the field. */
   query?: string;
   /** Current catalog city, kept when the visitor searches again. */
@@ -57,14 +60,14 @@ export function ClientIntro({
           />
           <Button type="submit">{t.search}</Button>
         </form>
-        <Suspense fallback={null}>
+        <Streamed whole={whole}>
           <PopularCategories locale={locale} />
-        </Suspense>
+        </Streamed>
       </div>
       <div className="intro-showcase">
-        <Suspense fallback={null}>
+        <Streamed whole={whole}>
           <ProfileShowcase locale={locale} caption={t.showcaseCaption} />
-        </Suspense>
+        </Streamed>
       </div>
     </section>
   );

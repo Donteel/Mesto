@@ -32,6 +32,7 @@ export function PhotoSection({
   collections,
   owner,
   pageUrl,
+  subject,
 }: {
   locale: Locale;
   palette: string;
@@ -39,6 +40,8 @@ export function PhotoSection({
   collections: PhotoCollections;
   owner?: PhotoOwner;
   pageUrl: string | null;
+  /** Name and category, for the photos' alternative text. */
+  subject?: string;
 }) {
   const t = photoMessages[locale];
   const router = useRouter();
@@ -216,6 +219,7 @@ export function PhotoSection({
             locale={locale}
             large
             eager={i < 6}
+            subject={subject}
             onOpen={() => {
               pushed.current = true;
               goToPhotoPlace({ album: place.album, photo: item.assetId });

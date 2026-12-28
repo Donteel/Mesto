@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { listStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   readQuestionList,
   readQuestionLabels,
@@ -68,6 +70,23 @@ export default async function QuestionsPage({ params, searchParams }: Props) {
   const pages = Math.max(1, Math.ceil(count / QUESTIONS_PAGE_SIZE));
   return (
     <section className="mx-auto max-w-6xl space-y-6 py-10 sm:py-14">
+      {!filters.q && filters.page === 1 && (
+        <JsonLd
+          data={listStructuredData(siteOrigin(), locale, {
+            path: filters.section
+              ? `/questions?section=${filters.section}`
+              : "/questions",
+            name: filters.section
+              ? `${t.title}: ${t.sections[filters.section]}`
+              : t.title,
+            description: t.metaDescription,
+            items: rows.map((row) => ({
+              name: row.title,
+              path: `/${locale}/questions/${row.slug}`,
+            })),
+          })}
+        />
+      )}
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="max-w-2xl space-y-3">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
