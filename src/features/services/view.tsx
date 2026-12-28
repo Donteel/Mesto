@@ -141,11 +141,13 @@ export function ServicesDirectory({
   locale,
   groups,
   limit,
+  headingLevel: Heading = "h3",
 }: {
   locale: Locale;
   groups: DirectoryGroup[];
   /** Categories shown per section; all when omitted. */
   limit?: number;
+  headingLevel?: "h2" | "h3";
 }) {
   const t = serviceMessages[locale];
   return (
@@ -158,14 +160,14 @@ export function ServicesDirectory({
           : group.categories;
         return (
           <section key={group.slug} className="services-group">
-            <h3>
+            <Heading>
               <Link href={groupHref(locale, group.slug)}>
                 <span className="services-icon">
                   <ServiceIcon name={group.icon} />
                 </span>
                 <span>{group.name}</span>
               </Link>
-            </h3>
+            </Heading>
             <ul>
               {shown.map((category) => (
                 <li key={category.code}>

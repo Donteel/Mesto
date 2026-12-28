@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { listStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { serviceMessages } from "@/features/services/messages";
 import { readServiceGroup } from "@/features/services/data";
 import { findServiceGroup } from "@/features/services/groups";
-import { ServiceGroupView } from "@/features/services/view";
+import { groupHref, ServiceGroupView } from "@/features/services/view";
 import { viewerKind } from "@/features/auth/viewer";
 import { popularLocalLinks } from "@/features/local-pages/data";
 
@@ -48,14 +50,32 @@ export default async function ServiceGroupPage({ params }: Props) {
   const localLinks = await popularLocalLinks(locale, 30, group.slug).catch(
     () => [],
   );
+  const t = serviceMessages[locale];
   return (
-    <ServiceGroupView
-      locale={locale}
-      slug={group.slug}
-      name={group[locale]}
-      data={data}
-      localLinks={localLinks}
-      masterBand={(await viewerKind()) !== "specialist"}
-    />
+    <>
+      <JsonLd
+        data={listStructuredData(siteOrigin(), locale, {
+          path: `/services/${group.slug}`,
+          name: t.groupTitle.replace("{group}", group[locale]),
+          description: t.groupMetaDescription.replace("{group}", group[locale]),
+          items: data.profiles.map((profile) => ({
+            name: profile.display_name,
+            path: `/${locale}/p/${profile.slug}`,
+          })),
+          crumbs: [
+            { name: t.allServices, path: `/${locale}/services` },
+            { name: group[locale], path: groupHref(locale, group.slug) },
+          ],
+        })}
+      />
+      <ServiceGroupView
+        locale={locale}
+        slug={group.slug}
+        name={group[locale]}
+        data={data}
+        localLinks={localLinks}
+        masterBand={(await viewerKind()) !== "specialist"}
+      />
+    </>
   );
 }

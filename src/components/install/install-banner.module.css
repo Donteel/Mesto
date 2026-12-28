@@ -37,7 +37,7 @@
   min-width: 0;
   padding-block: 3px;
 }
-.copy h2 {
+.copy .title {
   margin: 0;
   font-size: 15px;
   font-weight: 650;
@@ -99,7 +99,8 @@
   font-size: 14px;
   line-height: 1.6;
 }
-.instructions h3 {
+.instructions .how {
+  font-size: 14px;
   font-weight: 600;
 }
 .instructions ol {

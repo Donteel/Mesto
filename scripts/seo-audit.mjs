@@ -1,5 +1,6 @@
-// Read-only SEO check of public pages: status, <h1>, robots, canonical,
-// hreflang, title and description length, JSON-LD presence.
+// Read-only SEO check of public pages, read the way AI robots do (HTML only, no
+// JavaScript): status, <h1>, <main>, robots, canonical, hreflang, title and
+// description length, valid JSON-LD, page content in place.
 // Usage: node scripts/seo-audit.mjs [origin]   (default https://mesto.co.il)
 // Sends only GET requests; safe against production.
 const origin = (process.argv[2] ?? "https://mesto.co.il").replace(/\/$/, "");
@@ -25,24 +26,52 @@ const report = (url, issues) => {
   console.log(`✗ ${url}\n  - ${issues.join("\n  - ")}`);
 };
 
+// A crawler's name, so that pages are sent the way search robots get them.
+const headers = {
+  "User-Agent": "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; seo-audit)",
+};
+const titles = new Map();
+
 for (const url of urls) {
-  const response = await fetch(url, { redirect: "manual" });
+  const response = await fetch(url, { redirect: "manual", headers });
   const html = await response.text();
   const issues = [];
   if (response.status !== 200) issues.push(`status ${response.status}`);
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1) issues.push(`${h1} <h1> in server HTML`);
+  if ((html.match(/<main[\s>]/g) ?? []).length !== 1)
+    issues.push("not exactly one <main>");
+  const main = html.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
+  if (main.includes("<!--$?-->"))
+    issues.push("part of the page is outside <main> until JavaScript runs");
+  const jsonLd = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+    ),
+  ];
+  if (!jsonLd.length && !url.endsWith("/questions/rules"))
+    issues.push("no JSON-LD");
+  for (const [, data] of jsonLd)
+    try {
+      JSON.parse(data);
+    } catch {
+      issues.push("broken JSON-LD");
+    }
   const robots = pick(html, /<meta name="robots" content="([^"]*)"/);
   if (/noindex/.test(robots)) issues.push(`robots: ${robots}`);
   const header = response.headers.get("x-robots-tag") ?? "";
   if (/noindex/.test(header)) issues.push(`X-Robots-Tag: ${header}`);
   const canonical = pick(html, /<link rel="canonical" href="([^"]*)"/);
   if (decode(canonical) !== url) issues.push(`canonical ${canonical}`);
-  for (const lang of ["ru", "he", "x-default"])
+  // A master's post lives in one language only.
+  const post = /\/p\/[^/]+\/posts\//.test(url);
+  for (const lang of post ? [] : ["ru", "he", "x-default"])
     if (!html.includes(`hrefLang="${lang}"`))
       issues.push(`no hreflang ${lang}`);
   const title = decode(pick(html, /<title>([^<]*)<\/title>/));
   if (!title || title === "Mesto") issues.push(`title "${title}"`);
+  if (titles.has(title)) issues.push(`same title as ${titles.get(title)}`);
+  titles.set(title, url);
   const description = decode(
     pick(html, /<meta name="description" content="([^"]*)"/),
   );

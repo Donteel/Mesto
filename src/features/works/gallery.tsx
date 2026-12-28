@@ -45,9 +45,11 @@ export function PhotoPreview({
   locale,
   large = false,
   eager = false,
+  alt = "",
 }: {
   item: WorkItem;
   locale: Locale;
+  alt?: string;
   large?: boolean;
   /** First tiles of a tab: load before the tab opens, no grey squares. */
   eager?: boolean;
@@ -72,7 +74,7 @@ export function PhotoPreview({
             photoPath(item, item.kind === "video"),
             large ? 960 : 480,
           )}
-          alt=""
+          alt={alt}
           fill
           sizes={
             large
@@ -102,6 +104,7 @@ export function PhotoTile({
   locale,
   large = false,
   eager = false,
+  subject,
   onOpen,
 }: {
   item: WorkItem;
@@ -109,20 +112,29 @@ export function PhotoTile({
   locale: Locale;
   large?: boolean;
   eager?: boolean;
+  /** Whose photo it is, for image search: name and category. */
+  subject?: string;
   onOpen: (target: HTMLButtonElement) => void;
 }) {
   const t = photoMessages[locale];
   const kind = item.kind === "video" ? t.video : t.photo;
+  const label = `${kind} ${index + 1}${item.caption ? `: ${item.caption}` : ""}`;
   return (
     <button
       type="button"
       className={large ? styles.gridTile : styles.stripTile}
       data-photo={item.assetId}
-      aria-label={`${kind} ${index + 1}${item.caption ? `: ${item.caption}` : ""}`}
+      aria-label={label}
       onPointerEnter={() => void loadLightbox()}
       onClick={(event) => onOpen(event.currentTarget)}
     >
-      <PhotoPreview item={item} locale={locale} large={large} eager={eager} />
+      <PhotoPreview
+        item={item}
+        locale={locale}
+        large={large}
+        eager={eager}
+        alt={subject ? `${label} — ${subject}` : label}
+      />
     </button>
   );
 }
@@ -134,6 +146,7 @@ export function WorkGallery({
   leading,
   owner,
   pageUrl,
+  subject,
 }: {
   items: WorkItem[];
   locale: Locale;
@@ -142,6 +155,7 @@ export function WorkGallery({
   owner?: PhotoOwner;
   /** Public address of the page, for sharing one photo; null while hidden. */
   pageUrl: string | null;
+  subject?: string;
 }) {
   const t = photoMessages[locale];
   const [viewing, setViewing] = useState<number | null>(null);
@@ -166,6 +180,7 @@ export function WorkGallery({
             item={item}
             index={i}
             locale={locale}
+            subject={subject}
             onOpen={(target) => {
               opener.current = target;
               setViewing(i);

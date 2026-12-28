@@ -96,6 +96,8 @@ export function newsStructuredData(
     description: string;
     published_at: string;
     updated_at: string;
+    /** Absolute URLs of the pictures in the post; the site card if none. */
+    images?: string[];
   },
 ) {
   const url = `${origin}/${locale}/news/${post.id}`;
@@ -110,7 +112,9 @@ export function newsStructuredData(
         headline: post.title.slice(0, 110),
         description: post.description,
         inLanguage: locale,
-        image: [`${origin}/og/home-${locale}.jpg`],
+        image: post.images?.length
+          ? post.images
+          : [`${origin}/og/home-${locale}.jpg`],
         isPartOf: { "@id": `${origin}/#website` },
         ...authored(origin, locale, {
           published: post.published_at,
@@ -154,6 +158,65 @@ export function articleStructuredData(
         }),
       },
       organization(origin, locale),
+    ],
+  };
+}
+
+export type Crumb = { name: string; path: string };
+
+/** Path to the page, as a visitor walks it; `path` includes the language. */
+export const breadcrumbList = (origin: string, crumbs: Crumb[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((crumb, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: crumb.name,
+    item: `${origin}${crumb.path}`,
+  })),
+});
+
+/** A page that lists other pages (services, news, questions). */
+export function listStructuredData(
+  origin: string,
+  locale: Locale,
+  page: {
+    path: string;
+    name: string;
+    description: string;
+    /** Pages linked from the list, in the order shown. */
+    items: Crumb[];
+    crumbs?: Crumb[];
+  },
+) {
+  const url = `${origin}/${locale}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: page.name,
+        description: page.description,
+        inLanguage: locale,
+        isPartOf: { "@id": `${origin}/#website` },
+        publisher: { "@id": `${origin}/#organization` },
+        ...(page.items.length
+          ? {
+              mainEntity: {
+                "@type": "ItemList",
+                numberOfItems: page.items.length,
+                itemListElement: page.items.map((item, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  name: item.name,
+                  url: `${origin}${item.path}`,
+                })),
+              },
+            }
+          : {}),
+      },
+      ...(page.crumbs ? [breadcrumbList(origin, page.crumbs)] : []),
     ],
   };
 }
@@ -256,6 +319,16 @@ export type ServedArea = {
   name: string;
 };
 
+const weekDays = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
 export function profileStructuredData(
   origin: string,
   locale: Locale,
@@ -271,6 +344,10 @@ export function profileStructuredData(
     areas: ServedArea[];
     /** Services as listed on the page; price in shekels, 0 = not stated. */
     services?: { name: string; description?: string; price: number }[];
+    /** Weekly hours as shown on the page, Sunday first; null = closed. */
+    hours?: ({ open: string; close: string } | null)[] | null;
+    /** Section pages above this one. */
+    crumbs?: Crumb[];
   },
 ) {
   const url = `${origin}/${locale}/p/${profile.slug}`;
@@ -298,6 +375,22 @@ export function profileStructuredData(
             "@type": area.type,
             name: area.name,
           })),
+        }
+      : {}),
+    ...(profile.hours?.some(Boolean)
+      ? {
+          openingHoursSpecification: profile.hours.flatMap((day, index) =>
+            day
+              ? [
+                  {
+                    "@type": "OpeningHoursSpecification",
+                    dayOfWeek: `https://schema.org/${weekDays[index]}`,
+                    opens: day.open,
+                    closes: day.close,
+                  },
+                ]
+              : [],
+          ),
         }
       : {}),
     ...(services.length
@@ -337,6 +430,17 @@ export function profileStructuredData(
         mainEntity: { "@id": `${url}#business` },
       },
       business,
+      ...(profile.crumbs?.length
+        ? [
+            breadcrumbList(origin, [
+              ...profile.crumbs,
+              {
+                name: profile.display_name,
+                path: `/${locale}/p/${profile.slug}`,
+              },
+            ]),
+          ]
+        : []),
     ],
   };
 }
@@ -357,8 +461,11 @@ export function questionStructuredData(
     title: string;
     body: string;
     published_at: string | null;
+    /** Asked by the Mesto team, as the page says. */
+    asked_by_team?: boolean;
   },
   answers: QaAnswer[],
+  crumbs: Crumb[] = [],
 ) {
   const url = `${origin}/${locale}/questions/${question.slug}`;
   const answer = (row: QaAnswer) => ({
@@ -375,8 +482,7 @@ export function questionStructuredData(
           ...(row.author.url ? { url: row.author.url } : {}),
         },
   });
-  return {
-    "@context": "https://schema.org",
+  const page = {
     "@type": "QAPage",
     "@id": `${url}#webpage`,
     url,
@@ -389,7 +495,15 @@ export function questionStructuredData(
       ...(question.published_at
         ? { datePublished: question.published_at }
         : {}),
+      ...(question.asked_by_team ? { author: teamAuthor(origin, locale) } : {}),
       suggestedAnswer: answers.map(answer),
     },
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      page,
+      ...(crumbs.length ? [breadcrumbList(origin, crumbs)] : []),
+    ],
   };
 }

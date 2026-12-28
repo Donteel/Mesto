@@ -54,3 +54,16 @@
 - [Google/web.dev: предотвращение CLS](https://web.dev/articles/optimize-cls/)
 - [Schema.org WebPage](https://schema.org/WebPage), [Service](https://schema.org/Service)
 - Локальная документация установленного Next.js: generateMetadata, htmlLimitedBots, headers.
+
+## AI assistants and crawlers (2026-12-28)
+
+- `src/features/seo/crawlers.ts` names the robots. `robots.txt` has three groups
+  with the same rules: everyone, search/answer robots, training robots. To refuse
+  training only, change the third group to `disallow: "/"`.
+- Most AI robots run no JavaScript. A streamed (`Suspense`) section arrives in a
+  hidden block after the page, so on the home page `Streamed` waits for it when
+  the reader is a robot. The content is the same for everyone. Use `Streamed`
+  instead of `Suspense` for new page content that matters for search.
+- The layout already has the page's `<main>`; pages must not add another one.
+- JSON-LD holds only what the page shows: no ratings, no address.
+- Check after a deploy (GET only): `node scripts/seo-audit.mjs`.

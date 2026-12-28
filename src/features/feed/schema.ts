@@ -124,6 +124,14 @@ export function addDays(date: string, days: number) {
 export const offerEnded = (until: string | null, today = israelToday()) =>
   until !== null && until < today;
 
+/** Short posts and finished offers stay out of search results. */
+export const indexablePost = (
+  post: Pick<FeedPost, "body" | "media" | "offerUntil">,
+) =>
+  !offerEnded(post.offerUntil) &&
+  (post.body.length >= 140 ||
+    (post.media.length > 0 && post.body.length >= 40));
+
 /** Cursor for "show more": published time + id of the last post shown. */
 export function encodeCursor(post: Pick<FeedPost, "publishedAt" | "id">) {
   return `${new Date(post.publishedAt).getTime()}_${post.id}`;

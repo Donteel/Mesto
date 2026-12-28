@@ -3,9 +3,15 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { listStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { serviceMessages } from "@/features/services/messages";
 import { readServiceDirectory } from "@/features/services/data";
-import { MasterBand, ServicesDirectory } from "@/features/services/view";
+import {
+  groupHref,
+  MasterBand,
+  ServicesDirectory,
+} from "@/features/services/view";
 import { viewerKind } from "@/features/auth/viewer";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -36,12 +42,23 @@ export default async function ServicesPage({ params }: Props) {
   }
   return (
     <div className="service-page">
+      <JsonLd
+        data={listStructuredData(siteOrigin(), locale, {
+          path: "/services",
+          name: t.indexTitle,
+          description: t.indexLead,
+          items: (groups ?? []).map((group) => ({
+            name: group.name,
+            path: groupHref(locale, group.slug),
+          })),
+        })}
+      />
       <header className="service-head">
         <h1>{t.indexTitle}</h1>
         <p>{t.indexLead}</p>
       </header>
       {groups ? (
-        <ServicesDirectory locale={locale} groups={groups} />
+        <ServicesDirectory locale={locale} groups={groups} headingLevel="h2" />
       ) : (
         <p role="alert" className="catalog-empty">
           {t.unavailable}

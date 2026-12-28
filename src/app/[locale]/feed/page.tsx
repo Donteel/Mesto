@@ -103,7 +103,7 @@ export default async function FeedPage({ params, searchParams }: Props) {
     })),
   ];
   return (
-    <main className="feed-page" data-feed-page="">
+    <div className="feed-page" data-feed-page="">
       <PostImpressions />
       {viewer.admin && !feedEnabled() ? (
         <p className="feed-flag-note">{t.feedOff}</p>
@@ -148,6 +148,6 @@ export default async function FeedPage({ params, searchParams }: Props) {
           </Link>
         </div>
       )}
-    </main>
+    </div>
   );
 }

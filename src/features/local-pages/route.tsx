@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { breadcrumbList } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { specialistCount } from "@/features/services/messages";
 import { localHref, localPath, readLocalPage, widerLocalHref } from "./data";
@@ -59,13 +60,14 @@ function structuredData(
   const origin = siteOrigin();
   const t = localMessages[locale];
   const url = `${origin}${localHref(locale, page.category.code, page.place?.slug)}`;
+  const path = localHref(locale, page.category.code, page.place?.slug);
   const crumbs = [
-    { name: t.allServices, item: `${origin}/${locale}/services` },
+    { name: t.allServices, path: `/${locale}/services` },
     {
       name: page.category.name,
-      item: `${origin}${localHref(locale, page.category.code)}`,
+      path: localHref(locale, page.category.code),
     },
-    ...(page.place ? [{ name: page.place.name, item: url }] : []),
+    ...(page.place ? [{ name: page.place.name, path }] : []),
   ];
   return {
     "@context": "https://schema.org",
@@ -88,14 +90,7 @@ function structuredData(
           })),
         },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: crumbs.map((crumb, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          ...crumb,
-        })),
-      },
+      breadcrumbList(origin, crumbs),
     ],
   };
 }

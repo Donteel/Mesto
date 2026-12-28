@@ -1,8 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { createElement } from "react";
+import { createElement, Suspense } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser } }),
 }));
@@ -23,6 +24,7 @@ vi.mock("@/features/seo/catalog-date", () => ({
 vi.mock("@/features/services/data", () => ({
   readServiceDirectory: async () => [],
 }));
+import { Streamed } from "../../src/features/seo/streamed";
 import Home from "../../src/app/[locale]/page";
 
 beforeEach(() => {
@@ -85,3 +87,11 @@ it.each([
     );
   },
 );
+
+it("streams slow sections to visitors and sends them in place to robots", () => {
+  const child = createElement("p", null, "x");
+  expect(Streamed({ whole: true, children: child })).toBe(child);
+  expect(Streamed({ whole: false, children: child })).toMatchObject({
+    type: Suspense,
+  });
+});

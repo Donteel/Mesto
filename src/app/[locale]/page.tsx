@@ -1,7 +1,8 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { isCrawler } from "@/features/seo/crawlers";
 import { isLocale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Catalog } from "@/features/catalog/view";
 import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
@@ -10,6 +11,7 @@ import { publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
 import { latestCatalogUpdate } from "@/features/seo/catalog-date";
 import { JsonLd } from "@/components/seo/json-ld";
+import { Streamed } from "@/features/seo/streamed";
 import { landingMessages } from "@/features/landing/messages";
 import { ClientIntro } from "@/features/landing/view";
 import { readServiceDirectory } from "@/features/services/data";
@@ -64,6 +66,7 @@ export default async function Home({ params, searchParams }: Props) {
   const query = await searchParams;
   const filters = catalogSchema.safeParse(query);
   const signedIn = await authenticated();
+  const whole = isCrawler((await headers()).get("user-agent"));
   const CatalogHeading = signedIn ? "h1" : "h2";
   return (
     <>
@@ -80,6 +83,7 @@ export default async function Home({ params, searchParams }: Props) {
         <>
           <ClientIntro
             locale={locale}
+            whole={whole}
             query={filters.success ? filters.data.q : ""}
             city={
               filters.success && Object.hasOwn(query, "city")
@@ -88,12 +92,12 @@ export default async function Home({ params, searchParams }: Props) {
             }
           />
           <ServiceBenefits locale={locale} />
-          <Suspense fallback={null}>
+          <Streamed whole={whole}>
             <HomeDirectory locale={locale} />
-          </Suspense>
-          <Suspense fallback={null}>
+          </Streamed>
+          <Streamed whole={whole}>
             <HomeLocalLinks locale={locale} />
-          </Suspense>
+          </Streamed>
         </>
       )}
       <section
@@ -109,7 +113,8 @@ export default async function Home({ params, searchParams }: Props) {
               : "פרופילים של בעלי מקצוע עם עבודות ומחירים"}
           </p>
         </div>
-        <Suspense
+        <Streamed
+          whole={whole}
           key={JSON.stringify(query)}
           fallback={
             <p role="status" className="py-12">
@@ -123,7 +128,7 @@ export default async function Home({ params, searchParams }: Props) {
             compact={!signedIn}
             rows
           />
-        </Suspense>
+        </Streamed>
       </section>
       {!signedIn && <MasterBand locale={locale} />}
     </>

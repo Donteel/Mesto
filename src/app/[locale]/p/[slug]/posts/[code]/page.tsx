@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
+import { clip } from "@/features/seo/profile-text";
 import { publicClient } from "@/lib/supabase/public";
 import { JsonLd } from "@/components/seo/json-ld";
 import { currentProfileSlug } from "@/features/profiles/public-data";
@@ -12,7 +13,7 @@ import { feedMessages } from "@/features/feed/messages";
 import { PostCard } from "@/features/feed/post-card";
 import { PostOpened } from "@/features/feed/trackers";
 import {
-  offerEnded,
+  indexablePost,
   postMediaPath,
   type FeedPost,
 } from "@/features/feed/schema";
@@ -23,17 +24,14 @@ type Props = {
   params: Promise<{ locale: string; slug: string; code: string }>;
 };
 
-// Short posts and finished offers stay out of search results.
-const indexable = (post: FeedPost) =>
-  !offerEnded(post.offerUntil) &&
-  (post.body.length >= 140 ||
-    (post.media.length > 0 && post.body.length >= 40));
-
 function summary(post: FeedPost, locale: Locale) {
   const text = post.body.replace(/\s+/g, " ").trim();
   if (text) return text.length > 160 ? `${text.slice(0, 157)}…` : text;
   return `${feedMessages[locale].kinds[post.kind]} · ${post.displayName}`;
 }
+
+const heading = (post: FeedPost, locale: Locale) =>
+  `${post.displayName}: ${clip(post.body, 60) || feedMessages[locale].kinds[post.kind]}`;
 
 async function load(locale: Locale, slug: string, code: string) {
   const post = await readPost(publicClient(), slug, code);
@@ -50,12 +48,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!viewer.visible) notFound();
   const post = await load(locale, slug, code);
   const origin = siteOrigin();
-  const t = feedMessages[locale];
-  const title = `${post.displayName}: ${t.kinds[post.kind]} · Mesto`;
+  // The start of the text tells the posts of one master apart.
+  const title = `${heading(post, locale)} · Mesto`;
   const description = summary(post, locale);
   const image = post.media[0]
     ? `${origin}${postMediaPath(post.media[0].id, 960)}`
-    : undefined;
+    : `${origin}/og/home-${post.lang}.jpg`;
   return {
     title,
     description,
@@ -63,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `${origin}/${post.lang}/p/${post.profileSlug}/posts/${post.code}`,
     },
-    robots: { index: indexable(post), follow: true },
+    robots: { index: indexablePost(post), follow: true },
     openGraph: {
       type: "article",
       title,
@@ -72,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Mesto",
       locale: post.lang === "he" ? "he_IL" : "ru_RU",
       publishedTime: post.publishedAt,
-      ...(image ? { images: [{ url: image }] } : {}),
+      images: [{ url: image }],
     },
   };
 }
@@ -90,7 +88,7 @@ export default async function PostPage({ params }: Props) {
   const origin = siteOrigin();
   const countOpen = !(await viewerManagesProfile(post.profileSlug));
   return (
-    <main className="feed-page" data-post-page="">
+    <div className="feed-page" data-post-page="">
       <PostOpened code={post.code} enabled={countOpen} />
       <JsonLd
         data={{
@@ -123,6 +121,9 @@ export default async function PostPage({ params }: Props) {
             : {}),
         }}
       />
+      <h1 className="sr-only" dir="auto">
+        {heading(post, locale)}
+      </h1>
       <PostCard
         locale={locale}
         post={post}
@@ -138,6 +139,6 @@ export default async function PostPage({ params }: Props) {
           {t.allNews}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }
