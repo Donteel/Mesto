@@ -38,7 +38,20 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  use: { baseURL: "http://127.0.0.1:3000", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://127.0.0.1:3000",
+    trace: "retain-on-failure",
+    // The cookie notice is already answered; cookies.spec.ts tests the notice.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://127.0.0.1:3000",
+          localStorage: [{ name: "mesto-cookie-choice", value: "necessary:0" }],
+        },
+      ],
+    },
+  },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     {

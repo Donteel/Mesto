@@ -8,6 +8,8 @@ export function beginBackgroundCityDefault() {
   return backgroundDefault;
 }
 
+export const manualCityPreferred = () => manuallyChosen;
+
 export function preferManualCity() {
   manuallyChosen = true;
   backgroundDefault?.abort();

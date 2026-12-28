@@ -9,7 +9,20 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 45_000,
-  use: { baseURL: "http://127.0.0.1:3105", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://127.0.0.1:3105",
+    trace: "retain-on-failure",
+    // The cookie notice is already answered; cookies.spec.ts tests the notice.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://127.0.0.1:3105",
+          localStorage: [{ name: "mesto-cookie-choice", value: "necessary:0" }],
+        },
+      ],
+    },
+  },
   projects: [{ name: "messenger-ui", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "node scripts/messenger-ui-server.mjs",

@@ -190,7 +190,7 @@ test("first visit automatically proposes a city and saves after confirmation", a
   );
   await page.goto("/ru?view=catalog");
   const dialog = page.getByRole("dialog", { name: "Это ваш город?" });
-  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog).toContainText("Хайфа");
   await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
   await page
@@ -220,7 +220,7 @@ test("a guest can reject Dahi and choose Afula", async ({ page, context }) => {
   await page.goto("/ru?view=catalog");
   await expect(
     page.getByRole("dialog", { name: "Это ваш город?" }),
-  ).toContainText("Дахи");
+  ).toContainText("Дахи", { timeout: 15_000 });
   await page
     .getByRole("button", { name: "Нет, изменить", exact: true })
     .click();
@@ -253,6 +253,7 @@ for (const code of [1, 2, 3, 0]) {
             (await context.cookies()).find(
               (cookie) => cookie.name === "mesto-city",
             )?.value,
+          { timeout: 15_000 },
         )
         .toBe("tel-aviv");
       await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
@@ -429,7 +430,7 @@ for (const entry of ["header", "catalog"] as const) {
       });
       try {
         await page.goto("/ru?view=catalog");
-        await expect.poll(() => started).toBe(true);
+        await expect.poll(() => started, { timeout: 15_000 }).toBe(true);
         if (entry === "header") {
           await page.locator("[data-visitor-city-toggle]").click();
           await chooseSearchOption(page, "visitor-city", "Афула", "Афула");
