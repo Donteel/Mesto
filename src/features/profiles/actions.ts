@@ -75,7 +75,7 @@ export async function saveDraft(
     const current = await client
       .from("profiles")
       .select(
-        "id,revision,slug,category_code,description_extra,extra_category_codes,by_appointment",
+        "id,revision,slug,category_code,extra_category_codes,by_appointment",
       )
       .eq("owner_id", user.id)
       .maybeSingle();
@@ -130,6 +130,7 @@ export async function saveDraft(
       slug: input.slug,
       display_name: input.displayName,
       description: input.description,
+      description_extra: input.descriptionExtra,
       category_code: input.categoryCode || null,
       phone: input.phone,
       whatsapp: input.whatsapp,
@@ -182,7 +183,7 @@ export async function saveDraft(
           slug: input.slug,
           displayName: input.displayName,
           description: input.description,
-          descriptionExtra: current.data?.description_extra ?? "",
+          descriptionExtra: input.descriptionExtra,
           categoryCode: input.categoryCode,
           extraCategories: (current.data?.extra_category_codes ?? []).join(","),
           byAppointment: current.data?.by_appointment ? "true" : "",

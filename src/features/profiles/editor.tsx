@@ -22,6 +22,8 @@ import {
 } from "./settings-sections";
 import { profileSaveError } from "./save-error";
 import { profileMessages } from "./messages";
+import { DescriptionInputs } from "./description-inputs";
+import { descriptionFields, storedDescriptions } from "./description-language";
 import { normalizeSlug, slugProblem } from "./slug";
 import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { PublicationPanel } from "./publication-panel";
@@ -123,7 +125,7 @@ export function ProfileEditor({
   );
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const [savedValues, setSavedValues] = useState(() => ({
-    fields: {
+    fields: descriptionFields({
       slug: draft?.slug ?? "",
       displayName: draft?.displayName ?? "",
       description: draft?.description ?? "",
@@ -134,7 +136,7 @@ export function ProfileEditor({
       phone: draft?.phone ?? "",
       whatsapp: draft?.whatsapp ?? "",
       themeColor: draft?.themeColor ?? "#245C46",
-    } satisfies Fields,
+    } satisfies Fields),
     hours: draft?.workingHours ?? (null as WorkingHours),
     area: {
       serviceCountry: draft?.serviceCountry ?? false,
@@ -200,7 +202,10 @@ export function ProfileEditor({
     if (name === "appearance") {
       form.set("slug", savedValues.fields.slug);
       form.set("displayName", savedValues.fields.displayName);
-      form.set("description", savedValues.fields.description);
+      form.set(
+        "description",
+        storedDescriptions(savedValues.fields).description,
+      );
       form.set("themeColor", savedValues.fields.themeColor);
     } else form.set("categoryCode", savedValues.fields.categoryCode);
     if (editOwner) form.set("editOwner", editOwner);
@@ -225,6 +230,11 @@ export function ProfileEditor({
         setResultSection(section);
         setEdited([]);
         const payload = sectionPayload(data, section);
+        if (section === "appearance") {
+          const texts = storedDescriptions(fields);
+          payload.set("description", texts.description);
+          payload.set("descriptionExtra", texts.descriptionExtra);
+        }
         if (editOwner) payload.set("editOwner", editOwner);
         result = await saveProfileSection(locale, previous, payload);
       } catch (error) {
@@ -232,14 +242,14 @@ export function ProfileEditor({
       }
       if (result.revision) setRevision(result.revision);
       if (result.status === "saved" && result.saved) {
-        const nextSaved = mergeProfileSection(
-          savedValues,
-          result.saved,
-          section,
-        );
+        const saved = {
+          ...result.saved,
+          fields: descriptionFields(result.saved.fields),
+        };
+        const nextSaved = mergeProfileSection(savedValues, saved, section);
         const nextLocal = mergeProfileSection(
           { fields, hours, area },
-          result.saved,
+          saved,
           section,
         );
         setSavedValues(nextSaved);
@@ -277,7 +287,7 @@ export function ProfileEditor({
     productDirty,
   ]);
   const completeness = profileCompleteness({
-    ...fields,
+    ...storedDescriptions(fields),
     ...area,
     avatarUrl,
     coverUrl,
@@ -285,7 +295,7 @@ export function ProfileEditor({
   // Publication reads the saved profile, so check saved values, not edits.
   const savedGaps = publicationGaps({
     display_name: savedValues.fields.displayName,
-    description: savedValues.fields.description,
+    description: storedDescriptions(savedValues.fields).description,
     category_code: savedValues.fields.categoryCode,
     categoryActive: true,
     service_country: savedValues.area.serviceCountry,
@@ -534,54 +544,16 @@ export function ProfileEditor({
                       {errorFor(name)}
                     </div>
                   ))}
-                  <div>
-                    <label htmlFor="description" className="font-medium">
-                      {t.description}
-                    </label>
-                    <textarea
-                      id="description"
-                      name="description"
-                      value={fields.description}
-                      onChange={(event) =>
-                        update("description", event.target.value)
-                      }
-                      rows={6}
-                      maxLength={3000}
-                      dir="auto"
-                      className={inputClass}
-                      aria-invalid={Boolean(problemOf("description"))}
-                      aria-describedby={
-                        problemOf("description")
-                          ? "description-error"
-                          : undefined
-                      }
-                    />
-                    {errorFor("description")}
-                  </div>
-                  <div>
-                    <label htmlFor="descriptionExtra" className="font-medium">
-                      {t.descriptionExtra}
-                    </label>
-                    <textarea
-                      id="descriptionExtra"
-                      name="descriptionExtra"
-                      value={fields.descriptionExtra}
-                      onChange={(event) =>
-                        update("descriptionExtra", event.target.value)
-                      }
-                      rows={4}
-                      maxLength={3000}
-                      dir="auto"
-                      className={inputClass}
-                      aria-invalid={Boolean(problemOf("descriptionExtra"))}
-                      aria-describedby={
-                        problemOf("descriptionExtra")
-                          ? "descriptionExtra-error"
-                          : undefined
-                      }
-                    />
-                    {errorFor("descriptionExtra")}
-                  </div>
+                  <DescriptionInputs
+                    locale={locale}
+                    values={fields}
+                    onChange={update}
+                    rows={6}
+                    labelClass="font-medium"
+                    inputClass={inputClass}
+                    invalid={(name) => Boolean(problemOf(name))}
+                    errorFor={errorFor}
+                  />
                   <div className="editor-media space-y-5">
                     <h2 className="editor-section-title">
                       {locale === "ru" ? "Фото и обложка" : "תמונות הפרופיל"}

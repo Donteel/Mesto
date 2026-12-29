@@ -25,6 +25,8 @@ import type { Draft, DraftState, ReferenceOption } from "./schema";
 import { profileRecoverySchema, type ProfileValues } from "./recovery-schema";
 import { profileMessages } from "./messages";
 import { setupMessages } from "./setup-messages";
+import { DescriptionInputs } from "./description-inputs";
+import { descriptionFields, storedDescriptions } from "./description-language";
 import {
   SETUP_ABOUT as ABOUT,
   SETUP_AREA as AREA,
@@ -85,7 +87,7 @@ export function ProfileSetupWizard({
   });
   const heading = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState<ProfileValues>(() => ({
-    fields: {
+    fields: descriptionFields({
       displayName: draft?.displayName || account.displayName,
       slug: draft?.slug ?? "",
       description: draft?.description ?? "",
@@ -96,7 +98,7 @@ export function ProfileSetupWizard({
       phone: draft?.phone ?? "",
       whatsapp: draft?.whatsapp ?? "",
       themeColor: draft?.themeColor ?? "#245C46",
-    },
+    }),
     hours: draft?.workingHours ?? null,
     area: {
       serviceCountry: draft?.serviceCountry ?? false,
@@ -130,7 +132,10 @@ export function ProfileSetupWizard({
       if (moving) {
         if (step === NAME) submitted.add("displayName");
         if (step === CATEGORY) submitted.add("categoryCode");
-        if (step === ABOUT) submitted.add("description");
+        if (step === ABOUT) {
+          submitted.add("description");
+          submitted.add("descriptionExtra");
+        }
         if (step === CONTACTS) {
           submitted.add("phone");
           submitted.add("whatsapp");
@@ -166,7 +171,9 @@ export function ProfileSetupWizard({
         current = adopted;
       }
       const body = new FormData();
-      for (const [key, value] of Object.entries(values.fields))
+      for (const [key, value] of Object.entries(
+        storedDescriptions(values.fields),
+      ))
         body.set(key, value);
       body.set("revision", String(current));
       body.set("onboardingStep", String(target));
@@ -186,15 +193,17 @@ export function ProfileSetupWizard({
       }
       if (result.status === "saved" && result.saved && result.revision) {
         setRevision(result.revision);
-        setSaved(result.saved);
-        const retained = {
+        const next = {
           ...result.saved,
-          fields: { ...result.saved.fields },
+          fields: descriptionFields(result.saved.fields),
         };
+        setSaved(next);
+        const retained = { ...next, fields: { ...next.fields } };
         for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
           const skipField =
             skipping &&
-            ((step === ABOUT && key === "description") ||
+            ((step === ABOUT &&
+              (key === "description" || key === "descriptionExtra")) ||
               (step === CONTACTS && (key === "phone" || key === "whatsapp")));
           if (
             !submitted.has(key) &&
@@ -205,7 +214,7 @@ export function ProfileSetupWizard({
         }
         if (!submitArea && JSON.stringify(area) !== JSON.stringify(saved.area))
           retained.area = area;
-        recovery.setValue(retained, JSON.stringify(result.saved));
+        recovery.setValue(retained, JSON.stringify(next));
         setImageMessage(null);
         if (target === STEPS) {
           recovery.clear();
@@ -453,17 +462,14 @@ export function ProfileSetupWizard({
               />
             )}
             {step === ABOUT && (
-              <textarea
-                id="description"
-                name="description"
-                aria-label={t.steps[ABOUT]}
-                value={fields.description}
-                onChange={(event) => update("description", event.target.value)}
-                rows={7}
-                maxLength={3000}
-                dir="auto"
-                className={inputClass}
-                aria-invalid={Boolean(state.fields?.description)}
+              <DescriptionInputs
+                locale={locale}
+                values={fields}
+                onChange={update}
+                rows={6}
+                labelClass="text-sm font-medium"
+                inputClass={inputClass}
+                invalid={(name) => Boolean(state.fields?.[name])}
               />
             )}
             {step === PHOTO && (
