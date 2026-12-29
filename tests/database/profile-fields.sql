@@ -29,6 +29,25 @@ select pg_temp.check_fields((select description_extra='תיאור בעברית' 
   'Appearance save publishes the second-language about');
 select pg_temp.check_fields(exists(select 1 from public.search_catalog('בעברית') where slug='fields-owner'),
   'Second-language about is searchable');
+-- A switched-off extra category stays, keeps its name readable and blocks no
+-- save; it only cannot be added again.
+reset role;
+update public.categories set active=false where code in ('manicure','plumbing');
+set local role authenticated;
+select pg_temp.check_fields(exists(select 1 from public.categories where code='manicure'),
+  'The name of a chosen inactive extra category is readable');
+select pg_temp.check_fields(not exists(select 1 from public.categories where code='plumbing'),
+  'Other inactive categories stay hidden');
+select public.save_profile_section((select revision from public.profiles),'contacts','{"phone":"+972501234568"}');
+select public.save_profile_section((select revision from public.profiles),'catalog','{"category_code":"photography","extra_category_codes":["manicure"]}');
+select pg_temp.check_fields((select category_code='photography' and extra_category_codes=array['manicure'] from public.published_profiles where slug='fields-owner'),
+  'The main category changes next to an inactive extra one');
+do $$ begin
+  begin
+    update public.profiles set extra_category_codes=array['manicure','plumbing'];
+    raise exception 'Inactive extra category accepted';
+  exception when sqlstate '23503' then null; end;
+end $$;
 select public.save_profile_section((select revision from public.profiles),'catalog','{"category_code":"beauty","extra_category_codes":[]}');
 select pg_temp.check_fields((select extra_category_codes='{}' from public.published_profiles where slug='fields-owner'),
   'Catalog save publishes extra categories');

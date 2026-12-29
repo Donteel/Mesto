@@ -22,6 +22,29 @@ export function recoveryBase(value: string) {
   return `${value.length}:${first >>> 0}:${second >>> 0}`;
 }
 
+// Whether two JSON texts hold the same data. A recovered value has the key
+// order of its schema, so comparing plain text would keep a saved draft
+// forever and lock the form as soon as the saved version changes elsewhere.
+export function sameJson(first: string, second: string) {
+  if (first === second) return true;
+  try {
+    return (
+      JSON.stringify(JSON.parse(first), sortKeys) ===
+      JSON.stringify(JSON.parse(second), sortKeys)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function sortKeys(_key: string, value: unknown) {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)),
+      )
+    : value;
+}
+
 export function readRecovery<T>(
   raw: string | null,
   schema: z.ZodType<T>,

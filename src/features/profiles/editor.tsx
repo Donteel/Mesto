@@ -467,8 +467,7 @@ export function ProfileEditor({
                   pending ||
                   uploading ||
                   workBusy ||
-                  productBusy ||
-                  (section === "catalog" && (productDirty || worksDirty))
+                  productBusy
                 }
                 className="min-w-0 space-y-5"
               >
@@ -903,7 +902,9 @@ export function ProfileEditor({
                   resultSection !== section ||
                   state.status !== "saved") && (
                   <p className="text-sm text-foreground/70" role="status">
-                    {activeDirty ? t.unsavedSection : t.noChanges}
+                    {unsavedSections.includes(section) || activeDirty
+                      ? t.unsavedSection
+                      : t.noChanges}
                   </p>
                 )}
               <SaveToast
@@ -952,7 +953,6 @@ export function ProfileEditor({
                       uploading ||
                       workBusy ||
                       productBusy ||
-                      (section === "catalog" && (productDirty || worksDirty)) ||
                       (revision > 0 && !activeDirty)
                     }
                     className="w-full sm:w-auto"

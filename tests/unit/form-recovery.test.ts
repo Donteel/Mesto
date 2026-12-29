@@ -4,6 +4,7 @@ import {
   createRecoveryStore,
   readRecovery,
   recoveryBase,
+  sameJson,
 } from "../../src/lib/form-recovery";
 import { profileRecoverySchema } from "../../src/features/profiles/recovery-schema";
 
@@ -26,6 +27,16 @@ describe("tab form recovery", () => {
         recoveryBase(largeBaseline),
       )?.value,
     ).toEqual({ text: "נשמר" });
+  });
+  it("sees saved data as the same in any key order", () => {
+    expect(
+      sameJson(
+        '{"a":{"x":1,"y":[1,2]},"b":null}',
+        '{"b":null,"a":{"y":[1,2],"x":1}}',
+      ),
+    ).toBe(true);
+    expect(sameJson('{"a":[1,2]}', '{"a":[2,1]}')).toBe(false);
+    expect(sameJson('{"a":1}', '{"a":2}')).toBe(false);
   });
   it("keeps unfinished phone and working-hour values for correction", () => {
     const value = {

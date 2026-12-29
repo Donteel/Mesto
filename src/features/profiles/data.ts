@@ -121,21 +121,35 @@ export async function readEditor(
       search: `${row.name_ru} ${row.name_he} ${"name_en" in row ? row.name_en : ""}`,
       region: "region_code" in row ? (row.region_code ?? undefined) : undefined,
     }));
-  // Keep an existing inactive selection visible without offering it to other owners.
-  if (
-    own.draft?.categoryCode &&
-    own.category &&
-    !categories.some((row) => row.code === own.draft!.categoryCode)
-  ) {
-    const suffix =
-      locale === "ru"
-        ? " (отключена; для публикации выберите активную)"
-        : " (מושבת; לפרסום יש לבחור תחום פעיל)";
-    categories.push({
-      code: own.draft.categoryCode,
-      name_ru: own.category.name_ru + suffix,
-      name_he: own.category.name_he + suffix,
-    });
+  // Keep existing inactive selections visible without offering them to other owners.
+  const chosen = own.draft
+    ? [own.draft.categoryCode, ...own.draft.extraCategories].filter(Boolean)
+    : [];
+  const inactive = chosen.filter(
+    (code) => !categories.some((row) => row.code === code),
+  );
+  if (inactive.length) {
+    const names = await client
+      .from("categories")
+      .select("code,name_ru,name_he")
+      .in("code", inactive);
+    if (names.error) throw new Error("Unable to load chosen categories");
+    for (const row of names.data) {
+      const main = row.code === own.draft?.categoryCode;
+      const suffix =
+        locale === "ru"
+          ? main
+            ? " (отключена; для публикации выберите активную)"
+            : " (отключена)"
+          : main
+            ? " (מושבת; לפרסום יש לבחור תחום פעיל)"
+            : " (מושבת)";
+      categories.push({
+        code: row.code,
+        name_ru: row.name_ru + suffix,
+        name_he: row.name_he + suffix,
+      });
+    }
   }
   return {
     draft: own.draft,

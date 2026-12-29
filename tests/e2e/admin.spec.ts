@@ -370,6 +370,70 @@ test("an admin edits any specialist profile while others cannot act for its owne
         .single()
     ).data?.phone,
   ).toBe("+972507654321");
+  // Categories stay editable while a product form is open and when an extra
+  // category was switched off after the specialist chose it.
+  const retired = `${slug}-old`;
+  expect(
+    (
+      await service
+        .from("categories")
+        .insert({ code: retired, name_ru: "Старая категория", name_he: "ישן" })
+    ).error,
+  ).toBeNull();
+  try {
+    expect(
+      (
+        await service
+          .from("profiles")
+          .update({ extra_category_codes: [retired] })
+          .eq("id", profileId)
+      ).error,
+    ).toBeNull();
+    await service
+      .from("categories")
+      .update({ active: false })
+      .eq("code", retired);
+    await page.goto(`/ru/admin/profiles/${profileId}/edit?categories#catalog`);
+    await expect(
+      page.locator('[data-search-select="extraCategory0"]'),
+    ).toContainText("Старая категория (отключена)");
+    await page
+      .getByRole("button", { name: "Добавить товар", exact: true })
+      .click();
+    await page
+      .locator('[data-search-select="categoryCode"] button')
+      .first()
+      .click();
+    await page
+      .locator('[data-search-select="categoryCode"] input[role="combobox"]')
+      .fill("сантех");
+    await page.getByRole("option", { name: "Сантехник", exact: true }).click();
+    await expect(page.locator("#categoryCode")).toHaveValue("plumbing");
+    await page
+      .getByRole("button", { name: "Сохранить изменения: Работы и услуги" })
+      .click();
+    await expect(
+      page.getByText("Изменения сохранены и видны посетителям.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    expect(
+      (
+        await service
+          .from("published_profiles")
+          .select("category_code,extra_category_codes")
+          .eq("slug", slug)
+          .single()
+      ).data,
+    ).toEqual({ category_code: "plumbing", extra_category_codes: [retired] });
+    await page.getByRole("button", { name: "Отмена", exact: true }).click();
+  } finally {
+    await service
+      .from("profiles")
+      .update({ extra_category_codes: [] })
+      .eq("id", profileId);
+    await service.from("categories").delete().eq("code", retired);
+  }
   // The admin can also hide the specialist's profile from the editor.
   await page
     .getByRole("button", { name: "Скрыть профиль", exact: true })
