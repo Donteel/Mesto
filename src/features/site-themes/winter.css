@@ -1,6 +1,6 @@
 /* Decorations of the winter theme (registry.ts), for the site and the admin
    preview alike. Pictures only: nothing here takes clicks or room, except
-   the small gap above the footer. */
+   the small gaps above the footer and the install card. */
 [data-event-decor="winter"] .site-header::after {
   content: "";
   position: absolute;
@@ -10,6 +10,10 @@
   pointer-events: none;
   background: url("/events/winter/garland.svg") center top / 192px 20px round
     no-repeat;
+}
+/* The install card starts below the lamps. */
+[data-event-decor="winter"] [data-install-banner] {
+  margin-block-start: 32px;
 }
 [data-event-decor="winter"] .site-footer {
   position: relative;

@@ -306,6 +306,8 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
   let cardPath = "";
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
   });
   try {
     const publicPage = await mobile.newPage();
@@ -338,6 +340,12 @@ test("public images follow the snapshot, metadata has stable URLs and unpublish 
       "href",
       `${origin}/he/p/${slug}`,
     );
+    // The install card does not stick to the cover.
+    const install = await publicPage
+      .locator("[data-install-banner]")
+      .boundingBox();
+    const cover = await publicPage.locator(".profile-cover").boundingBox();
+    expect(cover!.y - install!.y - install!.height).toBeGreaterThanOrEqual(16);
     expect(
       await publicPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

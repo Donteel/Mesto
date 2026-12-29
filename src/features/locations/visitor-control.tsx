@@ -170,6 +170,8 @@ export function VisitorCityControl({
         setState((current) => ({ ...current, error: t.saveFailed }));
       }
     });
+  const label = options.find((option) => option.code === code)?.label ?? "";
+  const [name, ...rest] = label.split(" — ");
   const opened = state.mode === "confirm" || state.mode === "manual";
   // Dismissing the picker is a local action. Only an explicit confirmation
   // should save a preference or depend on the availability of the backend.
@@ -196,11 +198,7 @@ export function VisitorCityControl({
     >
       <Dialog.Trigger
         data-visitor-city-toggle
-        aria-label={
-          t.city +
-          ": " +
-          (options.find((option) => option.code === code)?.label ?? "")
-        }
+        aria-label={t.city + ": " + label}
         disabled={pending}
         className={styles.trigger}
       >
@@ -216,7 +214,11 @@ export function VisitorCityControl({
           <circle cx="12" cy="10" r="2.5" />
         </svg>
         <span className="max-w-40 truncate">
-          {options.find((option) => option.code === code)?.label}
+          {name}
+          {/* Phones have room for «Тель-Авив» only, not «Тель-Авив — Яффо». */}
+          {rest.length > 0 && (
+            <span className="max-sm:hidden"> — {rest.join(" — ")}</span>
+          )}
         </span>
         <svg
           aria-hidden="true"

@@ -192,6 +192,20 @@ test("switched on by hand: colors, logo and snow for visitors", async ({
   expect((await look(visitor)).background).toBe("#18211c");
   expect(problems).toEqual([]);
   await context.close();
+
+  // On phones the install card starts below the 20px garland.
+  const phone = await browser.newContext({
+    baseURL: "http://127.0.0.1:3000",
+    viewport: { width: 390, height: 844 },
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+  });
+  const small = await phone.newPage();
+  await small.goto("/ru");
+  const header = await small.locator(".site-header").boundingBox();
+  const install = await small.locator("[data-install-banner]").boundingBox();
+  expect(install!.y - header!.y - header!.height).toBeGreaterThan(20);
+  await phone.close();
 });
 
 test("the snow moves, lets clicks through and stays under the menu", async ({
