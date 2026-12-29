@@ -13,6 +13,11 @@
     display: block;
   }
 }
+/* The cover of a master's page starts right at the edge of its page; every
+   other page brings its own space on top. */
+:global(body:has(.profile-page)) .banner {
+  margin-block-end: 16px;
+}
 /* One notice at a time: not on a page opened before the cookie answer. */
 :global(html[data-cookie-notice][data-install-platform]) .banner {
   display: none;

@@ -333,6 +333,12 @@
     display: none;
   }
 }
+/* Common phones: room for the whole name of a usual city. */
+@media (max-width: 399px) {
+  .header {
+    gap: 4px;
+  }
+}
 /* With the back button of an installed app there is no room for the switch. */
 @media (max-width: 374px) and (display-mode: standalone),
   (max-width: 374px) and (display-mode: fullscreen) {
