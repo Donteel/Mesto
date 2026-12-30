@@ -14,7 +14,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useApp } from "~/app-state";
 import { siteUrl } from "~/site";
 import { strings } from "~/strings";
-import { Icon, SiteImage, Tap, Text } from "~/ui";
+import { Icon, ltr, SiteImage, Tap, Text } from "~/ui";
 import { openedShots } from "~/viewer";
 
 const MAX_ZOOM = 4;
@@ -75,7 +75,9 @@ export default function Photos() {
           <Icon name="close" color="#ffffff" />
         </Tap>
         {shots.length > 1 && (
-          <Text style={styles.count}>{`${index + 1} / ${shots.length}`}</Text>
+          <Text style={styles.count}>
+            {ltr(`${index + 1} / ${shots.length}`)}
+          </Text>
         )}
         <View style={{ width: 44 }} />
       </View>

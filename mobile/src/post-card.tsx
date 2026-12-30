@@ -18,7 +18,7 @@ import { age } from "./dates";
 import { LongText } from "./long-text";
 import { publicImagePath } from "./master-card";
 import { useTheme } from "./theme";
-import { Avatar, Card, Chip, Icon, SiteImage, Tap, Text } from "./ui";
+import { Avatar, Card, Chip, Icon, SiteImage, Tap, Text, ltr } from "./ui";
 import { openShots } from "./viewer";
 
 const SHOWN = 3;
@@ -52,7 +52,7 @@ export const PostCard = memo(function PostCard({ post }: { post: FeedPost }) {
         {hidden > 0 && (
           <View style={styles.more}>
             <Text size={20} weight="semibold" style={{ color: "#ffffff" }}>
-              {`+${hidden}`}
+              {ltr(`+${hidden}`)}
             </Text>
           </View>
         )}

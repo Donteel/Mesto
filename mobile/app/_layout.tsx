@@ -3,6 +3,7 @@ import { Rubik_500Medium } from "@expo-google-fonts/rubik/500Medium";
 import { Rubik_600SemiBold } from "@expo-google-fonts/rubik/600SemiBold";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -63,12 +64,14 @@ function Screens() {
     return (
       <View style={{ backgroundColor: colors.background, flex: 1 }}>
         <StatusBar style={dark ? "light" : "dark"} />
+        <NavigationBar style={dark ? "light" : "dark"} />
         <Offline onRetry={retry} />
       </View>
     );
   return (
     <>
       <StatusBar style={dark ? "light" : "dark"} />
+      <NavigationBar style={dark ? "light" : "dark"} />
       <ConsentGate />
       <Stack
         screenOptions={{

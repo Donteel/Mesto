@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Appearance,
   AppState as Lifecycle,
   I18nManager,
   Platform,
@@ -175,6 +176,13 @@ export function AppStateProvider({
     setFailed(false);
     setAttempt((value) => value + 1);
   }, []);
+
+  // The phone's own parts of the screen (keyboard, dialogs) follow the choice.
+  const mode = settings?.mode;
+  useEffect(() => {
+    if (!mode || Platform.OS === "web") return;
+    Appearance.setColorScheme(mode === "auto" ? "unspecified" : mode);
+  }, [mode]);
 
   const dark =
     settings?.mode === "auto"

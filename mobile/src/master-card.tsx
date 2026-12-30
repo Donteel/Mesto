@@ -17,7 +17,7 @@ import { workMediaPath } from "@/features/works/schema";
 import { useApp } from "./app-state";
 import { nameOf, usePlaceName, useReferences, type CatalogEntry } from "./data";
 import { useTheme } from "./theme";
-import { Avatar, Card, Icon, SiteImage, Tap, Text } from "./ui";
+import { Avatar, Card, Icon, SiteImage, Tap, Text, ltr } from "./ui";
 
 export const publicImagePath = (id: string) => `/api/public-images/${id}`;
 
@@ -145,7 +145,7 @@ export const MasterCard = memo(function MasterCard({
                 {index === works.length - 1 && workCount > works.length && (
                   <View style={styles.more}>
                     <Text size={16} weight="semibold" style={styles.onPhoto}>
-                      {`+${workCount - works.length}`}
+                      {ltr(`+${workCount - works.length}`)}
                     </Text>
                   </View>
                 )}
@@ -172,7 +172,9 @@ export function Rating({
       <Text size={size} weight="medium">
         {averageText(rating, locale)}
       </Text>
-      <Text size={size} tone="soft">{`(${rating.count})`}</Text>
+      <Text size={size} tone="soft">
+        {ltr(`(${rating.count})`)}
+      </Text>
     </View>
   );
 }

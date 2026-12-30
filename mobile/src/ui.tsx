@@ -33,6 +33,9 @@ export const isRTL = () =>
     ? document.documentElement.dir === "rtl"
     : I18nManager.isRTL;
 
+/** Keeps "+7" and "(12)" in this order between Hebrew words. */
+export const ltr = (text: string) => `\u200e${text}\u200e`;
+
 /** The side where reading starts; Android mirrors "left" by itself. */
 const startAlign = () => (Platform.OS === "web" && isRTL() ? "right" : "left");
 
