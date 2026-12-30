@@ -13,6 +13,8 @@ export default defineConfig([
     "test-results/**",
     "next-env.d.ts",
     ".claude/**",
+    // The phone app has its own dependencies and type check.
+    "mobile/**",
     // Vendored Hairline kernel and figure (built by the hairline-create skill).
     "public/hairline/**",
     "docs/hairline/**",

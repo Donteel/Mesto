@@ -1,0 +1,93 @@
+name: Phone app
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - "src/app/api/app/**"
+      - ".github/workflows/mobile.yml"
+      - ".github/actions/build-phone-app/**"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  # For people: signed again outside GitHub with the real key.
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-phone-app
+        with:
+          name: phone-apk-debug-key
+          site: https://mesto.co.il
+          cpu: arm64-v8a,armeabi-v7a
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-phone-app
+        with:
+          name: test-apk
+          # The emulator reaches the runner's own site through adb reverse.
+          site: http://127.0.0.1:3000
+          cpu: x86_64
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # First of all: a download may otherwise already hold a Supabase port.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:start
+      - run: pnpm db:reset
+      - run: pnpm db:env --uploads
+      - run: pnpm demo:seed
+      - run: cp mobile/e2e/seed.mjs scripts/phone-seed.mjs && node scripts/phone-seed.mjs
+      - run: pnpm build
+      - name: Start the site
+        env:
+          FEED_ENABLED: "true"
+        run: |
+          nohup pnpm start > site.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:3000/api/app/config > /dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apk
+      - name: Install the phone test tool
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Allow fast emulation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash mobile/e2e/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-screens
+          include-hidden-files: true
+          path: |
+            screens
+            site.log
+            phone.log
+      - if: always()
+        run: pnpm db:stop

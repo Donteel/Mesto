@@ -1,0 +1,41 @@
+name: Build the phone app
+description: An installable file of mobile/ signed with the template's debug key
+inputs:
+  site:
+    description: Address of the site the app works with
+    required: true
+  cpu:
+    description: Processors, separated by commas
+    required: true
+  name:
+    description: Name of the artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .node-version
+        cache: npm
+        cache-dependency-path: mobile/package-lock.json
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@v4
+    - name: Build
+      shell: bash
+      working-directory: mobile
+      env:
+        EXPO_PUBLIC_SITE_URL: ${{ inputs.site }}
+        CPU: ${{ inputs.cpu }}
+      run: |
+        npm ci
+        npm run typecheck
+        npm run prebuild -- --no-install
+        cd android
+        ./gradlew :app:assembleRelease "-PreactNativeArchitectures=$CPU"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: mobile/android/app/build/outputs/apk/release/app-release.apk
