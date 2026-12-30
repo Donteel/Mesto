@@ -112,8 +112,11 @@ appId: il.co.mesto.app
 - extendedWaitUntil:
     visible: "phone@mesto.test"
     timeout: 20000
+- takeScreenshot: 11-account
+- tapOn:
+    id: "settings"
 - tapOn: "Тёмная"
-- takeScreenshot: 11-account-dark
+- takeScreenshot: 12-settings-dark
 - tapOn: "עברית"
 # The app restarts itself to mirror every screen.
 - extendedWaitUntil:
@@ -122,9 +125,9 @@ appId: il.co.mesto.app
 - extendedWaitUntil:
     visible: ".*демо.*"
     timeout: 30000
-- takeScreenshot: 12-catalog-hebrew
+- takeScreenshot: 13-catalog-hebrew
 - openLink: "mesto://he/p/demo-anna-beauty"
 - extendedWaitUntil:
     visible: "אודות"
     timeout: 30000
-- takeScreenshot: 13-master-hebrew
+- takeScreenshot: 14-master-hebrew

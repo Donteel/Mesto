@@ -1,296 +1,150 @@
-import { useQueryClient } from "@tanstack/react-query";
-import Constants from "expo-constants";
 import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { palettes } from "@/features/appearance/palettes";
-import { identityNameSchema } from "@/features/account/schema";
-import { chatMessages } from "@/features/messages/messages";
-import { useApp, useSite, type ThemeMode } from "~/app-state";
-import { paletteColors } from "~/colors";
-import { useAccount } from "~/data";
-import { openSite } from "~/links";
+import { paletteForColor } from "@/features/appearance/palettes";
+import { useApp } from "~/app-state";
+import { useAccount, useMaster } from "~/data";
+import { openSite, shareMaster } from "~/links";
+import { MasterPage } from "~/master-page";
+import { PaletteScope } from "~/palette-scope";
 import { strings } from "~/strings";
 import { useTheme } from "~/theme";
-import {
-  Avatar,
-  Button,
-  Card,
-  Chip,
-  Field,
-  Icon,
-  Loading,
-  Offline,
-  Tap,
-  Text,
-} from "~/ui";
+import { Avatar, Button, IconButton, Loading, Offline, Text } from "~/ui";
 
 export default function Account() {
   const { locale, session, sessionReady } = useApp();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const t = strings[locale];
-  return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{
-        gap: 16,
-        padding: 16,
-        paddingTop: insets.top + 10,
-      }}
-    >
-      <Text size={24} weight="semibold" accessibilityRole="header">
-        {t.account}
-      </Text>
-      {!sessionReady ? (
-        <Loading />
-      ) : session ? (
-        <Person email={session.user.email ?? ""} />
-      ) : (
-        <Button title={t.toLogin} onPress={() => router.push("/login")} />
-      )}
-      <Look />
-      <Card style={styles.list}>
-        <Row title={t.terms} onPress={() => openSite(`/${locale}/terms`)} />
-        <Row title={t.privacy} onPress={() => openSite(`/${locale}/privacy`)} />
-        {session && (
-          <Row
-            title={t.deleteAccount}
-            onPress={() => openSite(`/${locale}/settings`)}
-          />
-        )}
-      </Card>
-      {session && <SignOut />}
-      <Text size={13} tone="soft" style={{ textAlign: "center" }}>
-        {`${t.version} ${Constants.expoConfig?.version ?? ""}`}
-      </Text>
-    </ScrollView>
-  );
-}
-
-function Person({ email }: { email: string }) {
-  const { locale } = useApp();
   const router = useRouter();
   const account = useAccount();
   const t = strings[locale];
-  if (account.isPending) return <Loading />;
-  if (account.isError)
-    return <Offline onRetry={() => void account.refetch()} />;
-  const me = account.data;
+  if (!sessionReady || (session && account.isPending))
+    return (
+      <Plain>
+        <Loading />
+      </Plain>
+    );
+  if (!session)
+    return (
+      <Plain>
+        <Button title={t.toLogin} onPress={() => router.push("/login")} />
+      </Plain>
+    );
+  if (!account.data)
+    return (
+      <Plain>
+        <Offline onRetry={() => void account.refetch()} />
+      </Plain>
+    );
+  const { page, name, avatar } = account.data;
+  if (page?.slug) return <OwnPage slug={page.slug} />;
+  const email = session.user.email ?? "";
+  const title = page?.name || name || email;
   return (
-    <>
-      <Card style={{ gap: 14 }}>
-        <View style={styles.person}>
-          <Avatar name={me.name || email} path={me.avatar} size={60} />
-          <View style={{ flex: 1 }}>
-            {me.name !== "" && (
-              <Text size={18} weight="semibold" numberOfLines={2}>
-                {me.name}
-              </Text>
-            )}
-            <Text size={14} tone="soft" numberOfLines={1}>
-              {email}
-            </Text>
-          </View>
-        </View>
-        <NameForm key={me.revision} name={me.name} revision={me.revision} />
-      </Card>
-      <Card style={styles.list}>
-        {me.page ? (
-          <>
-            {me.page.slug ? (
-              <Row
-                title={t.myPage}
-                onPress={() => router.push(`/p/${me.page!.slug}`)}
-              />
-            ) : (
-              <Text style={styles.note}>{t.hiddenPage}</Text>
-            )}
-            <Row
-              title={t.editPage}
-              onPress={() => openSite(`/${locale}/dashboard`)}
-            />
-          </>
-        ) : (
-          <Row
-            title={t.createPage}
-            onPress={() => openSite(`/${locale}/dashboard/profile`)}
-          />
+    <Plain>
+      <Avatar name={title} path={avatar} size={92} />
+      <View style={{ gap: 4 }}>
+        <Text size={24} weight="semibold" numberOfLines={2}>
+          {title}
+        </Text>
+        {title !== email && (
+          <Text tone="soft" numberOfLines={1}>
+            {email}
+          </Text>
         )}
-      </Card>
-    </>
-  );
-}
-
-function NameForm({ name, revision }: { name: string; revision: number }) {
-  const queries = useQueryClient();
-  const { client } = useSite();
-  const { locale } = useApp();
-  const t = strings[locale];
-  const [value, setValue] = useState(name);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const changed = value.trim() !== name;
-  async function save() {
-    const parsed = identityNameSchema.safeParse(value);
-    if (!parsed.success) return setError(chatMessages[locale].invalid);
-    setBusy(true);
-    setError("");
-    const result = await client.rpc("save_account_identity", {
-      expected_revision: revision,
-      new_display_name: parsed.data,
-    });
-    if (result.error) setError(chatMessages[locale].unavailable);
-    await queries.invalidateQueries({ queryKey: ["account"] });
-    setBusy(false);
-  }
-  return (
-    <>
-      <Field
-        label={t.name}
-        value={value}
-        onChangeText={setValue}
-        maxLength={80}
-        autoComplete="name"
+        {page && <Text tone="soft">{t.hiddenPage}</Text>}
+      </View>
+      <Button
+        kind={page ? "outline" : "primary"}
+        title={page ? t.editPage : t.createPage}
+        onPress={() =>
+          openSite(`/${locale}/dashboard${page ? "" : "/profile"}`)
+        }
       />
-      {error !== "" && <Text tone="danger">{error}</Text>}
-      {changed && (
-        <Button title={t.save} busy={busy} onPress={() => void save()} />
-      )}
-    </>
+    </Plain>
   );
 }
 
-function SignOut() {
-  const queries = useQueryClient();
-  const { client } = useSite();
+/** The master sees the same page as everybody else. */
+function OwnPage({ slug }: { slug: string }) {
   const t = strings[useApp().locale];
-  const [busy, setBusy] = useState(false);
+  const master = useMaster(slug);
+  if (!master.data)
+    return (
+      <Plain>
+        {master.isPending ? (
+          <Loading />
+        ) : (
+          <Offline onRetry={() => void master.refetch()} />
+        )}
+      </Plain>
+    );
+  const { data } = master;
   return (
-    <Button
-      kind="outline"
-      title={t.signOut}
-      busy={busy}
-      onPress={async () => {
-        setBusy(true);
-        await client.auth.signOut({ scope: "local" });
-        // Nothing of this person stays for the next one on the phone.
-        queries.removeQueries({ queryKey: ["chat"] });
-        queries.removeQueries({ queryKey: ["account"] });
-        setBusy(false);
-      }}
-    />
+    <PaletteScope palette={paletteForColor(data.theme_color).id}>
+      <MasterPage
+        master={data}
+        own
+        top={
+          <Top>
+            <IconButton
+              name="share"
+              title={t.share}
+              onPress={() => shareMaster(data.slug, data.display_name)}
+            />
+          </Top>
+        }
+      />
+    </PaletteScope>
   );
 }
 
-function Look() {
-  const { dark } = useTheme();
-  const { locale, mode, palette, session, change } = useApp();
-  const { client } = useSite();
-  const t = strings[locale];
-  const modes: [ThemeMode, string][] = [
-    ["auto", t.themeAuto],
-    ["light", t.themeLight],
-    ["dark", t.themeDark],
-  ];
+function Top({ children }: { children?: ReactNode }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const t = strings[useApp().locale];
   return (
-    <Card style={{ gap: 18 }}>
-      <Group title={t.language}>
-        {(["ru", "he"] as const).map((item) => (
-          <Chip
-            key={item}
-            title={item === "ru" ? "Русский" : "עברית"}
-            selected={item === locale}
-            onPress={async () => {
-              if (item === locale) return;
-              // Letters and the team's messages follow the chosen language.
-              if (session)
-                await client.auth
-                  .updateUser({ data: { locale: item } })
-                  .catch(() => undefined);
-              change({ locale: item });
-            }}
-          />
-        ))}
-      </Group>
-      <Group title={t.theme}>
-        {modes.map(([item, title]) => (
-          <Chip
-            key={item}
-            title={title}
-            selected={item === mode}
-            onPress={() => change({ mode: item })}
-          />
-        ))}
-      </Group>
-      <Group title={t.palette}>
-        {palettes.map((item) => (
-          <Tap
-            key={item.id}
-            accessibilityLabel={item.name[locale]}
-            accessibilityState={{ selected: item.id === palette }}
-            onPress={() => change({ palette: item.id })}
-            style={[
-              styles.swatch,
-              {
-                backgroundColor:
-                  paletteColors[item.id][dark ? "dark" : "light"].primary,
-              },
-            ]}
-          >
-            {item.id === palette && (
-              <Icon
-                name="check"
-                color={
-                  paletteColors[item.id][dark ? "dark" : "light"]
-                    .primaryForeground
-                }
-              />
-            )}
-          </Tap>
-        ))}
-      </Group>
-    </Card>
-  );
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={{ gap: 10 }}>
-      <Text weight="medium">{title}</Text>
-      <View style={styles.wrap}>{children}</View>
+    <View
+      style={[
+        styles.top,
+        { backgroundColor: colors.background, paddingTop: insets.top + 4 },
+      ]}
+    >
+      <Text
+        size={24}
+        weight="semibold"
+        accessibilityRole="header"
+        style={{ flex: 1 }}
+      >
+        {t.account}
+      </Text>
+      {children}
+      <IconButton
+        name="settings"
+        title={t.settings}
+        testID="settings"
+        onPress={() => router.push("/settings")}
+      />
     </View>
   );
 }
 
-function Row({ title, onPress }: { title: string; onPress: () => void }) {
+function Plain({ children }: { children: ReactNode }) {
   return (
-    <Tap onPress={onPress} style={styles.row}>
-      <Text size={16} style={{ flex: 1 }}>
-        {title}
-      </Text>
-      <Icon name="forward" size={18} />
-    </Tap>
+    <>
+      <Top />
+      <ScrollView contentContainerStyle={styles.plain}>{children}</ScrollView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { overflow: "hidden", padding: 0 },
-  note: { paddingHorizontal: 16, paddingTop: 14 },
-  person: { alignItems: "center", flexDirection: "row", gap: 14 },
-  row: {
+  plain: { flexGrow: 1, gap: 16, padding: 16 },
+  top: {
     alignItems: "center",
     flexDirection: "row",
-    minHeight: 54,
-    paddingHorizontal: 16,
+    paddingBottom: 6,
+    paddingEnd: 6,
+    paddingStart: 16,
   },
-  swatch: {
-    alignItems: "center",
-    borderRadius: 22,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-  },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
 });

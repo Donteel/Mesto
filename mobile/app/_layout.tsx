@@ -100,6 +100,7 @@ function Screens() {
           name="messages/new"
           options={{ title: chatMessages[locale].new }}
         />
+        <Stack.Screen name="settings" options={{ title: t.settings }} />
         <Stack.Screen name="login" options={{ presentation: "modal" }} />
         <Stack.Screen
           name="consent"

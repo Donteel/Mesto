@@ -608,13 +608,14 @@ export async function readMessages(
   };
 }
 
-/** Fresh numbers and chats when the person comes back to the app. */
+/** Fresh chats and the person's own page after a visit to the site. */
 export function useRefreshOnReturn() {
   const queries = useQueryClient();
   useEffect(() => {
     const listener = Lifecycle.addEventListener("change", (state) => {
-      if (state === "active")
-        void queries.invalidateQueries({ queryKey: ["chat"] });
+      if (state !== "active") return;
+      for (const key of ["chat", "account", "master"])
+        void queries.invalidateQueries({ queryKey: [key] });
     });
     return () => listener.remove();
   }, [queries]);

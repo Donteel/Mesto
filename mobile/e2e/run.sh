@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs on an emulator that is already up; the site listens on this computer.
 set -euo pipefail
+# A slow start of the launcher must not cover the app with its own notice.
+adb shell settings put global hide_error_dialogs 1
 adb install app-release.apk
 adb reverse tcp:3000 tcp:3000
 adb reverse tcp:54321 tcp:54321
