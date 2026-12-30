@@ -165,7 +165,9 @@ test.beforeAll(async () => {
     ids.push(user.data.user.id);
     const row = {
       slug: `${token}-${String(i).padStart(2, "0")}`,
-      display_name: `${token} Мастер ${i}`,
+      // The last one stays a draft. It has a word of its own: a number could
+      // also occur inside the random token.
+      display_name: `${token} Мастер ${i === 14 ? "Черновик" : i}`,
       description:
         i === 0 ? "שירות בעברית 100% _literal" : "Ремонт и обслуживание",
       service_city_codes: [i === 0 ? "haifa" : "tel-aviv"],
@@ -306,7 +308,7 @@ test("catalog searches snapshots, combines filters and paginates without duplica
     1,
   );
   const hidden = await anon.rpc("search_catalog", {
-    search_text: `${token} Мастер 14`,
+    search_text: `${token} Мастер Черновик`,
   });
   expect(hidden.data).toHaveLength(0);
   await admin.from("published_profiles").delete().eq("slug", `${token}-00`);
