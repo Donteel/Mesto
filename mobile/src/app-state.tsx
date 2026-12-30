@@ -118,16 +118,22 @@ export function AppStateProvider({
 
   useEffect(() => {
     let active = true;
+    let again: ReturnType<typeof setTimeout> | undefined;
     loadConfig().then(
       (config) => {
         if (active) setSite({ config, client: makeClient(config) });
       },
-      () => {
-        if (active) setFailed(true);
+      (reason: unknown) => {
+        console.warn("The site did not answer", reason);
+        if (!active) return;
+        setFailed(true);
+        // The app opens by itself once the connection is back.
+        again = setTimeout(() => setAttempt((value) => value + 1), 3_000);
       },
     );
     return () => {
       active = false;
+      clearTimeout(again);
     };
   }, [attempt]);
 

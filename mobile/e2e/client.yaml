@@ -7,7 +7,7 @@ appId: il.co.mesto.app
     clearState: true
 - extendedWaitUntil:
     visible: "Кого ищете?"
-    timeout: 60000
+    timeout: 120000
 - extendedWaitUntil:
     visible: ".*демо.*"
     timeout: 30000

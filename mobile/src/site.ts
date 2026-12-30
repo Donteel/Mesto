@@ -23,7 +23,8 @@ const CONFIG_KEY = "mesto:config";
 
 async function fetchConfig(): Promise<SiteConfig> {
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 10_000);
+  // The first start of a slow phone alone can take ten seconds.
+  const timer = setTimeout(() => stop.abort(), 20_000);
   try {
     const response = await fetch(`${SITE}/api/app/config`, {
       signal: stop.signal,
