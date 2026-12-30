@@ -124,7 +124,7 @@ export const MasterCard = memo(function MasterCard({
           </View>
         )}
         {about !== "" && (
-          <Text size={14} numberOfLines={2}>
+          <Text size={14} numberOfLines={2} style={{ textAlign: "auto" }}>
             {about}
           </Text>
         )}

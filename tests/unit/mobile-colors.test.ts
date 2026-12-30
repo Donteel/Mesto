@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { palettes } from "@/features/appearance/palettes";
-import { paletteColors } from "../../mobile/src/colors";
+import paletteColors from "../../mobile/src/colors.json";
 
 const css = readFileSync("src/app/globals.css", "utf8");
 const kebab = (name: string) =>

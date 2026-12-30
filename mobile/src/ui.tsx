@@ -34,7 +34,7 @@ export const isRTL = () =>
     : I18nManager.isRTL;
 
 /** The side where reading starts; Android mirrors "left" by itself. */
-const startAlign = (Platform.OS === "web" ? "start" : "left") as "left";
+const startAlign = () => (Platform.OS === "web" && isRTL() ? "right" : "left");
 
 export function Text({
   size = 15,
@@ -64,7 +64,7 @@ export function Text({
           fontFamily: fonts[weight],
           fontSize: size,
           lineHeight: Math.round(size * 1.4),
-          textAlign: startAlign,
+          textAlign: startAlign(),
         },
         style,
       ]}
