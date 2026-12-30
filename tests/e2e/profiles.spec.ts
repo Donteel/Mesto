@@ -210,7 +210,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
     .getByLabel("Короткий адрес профиля в Mesto", { exact: true })
     .fill(slug);
   await page
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Ремонт и помощь по дому");
   await page.getByLabel("Лаванда", { exact: true }).check();
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
@@ -246,7 +246,7 @@ test("draft saves, survives reload and rejects stale tabs without losing their i
   const stale = await context.newPage();
   await stale.goto("/ru/dashboard/profile");
   await page
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Обновлено в первой вкладке");
   await page.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(
@@ -290,10 +290,10 @@ test("images are processed, private and protected against malformed and stale re
     .withMetadata({ orientation: 6 })
     .toBuffer();
   await page
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Текст переживает загрузку изображения");
   await expect(
-    page.getByLabel("О себе и услугах", { exact: true }),
+    page.getByLabel("О себе на русском", { exact: true }),
   ).toHaveValue("Текст переживает загрузку изображения");
   await page.getByLabel("Аватар", { exact: true }).setInputFiles({
     name: "avatar.jpg",
@@ -310,7 +310,7 @@ test("images are processed, private and protected against malformed and stale re
     }),
   ).toBeVisible();
   await expect(
-    page.getByLabel("О себе и услугах", { exact: true }),
+    page.getByLabel("О себе на русском", { exact: true }),
   ).toHaveValue("Текст переживает загрузку изображения");
   let profile = (
     await clientA.from("profiles").select("avatar_asset_id,revision").single()

@@ -6,6 +6,7 @@ import {
   createRecoveryStore,
   readRecovery,
   recoveryBase,
+  sameJson,
 } from "@/lib/form-recovery";
 
 const store = createRecoveryStore(() => window.sessionStorage);
@@ -34,7 +35,7 @@ export function useTabDraft<T>(
   const setValue = (value: T, savedBase = base) =>
     store.write(
       key,
-      JSON.stringify(value) === savedBase
+      sameJson(JSON.stringify(value), savedBase)
         ? null
         : JSON.stringify({
             version: 1,

@@ -27,8 +27,12 @@ const profile = {
 let exactCount = 0;
 let regionalFailure = false;
 let regionalCount = 1;
+let countryCount = 0;
+let correction: string | null = null;
 
 beforeEach(() => {
+  countryCount = 0;
+  correction = null;
   exactCount = 0;
   regionalFailure = false;
   regionalCount = 1;
@@ -43,6 +47,12 @@ beforeEach(() => {
       if (url.pathname.endsWith("/cities")) rows = [city];
       else if (url.pathname.endsWith("/categories"))
         rows = [{ code: "beauty", name_ru: "Красота", name_he: "יופי" }];
+      else if (url.pathname.endsWith("/rpc/catalog_search_correction"))
+        return Response.json(correction);
+      else if (url.pathname.endsWith("/rpc/search_catalog"))
+        return new Response(null, {
+          headers: { "content-range": `*/${countryCount}` },
+        });
       else if (url.pathname.endsWith("/rpc/search_catalog_ranked")) {
         const args = init?.body
           ? JSON.parse(String(init.body))
@@ -140,4 +150,23 @@ it("does not suggest another category or drop the search text", async () => {
 it("retains regional totals for the link to all matching specialists", async () => {
   regionalCount = 35;
   expect((await readCatalog(filters(), "ru")).recommendations?.count).toBe(35);
+});
+
+it("tells how many masters the whole country has when a city is chosen", async () => {
+  countryCount = 4;
+  expect((await readCatalog(filters(), "ru")).countryCount).toBe(4);
+  expect(
+    (await readCatalog(filters({ city: "" }), "ru")).countryCount,
+  ).toBeNull();
+});
+
+it("searches again with the corrected word only when nobody was found", async () => {
+  correction = "Hair";
+  const corrected = await readCatalog(filters({ q: "Hiar" }), "ru");
+  expect(corrected.correctedQuery).toBe("Hair");
+  expect(corrected.recommendations?.profiles).toEqual([profile]);
+  exactCount = 1;
+  expect(
+    (await readCatalog(filters({ q: "Hiar" }), "ru")).correctedQuery,
+  ).toBeNull();
 });

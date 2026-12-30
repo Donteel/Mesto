@@ -24,7 +24,7 @@ export const profileMessages = {
     intro:
       "Выберите раздел и сохраните его изменения. Если профиль виден, сохранённые изменения сразу доступны посетителям.",
     displayName: "Имя или название",
-    description: "О себе и услугах",
+    description: "О себе на русском",
     slug: "Короткий адрес профиля в Mesto",
     slugHint: "Латинские буквы, цифры, - и _. От 3 символов.",
     slugProblems: {
@@ -39,7 +39,7 @@ export const profileMessages = {
     categoryCode: "Категория",
     choose: "Пока не выбрано",
     extraCategory: "Ещё категория",
-    descriptionExtra: "О себе на другом языке",
+    descriptionExtra: "О себе на иврите",
     byAppointment: "Работаю по записи",
     phone: "Телефон",
     whatsapp: "WhatsApp",
@@ -120,7 +120,7 @@ export const profileMessages = {
     intro:
       "בחרו אזור ושמרו את השינויים בו. כשהפרופיל גלוי, השינויים שנשמרו זמינים מיד למבקרים.",
     displayName: "שם או שם העסק",
-    description: "עליכם ועל השירותים",
+    description: "עליכם ברוסית",
     slug: "כתובת קצרה לפרופיל ב־Mesto",
     slugHint:
       "אותיות באנגלית, ספרות, \u2066-\u2069 ו\u2066_\u2069. לפחות 3 תווים.",
@@ -138,7 +138,7 @@ export const profileMessages = {
     categoryCode: "תחום",
     choose: "טרם נבחר",
     extraCategory: "תחום נוסף",
-    descriptionExtra: "עליכם בשפה נוספת",
+    descriptionExtra: "עליכם בעברית",
     byAppointment: "עובדים בתיאום מראש",
     phone: "טלפון",
     whatsapp: "WhatsApp",

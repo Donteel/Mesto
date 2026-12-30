@@ -88,13 +88,19 @@ async function chooseCity(page: Page, code: string) {
 test("default Tel Aviv results include city, service cities, region and country, excluding other areas", async ({
   page,
 }) => {
-  await page.goto(`/ru?view=catalog&q=${token}`);
+  await page.goto("/ru?view=catalog");
+  await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
+  await page.goto(`/ru?view=catalog&q=${token}&city=tel-aviv`);
   await expect(page.locator("#catalog-city")).toHaveValue("tel-aviv");
   await expect(page.locator("article.catalog-card")).toHaveCount(4);
   await expect(
     page.locator("article").filter({ hasText: `${token} Specialist 4` }),
   ).toHaveCount(0);
-  await page.goto(`/ru?view=catalog&q=${token}&city=`);
+  // One more master works elsewhere: the button leads to the whole country.
+  await page
+    .getByRole("link", { name: "Искать по всему Израилю (5)", exact: true })
+    .click();
+  await expect(page).toHaveURL(/city=&/);
   await expect(page.locator("article.catalog-card")).toHaveCount(5);
   await expect(page.locator("[data-visitor-city-toggle]")).toHaveAttribute(
     "aria-label",

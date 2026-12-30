@@ -14,7 +14,10 @@ export function CategoryForm({
   saved = false,
 }: {
   locale: Locale;
-  category?: Database["public"]["Tables"]["categories"]["Row"];
+  category?: Omit<
+    Database["public"]["Tables"]["categories"]["Row"],
+    "search_terms"
+  >;
   saved?: boolean;
 }) {
   const t = categoryMessages[locale];

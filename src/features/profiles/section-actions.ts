@@ -162,6 +162,9 @@ export async function saveProfileSection(
           if (!v.description) fields.description = true;
         }
       }
+      // A visible page needs an active main category.
+      if (section === "catalog" && saved.error.code === "23514")
+        fields.categoryCode = true;
       return {
         status: "error",
         error: ["40001", "PT409"].includes(saved.error.code)

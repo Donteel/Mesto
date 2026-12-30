@@ -173,7 +173,7 @@ test("publication validates completeness, returns correct SEO and publishes save
   await expect(publication.getByRole("link", { name: /^имя/ })).toHaveCount(0);
   expect((await request.get(`/ru/p/${slug}`)).status()).toBe(404);
   await page
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Опубликованное описание услуг");
   await saveSection(page);
   await openSection(page, "Контакты и территория");
@@ -233,7 +233,7 @@ test("publication validates completeness, returns correct SEO and publishes save
     .getByLabel("Имя или название", { exact: true })
     .fill("Новое опубликованное имя");
   await page
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Новый текст виден после сохранения");
   expect(await (await request.get(`/ru/p/${slug}`)).text()).toContain(
     "Опубликованное описание услуг",
@@ -244,7 +244,7 @@ test("publication validates completeness, returns correct SEO and publishes save
     "Новый текст виден после сохранения",
   );
   await stale
-    .getByLabel("О себе и услугах", { exact: true })
+    .getByLabel("О себе на русском", { exact: true })
     .fill("Устаревшая вкладка");
   await stale.getByRole("button", { name: "Сохранить изменения" }).click();
   await expect(

@@ -165,7 +165,9 @@ test.beforeAll(async () => {
     ids.push(user.data.user.id);
     const row = {
       slug: `${token}-${String(i).padStart(2, "0")}`,
-      display_name: `${token} Мастер ${i}`,
+      // The last one stays a draft. It has a word of its own: a number could
+      // also occur inside the random token.
+      display_name: `${token} Мастер ${i === 14 ? "Черновик" : i}`,
       description:
         i === 0 ? "שירות בעברית 100% _literal" : "Ремонт и обслуживание",
       service_city_codes: [i === 0 ? "haifa" : "tel-aviv"],
@@ -306,7 +308,7 @@ test("catalog searches snapshots, combines filters and paginates without duplica
     1,
   );
   const hidden = await anon.rpc("search_catalog", {
-    search_text: `${token} Мастер 14`,
+    search_text: `${token} Мастер Черновик`,
   });
   expect(hidden.data).toHaveLength(0);
   await admin.from("published_profiles").delete().eq("slug", `${token}-00`);
@@ -405,4 +407,63 @@ test("a city typed into the text search finds masters of its whole zone", async 
     await expect(page.locator("#catalog-city")).toHaveValue("il-7700");
   }
   await admin.from("published_profiles").delete().eq("slug", row.slug);
+});
+
+test("a text search without a city covers the country, reads descriptions and forgives a typo", async ({
+  page,
+}) => {
+  // Letters only: words with digits are never corrected.
+  const word = `Зюмбрик${[...token.slice(-4)]
+    .map((c) => "абвгдежзиклмнопр"[parseInt(c, 16)])
+    .join("")}`;
+  const slug = `${token}-plumber`;
+  const user = await admin.auth.admin.createUser({
+    user_metadata: { consent_version: CONSENT_VERSION },
+    email: `${slug}@mesto.test`,
+    password: "Local-Catalog-123!",
+    email_confirm: true,
+  });
+  if (!user.data.user) throw new Error("Unable to create search fixture");
+  ids.push(user.data.user.id);
+  const row = {
+    slug,
+    display_name: `Иван ${word}`,
+    description: `Сантехник ${token}, стаж 10 лет`,
+    service_city_codes: ["haifa"],
+    category_code: "other",
+    theme_color: "#245C46",
+  };
+  for (const made of [
+    await admin
+      .from("profiles")
+      .insert({ ...row, owner_id: user.data.user.id }),
+    await admin.from("published_profiles").insert(row),
+  ])
+    expect(made.error).toBeNull();
+  const search = async (locale: string, typed: string) => {
+    await page.goto(`/${locale}?view=catalog`);
+    await page.locator("#intro-q").fill(typed);
+    await page.locator(".intro-search button[type=submit]").click();
+    await page.waitForURL((url) => url.searchParams.get("q") === typed);
+  };
+  const card = page.locator(`article a[href$="/p/${slug}"]`);
+  for (const locale of ["ru", "he"]) {
+    // The visitor's city stays Tel Aviv, the master works in Haifa only.
+    await search(locale, `Ищу сантехника ${token}`);
+    await expect(card).toHaveCount(1);
+    await expect(page.locator("#catalog-city")).toHaveValue("");
+    await search(locale, word.replace("мбр", "мр"));
+    await expect(card).toHaveCount(1);
+    await expect(page.locator(".catalog-status")).toContainText(
+      word.toLowerCase(),
+    );
+  }
+  // Nobody in Eilat: the button offers the whole country.
+  await page.goto(`/ru?view=catalog&q=сантехник ${token}&city=il-2600`);
+  await expect(card).toHaveCount(0);
+  await page
+    .getByRole("link", { name: "Искать по всему Израилю (1)", exact: true })
+    .click();
+  await expect(card).toHaveCount(1);
+  await admin.from("published_profiles").delete().eq("slug", slug);
 });

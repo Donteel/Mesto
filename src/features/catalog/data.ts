@@ -10,26 +10,72 @@ import { regionCodes } from "@/features/locations/schema";
 const profileColumns =
   "slug,display_name,description,theme_color,avatar_asset_id,category_code,city_code,service_country,service_city_codes,service_region_codes,working_hours,by_appointment,extra_category_codes,description_extra,rating_count,rating_sum";
 
-export async function readCatalog(filters: CatalogFilters, locale: Locale) {
+/**
+ * `near` puts masters who serve the visitor's city first in a search over the
+ * whole country.
+ */
+export async function readCatalog(
+  filters: CatalogFilters,
+  locale: Locale,
+  near?: string,
+) {
+  const result = await searchCatalog(filters, locale, near);
+  if (result.count || !filters.q) return result;
+  // Nobody found: maybe a word is misspelled («сантехнк»).
+  const fixed = await publicClient().rpc("catalog_search_correction", {
+    search_text: filters.q,
+  });
+  if (fixed.error || !fixed.data) return result;
+  const corrected = await searchCatalog(
+    { ...filters, q: fixed.data.slice(0, 120) },
+    locale,
+    near,
+  );
+  return corrected.count || corrected.countryCount || corrected.recommendations
+    ? { ...corrected, correctedQuery: fixed.data }
+    : result;
+}
+
+async function searchCatalog(
+  filters: CatalogFilters,
+  locale: Locale,
+  near?: string,
+) {
   const client = publicClient();
-  const [profiles, cities, categories, ratings] = await Promise.all([
-    client
-      .rpc(
-        "search_catalog_ranked",
-        {
-          search_text: filters.q,
-          city: filters.city || undefined,
-          category: filters.category || undefined,
-          order_by: filters.sort || undefined,
-        },
-        { count: "exact" },
-      )
-      .select(profileColumns)
-      .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
-    readPublicCities(locale),
-    readPublicReferences("categories", locale),
-    readReviewConfig(),
-  ]);
+  // How many masters the same search finds in the whole country.
+  const country =
+    filters.city && (filters.q || filters.category)
+      ? client.rpc(
+          "search_catalog",
+          {
+            search_text: filters.q,
+            category: filters.category || undefined,
+          },
+          { count: "exact", head: true },
+        )
+      : null;
+  const [profiles, cities, categories, ratings, nationwide] = await Promise.all(
+    [
+      client
+        .rpc(
+          "search_catalog_ranked",
+          {
+            search_text: filters.q,
+            city: filters.city || undefined,
+            category: filters.category || undefined,
+            order_by: filters.sort || undefined,
+            near_city: filters.city ? undefined : near,
+          },
+          { count: "exact" },
+        )
+        .select(profileColumns)
+        .range((filters.page - 1) * PAGE_SIZE, filters.page * PAGE_SIZE - 1),
+      readPublicCities(locale),
+      readPublicReferences("categories", locale),
+      readReviewConfig(),
+      country,
+    ],
+  );
   // PostgREST returns 416 for an offset beyond the last row. Treat this as an
   // empty page and fetch its count so the visitor can navigate back.
   const outOfRange = profiles.error?.code === "PGRST103";
@@ -101,6 +147,9 @@ export async function readCatalog(filters: CatalogFilters, locale: Locale) {
   return {
     profiles: profiles.data ?? [],
     count,
+    /** Null when not asked or unknown. */
+    countryCount: nationwide?.error ? null : (nationwide?.count ?? null),
+    correctedQuery: null as string | null,
     recommendations,
     cities,
     categories,
