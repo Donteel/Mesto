@@ -266,6 +266,7 @@ export type Database = {
           name_he: string;
           name_ru: string;
           revision: number;
+          search_terms: string;
         };
         ComputedFields: never;
         Insert: {
@@ -274,6 +275,7 @@ export type Database = {
           name_he: string;
           name_ru: string;
           revision?: number;
+          search_terms?: string;
         };
         Update: {
           active?: boolean;
@@ -281,6 +283,7 @@ export type Database = {
           name_he?: string;
           name_ru?: string;
           revision?: number;
+          search_terms?: string;
         };
         Relationships: [];
       };
@@ -1517,6 +1520,7 @@ export type Database = {
           rating_count: number;
           rating_sum: number;
           search_document: string;
+          search_head: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
@@ -1541,6 +1545,7 @@ export type Database = {
           rating_count?: number;
           rating_sum?: number;
           search_document?: string;
+          search_head?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -1564,6 +1569,7 @@ export type Database = {
           rating_count?: number;
           rating_sum?: number;
           search_document?: string;
+          search_head?: string;
           service_city_codes?: string[];
           service_country?: boolean;
           service_region_codes?: string[];
@@ -2823,7 +2829,16 @@ export type Database = {
         };
         Returns: number;
       };
+      catalog_search_correction: {
+        Args: { search_text: string };
+        Returns: string;
+      };
       catalog_search_patterns: {
+        Args: { search_text: string };
+        Returns: string[];
+      };
+      catalog_search_text: { Args: { value: string }; Returns: string };
+      catalog_search_words: {
         Args: { search_text: string };
         Returns: string[];
       };
@@ -3394,6 +3409,7 @@ export type Database = {
           rating_count: number;
           rating_sum: number;
           search_document: string;
+          search_head: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];
@@ -3413,6 +3429,7 @@ export type Database = {
         Args: {
           category?: string;
           city?: string;
+          near_city?: string;
           order_by?: string;
           search_text?: string;
         };
@@ -3431,6 +3448,7 @@ export type Database = {
           rating_count: number;
           rating_sum: number;
           search_document: string;
+          search_head: string;
           service_city_codes: string[];
           service_country: boolean;
           service_region_codes: string[];

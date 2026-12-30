@@ -51,17 +51,23 @@ export async function Catalog({
   const baseFilters = parsed.success
     ? parsed.data
     : { q: "", city: "", category: "", sort: "" as const, page: 1 };
+  let near: string | undefined;
   let preferredCity = DEFAULT_VISITOR_CITY;
   try {
-    preferredCity = (await readVisitorCity(locale)).code;
+    const visitor = await readVisitorCity(locale);
+    preferredCity = visitor.code;
+    if (visitor.hasPreference) near = visitor.code;
   } catch {
     /* Public shell handles unavailable reference data below. */
   }
   let filters = {
     ...baseFilters,
-    city: Object.hasOwn(searchParams, "city")
-      ? baseFilters.city
-      : preferredCity,
+    // A text search without a city covers the whole country; just looking at
+    // the catalog starts from the visitor's city.
+    city:
+      Object.hasOwn(searchParams, "city") || baseFilters.q
+        ? baseFilters.city
+        : preferredCity,
   };
   // Readable addresses from landing pages: ?city=afula, ?city=region-north.
   if (filters.city && !filters.city.startsWith("zone-"))
@@ -92,7 +98,7 @@ export async function Catalog({
     }
   let result: Awaited<ReturnType<typeof readCatalog>>;
   try {
-    result = await readCatalog(filters, locale);
+    result = await readCatalog(filters, locale, filters.q ? near : undefined);
   } catch {
     return (
       <div
@@ -112,6 +118,8 @@ export async function Catalog({
   const {
     profiles,
     count,
+    countryCount,
+    correctedQuery,
     cities,
     categories,
     categoryLabels,
@@ -161,6 +169,19 @@ export async function Catalog({
   ]
     .filter(Boolean)
     .join(" · ");
+  // Hidden when the whole country has nobody else to offer.
+  const wholeCountry = filters.city &&
+    (countryCount === null ? count === 0 : countryCount > count) && (
+      <Button asChild>
+        <Link
+          href={`${catalogHref(locale, { ...filters, city: "", page: 1 })}#catalog`}
+        >
+          {countryCount === null
+            ? t.wholeCountry
+            : `${t.wholeCountry} (${countryCount})`}
+        </Link>
+      </Button>
+    );
   const filterForm = (
     <CatalogFilterForm
       locale={locale}
@@ -265,6 +286,11 @@ export async function Catalog({
               className="catalog-status text-sm text-foreground/70"
             >
               {t.count}: {count}
+              {correctedQuery && (
+                <span className="block">
+                  {t.corrected.replace("{q}", correctedQuery)}
+                </span>
+              )}
             </p>
             {ratings.rated && displayedProfiles.length > 1 && (
               <nav
@@ -299,15 +325,7 @@ export async function Catalog({
               </h3>
               {(filters.city || filters.q) && (
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {filters.city && (
-                    <Button asChild>
-                      <Link
-                        href={`${catalogHref(locale, { ...filters, city: "", page: 1 })}#catalog`}
-                      >
-                        {t.wholeCountry}
-                      </Link>
-                    </Button>
-                  )}
+                  {count === 0 && wholeCountry}
                   {filters.q && (
                     <Button
                       asChild
@@ -535,6 +553,9 @@ export async function Catalog({
                 );
               })}
             </div>
+          )}
+          {count > 0 && filters.page * PAGE_SIZE >= count && wholeCountry && (
+            <div className="flex justify-center">{wholeCountry}</div>
           )}
           {(count > PAGE_SIZE || filters.page > 1) && (
             <nav

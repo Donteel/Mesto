@@ -135,6 +135,70 @@ try {
     ).rows,
     [{ slug: "catalog-2" }],
   );
+  // A master whose name and category say nothing is found by the description,
+  // a service, a caption, other words for a trade, and a misspelled word.
+  await db.exec("reset role");
+  await db.exec(`
+    update public.published_profiles set description='Делаю всё сам. Сантехник, стаж 10 лет' where slug='catalog-3';
+    update public.published_profiles set category_code='plumbing', service_city_codes=array['jerusalem'] where slug='catalog-4';
+    update public.published_profiles set category_code='plumbing', published_at=now()-interval '9 days' where slug='catalog-5';
+    insert into public.product_assets(id,profile_id,object_path,byte_size,width,height)
+      select '00000000-0000-4000-8000-000000000006',id,'00000000-0000-4000-8000-000000000006.webp',1,1,1 from public.profiles where slug='catalog-6';
+    insert into public.published_products(id,profile_slug,asset_id,name,description,price_agorot,position)
+      values('00000000-0000-4000-8000-000000000007','catalog-6','00000000-0000-4000-8000-000000000006','Замена бойлера','Тёплая вода',100,0);
+  `);
+  await db.exec("set role anon");
+  const slugs = async (text, city = null, near = null) =>
+    (
+      await db.query(
+        "select slug from public.search_catalog_ranked($1,$2,null,null,$3)",
+        [text, city, near],
+      )
+    ).rows.map((row) => row.slug);
+  // Trade first (nearest city first, not newest first), mentions after.
+  assert.deepEqual(await slugs("сантехник", null, "haifa"), [
+    "catalog-5",
+    "catalog-4",
+    "catalog-3",
+  ]);
+  assert.deepEqual(await slugs("сантехник", null, "jerusalem"), [
+    "catalog-4",
+    "catalog-5",
+    "catalog-3",
+  ]);
+  assert.deepEqual(await slugs("сантехник", "jerusalem"), ["catalog-4"]);
+  for (const query of [
+    "Ищу хорошего сантехника, срочно!",
+    "сантехники",
+    "услуги сантехника недорого",
+  ])
+    assert.equal((await slugs(query)).length, 3, query);
+  for (const query of ["водопроводчик", "אינסטלטור", "plumber", "засор"])
+    assert.equal((await slugs(query)).length, 2, query);
+  for (const query of ["бойлер", "замена бойлеров", "теплая"])
+    assert.deepEqual(await slugs(query), ["catalog-6"], query);
+  // Short words match from the start of a word: no «тату» inside «статус».
+  assert.deepEqual(await slugs("техн"), []);
+  const correction = async (text) =>
+    (
+      await db.query("select public.catalog_search_correction($1) as fixed", [
+        text,
+      ])
+    ).rows[0].fixed;
+  assert.equal(await correction("сантехнк"), "сантехник");
+  assert.equal(await correction("срочно сонтехник 100%"), "сантехник 100%");
+  // Known trades and unrelated words are not replaced.
+  for (const query of ["сантехник", "стоматолог", "абракадабра", "%", ""])
+    assert.equal(await correction(query), null, query);
+  await db.exec("reset role");
+  await db.exec(
+    "delete from public.published_products where profile_slug='catalog-6'",
+  );
+  await db.exec("set role anon");
+  assert.deepEqual(await slugs("бойлер"), []);
+  console.log(
+    "Descriptions, services, other words, order and misspellings: PASS",
+  );
   console.log(
     "Catalog literal/multilingual search, filters, pagination and RLS: PASS (4999 snapshots)",
   );
