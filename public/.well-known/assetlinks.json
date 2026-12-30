@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "il.co.mesto.app",
+      "sha256_cert_fingerprints": [
+        "5E:AE:C0:75:10:FA:07:42:6F:6B:05:B1:97:E9:6B:E5:88:0D:39:64:CF:1C:59:F3:85:61:55:05:C6:5F:8B:04"
+      ]
+    }
+  }
+]
