@@ -5,59 +5,42 @@ on:
       - "mobile/**"
       - "src/app/api/app/**"
       - ".github/workflows/mobile.yml"
+      - ".github/actions/build-phone-app/**"
 permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The emulator reaches the runner's own site through adb reverse.
-          - name: test-apk
-            site: http://127.0.0.1:3000
-            cpu: x86_64
-          # For people: signed again outside GitHub with the real key.
-          - name: phone-apk-debug-key
-            site: https://mesto.co.il
-            cpu: arm64-v8a,armeabi-v7a
+  # For people: signed again outside GitHub with the real key.
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mobile
-    env:
-      EXPO_PUBLIC_SITE_URL: ${{ matrix.site }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/build-phone-app
         with:
-          node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: mobile/package-lock.json
-      - uses: actions/setup-java@v4
+          name: phone-apk-debug-key
+          site: https://mesto.co.il
+          cpu: arm64-v8a,armeabi-v7a
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-phone-app
         with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run prebuild -- --no-install
-      # Gradle signs with the template's debug key: the real one is not here.
-      - run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=${{ matrix.cpu }}
-        working-directory: mobile/android
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}
-          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          name: test-apk
+          # The emulator reaches the runner's own site through adb reverse.
+          site: http://127.0.0.1:3000
+          cpu: x86_64
   phone:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # First of all: a download may otherwise already hold a Supabase port.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -65,7 +48,6 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm db:start
       - run: pnpm db:reset
       - run: pnpm db:env --uploads
@@ -102,6 +84,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phone-screens
+          include-hidden-files: true
           path: |
             screens
             site.log

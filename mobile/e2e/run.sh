@@ -7,5 +7,6 @@ adb reverse tcp:54321 tcp:54321
 mkdir -p screens
 status=0
 (cd screens && maestro test --debug-output debug ../mobile/e2e/client.yaml) || status=$?
-adb logcat -d -s ReactNativeJS:V AndroidRuntime:E ReactNative:E > phone.log || true
+adb exec-out screencap -p > screens/last.png || true
+adb logcat -d > phone.log || true
 exit "$status"
