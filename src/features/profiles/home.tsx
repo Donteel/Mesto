@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { profileMessages } from "./messages";
+import { descriptionFor } from "./description-language";
 import type { Draft } from "./schema";
 import { WorkGallery } from "@/features/works/gallery";
 import { AddPhotos } from "@/features/photos/add-photos";
@@ -118,7 +119,11 @@ export async function ProfileHome({
   const publicUrl = visible
     ? `${siteOrigin()}/p/${profile.publishedSlug}`
     : null;
-  const description = profile.description.trim();
+  const description = descriptionFor(
+    locale,
+    profile.description,
+    profile.descriptionExtra,
+  ).trim();
   // The feed block shows once the feed is open (or to administrators); a
   // hidden page keeps its old posts listed but cannot write new ones.
   const feed = await feedViewer(locale);
@@ -361,7 +366,7 @@ export async function ProfileHome({
                 {t.about}
               </h2>
               {description ? (
-                <ClampedText locale={locale}>{profile.description}</ClampedText>
+                <ClampedText locale={locale}>{description}</ClampedText>
               ) : (
                 <Link href={`${edit}#appearance`} className="owner-empty">
                   {p.placeholderDescription}

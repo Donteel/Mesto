@@ -133,6 +133,79 @@ test("setup requires a category and an area, and retains unfinished input when g
   }
 });
 
+test("setup asks for the about text in Russian and in Hebrew", async ({
+  page,
+}) => {
+  const admin = localAdmin();
+  const account = await createAccount(admin);
+  const stored = async () =>
+    (
+      await admin
+        .from("profiles")
+        .select("description,description_extra")
+        .eq("owner_id", account.id)
+        .single()
+    ).data;
+  const russian = page.getByLabel("О себе на русском", { exact: true });
+  const hebrew = page.getByLabel("О себе на иврите", { exact: true });
+  try {
+    await login(page, account);
+    await page.locator("#displayName").fill("Два языка");
+    await next(page);
+    await skip(page).click();
+    await openSearchSelect(page, "categoryCode");
+    await page.getByRole("listbox").getByRole("option").first().click();
+    await next(page);
+    await page.getByRole("checkbox", { name: "Вся страна" }).check();
+    await next(page);
+    await screen(page, "О себе и услугах");
+
+    // Hebrew alone is enough: it becomes the page's main text.
+    await hebrew.fill("מניקור בחיפה");
+    await next(page);
+    await screen(page, "Как с вами связаться");
+    expect(await stored()).toEqual({
+      description: "מניקור בחיפה",
+      description_extra: "",
+    });
+    await page.getByRole("button", { name: "Назад", exact: true }).click();
+    await expect(russian).toHaveValue("");
+    await expect(hebrew).toHaveValue("מניקור בחיפה");
+    await russian.fill("Маникюр в Хайфе");
+    await next(page);
+    await screen(page, "Как с вами связаться");
+    expect(await stored()).toEqual({
+      description: "Маникюр в Хайфе",
+      description_extra: "מניקור בחיפה",
+    });
+    await page
+      .getByRole("button", { name: "Добавлю позже", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/ru\/dashboard$/);
+    await expect(page.locator('[data-slot="about"]')).toContainText(
+      "Маникюр в Хайфе",
+    );
+    await page.goto("/he/dashboard");
+    await expect(page.locator('[data-slot="about"]')).toContainText(
+      "מניקור בחיפה",
+    );
+
+    // The settings have the same two fields and save them the same way.
+    await page.goto("/ru/dashboard/profile");
+    await expect(russian).toHaveValue("Маникюр в Хайфе");
+    await russian.fill("");
+    await page.getByRole("button", { name: "Сохранить изменения" }).click();
+    await expect
+      .poll(stored)
+      .toEqual({ description: "מניקור בחיפה", description_extra: "" });
+    await expect(russian).toHaveValue("");
+    await expect(hebrew).toHaveValue("מניקור בחיפה");
+  } finally {
+    const deleted = await admin.auth.admin.deleteUser(account.id);
+    if (deleted.error) throw deleted.error;
+  }
+});
+
 test("setup starts from the name and photo the account already has", async ({
   page,
 }) => {
