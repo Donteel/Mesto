@@ -84,10 +84,11 @@ appId: il.co.mesto.app
 - eraseText: 60
 - inputText: "Anna Phone"
 - hideKeyboard
-# Leaving with unsaved text asks first, after a swipe too.
+# Leaving with unsaved text asks first, after a swipe too. The swipe starts on
+# the header: inside a field the same move belongs to the text.
 - swipe:
-    start: 14%, 70%
-    end: 90%, 70%
+    start: 20%, 9%
+    end: 90%, 9%
     duration: 400
 - extendedWaitUntil:
     visible: "Выйти без сохранения.*"
