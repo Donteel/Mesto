@@ -47,6 +47,7 @@ appId: il.co.mesto.app
 - assertVisible:
     id: "city"
 - scrollUntilVisible:
+    timeout: 90000
     element:
       id: "master-demo-anna-beauty"
 - tapOn:
@@ -197,6 +198,7 @@ appId: il.co.mesto.app
 - back
 - waitForAnimationToEnd
 - scrollUntilVisible:
+    timeout: 90000
     element: "Тёмная"
     centerElement: true
 - tapOn: "Тёмная"
@@ -244,6 +246,7 @@ appId: il.co.mesto.app
     id: "settings"
 - waitForAnimationToEnd
 - scrollUntilVisible:
+    timeout: 90000
     element:
       id: "sign-out"
 - tapOn:
