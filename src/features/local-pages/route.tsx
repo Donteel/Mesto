@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
-import { publicMetadata } from "@/features/seo/metadata";
+import { hiddenFromSearch, publicMetadata } from "@/features/seo/metadata";
+import { searchTitle } from "@/features/seo/title";
 import { breadcrumbList } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { specialistCount } from "@/features/services/messages";
 import { localHref, localPath, readLocalPage, widerLocalHref } from "./data";
 import { localMessages } from "./messages";
+import { placeIndexed } from "./places";
 import { LocalPageView } from "./view";
 import { viewerKind } from "@/features/auth/viewer";
 
@@ -37,7 +39,8 @@ export async function localPageMetadata(
   const { locale: lang, page } = await load(locale, category, place);
   const t = localMessages[lang];
   const placeName = page.place?.name ?? null;
-  return {
+  const heading = t.heading(page.category.name, placeName);
+  const metadata = {
     ...publicMetadata(
       siteOrigin(),
       lang,
@@ -49,8 +52,17 @@ export async function localPageMetadata(
         specialistCount(lang, page.profiles.length),
       ),
     ),
+    title: searchTitle(
+      t.metaTitle(page.category.name, placeName),
+      t.shortTitle(page.category.name, placeName),
+      `${heading} | Mesto`,
+      heading,
+    ),
     robots: { index: true, follow: true },
   };
+  return placeIndexed(Boolean(page.place), page.profiles.length)
+    ? metadata
+    : hiddenFromSearch(metadata);
 }
 
 function structuredData(

@@ -1981,7 +1981,7 @@ html[data-standalone] .profile-back[data-catalog-back] {
 .mesto-interface .specialist-row .specialist-row-category {
   margin-bottom: 2px;
   font-size: 13px;
-  color: color-mix(in srgb, var(--foreground) 64%, var(--surface));
+  color: color-mix(in srgb, var(--foreground) 76%, var(--surface));
 }
 .mesto-interface .specialist-row .specialist-row-name {
   font-size: 17px;
@@ -1998,7 +1998,7 @@ html[data-standalone] .profile-back[data-catalog-back] {
 }
 .specialist-row-from span {
   font-size: 12px;
-  color: color-mix(in srgb, var(--foreground) 60%, var(--surface));
+  color: color-mix(in srgb, var(--foreground) 76%, var(--surface));
 }
 .specialist-row-from b {
   font-size: 17px;
@@ -2283,6 +2283,13 @@ html[data-standalone] .profile-back[data-catalog-back] {
   border-radius: 999px;
   background: var(--surface);
   font-size: 14px;
+}
+.service-more li > span {
+  display: inline-block;
+  padding: 1px 0;
+  margin-inline-end: 10px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--foreground) 76%, var(--background));
 }
 .service-more a:hover {
   border-color: var(--primary);

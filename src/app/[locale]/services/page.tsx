@@ -12,6 +12,7 @@ import {
   MasterBand,
   ServicesDirectory,
 } from "@/features/services/view";
+import { readVisitorCity } from "@/features/locations/public-data";
 import { viewerKind } from "@/features/auth/viewer";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -35,8 +36,12 @@ export default async function ServicesPage({ params }: Props) {
   if (!isLocale(locale)) notFound();
   const t = serviceMessages[locale];
   let groups: Awaited<ReturnType<typeof readServiceDirectory>> | null = null;
+  let cityChosen = false;
   try {
-    groups = await readServiceDirectory(locale, { used: true });
+    [groups, { hasPreference: cityChosen }] = await Promise.all([
+      readServiceDirectory(locale, { used: true }),
+      readVisitorCity(locale),
+    ]);
   } catch {
     groups = null;
   }
@@ -58,7 +63,12 @@ export default async function ServicesPage({ params }: Props) {
         <p>{t.indexLead}</p>
       </header>
       {groups ? (
-        <ServicesDirectory locale={locale} groups={groups} headingLevel="h2" />
+        <ServicesDirectory
+          locale={locale}
+          groups={groups}
+          headingLevel="h2"
+          cityChosen={cityChosen}
+        />
       ) : (
         <p role="alert" className="catalog-empty">
           {t.unavailable}

@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/config";
 import { serviceAreaNames } from "@/features/locations/summary";
 import type { readPublishedProfile } from "@/features/profiles/public-data";
 import { titleArea } from "./profile-text";
+import { searchTitle } from "./title";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof readPublishedProfile>>>;
 
@@ -53,6 +54,30 @@ export function profilePreviewImagePath(
   version: string,
 ) {
   return `/api/og/profile/${slug}?locale=${locale}&v=${version}`;
+}
+
+/**
+ * The same facts for a search result, short enough not to be cut: first the
+ * site name goes, then "Israel", then the category (long names state it).
+ */
+export function profileSearchTitle(
+  name: string,
+  category: string | null,
+  area: string | null,
+  country: boolean,
+  locale: Locale,
+) {
+  const bare = (title: string) => title.replace(/ \| Mesto$/u, "");
+  const full = profilePreviewTitle(name, category, area, locale);
+  const wide = profilePreviewTitle(name, category, null, locale);
+  return searchTitle(
+    full,
+    bare(full),
+    ...(country ? [wide, bare(wide)] : []),
+    profilePreviewTitle(name, null, area, locale),
+    `${name} | Mesto`,
+    name,
+  );
 }
 
 // "Анна — маникюр, Хайфа | Mesto"; falls back to "Анна | Mesto".

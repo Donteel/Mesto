@@ -7,6 +7,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { publicMetadata } from "@/features/seo/metadata";
+import { searchTitle } from "@/features/seo/title";
 import { questionStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicImagePath } from "@/features/profiles/public-data";
@@ -70,6 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   languages["x-default"] = languages.ru ?? own;
   return {
     ...base,
+    title: searchTitle(`${question.title} · Mesto`, question.title),
     alternates: { canonical: own, languages },
     openGraph: { ...base.openGraph, type: "article", url: own },
     // A question without answers is not useful in search yet.

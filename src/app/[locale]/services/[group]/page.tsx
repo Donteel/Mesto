@@ -9,6 +9,7 @@ import { serviceMessages } from "@/features/services/messages";
 import { readServiceGroup } from "@/features/services/data";
 import { findServiceGroup } from "@/features/services/groups";
 import { groupHref, ServiceGroupView } from "@/features/services/view";
+import { readVisitorCity } from "@/features/locations/public-data";
 import { viewerKind } from "@/features/auth/viewer";
 import { popularLocalLinks } from "@/features/local-pages/data";
 
@@ -36,8 +37,12 @@ export default async function ServiceGroupPage({ params }: Props) {
   const group = findServiceGroup(slug);
   if (!group) notFound();
   let data: Awaited<ReturnType<typeof readServiceGroup>>;
+  let cityChosen: boolean;
   try {
-    data = await readServiceGroup(group.slug, locale);
+    [data, { hasPreference: cityChosen }] = await Promise.all([
+      readServiceGroup(group.slug, locale),
+      readVisitorCity(locale),
+    ]);
   } catch {
     return (
       <div className="service-page">
@@ -74,6 +79,7 @@ export default async function ServiceGroupPage({ params }: Props) {
         name={group[locale]}
         data={data}
         localLinks={localLinks}
+        cityChosen={cityChosen}
         masterBand={(await viewerKind()) !== "specialist"}
       />
     </>

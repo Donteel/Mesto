@@ -19,6 +19,7 @@ import {
   profilePreview,
   profilePreviewImagePath,
   profilePreviewTitle,
+  profileSearchTitle,
 } from "@/features/seo/profile-preview";
 import { WorkGallery } from "@/features/works/gallery";
 import { PhotoSection } from "@/features/photos/section";
@@ -125,7 +126,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
   const image = `${origin}${profilePreviewImagePath(profile.slug, locale, preview.version)}`;
   return {
-    title,
+    title: profileSearchTitle(
+      profile.display_name,
+      preview.category,
+      preview.titleArea,
+      profile.service_country || preview.areas.length > 1,
+      locale,
+    ),
     description,
     // Canonical is the current address in this language; the Russian and
     // Hebrew pages of the same profile point at each other.

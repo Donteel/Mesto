@@ -9,6 +9,7 @@ import { NewsArticle, newsImageUrl } from "@/features/news/article";
 import { newsImageIds } from "@/features/news/document";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { searchTitle } from "@/features/seo/title";
 import { summary } from "@/features/profiles/presentation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TeamByline } from "@/components/seo/team-byline";
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
   return {
     ...base,
+    title: searchTitle(`${post.title} · Mesto`, post.title),
     openGraph: {
       ...base.openGraph,
       type: "article",

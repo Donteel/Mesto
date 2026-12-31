@@ -44,7 +44,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (articles.length) addPage("/articles");
   for (const article of articles)
     addPage(articlePath(article.slug), new Date(article.updated));
-  // Landing pages "category" and "category + place" that have masters.
+  // Landing pages "category" and "category + place" that have masters
+  // (city and zone pages need two, see placeIndexed).
   const localPaths = await localPagePaths();
   for (const path of localPaths) addPage(path);
   // The section "Other services" exists while some category falls into it.

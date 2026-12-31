@@ -4,6 +4,7 @@ import {
   landingPages,
   localRank,
   placeIndex,
+  placeIndexed,
   slugify,
 } from "../../src/features/local-pages/places";
 import { localMessages } from "../../src/features/local-pages/messages";
@@ -99,6 +100,13 @@ describe("category + place landing pages", () => {
     expect(localRank(profile("t", ["il-9100"]), place, regionOf)).toBe(0);
     expect(localRank(profile("t", [], ["north"]), place, regionOf)).toBe(1);
     expect(localRank(profile("t", [], [], true), place, regionOf)).toBe(2);
+  });
+
+  it("offers a place to search engines from two masters on", () => {
+    expect(placeIndexed(true, 1)).toBe(false);
+    expect(placeIndexed(true, 2)).toBe(true);
+    // The page of the whole country stays, whatever it lists.
+    expect(placeIndexed(false, 1)).toBe(true);
   });
 
   it("writes headings without declining place names", () => {

@@ -130,10 +130,12 @@ export function ServiceIcon({ name }: { name: string }) {
   );
 }
 
-// No city in the link: the catalog uses the visitor's city from the header,
-// and an empty result there offers the whole country.
-const categoryLink = (locale: Locale, code: string) =>
-  `/${locale}?${new URLSearchParams({ view: "catalog", category: code })}#catalog`;
+// The public page of the category, which search engines may show. A visitor who
+// chose a city gets the catalog instead: it lists masters of that city.
+const categoryLink = (locale: Locale, code: string, cityChosen: boolean) =>
+  cityChosen
+    ? `/${locale}?${new URLSearchParams({ view: "catalog", category: code })}#catalog`
+    : `/${locale}/c/${code}`;
 export const groupHref = (locale: Locale, slug: ServiceGroupSlug) =>
   `/${locale}/services/${slug}`;
 
@@ -143,12 +145,15 @@ export function ServicesDirectory({
   groups,
   limit,
   headingLevel: Heading = "h3",
+  cityChosen,
 }: {
   locale: Locale;
   groups: DirectoryGroup[];
   /** Categories shown per section; all when omitted. */
   limit?: number;
   headingLevel?: "h2" | "h3";
+  /** The visitor chose a city in the header. */
+  cityChosen: boolean;
 }) {
   const t = serviceMessages[locale];
   return (
@@ -172,7 +177,7 @@ export function ServicesDirectory({
             <ul>
               {shown.map((category) => (
                 <li key={category.code}>
-                  <Link href={categoryLink(locale, category.code)}>
+                  <Link href={categoryLink(locale, category.code, cityChosen)}>
                     {category.name}
                   </Link>
                 </li>
@@ -260,6 +265,7 @@ export function ServiceGroupView({
   data,
   localLinks = [],
   masterBand = true,
+  cityChosen,
 }: {
   locale: Locale;
   slug: ServiceGroupSlug;
@@ -269,6 +275,8 @@ export function ServiceGroupView({
   localLinks?: { href: string; label: string }[];
   /** False for a specialist who already has a page. */
   masterBand?: boolean;
+  /** The visitor chose a city in the header. */
+  cityChosen: boolean;
 }) {
   const t = serviceMessages[locale];
   const { categories, profiles, extras, cities, directory, rated } = data;
@@ -303,7 +311,9 @@ export function ServiceGroupView({
               <ul className="service-prices">
                 {withSpecialists.map((category) => (
                   <li key={category.code}>
-                    <Link href={categoryLink(locale, category.code)}>
+                    <Link
+                      href={categoryLink(locale, category.code, cityChosen)}
+                    >
                       {category.name}
                     </Link>
                     <span>
@@ -395,9 +405,7 @@ export function ServiceGroupView({
               <ul>
                 {others.map((category) => (
                   <li key={category.code}>
-                    <Link href={categoryLink(locale, category.code)}>
-                      {category.name}
-                    </Link>
+                    <span>{category.name}</span>
                   </li>
                 ))}
               </ul>

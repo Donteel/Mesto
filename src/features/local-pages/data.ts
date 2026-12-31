@@ -18,6 +18,7 @@ import {
   hasCategory,
   landingPages,
   localRank,
+  placeIndexed,
   namedPlaces,
   placeIndex,
   type CityRow,
@@ -96,6 +97,16 @@ function servesPlace(profile: Row, place: Place, index: Index) {
     )
   );
 }
+
+/** Whether the page of a category in this place is offered to search engines. */
+const indexedPlace = (index: Index, category: string, place: Place) =>
+  placeIndexed(
+    true,
+    index.profiles.filter(
+      (profile) =>
+        hasCategory(profile, category) && servesPlace(profile, place, index),
+    ).length,
+  );
 
 /**
  * For a city without its own page: the page of its zone, or of the category
@@ -252,12 +263,14 @@ export async function profileLocalLinks(
 
 /**
  * Most filled landing pages (category + place), for links from the home page
- * and section pages. `group` limits them to one section.
+ * and section pages. `group` limits them to one section, `indexed` to pages
+ * that search engines may show.
  */
 export async function popularLocalLinks(
   locale: Locale,
   limit: number,
   group?: ServiceGroupSlug,
+  { indexed = false }: { indexed?: boolean } = {},
 ): Promise<LocalLink[]> {
   const index = await readLocalIndex(locale);
   const t = localMessages[locale];
@@ -272,7 +285,8 @@ export async function popularLocalLinks(
       count: index.profiles.filter((profile) => hasCategory(profile, category))
         .length,
     });
-    for (const place of places.values())
+    for (const place of places.values()) {
+      if (indexed && !indexedPlace(index, category, place)) continue;
       links.push({
         href: localHref(locale, category, place.slug),
         label: t.heading(name, index.placeName(place)),
@@ -282,6 +296,7 @@ export async function popularLocalLinks(
             servesPlace(profile, place, index),
         ).length,
       });
+    }
   }
   return links
     .sort(
@@ -292,13 +307,15 @@ export async function popularLocalLinks(
     .slice(0, limit);
 }
 
-/** Every landing page path (without locale), for the sitemap. */
+/** Landing page paths (without locale) for the sitemap: only indexed ones. */
 export async function localPagePaths() {
   const index = await readLocalIndex("ru");
   const paths: string[] = [];
   for (const [category, places] of index.pages) {
     paths.push(localPath(category));
-    for (const place of places.keys()) paths.push(localPath(category, place));
+    for (const place of places.values())
+      if (indexedPlace(index, category, place))
+        paths.push(localPath(category, place.slug));
   }
   return paths.sort();
 }

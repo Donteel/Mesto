@@ -15,7 +15,9 @@ export async function GET() {
   const url = (path: string) => `${origin}${path}`;
   let landing: { href: string; label: string }[] = [];
   try {
-    landing = await popularLocalLinks("ru", 60);
+    landing = await popularLocalLinks("ru", 60, undefined, {
+      indexed: true,
+    });
   } catch {
     landing = [];
   }
