@@ -20,7 +20,7 @@ import { authMessages } from "@/features/auth/messages";
 import { initials } from "@/features/catalog/presentation";
 import { useApp } from "./app-state";
 import { fonts } from "./fonts";
-import { siteUrl } from "./site";
+import { siteCookie, siteUrl } from "./site";
 import { strings } from "./strings";
 import { alpha, radius, useTheme } from "./theme";
 
@@ -440,11 +440,16 @@ export function PasswordField(props: ComponentProps<typeof Field>) {
 /** A picture of the site; private chat photos are asked for with the sign-in. */
 export function SiteImage({
   path,
+  mine = false,
   ...props
-}: Omit<ImageProps, "source"> & { path: string }) {
+}: Omit<ImageProps, "source"> & {
+  path: string;
+  /** A photo of the person's own page, which may not be public yet. */
+  mine?: boolean;
+}) {
   const { site, session } = useApp();
   const own = /^\/api\/account\/avatar\/([0-9a-f-]{36})$/.exec(path);
-  const source =
+  const source: ImageProps["source"] =
     own && site && session
       ? {
           uri: `${site.config.supabaseUrl}/storage/v1/object/authenticated/account-avatars/${own[1]}.webp`,
@@ -454,7 +459,13 @@ export function SiteImage({
           },
           cacheKey: path,
         }
-      : { uri: siteUrl(path) };
+      : mine && site && session
+        ? {
+            uri: siteUrl(path),
+            headers: { Cookie: siteCookie(site.config, session) },
+            cacheKey: `mine:${path}`,
+          }
+        : { uri: siteUrl(path) };
   return (
     <Image
       accessible={false}
@@ -471,11 +482,13 @@ export function Avatar({
   name,
   path,
   size,
+  mine = false,
   team = false,
 }: {
   name: string;
   path: string | null;
   size: number;
+  mine?: boolean;
   team?: boolean;
 }) {
   const { colors } = useTheme();
@@ -494,7 +507,7 @@ export function Avatar({
       {team ? (
         <Logo size={size * 0.36} />
       ) : path ? (
-        <SiteImage path={path} style={StyleSheet.absoluteFill} />
+        <SiteImage mine={mine} path={path} style={StyleSheet.absoluteFill} />
       ) : (
         <Text size={size * 0.36} weight="medium" tone="primary">
           {initials(name)}

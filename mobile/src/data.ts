@@ -13,6 +13,7 @@ import { regionCodes } from "@/features/locations/schema";
 import { locationMessages } from "@/features/locations/messages";
 import { teamCardSchema, type TeamCard } from "@/features/messages/team";
 import type { ChatMessage, ThreadSummary } from "@/features/messages/schema";
+import { privateProfileImagePath } from "@/features/profiles/image-path";
 import { productAttachmentSchema } from "@/features/products/schema";
 import { reviewPageSchema } from "@/features/reviews/schema";
 import type { WorkItem } from "@/features/works/schema";
@@ -448,7 +449,7 @@ export function useAccount() {
         client
           .from("profiles")
           .select(
-            "display_name,profile_publications(published_slug,moderation_blocked)",
+            "display_name,avatar_asset_id,profile_publications(published_slug,moderation_blocked)",
           )
           .eq("owner_id", id!)
           .maybeSingle(),
@@ -466,6 +467,9 @@ export function useAccount() {
         page: profile.data
           ? {
               name: profile.data.display_name,
+              avatar: profile.data.avatar_asset_id
+                ? privateProfileImagePath(profile.data.avatar_asset_id)
+                : null,
               slug:
                 publication?.published_slug && !publication.moderation_blocked
                   ? publication.published_slug
@@ -649,7 +653,7 @@ export function useRefreshOnReturn() {
   useEffect(() => {
     const listener = Lifecycle.addEventListener("change", (state) => {
       if (state !== "active") return;
-      for (const key of ["chat", "account", "master"])
+      for (const key of ["chat", "account", "own", "master"])
         void queries.invalidateQueries({ queryKey: [key] });
     });
     return () => listener.remove();

@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { BackHandler } from "react-native";
 import { consentMessages } from "@/features/consent/messages";
 import { useApp, useSite } from "~/app-state";
@@ -18,10 +18,15 @@ export default function Consent() {
   const [error, setError] = useState("");
 
   // The account waits for the answer: agree or sign out.
-  useEffect(() => {
-    const back = BackHandler.addEventListener("hardwareBackPress", () => true);
-    return () => back.remove();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => true,
+      );
+      return () => back.remove();
+    }, []),
+  );
 
   const leave = () =>
     router.canGoBack() ? router.back() : router.replace("/");

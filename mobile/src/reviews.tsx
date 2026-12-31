@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { initials } from "@/features/catalog/presentation";
 import { reviewMessages } from "@/features/reviews/messages";
 import {
@@ -16,6 +16,7 @@ import {
   type ReviewPage,
 } from "@/features/reviews/schema";
 import { useApp, useSite } from "./app-state";
+import { confirmed } from "./ask";
 import type { Master } from "./data";
 import { shortDate } from "./dates";
 import { shareLink } from "./links";
@@ -54,23 +55,6 @@ export function Stars({ value, size = 16 }: { value: number; size?: number }) {
       </View>
     </View>
   );
-}
-
-/** Asks before something that cannot be taken back. */
-export function confirmed(
-  title: string,
-  yes: string,
-  no: string,
-  run: () => void,
-) {
-  if (Platform.OS === "web") {
-    if (window.confirm(title)) run();
-    return;
-  }
-  Alert.alert(title, undefined, [
-    { text: no, style: "cancel" },
-    { text: yes, style: "destructive", onPress: run },
-  ]);
 }
 
 /** Every review of a master, with what this person may do about each. */

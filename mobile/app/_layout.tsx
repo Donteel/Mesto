@@ -20,6 +20,7 @@ import { hasConsent, useRefreshOnReturn } from "~/data";
 import { lockedOptions, photosOptions, screenOptions, Stack } from "~/stack";
 import { strings } from "~/strings";
 import { useTheme } from "~/theme";
+import { Toaster } from "~/toast";
 import { Offline } from "~/ui";
 
 void SplashScreen.preventAutoHideAsync();
@@ -91,6 +92,7 @@ function Screens() {
         />
         <Stack.Screen name="photos" options={photosOptions} />
       </Stack>
+      <Toaster />
     </>
   );
 }
@@ -101,7 +103,8 @@ function ConsentGate() {
   const router = useRouter();
   const [section] = useSegments() as string[];
   const user = session?.user.id;
-  const signingIn = section === "login" || section === "consent";
+  // The documents can be read before the answer.
+  const signingIn = ["login", "consent", "legal"].includes(section);
   useEffect(() => {
     if (!site || !user || signingIn) return;
     let active = true;
