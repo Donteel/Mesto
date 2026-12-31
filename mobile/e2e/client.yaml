@@ -32,7 +32,6 @@ appId: il.co.mesto.app
 - scrollUntilVisible:
     element:
       id: "master-demo-anna-beauty"
-    centerElement: true
 - tapOn:
     id: "master-demo-anna-beauty"
 - extendedWaitUntil:
