@@ -312,6 +312,7 @@ appId: il.co.mesto.app
     end: 90%, 90%
     duration: 400
 - waitForAnimationToEnd
-- assertNotVisible:
-    id: "works-strip"
+# The gear is only on the person's own tab, where the way back leads.
+- assertVisible:
+    id: "settings"
 - takeScreenshot: 33-back
