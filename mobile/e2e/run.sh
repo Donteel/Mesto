@@ -13,6 +13,10 @@ adb shell content call --uri content://media --method scan_volume --arg external
 mkdir -p screens
 status=0
 for flow in client master; do
+  # Clearing an app that is still open takes its next start down with it.
+  adb shell am force-stop il.co.mesto.app
+  adb shell pm clear il.co.mesto.app
+  sleep 5
   (cd screens && maestro test --debug-output debug "../mobile/e2e/$flow.yaml") || status=$?
 done
 adb exec-out screencap -p > screens/last.png || true
