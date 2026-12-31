@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import type { Section } from "./schema";
 
 const ru = {
@@ -256,4 +257,15 @@ export const adminQuestionMessages = {
     unavailable: "Не удалось сохранить. Попробуйте ещё раз.",
   },
   back: "Ко всем вопросам",
+};
+
+/** Search description of the questions list; every section has its own. */
+export const questionListDescription = (
+  locale: Locale,
+  section: Section | "",
+) => {
+  const t = questionMessages[locale];
+  return section
+    ? `${t.sections[section]}. ${t.metaDescription}`
+    : t.metaDescription;
 };

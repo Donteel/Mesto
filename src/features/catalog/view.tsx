@@ -26,6 +26,7 @@ import {
   PAGE_SIZE,
   type SearchParams,
 } from "./schema";
+import { avatarAlt } from "@/features/seo/image-alt";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { readProfileExtras, type ProfileExtras } from "./extras";
 import { SpecialistRow } from "./row";
@@ -458,7 +459,7 @@ export async function Catalog({
                                 publicImagePath(profile.avatar_asset_id),
                                 192,
                               )}
-                              alt=""
+                              alt={avatarAlt(locale, profile.display_name)}
                               fill
                               unoptimized
                               className="object-cover"

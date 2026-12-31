@@ -16,6 +16,10 @@ export const localMessages = {
       place
         ? `${category} — ${place}: мастера, цены и контакты | Mesto`
         : `${category} в Израиле: мастера, цены и контакты | Mesto`,
+    shortTitle: (category: string, place: string | null) =>
+      place
+        ? `${category} — ${place}: мастера и цены | Mesto`
+        : `${category} в Израиле: мастера и цены | Mesto`,
     metaDescription: (category: string, place: string | null, count: string) =>
       `${place ? `${place}: ` : "Израиль: "}${lowerFirst(category)} — ${count} с фото работ, ценами и контактами на Mesto. Пишите напрямую или звоните, без посредников и комиссий.`,
     intro: (category: string, place: string | null, zone = false) =>
@@ -40,6 +44,8 @@ export const localMessages = {
       place ? `${category} ב${place}` : `${category} בישראל`,
     metaTitle: (category: string, place: string | null) =>
       `${category} ב${place ?? "ישראל"} — אנשי מקצוע, מחירים ופרטי קשר | Mesto`,
+    shortTitle: (category: string, place: string | null) =>
+      `${category} ב${place ?? "ישראל"} — מחירים ופרטי קשר | Mesto`,
     metaDescription: (category: string, place: string | null, count: string) =>
       `${category} ב${place ?? "ישראל"}: ${count} עם תמונות של עבודות, מחירים ופרטי קשר ב־Mesto. פונים ישירות בוואטסאפ או בטלפון, בלי מתווכים ובלי עמלות.`,
     intro: (category: string, place: string | null) =>

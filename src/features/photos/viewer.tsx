@@ -163,7 +163,9 @@ function PhotoActions({
                 event.preventDefault();
                 void run(
                   () => changes.saveCaption(item, caption),
-                  () => setPanel(null),
+                  // The page may show the new text before this is done, and
+                  // the owner may already have opened the album list.
+                  () => setPanel((open) => (open === "caption" ? null : open)),
                 );
               }}
             >
@@ -217,7 +219,10 @@ function PhotoActions({
                         onClick={() =>
                           void run(
                             () => changes.move(item, entry.id),
-                            () => setPanel(null),
+                            () =>
+                              setPanel((open) =>
+                                open === "album" ? null : open,
+                              ),
                           )
                         }
                       >

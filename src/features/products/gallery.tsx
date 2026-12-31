@@ -87,7 +87,7 @@ export function ProductGallery({
                 <span className="relative block size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-[72px]">
                   <Image
                     src={withThumbWidth(productImagePath(item.asset_id), 192)}
-                    alt=""
+                    alt={item.name}
                     fill
                     sizes="72px"
                     unoptimized

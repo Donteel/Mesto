@@ -3,6 +3,9 @@ import { createElement, Suspense } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }));
+vi.mock("@/features/locations/public-data", () => ({
+  readVisitorCity: async () => ({ hasPreference: false }),
+}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getUser } }),

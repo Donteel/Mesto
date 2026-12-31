@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
-import { catalogHref } from "@/features/catalog/schema";
 import { landingMessages } from "./messages";
 import { readPopularCategories } from "./categories";
 import { ProfileShowcase } from "./showcase";
@@ -85,16 +84,7 @@ async function PopularCategories({ locale }: { locale: Locale }) {
   return (
     <nav aria-label={t.categoriesLabel} className="intro-categories">
       {categories.map((category) => (
-        <Link
-          key={category.code}
-          href={`${catalogHref(locale, {
-            q: "",
-            city: "",
-            category: category.code,
-            sort: "",
-            page: 1,
-          })}#catalog`}
-        >
+        <Link key={category.code} href={`/${locale}/c/${category.code}`}>
           {category.name}
         </Link>
       ))}

@@ -305,7 +305,7 @@ export function NewsEditor({
                 <h1 className="mb-8 wrap-anywhere text-3xl font-semibold leading-tight sm:text-5xl">
                   {titles[lang] || t.heading}
                 </h1>
-                <NewsArticle document={documents[lang]} />
+                <NewsArticle document={documents[lang]} locale={lang} />
               </article>
             )}
           </div>

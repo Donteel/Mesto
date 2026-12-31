@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 describe("profile link preview", async () => {
   const { visualText } = await import("../../src/features/seo/profile-card");
-  const { profilePreviewTitle, profilePreviewImagePath } =
+  const { profilePreviewTitle, profileSearchTitle, profilePreviewImagePath } =
     await import("../../src/features/seo/profile-preview");
 
   it("reorders Hebrew lines for the left-to-right image renderer", () => {
@@ -27,6 +27,31 @@ describe("profile link preview", async () => {
       "דנה — מניקור | Mesto",
     );
     expect(profilePreviewTitle("Анна", null, null, "ru")).toBe("Анна | Mesto");
+  });
+
+  it("shortens long titles for search results", () => {
+    const title = (name: string, category: string, area: string, wide = true) =>
+      profileSearchTitle(name, category, area, wide, "ru");
+    expect(title("Daniel", "Ремонт компьютеров", "Хайфа", false)).toBe(
+      "Daniel — ремонт компьютеров, Хайфа | Mesto",
+    );
+    expect(
+      title("Daniel Technical", "Ремонт компьютеров и ноутбуков", "Израиль"),
+    ).toBe("Daniel Technical — ремонт компьютеров и ноутбуков, Израиль");
+    expect(
+      title(
+        'Art Studio "POSITIVE" Svetlana Muchkaev',
+        "Рисование и творчество",
+        "Израиль",
+      ),
+    ).toBe('Art Studio "POSITIVE" Svetlana Muchkaev — рисование и творчество');
+    const long = title(
+      "Очень длинное имя мастера ".repeat(5),
+      "Уборка",
+      "Яффо",
+    );
+    expect([...long].length).toBeLessThanOrEqual(65);
+    expect(long.endsWith("…")).toBe(true);
   });
 
   it("versions the image URL", () => {

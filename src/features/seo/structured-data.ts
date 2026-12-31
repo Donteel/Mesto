@@ -12,7 +12,7 @@ const organization = (origin: string, locale: Locale = "ru") => ({
   "@type": "Organization",
   "@id": `${origin}/#organization`,
   name: "Mesto",
-  alternateName: ["Место", "מקום", "mesto.co.il", "mesto-dev.com"],
+  alternateName: ["Место", "מקום", "mesto.co.il"],
   url: origin,
   description: mestoSummary[locale],
   logo: {

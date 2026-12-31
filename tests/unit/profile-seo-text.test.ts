@@ -64,6 +64,23 @@ describe("profile search description", () => {
     expect(description).toContain("150");
   });
 
+  it("tells apart two masters with the same category and place", () => {
+    const facts = {
+      ...base,
+      description: "Косметолог.",
+      category: "קוסמטיקה וטיפולי פנים",
+      areas: ["בת ים"],
+    };
+    const anna = profileDescription({ ...facts, name: "Anna" }, "he");
+    const elena = profileDescription({ ...facts, name: "Elena" }, "he");
+    expect(anna).toContain("Anna: קוסמטיקה וטיפולי פנים, בת ים");
+    expect(anna).not.toBe(elena);
+    // A name in the other script stays out of the description.
+    expect(profileDescription({ ...facts, name: "Анна" }, "he")).not.toMatch(
+      /\p{Script=Cyrillic}/u,
+    );
+  });
+
   it("uses the master's own words when they are long enough", () => {
     const text =
       "Занимаюсь ремонтом, диагностикой, сборкой и модернизацией компьютеров. Помогаю подобрать комплектующие и установить Windows.";

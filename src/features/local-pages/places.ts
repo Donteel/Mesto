@@ -141,6 +141,15 @@ export function landingPages(
   return pages;
 }
 
+/**
+ * Search engines get a city or zone page once it lists at least two masters.
+ * With one it repeats that master's page and the pages of the nearby cities;
+ * visitors still open it by links. The page of the whole country always counts.
+ */
+export const MIN_INDEXED_MASTERS = 2;
+export const placeIndexed = (hasPlace: boolean, masters: number) =>
+  !hasPlace || masters >= MIN_INDEXED_MASTERS;
+
 /** The catalog search filter for a place (same rules as the catalog). */
 export const catalogCity = (place: Place) =>
   place.kind === "city" ? place.code : `zone-${place.code}`;

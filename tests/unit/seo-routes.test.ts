@@ -116,6 +116,7 @@ it("builds reciprocal sitemap entries only from published views", async () => {
                       slug: "skolko-stoit",
                       locale: "ru",
                       topic: "price",
+                      section: "home",
                       updated_at: "2026-12-06T00:00:00Z",
                       answer_count: 1,
                     },
@@ -123,6 +124,7 @@ it("builds reciprocal sitemap entries only from published views", async () => {
                       slug: "kama-ole",
                       locale: "he",
                       topic: "price",
+                      section: "home",
                       updated_at: "2026-12-06T00:00:00Z",
                       answer_count: 2,
                     },
@@ -130,6 +132,7 @@ it("builds reciprocal sitemap entries only from published views", async () => {
                       slug: "bez-otveta",
                       locale: "ru",
                       topic: null,
+                      section: "pets",
                       updated_at: "2026-12-06T00:00:00Z",
                       answer_count: 0,
                     },
@@ -146,8 +149,9 @@ it("builds reciprocal sitemap entries only from published views", async () => {
     "qa_questions",
   ]);
   // 10 pages + all services, 14 section pages, 2 landing pages, Q&A list
-  // and rules, privacy/terms, about in both languages + 2 answered questions.
-  expect(entries).toHaveLength(56);
+  // and rules, privacy/terms, about in both languages + 2 answered questions
+  // + their section of the questions list in both languages.
+  expect(entries).toHaveLength(58);
   for (const path of [
     "/ru/masters",
     "/he/about",
@@ -170,6 +174,13 @@ it("builds reciprocal sitemap entries only from published views", async () => {
   expect(entries.map((entry) => entry.url)).toContain(
     "https://mesto-dev.com/ru/services/repair",
   );
+  // Only sections with answers in both languages.
+  expect(
+    entries.map((entry) => entry.url).filter((url) => url.includes("section=")),
+  ).toEqual([
+    "https://mesto-dev.com/ru/questions?section=home",
+    "https://mesto-dev.com/he/questions?section=home",
+  ]);
   for (const entry of entries) {
     expect(entry.alternates?.languages).toHaveProperty("ru");
     expect(entry.alternates?.languages).toHaveProperty("he");

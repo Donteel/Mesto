@@ -3,14 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
-import { publicMetadata } from "@/features/seo/metadata";
+import { hiddenFromSearch, publicMetadata } from "@/features/seo/metadata";
 import { listStructuredData } from "@/features/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   readQuestionList,
   readQuestionLabels,
 } from "@/features/questions/data";
-import { questionMessages } from "@/features/questions/messages";
+import {
+  questionListDescription,
+  questionMessages,
+} from "@/features/questions/messages";
 import {
   QUESTIONS_PAGE_SIZE,
   SECTIONS,
@@ -47,10 +50,9 @@ export async function generateMetadata({
     locale,
     section ? `/questions?section=${section}` : "/questions",
     `${t.title}${section ? `: ${t.sections[section]}` : ""} · Mesto`,
-    t.metaDescription,
+    questionListDescription(locale, section),
   );
-  // Search results and deep pages are for visitors, not for the index.
-  return filtered ? { ...base, robots: { index: false, follow: true } } : base;
+  return filtered ? hiddenFromSearch(base) : base;
 }
 
 export default async function QuestionsPage({ params, searchParams }: Props) {
@@ -79,7 +81,7 @@ export default async function QuestionsPage({ params, searchParams }: Props) {
             name: filters.section
               ? `${t.title}: ${t.sections[filters.section]}`
               : t.title,
-            description: t.metaDescription,
+            description: questionListDescription(locale, filters.section),
             items: rows.map((row) => ({
               name: row.title,
               path: `/${locale}/questions/${row.slug}`,
@@ -91,6 +93,7 @@ export default async function QuestionsPage({ params, searchParams }: Props) {
         <div className="max-w-2xl space-y-3">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             {t.title}
+            {filters.section && `: ${t.sections[filters.section]}`}
           </h1>
           <p className="text-foreground/70">{t.intro}</p>
         </div>

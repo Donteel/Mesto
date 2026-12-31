@@ -44,6 +44,7 @@ describe("AI assistant visibility (GEO)", () => {
     for (const key of ["clients", "masters", "honest", "intro"] as const)
       expect(aboutCopy.he[key]).toHaveLength(aboutCopy.ru[key].length);
     expect(masterFaq.he).toHaveLength(masterFaq.ru.length);
+    expect(clientFaq.he).toHaveLength(clientFaq.ru.length);
     expect(aboutCopy.ru.count(1)).toContain("1 опубликованная страница");
     expect(aboutCopy.ru.count(3)).toContain("3 опубликованные страницы");
     expect(aboutCopy.ru.count(12)).toContain("12 опубликованных страниц");

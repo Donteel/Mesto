@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { Catalog } from "@/features/catalog/view";
 import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
 import { siteOrigin } from "@/lib/site";
-import { publicMetadata } from "@/features/seo/metadata";
+import { hiddenFromSearch, publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
 import { latestCatalogUpdate } from "@/features/seo/catalog-date";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,6 +24,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import { authenticated } from "@/features/auth/authenticated";
+import { readVisitorCity } from "@/features/locations/public-data";
 import { popularLocalLinks } from "@/features/local-pages/data";
 import { localMessages } from "@/features/local-pages/messages";
 import { LocalLinks } from "@/features/local-pages/view";
@@ -48,16 +49,16 @@ export async function generateMetadata({
       filters.data.sort ||
       filters.data.page > 1,
     );
-  return {
-    ...publicMetadata(
-      siteOrigin(),
-      locale,
-      "",
-      landingMessages[locale].client.metaTitle,
-      landingMessages[locale].client.metaDescription,
-    ),
-    robots: { index: !filtered, follow: true },
-  };
+  const base = publicMetadata(
+    siteOrigin(),
+    locale,
+    "",
+    landingMessages[locale].client.metaTitle,
+    landingMessages[locale].client.metaDescription,
+  );
+  return filtered
+    ? hiddenFromSearch(base)
+    : { ...base, robots: { index: true, follow: true } };
 }
 
 export default async function Home({ params, searchParams }: Props) {
@@ -140,8 +141,12 @@ export default async function Home({ params, searchParams }: Props) {
 async function HomeDirectory({ locale }: { locale: Locale }) {
   const t = serviceMessages[locale];
   let groups: Awaited<ReturnType<typeof readServiceDirectory>>;
+  let cityChosen: boolean;
   try {
-    groups = await readServiceDirectory(locale, { used: true });
+    [groups, { hasPreference: cityChosen }] = await Promise.all([
+      readServiceDirectory(locale, { used: true }),
+      readVisitorCity(locale),
+    ]);
   } catch {
     return null;
   }
@@ -156,7 +161,12 @@ async function HomeDirectory({ locale }: { locale: Locale }) {
           {t.allServicesHint}
         </Link>
       </div>
-      <ServicesDirectory locale={locale} groups={groups} limit={5} />
+      <ServicesDirectory
+        locale={locale}
+        groups={groups}
+        limit={5}
+        cityChosen={cityChosen}
+      />
     </section>
   );
 }
