@@ -190,6 +190,20 @@ try {
   // Known trades and unrelated words are not replaced.
   for (const query of ["сантехник", "стоматолог", "абракадабра", "%", ""])
     assert.equal(await correction(query), null, query);
+  // Photography categories are found by name and by other words, RU and HE.
+  await db.exec("reset role");
+  await db.exec(
+    "update public.published_profiles set category_code='food-photography', extra_category_codes=array['jewelry-photography'] where slug='catalog-7'",
+  );
+  await db.exec("set role anon");
+  for (const query of [
+    "Фуд-фотография",
+    "фудфотограф",
+    "צילום מזון",
+    "фотография ювелирных изделий",
+    "צילום תכשיטים",
+  ])
+    assert.deepEqual(await slugs(query), ["catalog-7"], query);
   await db.exec("reset role");
   await db.exec(
     "delete from public.published_products where profile_slug='catalog-6'",
