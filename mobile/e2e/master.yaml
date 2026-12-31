@@ -95,6 +95,7 @@ appId: il.co.mesto.app
     timeout: 10000
 - takeScreenshot: 25-leave
 - tapOn: "(?i)отмена"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     timeout: 90000
     element:
@@ -131,6 +132,21 @@ appId: il.co.mesto.app
     visible:
       id: "area-country"
     timeout: 20000
+- tapOn: "Юг"
+# Leaving without saving really leaves, and nothing is kept.
+- swipe:
+    start: 20%, 9%
+    end: 90%, 9%
+    duration: 400
+- tapOn: "(?i)не сохранять"
+- waitForAnimationToEnd
+- tapOn:
+    id: "page-area"
+- extendedWaitUntil:
+    visible:
+      id: "area-country"
+    timeout: 20000
+- waitForAnimationToEnd
 - tapOn: "Юг"
 - scrollUntilVisible:
     timeout: 90000

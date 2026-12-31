@@ -1,4 +1,3 @@
-import { useNavigation } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { Alert, Platform } from "react-native";
 import { useApp } from "./app-state";
@@ -25,10 +24,7 @@ export function confirmed(
 /** A way back that would lose typed text asks first; a swipe too. */
 export function useLeaveGuard(changed: boolean) {
   const t = strings[useApp().locale];
-  const navigation = useNavigation();
-  usePreventRemove(changed, ({ data }) =>
-    confirmed(t.leave, t.leaveYes, t.cancel, () =>
-      navigation.dispatch(data.action),
-    ),
+  usePreventRemove(changed, ({ repeat }) =>
+    confirmed(t.leave, t.leaveYes, t.cancel, repeat),
   );
 }
