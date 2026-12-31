@@ -276,7 +276,7 @@ appId: il.co.mesto.app
     visible: "Найдите мастера рядом"
     timeout: 60000
 - extendedWaitUntil:
-    visible: ".*демо.*|Anna Phone"
+    visible: ".*демо.*|.*Anna Phone.*"
     timeout: 60000
 - waitForAnimationToEnd
 - tapOn: "Кабинет.*"
