@@ -7,6 +7,11 @@ appId: il.co.mesto.app
 - extendedWaitUntil:
     visible: "Найдите мастера рядом"
     timeout: 120000
+# A tap is lost while the first list is still being drawn.
+- extendedWaitUntil:
+    visible: ".*демо.*"
+    timeout: 60000
+- waitForAnimationToEnd
 - tapOn: "Кабинет.*"
 - tapOn: "Войти"
 - extendedWaitUntil:
@@ -253,6 +258,10 @@ appId: il.co.mesto.app
 - extendedWaitUntil:
     visible: "Найдите мастера рядом"
     timeout: 60000
+- extendedWaitUntil:
+    visible: ".*демо.*|Anna Phone"
+    timeout: 60000
+- waitForAnimationToEnd
 - tapOn: "Кабинет.*"
 - extendedWaitUntil:
     visible: "Anna Phone"
