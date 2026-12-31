@@ -93,6 +93,8 @@ appId: il.co.mesto.app
 - hideKeyboard
 - back
 - back
+# A press during the return to the first screen would be lost.
+- waitForAnimationToEnd
 - tapOn: "Лента.*"
 - extendedWaitUntil:
     visible: "Запись на следующую неделю открыта."
