@@ -18,15 +18,12 @@ import {
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { initials } from "@/features/catalog/presentation";
 import { useApp } from "./app-state";
+import { fonts } from "./fonts";
 import { siteUrl } from "./site";
 import { strings } from "./strings";
 import { alpha, useTheme } from "./theme";
 
-export const fonts = {
-  regular: "Rubik_400Regular",
-  medium: "Rubik_500Medium",
-  semibold: "Rubik_600SemiBold",
-} as const;
+export { fonts };
 
 export const isRTL = () =>
   Platform.OS === "web"

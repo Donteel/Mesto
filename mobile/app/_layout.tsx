@@ -4,7 +4,7 @@ import { Rubik_600SemiBold } from "@expo-google-fonts/rubik/600SemiBold";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
@@ -17,9 +17,10 @@ import { chatMessages } from "@/features/messages/messages";
 import { locationMessages } from "@/features/locations/messages";
 import { AppStateProvider, useApp } from "~/app-state";
 import { hasConsent, useRefreshOnReturn } from "~/data";
+import { lockedOptions, photosOptions, screenOptions, Stack } from "~/stack";
 import { strings } from "~/strings";
 import { useTheme } from "~/theme";
-import { fonts, Offline } from "~/ui";
+import { Offline } from "~/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -73,51 +74,22 @@ function Screens() {
       <StatusBar style={dark ? "light" : "dark"} />
       <NavigationBar style={dark ? "light" : "dark"} />
       <ConsentGate />
-      <Stack
-        screenOptions={{
-          contentStyle: { backgroundColor: colors.background },
-          headerBackButtonDisplayMode: "minimal",
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.foreground,
-          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18 },
-          title: "",
-        }}
-      >
+      <Stack screenOptions={screenOptions(colors)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="city"
-          options={{
-            presentation: "modal",
-            title: locationMessages[locale].cityOrRegion,
-          }}
+          options={{ title: locationMessages[locale].cityOrRegion }}
         />
-        <Stack.Screen
-          name="services"
-          options={{ presentation: "modal", title: t.allServices }}
-        />
+        <Stack.Screen name="services" options={{ title: t.allServices }} />
         <Stack.Screen
           name="messages/new"
           options={{ title: chatMessages[locale].new }}
         />
-        <Stack.Screen name="settings" options={{ title: t.settings }} />
-        <Stack.Screen name="login" options={{ presentation: "modal" }} />
         <Stack.Screen
           name="consent"
-          options={{
-            gestureEnabled: false,
-            headerBackVisible: false,
-            title: consentMessages[locale].title,
-          }}
+          options={{ ...lockedOptions, title: consentMessages[locale].title }}
         />
-        <Stack.Screen
-          name="photos"
-          options={{
-            animation: "fade",
-            headerShown: false,
-            presentation: "fullScreenModal",
-          }}
-        />
+        <Stack.Screen name="photos" options={photosOptions} />
       </Stack>
     </>
   );

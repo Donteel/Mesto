@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import { authMessages } from "@/features/auth/messages";
@@ -9,6 +9,7 @@ import { FormScreen } from "~/form-screen";
 import { openSite } from "~/links";
 import { signInWithGoogle } from "~/sign-in";
 import { SITE } from "~/site";
+import { Stack } from "~/stack";
 import { strings } from "~/strings";
 import { Button, Field, Tap, Text } from "~/ui";
 

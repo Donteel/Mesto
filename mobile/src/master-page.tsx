@@ -1,4 +1,4 @@
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,6 +25,7 @@ import { openLink, openSite, shareMaster } from "./links";
 import { LongText } from "./long-text";
 import { publicImagePath, Rating } from "./master-card";
 import { PostCard } from "./post-card";
+import { Stack } from "./stack";
 import { strings } from "./strings";
 import { useTheme } from "./theme";
 import {
