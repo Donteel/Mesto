@@ -21,7 +21,7 @@ check(
   }),
 );
 
-const password = randomUUID();
+const password = "phone-master-password";
 const profile = check(
   await service
     .from("profiles")

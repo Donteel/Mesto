@@ -1,5 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { parseCollections, type PhotoCollections } from "@/features/photos/schema";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import {
+  parseCollections,
+  type PhotoCollections,
+} from "@/features/photos/schema";
 import type { ProductItem } from "@/features/products/schema";
 import {
   descriptionFields,
@@ -18,6 +23,8 @@ import { ApiError } from "./api";
 import { useApp, useSite } from "./app-state";
 import { DataError } from "./data";
 import type { Client } from "./site";
+import { strings } from "./strings";
+import { toast } from "./toast";
 
 /** Everything the owner keeps, shown to visitors or not yet. */
 export type OwnPage = {
@@ -53,7 +60,9 @@ async function readOwnPage(
       .maybeSingle(),
     client
       .from("profile_works")
-      .select("asset_id,caption,work_assets(kind,width,height,duration_seconds)")
+      .select(
+        "asset_id,caption,work_assets(kind,width,height,duration_seconds)",
+      )
       .eq("profile_id", p.id)
       .order("position")
       .order("asset_id")
@@ -222,6 +231,20 @@ export async function saveSection(
   return refuse("unavailable");
 }
 
+/**
+ * Photos and services are saved by the site into the owner's copy of the page.
+ * Saving their section passes them on to the page that visitors see.
+ */
+export async function showSaved(
+  client: Client,
+  saved: Draft,
+  section: Section,
+  revision: number,
+) {
+  if (!saved.publishedSlug) return revision;
+  return saveSection(client, { ...saved, revision }, section, {});
+}
+
 export { descriptionFields, storedDescriptions };
 
 /** Reads again everything that shows the person's own page. */
@@ -253,3 +276,38 @@ const conflictText: Record<Locale, string> = {
   ru: "Страница изменилась в другом месте. Проверьте данные и сохраните ещё раз.",
   he: "הדף השתנה במקום אחר. בדקו את הפרטים ושמרו שוב.",
 };
+
+/**
+ * Saves one part of the page and goes back. After a refusal the form stays as
+ * typed; the page is read again, so a second try starts from what is there.
+ */
+export function useSectionSave(saved: Draft, section: Section) {
+  const router = useRouter();
+  const { client } = useSite();
+  const { locale } = useApp();
+  const refresh = useOwnRefresh();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [fields, setFields] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    // After the guard of unsaved text has seen that there is none.
+    if (done) router.back();
+  }, [done, router]);
+  async function save(edit: Partial<Draft>) {
+    setBusy(true);
+    setFields(new Set());
+    try {
+      await saveSection(client, saved, section, edit);
+      await refresh();
+      toast(strings[locale].saved);
+      setDone(true);
+    } catch (reason) {
+      if (reason instanceof SaveError) setFields(reason.problem.fields);
+      toast(problemText(reason, locale), true);
+      if (reason instanceof SaveError && reason.problem.error === "conflict")
+        await refresh();
+    }
+    setBusy(false);
+  }
+  return { save, busy, done, fields };
+}

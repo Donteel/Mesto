@@ -6,7 +6,7 @@ appId: il.co.mesto.app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Кого ищете?"
+    visible: "Найдите мастера рядом"
     timeout: 120000
 - extendedWaitUntil:
     visible: ".*демо.*"
@@ -28,14 +28,27 @@ appId: il.co.mesto.app
     visible: "Поиск"
     timeout: 20000
 - takeScreenshot: 03-services
-- back
+# A swipe that is given up leaves the page where it is, a full one goes back.
+- swipe:
+    start: 6%, 60%
+    end: 22%, 60%
+    duration: 900
+- assertVisible:
+    id: "service-search"
+- swipe:
+    start: 6%, 60%
+    end: 90%, 60%
+    duration: 400
+- waitForAnimationToEnd
+- assertVisible:
+    id: "city"
 - scrollUntilVisible:
     element:
       id: "master-demo-anna-beauty"
 - tapOn:
     id: "master-demo-anna-beauty"
 - extendedWaitUntil:
-    visible: "О себе"
+    visible: "Главная"
     timeout: 20000
 - takeScreenshot: 04-master
 - tapOn:
@@ -116,12 +129,78 @@ appId: il.co.mesto.app
 - takeScreenshot: 11-account
 - tapOn:
     id: "settings"
+- extendedWaitUntil:
+    visible: "Данные аккаунта"
+    timeout: 20000
+- takeScreenshot: 12-settings
+- tapOn:
+    id: "settings-account"
+- extendedWaitUntil:
+    visible:
+      id: "account-name"
+    timeout: 20000
+- tapOn:
+    id: "account-name"
+- eraseText: 80
+- inputText: "Phone Tester"
+- hideKeyboard
+- tapOn:
+    id: "account-save"
+- extendedWaitUntil:
+    visible: "Изменения сохранены."
+    timeout: 20000
+- takeScreenshot: 12-account-saved
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings-password"
+- tapOn:
+    id: "password-current"
+- inputText: "not-the-password"
+- tapOn:
+    id: "password-next"
+- inputText: "phone-new-password"
+- hideKeyboard
+- tapOn:
+    id: "password-again"
+- inputText: "phone-new-password"
+- hideKeyboard
+- tapOn:
+    id: "password-save"
+- extendedWaitUntil:
+    visible: "Текущий пароль не подошёл."
+    timeout: 20000
+- tapOn:
+    id: "password-current"
+- eraseText: 40
+- inputText: "phone-test-password"
+- hideKeyboard
+- tapOn:
+    id: "password-save"
+- extendedWaitUntil:
+    visible: "Пароль изменён"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings-notifications"
+- extendedWaitUntil:
+    visible:
+      id: "newsletter"
+    timeout: 20000
+- tapOn:
+    id: "newsletter"
+- takeScreenshot: 12-notifications
+- back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Тёмная"
+    centerElement: true
 - tapOn: "Тёмная"
 - takeScreenshot: 12-settings-dark
 - tapOn: "עברית"
 # The app restarts itself to mirror every screen.
 - extendedWaitUntil:
-    visible: "את מי מחפשים.*"
+    visible: "מצאו בעל מקצוע קרוב"
     timeout: 60000
 - extendedWaitUntil:
     visible: ".*демо.*"
@@ -132,3 +211,41 @@ appId: il.co.mesto.app
     visible: "אודות"
     timeout: 30000
 - takeScreenshot: 14-master-hebrew
+# What was chosen and saved is there after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "מצאו בעל מקצוע קרוב"
+    timeout: 60000
+- tapOn: "אזור אישי.*"
+- extendedWaitUntil:
+    visible: "Phone Tester"
+    timeout: 30000
+- tapOn:
+    id: "settings"
+- extendedWaitUntil:
+    visible: "פרטי החשבון"
+    timeout: 20000
+- takeScreenshot: 15-settings-hebrew
+# In Hebrew the way back is mirrored.
+- swipe:
+    start: 94%, 60%
+    end: 10%, 60%
+    duration: 400
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "phone@mesto.test"
+    timeout: 20000
+- tapOn:
+    id: "settings"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "sign-out"
+- tapOn:
+    id: "sign-out"
+- tapOn: "יציאה"
+- extendedWaitUntil:
+    visible: "כניסה"
+    timeout: 20000
+- takeScreenshot: 16-signed-out

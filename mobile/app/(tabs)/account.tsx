@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { paletteForColor } from "@/features/appearance/palettes";
 import { useApp } from "~/app-state";
 import { useAccount, useMaster } from "~/data";
-import { openSite, shareMaster } from "~/links";
 import { MasterPage } from "~/master-page";
 import { PaletteScope } from "~/palette-scope";
 import { strings } from "~/strings";
@@ -41,7 +40,12 @@ export default function Account() {
   const title = page?.name || name || email;
   return (
     <Plain>
-      <Avatar name={title} path={avatar} size={92} />
+      <Avatar
+        name={title}
+        path={page?.avatar ?? avatar}
+        mine={Boolean(page?.avatar)}
+        size={92}
+      />
       <View style={{ gap: 4 }}>
         <Text size={24} weight="semibold" numberOfLines={2}>
           {title}
@@ -56,9 +60,8 @@ export default function Account() {
       <Button
         kind={page ? "outline" : "primary"}
         title={page ? t.editPage : t.createPage}
-        onPress={() =>
-          openSite(`/${locale}/dashboard${page ? "" : "/profile"}`)
-        }
+        testID="edit-page"
+        onPress={() => router.push(page ? "/page" : "/page/create")}
       />
     </Plain>
   );
@@ -66,7 +69,6 @@ export default function Account() {
 
 /** The master sees the same page as everybody else. */
 function OwnPage({ slug }: { slug: string }) {
-  const t = strings[useApp().locale];
   const master = useMaster(slug);
   if (!master.data)
     return (
@@ -81,24 +83,12 @@ function OwnPage({ slug }: { slug: string }) {
   const { data } = master;
   return (
     <PaletteScope palette={paletteForColor(data.theme_color).id}>
-      <MasterPage
-        master={data}
-        own
-        top={
-          <Top>
-            <IconButton
-              name="share"
-              title={t.share}
-              onPress={() => shareMaster(data.slug, data.display_name)}
-            />
-          </Top>
-        }
-      />
+      <MasterPage master={data} own top={<Top />} />
     </PaletteScope>
   );
 }
 
-function Top({ children }: { children?: ReactNode }) {
+function Top() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -118,7 +108,6 @@ function Top({ children }: { children?: ReactNode }) {
       >
         {t.account}
       </Text>
-      {children}
       <IconButton
         name="settings"
         title={t.settings}

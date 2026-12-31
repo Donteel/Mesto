@@ -4,19 +4,17 @@ import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { palettes } from "@/features/appearance/palettes";
 import { legalLabels } from "@/features/legal/content";
 import { hasPassword } from "~/account";
 import { useApp, useSite, type ThemeMode } from "~/app-state";
 import { confirmed } from "~/ask";
-import { paletteColors } from "~/colors";
 import { useAccount, useThreads } from "~/data";
 import { ListCard, Row, SectionTitle, Segmented } from "~/parts";
+import { PalettePicker } from "~/palette-picker";
 import { Stack } from "~/stack";
 import { strings } from "~/strings";
-import { mix, useTheme } from "~/theme";
 import { toast } from "~/toast";
-import { Avatar, Button, Card, Icon, Tap, Text } from "~/ui";
+import { Avatar, Button, Card, Text } from "~/ui";
 
 const languages = [
   ["ru", "Русский"],
@@ -187,7 +185,6 @@ function SignOut() {
 }
 
 function Look() {
-  const { dark, colors } = useTheme();
   const { locale, mode, palette, session, change } = useApp();
   const { client } = useSite();
   const t = strings[locale];
@@ -225,45 +222,10 @@ function Look() {
           />
         </Group>
         <Group title={t.palette}>
-          <View style={styles.palettes}>
-            {palettes.map((item) => {
-              const shade = paletteColors[item.id][dark ? "dark" : "light"];
-              const selected = item.id === palette;
-              return (
-                <Tap
-                  key={item.id}
-                  accessibilityRole="radio"
-                  accessibilityLabel={item.name[locale]}
-                  accessibilityState={{ checked: selected }}
-                  onPress={() => change({ palette: item.id })}
-                  style={[
-                    styles.palette,
-                    {
-                      backgroundColor: selected
-                        ? mix(colors.primary, colors.surface, 0.08)
-                        : colors.surface,
-                      borderColor: selected ? colors.primary : colors.border,
-                    },
-                  ]}
-                >
-                  <View
-                    style={[styles.swatch, { backgroundColor: shade.primary }]}
-                  >
-                    {selected && (
-                      <Icon
-                        name="check"
-                        size={18}
-                        color={shade.primaryForeground}
-                      />
-                    )}
-                  </View>
-                  <Text size={13} numberOfLines={1}>
-                    {item.name[locale]}
-                  </Text>
-                </Tap>
-              );
-            })}
-          </View>
+          <PalettePicker
+            value={palette}
+            onChange={(next) => change({ palette: next })}
+          />
         </Group>
       </Card>
     </View>
@@ -284,23 +246,5 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 const styles = StyleSheet.create({
   me: { alignItems: "center", flexDirection: "row", gap: 14 },
   page: { gap: 28, padding: 16 },
-  palette: {
-    alignItems: "center",
-    borderRadius: 14,
-    borderWidth: 1,
-    flexBasis: "30%",
-    flexGrow: 1,
-    gap: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 12,
-  },
-  palettes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   part: { gap: 12 },
-  swatch: {
-    alignItems: "center",
-    borderRadius: 16,
-    height: 32,
-    justifyContent: "center",
-    width: 32,
-  },
 });

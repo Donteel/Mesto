@@ -193,6 +193,43 @@ export function Row({
   );
 }
 
+export function Toggle({
+  title,
+  value,
+  disabled = false,
+  onChange,
+  testID,
+}: {
+  /** Read aloud with the switch. */
+  title: string;
+  value: boolean;
+  disabled?: boolean;
+  onChange: (value: boolean) => void;
+  testID?: string;
+}) {
+  const { colors, dark } = useTheme();
+  return (
+    <Switch
+      accessibilityLabel={title}
+      value={value}
+      disabled={disabled}
+      onValueChange={onChange}
+      testID={testID}
+      trackColor={{
+        false: mix(colors.foreground, colors.surface, 0.25),
+        true: colors.primary,
+      }}
+      thumbColor={
+        value
+          ? colors.primaryForeground
+          : dark
+            ? mix(colors.foreground, colors.surface, 0.7)
+            : "#ffffff"
+      }
+    />
+  );
+}
+
 export function SwitchRow({
   title,
   value,
@@ -206,23 +243,17 @@ export function SwitchRow({
   onChange: (value: boolean) => void;
   testID?: string;
 }) {
-  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <Text size={16} style={{ flex: 1 }}>
         {title}
       </Text>
-      <Switch
-        accessibilityLabel={title}
+      <Toggle
+        title={title}
         value={value}
         disabled={disabled}
-        onValueChange={onChange}
+        onChange={onChange}
         testID={testID}
-        trackColor={{
-          false: mix(colors.foreground, colors.surface, 0.25),
-          true: colors.primary,
-        }}
-        thumbColor={value ? colors.primaryForeground : colors.surface}
       />
     </View>
   );

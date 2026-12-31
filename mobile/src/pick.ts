@@ -30,6 +30,20 @@ async function prepare(
   };
 }
 
+/** A photo that is already on the site or in memory, by its address. */
+export async function photoFrom(uri: string): Promise<Picked> {
+  const image = await ImageManipulator.manipulate(uri).renderAsync();
+  const saved = await image.saveAsync({
+    compress: 0.9,
+    format: SaveFormat.JPEG,
+  });
+  return {
+    preview: saved.uri,
+    upload: { uri: saved.uri, name: "photo.jpg", type: "image/jpeg" },
+    video: false,
+  };
+}
+
 /** One photo, cut to the asked shape by the phone's own editor. */
 export async function pickPhoto(shape?: [number, number]) {
   const answer = await ImagePicker.launchImageLibraryAsync({

@@ -7,9 +7,14 @@ adb shell am force-stop com.google.android.apps.nexuslauncher
 adb install app-release.apk
 adb reverse tcp:3000 tcp:3000
 adb reverse tcp:54321 tcp:54321
+# A photo for the phone's gallery.
+adb push public/icons/icon-512.png /sdcard/Pictures/photo.png
+adb shell content call --uri content://media --method scan_volume --arg external_primary
 mkdir -p screens
 status=0
-(cd screens && maestro test --debug-output debug ../mobile/e2e/client.yaml) || status=$?
+for flow in client master; do
+  (cd screens && maestro test --debug-output debug "../mobile/e2e/$flow.yaml") || status=$?
+done
 adb exec-out screencap -p > screens/last.png || true
 adb logcat -d > phone.log || true
 exit "$status"

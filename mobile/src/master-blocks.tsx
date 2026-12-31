@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -33,6 +32,7 @@ import { openLink, shareMaster } from "./links";
 import { ListCard, SectionTitle, shade, TextLink } from "./parts";
 import { PostCard } from "./post-card";
 import { SideScroll } from "./side-scroll";
+import { Sheet } from "./sheet";
 import { strings } from "./strings";
 import { EDGE, mix, useTheme } from "./theme";
 import { Button, Icon, SiteImage, Tap, Text } from "./ui";
@@ -394,60 +394,40 @@ export function ProductSheet({
 }) {
   const { colors } = useTheme();
   const { locale } = useApp();
-  const insets = useSafeAreaInsets();
-  const t = productMessages[locale];
   return (
-    <Modal
-      visible={product !== null}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
+    <Sheet
+      open={product !== null}
+      onClose={onClose}
+      bar={
+        product &&
+        !own && (
+          <Button
+            title={productMessages[locale].contact}
+            onPress={() => onWrite(product)}
+            testID="ask-product"
+          />
+        )
+      }
     >
-      <Pressable
-        accessibilityLabel={strings[locale].close}
-        onPress={onClose}
-        style={{ backgroundColor: "rgba(0,0,0,0.45)", flex: 1 }}
-      />
       {product && (
-        <View
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              paddingBottom: insets.bottom + 16,
-            },
-          ]}
-        >
-          <ScrollView contentContainerStyle={{ gap: 12 }}>
-            <SiteImage
-              path={withThumbWidth(productImagePath(product.asset_id), 960)}
-              contentFit="contain"
-              style={[styles.photo, { backgroundColor: colors.muted }]}
-            />
-            <Text size={20} weight="semibold">
-              {product.name}
-            </Text>
-            <Text size={19} weight="semibold" tone="primary">
-              {formatPrice(product.price_agorot / 100, locale)}
-            </Text>
-            {product.description.trim() !== "" && (
-              <Text>{product.description.trim()}</Text>
-            )}
-          </ScrollView>
-          {!own && (
-            <View style={styles.sheetBar}>
-              <Button
-                title={t.contact}
-                onPress={() => onWrite(product)}
-                testID="ask-product"
-              />
-            </View>
+        <>
+          <SiteImage
+            path={withThumbWidth(productImagePath(product.asset_id), 960)}
+            contentFit="contain"
+            style={[styles.photo, { backgroundColor: colors.muted }]}
+          />
+          <Text size={20} weight="semibold">
+            {product.name}
+          </Text>
+          <Text size={19} weight="semibold" tone="primary">
+            {formatPrice(product.price_agorot / 100, locale)}
+          </Text>
+          {product.description.trim() !== "" && (
+            <Text>{product.description.trim()}</Text>
           )}
-        </View>
+        </>
       )}
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -619,13 +599,6 @@ const styles = StyleSheet.create({
   },
   photo: { aspectRatio: 4 / 3, borderRadius: 16 },
   product: { alignItems: "center", flexDirection: "row", gap: 14, padding: 12 },
-  sheet: {
-    borderTopEndRadius: 24,
-    borderTopStartRadius: 24,
-    maxHeight: "85%",
-    padding: 16,
-  },
-  sheetBar: { paddingTop: 14 },
   stripTile: { aspectRatio: 3 / 4, borderRadius: 16, width: 148 },
   thumb: { borderRadius: 12, height: 64, width: 64 },
 });
