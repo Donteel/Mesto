@@ -20,8 +20,9 @@ export const screenOptions = (colors: Colors): StackNavigationOptions => ({
   cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
   gestureDirection: "horizontal",
   gestureEnabled: true,
-  // Phones with gesture navigation keep the outermost strip for themselves.
-  gestureResponseDistance: 72,
+  // Phones with gesture navigation keep the outermost 24-30 points for their
+  // own way back, so the strip reaches well past them.
+  gestureResponseDistance: 120,
   headerShadowVisible: false,
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.foreground,

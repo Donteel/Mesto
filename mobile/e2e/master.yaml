@@ -26,10 +26,14 @@ appId: il.co.mesto.app
     when:
       visible: "Ещё один шаг"
     commands:
+      - waitForAnimationToEnd
       - tapOn:
           text: "Я принимаю.*"
           point: "4%,30%"
       - tapOn: "Продолжить"
+- extendedWaitUntil:
+    notVisible: "Ещё один шаг"
+    timeout: 20000
 - extendedWaitUntil:
     visible:
       id: "edit-page"
@@ -76,7 +80,7 @@ appId: il.co.mesto.app
 - hideKeyboard
 # Leaving with unsaved text asks first, after a swipe too.
 - swipe:
-    start: 6%, 70%
+    start: 14%, 70%
     end: 90%, 70%
     duration: 400
 - extendedWaitUntil:
@@ -269,7 +273,7 @@ appId: il.co.mesto.app
     id: "works-strip"
 - takeScreenshot: 32-works-strip
 - swipe:
-    start: 6%, 90%
+    start: 14%, 90%
     end: 90%, 90%
     duration: 400
 - waitForAnimationToEnd

@@ -28,15 +28,19 @@ appId: il.co.mesto.app
     visible: "Поиск"
     timeout: 20000
 - takeScreenshot: 03-services
+- waitForAnimationToEnd
+# The page underneath is out of reach, for a screen reader too.
+- assertNotVisible:
+    id: "city"
 # A swipe that is given up leaves the page where it is, a full one goes back.
 - swipe:
-    start: 6%, 60%
-    end: 22%, 60%
+    start: 14%, 60%
+    end: 30%, 60%
     duration: 900
 - assertVisible:
     id: "service-search"
 - swipe:
-    start: 6%, 60%
+    start: 14%, 60%
     end: 90%, 60%
     duration: 400
 - waitForAnimationToEnd
@@ -229,7 +233,7 @@ appId: il.co.mesto.app
 - takeScreenshot: 15-settings-hebrew
 # In Hebrew the way back is mirrored.
 - swipe:
-    start: 94%, 60%
+    start: 86%, 60%
     end: 10%, 60%
     duration: 400
 - waitForAnimationToEnd

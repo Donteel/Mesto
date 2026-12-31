@@ -89,7 +89,7 @@ export function Contacts({
         }
         onPress={main.run}
         testID={main.id}
-        style={{ flex: 1 }}
+        style={{ flex: 1, paddingHorizontal: 10 }}
       />
       {rest.map((way) => (
         <IconAction
