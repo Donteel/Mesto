@@ -40,3 +40,7 @@ account from the Claude plugin directory, not from this repo.
 - Hallmark and Unslop run only when the owner names them; they must follow
   `DESIGN.md` and keep RU (LTR) and HE (RTL) both working.
 - Hairline figures and 21st components are opt-in decoration, added on request.
+- Claude SEO (`/claude-seo:seo`, pinned to `v3.0.1`) is for auditing. Its advice does not
+  override Mesto's rules: only real data in JSON-LD, no filler or explanatory captions.
+  Leave its community footer out of reports. Paid data and new API keys need the
+  owner's yes, and nothing is submitted to outside services without it.

@@ -8,11 +8,19 @@
     },
     "heydamir": {
       "source": { "source": "github", "repo": "heydamir/unslop" }
+    },
+    "agricidaniel-claude-seo": {
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-seo",
+        "ref": "v3.0.1"
+      }
     }
   },
   "enabledPlugins": {
     "astryx@astryx": true,
     "hallmark@hallmark": true,
-    "unslop@heydamir": true
+    "unslop@heydamir": true,
+    "claude-seo@agricidaniel-claude-seo": true
   }
 }
