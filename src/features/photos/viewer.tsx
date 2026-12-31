@@ -90,6 +90,11 @@ function PhotoActions({
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  // The page can show a change before its save has finished: by then the owner
+  // may have opened the other panel, which must stay.
+  const closePanel = (name: "caption" | "album") =>
+    setPanel((open) => (open === name ? null : open));
+
   async function run(action: () => Promise<string | null>, done: () => void) {
     if (busy) return;
     setBusy(true);
@@ -163,7 +168,7 @@ function PhotoActions({
                 event.preventDefault();
                 void run(
                   () => changes.saveCaption(item, caption),
-                  () => setPanel(null),
+                  () => closePanel("caption"),
                 );
               }}
             >
@@ -217,7 +222,7 @@ function PhotoActions({
                         onClick={() =>
                           void run(
                             () => changes.move(item, entry.id),
-                            () => setPanel(null),
+                            () => closePanel("album"),
                           )
                         }
                       >
