@@ -5,7 +5,7 @@ import { consentMessages } from "@/features/consent/messages";
 import { useApp, useSite } from "~/app-state";
 import { ConsentBoxes } from "~/checkbox";
 import { FormScreen } from "~/form-screen";
-import { Button, Text } from "~/ui";
+import { Button, Card, Text } from "~/ui";
 
 export default function Consent() {
   const router = useRouter();
@@ -45,22 +45,24 @@ export default function Consent() {
   }
   return (
     <FormScreen>
-      <Text size={16}>{t.intro}</Text>
-      <ConsentBoxes
-        terms={terms}
-        marketing={marketing}
-        onTerms={setTerms}
-        onMarketing={setMarketing}
-      />
-      {error !== "" && <Text tone="danger">{error}</Text>}
-      <Button title={t.submit} busy={busy} onPress={() => void accept()} />
-      {session && (
-        <Button
-          kind="outline"
-          title={t.signOut}
-          onPress={() => void signOut()}
+      <Card style={{ gap: 18, padding: 22 }}>
+        <Text size={16}>{t.intro}</Text>
+        <ConsentBoxes
+          terms={terms}
+          marketing={marketing}
+          onTerms={setTerms}
+          onMarketing={setMarketing}
         />
-      )}
+        {error !== "" && <Text tone="danger">{error}</Text>}
+        <Button title={t.submit} busy={busy} onPress={() => void accept()} />
+        {session && (
+          <Button
+            kind="outline"
+            title={t.signOut}
+            onPress={() => void signOut()}
+          />
+        )}
+      </Card>
     </FormScreen>
   );
 }

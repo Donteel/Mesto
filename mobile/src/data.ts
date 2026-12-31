@@ -174,7 +174,7 @@ type CatalogPage = {
 
 async function readCatalogPage(
   client: Client,
-  search: { q: string; city: string; category: string },
+  search: { q: string; city: string; category: string; sort: Sort },
   page: number,
 ): Promise<CatalogPage> {
   const run = async (text: string) => {
@@ -185,6 +185,7 @@ async function readCatalogPage(
           search_text: text,
           city: search.city || undefined,
           category: search.category || undefined,
+          order_by: search.sort || undefined,
         },
         { count: "exact" },
       )
@@ -225,10 +226,39 @@ async function readCatalogPage(
   };
 }
 
+/** "" is the site's own order. */
+export type Sort = "" | "rating";
+
+/** The categories with the most masters, as on the first page of the site. */
+export function usePopularCategories() {
+  const { client } = useSite();
+  return useQuery({
+    queryKey: ["references", "popular"],
+    staleTime: DAY,
+    queryFn: async () => {
+      const rows = must(
+        await client
+          .from("published_profiles")
+          .select("category_code")
+          .limit(1000),
+      );
+      const counts = new Map<string, number>();
+      for (const row of rows)
+        if (row.category_code)
+          counts.set(
+            row.category_code,
+            (counts.get(row.category_code) ?? 0) + 1,
+          );
+      return [...counts].sort((a, b) => b[1] - a[1]).map(([code]) => code);
+    },
+  });
+}
+
 export function useCatalog(search: {
   q: string;
   city: string;
   category: string;
+  sort: Sort;
 }) {
   const { client } = useSite();
   return useInfiniteQuery({
@@ -250,10 +280,15 @@ export function useReviewsShown() {
     staleTime: DAY,
     queryFn: async () => {
       const { data } = await client.rpc("review_config");
-      return data?.[0]?.enabled ?? false;
+      const row = data?.[0];
+      return {
+        enabled: row?.enabled ?? false,
+        /** Somebody has a rating, so the order by it makes sense. */
+        rated: Boolean(row?.enabled && row.rated),
+      };
     },
   });
-  return query.data ?? false;
+  return query.data ?? { enabled: false, rated: false };
 }
 
 /* A master's page */
@@ -367,11 +402,11 @@ const nextCursor = (posts: FeedPost[]): Cursor | undefined => {
 };
 
 /** Every post, or those of one master. */
-export function useFeed(slug: string | null) {
+export function useFeed(slug: string | null, kind: "offer" | null = null) {
   const { client, config } = useSite();
   const { session } = useApp();
   return useInfiniteQuery({
-    queryKey: ["feed", slug, session?.user.id ?? null],
+    queryKey: ["feed", slug, kind, session?.user.id ?? null],
     enabled: config.feed,
     initialPageParam: null as Cursor,
     queryFn: async ({ pageParam }) => {
@@ -384,7 +419,7 @@ export function useFeed(slug: string | null) {
         ? await client.rpc("feed_profile_posts", { target_slug: slug, ...page })
         : await client.rpc("feed_nearby", {
             place: "", // the order is by date alone
-            kind_filter: null as unknown as string, // every kind
+            kind_filter: kind as unknown as string, // null is every kind
             after_tier: pageParam ? 0 : undefined,
             ...page,
           });

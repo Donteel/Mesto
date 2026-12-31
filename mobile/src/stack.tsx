@@ -16,7 +16,7 @@ export { Stack };
 export const screenOptions = (colors: Colors): StackNavigationOptions => ({
   cardOverlayEnabled: true,
   cardShadowEnabled: true,
-  cardStyle: { backgroundColor: colors.background },
+  cardStyle: { backgroundColor: colors.background, flex: 1 },
   cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
   gestureDirection: "horizontal",
   gestureEnabled: true,

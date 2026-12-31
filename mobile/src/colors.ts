@@ -9,7 +9,8 @@ export type Colors = Record<
   | "primary"
   | "primaryForeground"
   | "border"
-  | "danger",
+  | "danger"
+  | "heroStart",
   string
 >;
 

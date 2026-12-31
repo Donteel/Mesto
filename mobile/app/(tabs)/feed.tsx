@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -9,26 +10,40 @@ import { feedMessages } from "@/features/feed/messages";
 import { useApp } from "~/app-state";
 import { useFeed } from "~/data";
 import { PostCard } from "~/post-card";
-import { strings } from "~/strings";
 import { useTheme } from "~/theme";
-import { Loading, Notice, Offline, Text } from "~/ui";
+import { Chip, Loading, Notice, Offline, Text } from "~/ui";
 
 export default function Feed() {
   const { colors } = useTheme();
   const { locale } = useApp();
   const insets = useSafeAreaInsets();
-  const feed = useFeed(null);
+  const [kind, setKind] = useState<"offer" | null>(null);
+  const feed = useFeed(null, kind);
+  const t = feedMessages[locale];
   const posts = feed.data?.pages.flat() ?? [];
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
-      <Text
-        size={24}
-        weight="semibold"
-        accessibilityRole="header"
-        style={{ paddingHorizontal: 16, paddingVertical: 10 }}
-      >
-        {strings[locale].feed}
-      </Text>
+      <View style={{ gap: 12, padding: 16, paddingBottom: 4, paddingTop: 10 }}>
+        <Text
+          size={26}
+          weight="semibold"
+          accessibilityRole="header"
+          style={{ letterSpacing: -0.6 }}
+        >
+          {t.feedTitle}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {([null, "offer"] as const).map((item) => (
+            <Chip
+              key={item ?? "all"}
+              framed
+              title={item ? t.offers : t.all}
+              selected={kind === item}
+              onPress={() => setKind(item)}
+            />
+          ))}
+        </View>
+      </View>
       {feed.isPending ? (
         <Loading />
       ) : feed.isError && !posts.length ? (
@@ -53,7 +68,7 @@ export default function Feed() {
               tintColor={colors.primary}
             />
           }
-          ListEmptyComponent={<Notice title={feedMessages[locale].empty} />}
+          ListEmptyComponent={<Notice title={t.empty} />}
           ListFooterComponent={
             feed.isFetchingNextPage ? (
               <ActivityIndicator color={colors.primary} />

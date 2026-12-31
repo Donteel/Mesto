@@ -14,3 +14,6 @@ export function shareMaster(slug: string, name: string) {
     () => undefined,
   );
 }
+
+export const shareLink = (url: string) =>
+  void Share.share({ message: url }).catch(() => undefined);

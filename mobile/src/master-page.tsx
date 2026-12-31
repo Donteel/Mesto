@@ -1,44 +1,41 @@
 import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { israelClock, openStatus } from "@/features/catalog/presentation";
-import { formatPrice } from "@/features/catalog/price";
+import { openStatus } from "@/features/catalog/presentation";
 import { feedMessages } from "@/features/feed/messages";
-import { hoursMessages } from "@/features/hours/messages";
-import { workingHoursSchema } from "@/features/hours/schema";
 import { locationMessages } from "@/features/locations/messages";
-import { chatMessages } from "@/features/messages/messages";
-import { productImagePath, type ProductItem } from "@/features/products/schema";
-import { productMessages } from "@/features/products/messages";
+import type { ProductItem } from "@/features/products/schema";
 import { descriptionFor } from "@/features/profiles/description-language";
-import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
-import { reviewMessages } from "@/features/reviews/messages";
+import {
+  profileTabIds,
+  profileTabLabels,
+  type ProfileTab,
+} from "@/features/profiles/profile-tab-ids";
 import { ratingFromStars } from "@/features/reviews/rating";
-import type { Review } from "@/features/reviews/schema";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
-import { workMediaPath, type WorkItem } from "@/features/works/schema";
 import { useApp } from "./app-state";
 import { useFeed, usePlaceName, type Master } from "./data";
-import { shortDate } from "./dates";
-import { openLink, openSite, shareMaster } from "./links";
+import { shareMaster } from "./links";
 import { LongText } from "./long-text";
-import { publicImagePath, Rating } from "./master-card";
-import { PostCard } from "./post-card";
+import {
+  Contacts,
+  Hours,
+  IconAction,
+  PhotosTab,
+  Posts,
+  ProductList,
+  ProductSheet,
+  WorksStrip,
+} from "./master-blocks";
+import { CardRating, publicImagePath } from "./master-card";
+import { SectionTitle, TabButton } from "./parts";
+import { ReviewsBlock } from "./reviews";
+import { SideScroll } from "./side-scroll";
 import { Stack } from "./stack";
 import { strings } from "./strings";
-import { useTheme } from "./theme";
-import {
-  Avatar,
-  Button,
-  Card,
-  Chip,
-  Icon,
-  IconButton,
-  SiteImage,
-  Tap,
-  Text,
-} from "./ui";
+import { alpha, EDGE, mix, SECTION_GAP, useTheme } from "./theme";
+import { Avatar, Button, Icon, SiteImage, Tap, Text } from "./ui";
 import { openShots } from "./viewer";
 
 /** A master's page; for its owner without the ways to write to oneself. */
@@ -57,7 +54,16 @@ export function MasterPage({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const t = strings[locale];
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [product, setProduct] = useState<ProductItem | null>(null);
+  const [tab, setTab] = useState<ProfileTab>("main");
+  // Where the name and the contact row end, and where the tabs start.
+  const place = useRef({ name: 0, actions: 0, tabs: 0, now: 0 });
+  const [named, setNamed] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const posts = useFeed(master.slug).data?.pages[0]?.length ?? 0;
+  const placeName = usePlaceName();
+
   const status = openStatus(
     master.working_hours,
     new Date(),
@@ -72,7 +78,34 @@ export function MasterPage({
   const cover = master.cover_asset_id && publicImagePath(master.cover_asset_id);
   const avatar =
     master.avatar_asset_id && publicImagePath(master.avatar_asset_id);
+  const areas = [
+    ...new Set(
+      master.service_country
+        ? [locationMessages[locale].country]
+        : [
+            ...master.service_region_codes.map((code) =>
+              placeName(`zone-${code}`),
+            ),
+            ...master.service_city_codes.map(placeName),
+          ].filter(Boolean),
+    ),
+  ];
+  const filled: Record<ProfileTab, boolean> = {
+    main: true,
+    feed: posts > 0,
+    works: master.works.length > 0,
+    catalog: master.products.length > 0,
+    reviews: master.reviews !== null,
+  };
+  const tabs = profileTabIds.filter((id) => filled[id]);
+  const shownTab = filled[tab] ? tab : "main";
 
+  const open = (next: ProfileTab) => {
+    setTab(next);
+    // The new part starts at its beginning, right under the tabs.
+    if (place.current.now > place.current.tabs)
+      scroll.current?.scrollTo({ y: place.current.tabs, animated: false });
+  };
   const write = (item?: ProductItem) => {
     setProduct(null);
     router.push({
@@ -80,73 +113,119 @@ export function MasterPage({
       params: { to: master.slug, ...(item ? { product: item.id } : {}) },
     });
   };
+  const reviews = master.reviews && (
+    <ReviewsBlock master={master} page={master.reviews} />
+  );
   return (
     <View style={{ backgroundColor: colors.background, flex: 1 }}>
       {top ?? (
         <Stack.Screen
           options={{
             headerStyle: { backgroundColor: colors.background },
-            title: master.display_name,
-            headerRight: () => (
-              <IconButton
-                name="share"
-                title={t.share}
-                onPress={() => shareMaster(master.slug, master.display_name)}
-              />
-            ),
+            title: named ? master.display_name : "",
           }}
         />
       )}
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        {cover ? (
+      <ScrollView
+        ref={scroll}
+        stickyHeaderIndices={tabs.length > 1 ? [1] : undefined}
+        scrollEventThrottle={32}
+        onScroll={({ nativeEvent }) => {
+          const y = nativeEvent.contentOffset.y;
+          place.current.now = y;
+          setNamed(y > place.current.name && place.current.name > 0);
+          setDocked(y > place.current.actions && place.current.actions > 0);
+        }}
+        contentContainerStyle={{
+          paddingBottom: (own ? 24 : 100) + (top ? 0 : insets.bottom),
+        }}
+      >
+        <View
+          onLayout={({ nativeEvent }) => {
+            place.current.tabs = nativeEvent.layout.height;
+          }}
+        >
           <Tap
-            accessibilityLabel={t.works}
-            onPress={() => openShots([{ path: cover }], 0)}
-            style={{ aspectRatio: 16 / 9, backgroundColor: colors.muted }}
+            accessibilityLabel={master.display_name}
+            disabled={!cover}
+            dim={false}
+            onPress={() => cover && openShots([{ path: cover }], 0)}
+            style={[
+              styles.cover,
+              { backgroundColor: mix(colors.primary, colors.background, 0.16) },
+            ]}
           >
-            <SiteImage
-              path={withThumbWidth(cover, 960)}
-              style={StyleSheet.absoluteFill}
-            />
+            {cover && (
+              <SiteImage
+                path={withThumbWidth(cover, 960)}
+                style={StyleSheet.absoluteFill}
+              />
+            )}
           </Tap>
-        ) : (
-          <View style={{ backgroundColor: colors.muted, height: 72 }} />
-        )}
-        <View style={styles.body}>
           <View style={styles.identity}>
             <Pressable
               accessibilityRole="imagebutton"
               accessibilityLabel={master.display_name}
               disabled={!avatar}
               onPress={() => avatar && openShots([{ path: avatar }], 0)}
-              style={[
-                styles.avatar,
-                {
-                  backgroundColor: colors.background,
-                  borderColor: colors.background,
-                },
-              ]}
+              style={[styles.avatar, { backgroundColor: colors.background }]}
             >
               <Avatar
                 name={master.display_name}
                 path={avatar && withThumbWidth(avatar, 480)}
-                size={92}
+                size={102}
               />
             </Pressable>
-            <Text size={24} weight="semibold" accessibilityRole="header">
+            <Text
+              size={27}
+              weight="semibold"
+              accessibilityRole="header"
+              onLayout={({ nativeEvent }) => {
+                place.current.name =
+                  COVER -
+                  OVERLAP +
+                  nativeEvent.layout.y +
+                  nativeEvent.layout.height;
+              }}
+              style={styles.name}
+            >
               {master.display_name}
             </Text>
             {master.category && (
-              <Text size={16} tone="soft">
+              <Text
+                style={[
+                  styles.center,
+                  {
+                    color: mix(colors.foreground, colors.background, 0.84),
+                    marginTop: 4,
+                  },
+                ]}
+              >
                 {locale === "he"
                   ? master.category.name_he
                   : master.category.name_ru}
               </Text>
             )}
-            {rating && rating.count > 0 && <Rating rating={rating} size={16} />}
+            {rating && (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => open("reviews")}
+                style={{ alignItems: "center", marginTop: 4 }}
+              >
+                <CardRating rating={rating} size={15} />
+              </Pressable>
+            )}
             <View style={styles.chips}>
               {status && (
                 <Chip
+                  dot={
+                    status.state === "open"
+                      ? "#2f9e5b"
+                      : status.state === "later"
+                        ? "#d08a1e"
+                        : alpha(colors.foreground, 0.4)
+                  }
                   title={
                     status.state === "open"
                       ? t.openNow.replace("{time}", status.until)
@@ -157,39 +236,132 @@ export function MasterPage({
                 />
               )}
               {master.by_appointment && <Chip title={t.byAppointment} />}
+              {areas.length > 0 && (
+                <Chip
+                  pin
+                  title={
+                    areas.length > 2
+                      ? `${areas.slice(0, 2).join(", ")} \u200e+${areas.length - 2}`
+                      : areas.join(", ")
+                  }
+                />
+              )}
             </View>
-            {own && (
-              <Button
-                kind="outline"
-                title={t.editPage}
-                onPress={() => openSite(`/${locale}/dashboard`)}
-                style={{ marginTop: 8 }}
-              />
+          </View>
+          <View
+            onLayout={({ nativeEvent }) => {
+              place.current.actions =
+                nativeEvent.layout.y + nativeEvent.layout.height;
+            }}
+            style={styles.actions}
+          >
+            {own ? (
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Button
+                  title={t.editPage}
+                  icon={
+                    <Icon
+                      name="edit"
+                      size={20}
+                      color={colors.primaryForeground}
+                    />
+                  }
+                  onPress={() => router.push("/page")}
+                  testID="edit-page"
+                  style={{ flex: 1 }}
+                />
+                <IconAction
+                  icon="share"
+                  title={t.share}
+                  onPress={() => shareMaster(master.slug, master.display_name)}
+                />
+              </View>
+            ) : (
+              <Contacts master={master} onWrite={() => write()} />
             )}
           </View>
-          {about !== "" && (
-            <Section title={t.about}>
-              <LongText
-                links
-                more={feedMessages[locale].readMore}
-                less={t.collapse}
-              >
-                {about}
-              </LongText>
-            </Section>
+        </View>
+        {tabs.length > 1 && (
+          <View
+            accessibilityRole="tablist"
+            style={{
+              backgroundColor: colors.background,
+              borderBottomColor: colors.border,
+              borderBottomWidth: 1,
+            }}
+          >
+            <SideScroll
+              contentContainerStyle={{ gap: 4, paddingHorizontal: EDGE - 6 }}
+            >
+              {tabs.map((id) => (
+                <TabButton
+                  key={id}
+                  title={profileTabLabels[locale][id]}
+                  selected={id === shownTab}
+                  onPress={() => open(id)}
+                />
+              ))}
+            </SideScroll>
+          </View>
+        )}
+        <View style={styles.body}>
+          {shownTab === "main" && (
+            <>
+              <WorksStrip works={master.works} onAll={() => open("works")} />
+              {master.products.length > 0 && (
+                <View style={{ gap: 12 }}>
+                  <SectionTitle title={t.services} />
+                  <ProductList
+                    products={master.products.slice(0, SERVICES)}
+                    onOpen={setProduct}
+                    footer={
+                      master.products.length > SERVICES
+                        ? {
+                            title: `${t.allServices} · ${master.products.length}`,
+                            onPress: () => open("catalog"),
+                          }
+                        : undefined
+                    }
+                  />
+                </View>
+              )}
+              {about !== "" && (
+                <View style={{ gap: 10 }}>
+                  <SectionTitle title={t.about} />
+                  <LongText
+                    links
+                    more={feedMessages[locale].readMore}
+                    less={t.collapse}
+                  >
+                    {about}
+                  </LongText>
+                </View>
+              )}
+              <Hours hours={master.working_hours} />
+              {areas.length > 0 && (
+                <View style={{ gap: 10 }}>
+                  <SectionTitle title={t.areas} />
+                  <Text style={{ lineHeight: 25 }}>{areas.join(" · ")}</Text>
+                </View>
+              )}
+              <Posts slug={master.slug} onAll={() => open("feed")} />
+              {reviews}
+            </>
           )}
-          <Works works={master.works} />
-          <Services products={master.products} onOpen={setProduct} />
-          <Areas master={master} />
-          <Hours master={master} />
-          <Reviews reviews={master.reviews?.reviews ?? []} />
-          <Posts slug={master.slug} />
+          {shownTab === "feed" && <Posts slug={master.slug} />}
+          {shownTab === "works" && (
+            <PhotosTab slug={master.slug} works={master.works} />
+          )}
+          {shownTab === "catalog" && (
+            <ProductList products={master.products} onOpen={setProduct} />
+          )}
+          {shownTab === "reviews" && reviews}
         </View>
       </ScrollView>
-      {!own && (
+      {!own && docked && (
         <View
           style={[
-            styles.bar,
+            styles.dock,
             {
               backgroundColor: colors.surface,
               borderTopColor: colors.border,
@@ -197,19 +369,11 @@ export function MasterPage({
             },
           ]}
         >
-          <Button
-            title={chatMessages[locale].write}
-            icon={<Icon name="chat" color={colors.primaryForeground} />}
-            onPress={() => write()}
-            testID="write"
-            style={{ flex: 1 }}
-          />
-          <Contacts master={master} />
+          <Contacts master={master} onWrite={() => write()} />
         </View>
       )}
       <ProductSheet
         product={product}
-        master={master}
         own={own}
         onClose={() => setProduct(null)}
         onWrite={write}
@@ -218,392 +382,104 @@ export function MasterPage({
   );
 }
 
-function Contacts({ master }: { master: Master }) {
+function Chip({
+  title,
+  dot,
+  pin = false,
+}: {
+  title: string;
+  dot?: string;
+  pin?: boolean;
+}) {
   const { colors } = useTheme();
-  const { locale } = useApp();
-  const box = [styles.contact, { borderColor: colors.border }];
   return (
-    <>
-      {master.whatsapp && (
-        <Tap
-          accessibilityLabel="WhatsApp"
-          onPress={() => openLink(whatsappContactUrl(master.whatsapp!, locale))}
-          style={box}
+    <View
+      style={[
+        styles.chip,
+        {
+          backgroundColor: mix(colors.primary, colors.surface, 0.09),
+          borderColor: alpha(colors.primary, 0.16),
+        },
+      ]}
+    >
+      {dot && (
+        <View
+          style={[
+            styles.halo,
+            {
+              backgroundColor:
+                dot.length > 7 ? "transparent" : alpha(dot, 0.22),
+            },
+          ]}
         >
-          <Icon name="whatsapp" color="#1f9d55" size={26} />
-        </Tap>
+          <View style={[styles.dot, { backgroundColor: dot }]} />
+        </View>
       )}
-      {master.phone && (
-        <Tap
-          accessibilityLabel={strings[locale].call}
-          onPress={() => openLink(`tel:${master.phone}`)}
-          style={box}
-        >
-          <Icon name="phone" color={colors.primary} size={24} />
-        </Tap>
-      )}
-    </>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={{ gap: 12 }}>
-      <Text size={19} weight="semibold" accessibilityRole="header">
+      {pin && <Icon name="pin" size={15} />}
+      <Text size={13} numberOfLines={1} style={{ flexShrink: 1 }}>
         {title}
       </Text>
-      {children}
     </View>
   );
 }
 
-function ShowAll({ onPress }: { onPress: () => void }) {
-  const t = strings[useApp().locale];
-  return <Button kind="outline" title={t.showAll} onPress={onPress} />;
-}
-
-const WORKS = 9;
-function Works({ works }: { works: WorkItem[] }) {
-  const { colors } = useTheme();
-  const t = strings[useApp().locale];
-  const [all, setAll] = useState(false);
-  if (!works.length) return null;
-  const shown = all ? works : works.slice(0, WORKS);
-  const shots = works.map((work) => ({
-    path: workMediaPath(work.assetId, work.kind === "video"),
-    video: work.kind === "video" ? workMediaPath(work.assetId) : undefined,
-    caption: work.caption,
-  }));
-  return (
-    <Section title={t.works}>
-      <View style={styles.grid}>
-        {shown.map((work, index) => (
-          <Tap
-            key={work.assetId}
-            accessibilityLabel={work.caption || `${t.works} ${index + 1}`}
-            onPress={() => openShots(shots, index)}
-            style={[styles.work, { backgroundColor: colors.muted }]}
-          >
-            <SiteImage
-              path={withThumbWidth(shots[index].path, 480)}
-              style={StyleSheet.absoluteFill}
-            />
-            {work.kind === "video" && (
-              <View style={styles.play}>
-                <Icon name="play" color="#ffffff" fill="#ffffff" size={18} />
-              </View>
-            )}
-          </Tap>
-        ))}
-      </View>
-      {shown.length < works.length && <ShowAll onPress={() => setAll(true)} />}
-    </Section>
-  );
-}
-
-const SERVICES = 5;
-function Services({
-  products,
-  onOpen,
-}: {
-  products: ProductItem[];
-  onOpen: (product: ProductItem) => void;
-}) {
-  const { colors } = useTheme();
-  const { locale } = useApp();
-  const t = strings[locale];
-  const [all, setAll] = useState(false);
-  if (!products.length) return null;
-  const shown = all ? products : products.slice(0, SERVICES);
-  return (
-    <Section title={t.services}>
-      <Card style={{ padding: 0, overflow: "hidden" }}>
-        {shown.map((item, index) => (
-          <Tap
-            key={item.id}
-            accessibilityLabel={item.name}
-            onPress={() => onOpen(item)}
-            style={[
-              styles.service,
-              index > 0 && {
-                borderTopColor: colors.border,
-                borderTopWidth: StyleSheet.hairlineWidth,
-              },
-            ]}
-          >
-            <SiteImage
-              path={withThumbWidth(productImagePath(item.asset_id), 192)}
-              style={[styles.thumb, { backgroundColor: colors.muted }]}
-            />
-            <View style={{ flex: 1 }}>
-              <Text weight="medium" numberOfLines={2}>
-                {item.name}
-              </Text>
-              {item.description.trim() !== "" && (
-                <Text size={13} tone="soft" numberOfLines={1}>
-                  {item.description.trim().split("\n")[0]}
-                </Text>
-              )}
-            </View>
-            <Text size={16} weight="semibold" tone="primary">
-              {formatPrice(item.price_agorot / 100, locale)}
-            </Text>
-          </Tap>
-        ))}
-      </Card>
-      {shown.length < products.length && (
-        <ShowAll onPress={() => setAll(true)} />
-      )}
-    </Section>
-  );
-}
-
-function ProductSheet({
-  product,
-  master,
-  own,
-  onClose,
-  onWrite,
-}: {
-  product: ProductItem | null;
-  master: Master;
-  own: boolean;
-  onClose: () => void;
-  onWrite: (product: ProductItem) => void;
-}) {
-  const { colors } = useTheme();
-  const { locale } = useApp();
-  const insets = useSafeAreaInsets();
-  const t = productMessages[locale];
-  return (
-    <Modal
-      visible={product !== null}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <Pressable
-        accessibilityLabel={strings[locale].close}
-        onPress={onClose}
-        style={{ backgroundColor: "rgba(0,0,0,0.45)", flex: 1 }}
-      />
-      {product && (
-        <View
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              paddingBottom: insets.bottom + 16,
-            },
-          ]}
-        >
-          <ScrollView contentContainerStyle={{ gap: 12 }}>
-            <SiteImage
-              path={withThumbWidth(productImagePath(product.asset_id), 960)}
-              contentFit="contain"
-              style={[styles.product, { backgroundColor: colors.muted }]}
-            />
-            <Text size={20} weight="semibold">
-              {product.name}
-            </Text>
-            <Text size={19} weight="semibold" tone="primary">
-              {formatPrice(product.price_agorot / 100, locale)}
-            </Text>
-            {product.description.trim() !== "" && (
-              <Text>{product.description.trim()}</Text>
-            )}
-          </ScrollView>
-          {!own && (
-            <View style={styles.sheetBar}>
-              <Button
-                title={t.contact}
-                onPress={() => onWrite(product)}
-                style={{ flex: 1 }}
-              />
-              <Contacts master={master} />
-            </View>
-          )}
-        </View>
-      )}
-    </Modal>
-  );
-}
-
-function Areas({ master }: { master: Master }) {
-  const { locale } = useApp();
-  const placeName = usePlaceName();
-  const names = master.service_country
-    ? [locationMessages[locale].country]
-    : [
-        ...master.service_region_codes.map((code) => placeName(`zone-${code}`)),
-        ...master.service_city_codes.map(placeName),
-      ].filter(Boolean);
-  if (!names.length) return null;
-  return (
-    <Section title={strings[locale].areas}>
-      <View style={styles.chips}>
-        {[...new Set(names)].map((name) => (
-          <Chip key={name} title={name} />
-        ))}
-      </View>
-    </Section>
-  );
-}
-
-function Hours({ master }: { master: Master }) {
-  const { locale } = useApp();
-  const t = hoursMessages[locale];
-  const parsed = workingHoursSchema.safeParse(master.working_hours);
-  if (!parsed.success || !parsed.data) return null;
-  const today = israelClock().day;
-  return (
-    <Section title={t.title}>
-      <Card style={{ gap: 10 }}>
-        {parsed.data.map((day, index) => {
-          const weight = index === today ? "semibold" : "regular";
-          return (
-            <View key={index} style={styles.day}>
-              <Text weight={weight}>{t.days[index]}</Text>
-              <Text weight={weight} tone={day ? "foreground" : "soft"}>
-                {day ? `\u2066${day.open}–${day.close}\u2069` : t.closed}
-              </Text>
-            </View>
-          );
-        })}
-      </Card>
-    </Section>
-  );
-}
-
-function Reviews({ reviews }: { reviews: Review[] }) {
-  const { locale } = useApp();
-  const t = reviewMessages[locale];
-  const shown = reviews.filter((review) => review.status === "published");
-  if (!shown.length) return null;
-  return (
-    <Section title={t.title}>
-      {shown.map((review) => (
-        <Card key={review.id} style={{ gap: 8 }}>
-          <View style={styles.day}>
-            <Text weight="semibold" style={{ flexShrink: 1 }}>
-              {review.author ?? t.anonymous}
-            </Text>
-            <View
-              accessible
-              accessibilityLabel={t.starsLabel(review.rating)}
-              style={{ flexDirection: "row" }}
-            >
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Icon
-                  key={star}
-                  name="star"
-                  size={16}
-                  color="#d99a1c"
-                  fill={star <= review.rating ? "#d99a1c" : "none"}
-                />
-              ))}
-            </View>
-          </View>
-          <Text size={13} tone="soft">
-            {shortDate(review.created_at)}
-          </Text>
-          {review.body !== "" && (
-            <LongText more={t.readMore} limit={420}>
-              {review.body}
-            </LongText>
-          )}
-          {review.reply && (
-            <View style={{ gap: 4, paddingStart: 12 }}>
-              <Text size={14} weight="medium">
-                {t.replyTitle}
-              </Text>
-              <Text>{review.reply}</Text>
-            </View>
-          )}
-        </Card>
-      ))}
-    </Section>
-  );
-}
-
-const POSTS = 3;
-function Posts({ slug }: { slug: string }) {
-  const { locale } = useApp();
-  const feed = useFeed(slug);
-  const [all, setAll] = useState(false);
-  const posts = feed.data?.pages.flat() ?? [];
-  if (!posts.length) return null;
-  const more = !all ? posts.length > POSTS : feed.hasNextPage;
-  return (
-    <Section title={strings[locale].posts}>
-      {(all ? posts : posts.slice(0, POSTS)).map((post) => (
-        <PostCard key={post.id} post={post} />
-      ))}
-      {more && (
-        <Button
-          kind="outline"
-          title={feedMessages[locale].more}
-          busy={feed.isFetchingNextPage}
-          onPress={() => (all ? void feed.fetchNextPage() : setAll(true))}
-        />
-      )}
-    </Section>
-  );
-}
+const COVER = 210;
+const OVERLAP = 56;
+const SERVICES = 3;
 
 const styles = StyleSheet.create({
+  actions: { marginTop: 20, paddingHorizontal: EDGE },
   avatar: {
-    alignSelf: "flex-start",
-    borderRadius: 50,
-    borderWidth: 4,
-    marginStart: -4,
-    marginTop: -54,
-  },
-  bar: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-  },
-  body: { gap: 28, paddingHorizontal: 16 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  contact: {
     alignItems: "center",
-    borderRadius: 14,
+    alignSelf: "center",
+    borderRadius: 56,
+    height: 112,
+    justifyContent: "center",
+    width: 112,
+  },
+  body: { gap: SECTION_GAP, paddingHorizontal: EDGE, paddingTop: 22 },
+  center: { textAlign: "center" },
+  chip: {
+    alignItems: "center",
+    borderRadius: 999,
     borderWidth: 1,
-    height: 50,
-    justifyContent: "center",
-    width: 54,
-  },
-  day: {
-    alignItems: "center",
     flexDirection: "row",
-    gap: 12,
-    justifyContent: "space-between",
+    gap: 6,
+    maxWidth: "100%",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  identity: { gap: 6 },
-  play: {
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    borderRadius: 18,
-    height: 36,
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
     justifyContent: "center",
-    margin: "auto",
-    width: 36,
+    marginTop: 14,
   },
-  product: { aspectRatio: 4 / 3, borderRadius: 16 },
-  service: { alignItems: "center", flexDirection: "row", gap: 12, padding: 12 },
-  sheet: {
-    borderTopEndRadius: 24,
-    borderTopStartRadius: 24,
-    maxHeight: "85%",
-    padding: 16,
+  cover: { height: COVER },
+  dock: {
+    borderTopWidth: 1,
+    bottom: 0,
+    end: 0,
+    paddingHorizontal: EDGE,
+    paddingTop: 10,
+    position: "absolute",
+    start: 0,
   },
-  sheetBar: { flexDirection: "row", gap: 10, paddingTop: 14 },
-  thumb: { borderRadius: 12, height: 60, width: 60 },
-  work: { aspectRatio: 1, borderRadius: 12, width: "32%" },
+  dot: { borderRadius: 4, height: 8, width: 8 },
+  halo: {
+    alignItems: "center",
+    borderRadius: 7,
+    height: 14,
+    justifyContent: "center",
+    marginHorizontal: -2,
+    width: 14,
+  },
+  identity: { marginTop: -OVERLAP, paddingHorizontal: EDGE },
+  name: {
+    letterSpacing: -0.6,
+    lineHeight: 33,
+    marginTop: 12,
+    textAlign: "center",
+  },
 });

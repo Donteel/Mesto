@@ -18,7 +18,7 @@ export function FormScreen({ children }: { children: ReactNode }) {
         contentContainerStyle={{
           flexGrow: 1,
           gap: 16,
-          padding: 20,
+          padding: 16,
           paddingBottom: insets.bottom + 24,
         }}
       >
