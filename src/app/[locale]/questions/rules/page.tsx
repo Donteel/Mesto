@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { siteOrigin } from "@/lib/site";
 import { publicMetadata } from "@/features/seo/metadata";
+import { teamPageStructuredData } from "@/features/seo/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { questionMessages } from "@/features/questions/messages";
 import { questionRules, RULES_UPDATED } from "@/features/questions/rules";
 
@@ -33,6 +35,14 @@ export default async function QuestionRulesPage({ params }: Props) {
   }).format(new Date(`${RULES_UPDATED}T00:00:00Z`));
   return (
     <article className="mx-auto max-w-3xl space-y-8 py-10 sm:py-16">
+      <JsonLd
+        data={teamPageStructuredData(siteOrigin(), locale, {
+          path: "/questions/rules",
+          name: rules.title,
+          description: rules.intro,
+          modified: RULES_UPDATED,
+        })}
+      />
       <Link
         href={`/${locale}/questions`}
         className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"

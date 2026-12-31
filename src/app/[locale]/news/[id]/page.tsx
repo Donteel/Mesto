@@ -78,7 +78,12 @@ export default async function NewsDetail({ params }: Props) {
           {post.title || t.draft}
         </h1>
         <div dir={locale === "he" ? "rtl" : "ltr"}>
-          <NewsArticle document={post.document} body={post.body} />
+          <NewsArticle
+            document={post.document}
+            body={post.body}
+            title={post.title}
+            locale={locale}
+          />
         </div>
       </article>
     </div>

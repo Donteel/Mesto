@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { Catalog } from "@/features/catalog/view";
 import { catalogSchema, type SearchParams } from "@/features/catalog/schema";
 import { siteOrigin } from "@/lib/site";
-import { publicMetadata } from "@/features/seo/metadata";
+import { hiddenFromSearch, publicMetadata } from "@/features/seo/metadata";
 import { websiteStructuredData } from "@/features/seo/structured-data";
 import { latestCatalogUpdate } from "@/features/seo/catalog-date";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -48,16 +48,16 @@ export async function generateMetadata({
       filters.data.sort ||
       filters.data.page > 1,
     );
-  return {
-    ...publicMetadata(
-      siteOrigin(),
-      locale,
-      "",
-      landingMessages[locale].client.metaTitle,
-      landingMessages[locale].client.metaDescription,
-    ),
-    robots: { index: !filtered, follow: true },
-  };
+  const base = publicMetadata(
+    siteOrigin(),
+    locale,
+    "",
+    landingMessages[locale].client.metaTitle,
+    landingMessages[locale].client.metaDescription,
+  );
+  return filtered
+    ? hiddenFromSearch(base)
+    : { ...base, robots: { index: true, follow: true } };
 }
 
 export default async function Home({ params, searchParams }: Props) {

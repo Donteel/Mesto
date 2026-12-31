@@ -1,3 +1,4 @@
+import { newsImageAlt } from "@/features/seo/image-alt";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { newsImageUrl } from "@/features/news/article";
@@ -44,7 +45,7 @@ export function NewsCard({ locale, news }: { locale: Locale; news: FeedNews }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={newsImageUrl(news.image.id)}
-              alt={news.image.alt}
+              alt={news.image.alt.trim() || newsImageAlt(locale, news.title)}
               width={news.image.width}
               height={news.image.height}
               loading="lazy"

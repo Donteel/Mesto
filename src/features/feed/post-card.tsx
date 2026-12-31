@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { publicImagePath } from "@/features/profiles/public-data";
+import { avatarAlt } from "@/features/seo/image-alt";
 import { initials } from "@/features/catalog/presentation";
 import {
   feedMessages,
@@ -79,7 +80,7 @@ export function PostCard({
             {post.avatarAssetId ? (
               <Image
                 src={publicImagePath(post.avatarAssetId)}
-                alt=""
+                alt={avatarAlt(locale, post.displayName)}
                 fill
                 unoptimized
                 sizes="44px"
@@ -168,7 +169,7 @@ export function PostCard({
                   )}
                   width={photo.width}
                   height={photo.height}
-                  alt=""
+                  alt={t.photo(index + 1, post.media.length)}
                   loading="lazy"
                 />
                 {index === 2 && post.media.length > 3 && (
@@ -224,7 +225,7 @@ export function OwnPostCard({
             {author.avatarUrl ? (
               <Image
                 src={author.avatarUrl}
-                alt=""
+                alt={avatarAlt(locale, author.name || "Mesto")}
                 fill
                 unoptimized
                 sizes="44px"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { publicImagePath } from "@/features/profiles/public-data";
 import { workMediaPath } from "@/features/works/schema";
+import { avatarAlt, workPreviewAlt } from "@/features/seo/image-alt";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { catalogMessages } from "./messages";
 import { initials, type OpenStatus } from "./presentation";
@@ -70,7 +71,7 @@ export function SpecialistRow({
                 publicImagePath(profile.avatar_asset_id),
                 192,
               )}
-              alt=""
+              alt={avatarAlt(locale, profile.display_name)}
               fill
               unoptimized
               className="object-cover"
@@ -159,14 +160,19 @@ export function SpecialistRow({
       )}
       {works.length > 0 && (
         <div className="specialist-row-works" aria-hidden="true">
-          {works.map((work) => (
+          {works.map((work, index) => (
             <span key={work.assetId}>
               <Image
                 src={withThumbWidth(
                   workMediaPath(work.assetId, work.kind === "video"),
                   192,
                 )}
-                alt=""
+                alt={workPreviewAlt(
+                  locale,
+                  work.kind,
+                  index + 1,
+                  profile.display_name,
+                )}
                 fill
                 unoptimized
                 loading="lazy"

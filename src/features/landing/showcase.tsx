@@ -10,6 +10,7 @@ import { formatPrice, type ProfileExtras } from "@/features/catalog/price";
 import { initials } from "@/features/catalog/presentation";
 import { publicImagePath } from "@/features/profiles/public-data";
 import { workMediaPath } from "@/features/works/schema";
+import { avatarAlt, workPreviewAlt } from "@/features/seo/image-alt";
 import { withThumbWidth } from "@/features/uploads/thumb-width";
 import { landingMessages } from "./messages";
 import { readReviewConfig } from "@/features/reviews/data";
@@ -115,11 +116,16 @@ export async function ProfileShowcase({
         style={{ "--tone": profile.theme_color } as CSSProperties}
       >
         <span className="showcase-works" aria-hidden="true">
-          {profile.extras.works.slice(0, MIN_PHOTOS).map((work) => (
+          {profile.extras.works.slice(0, MIN_PHOTOS).map((work, index) => (
             <span key={work.assetId}>
               <Image
                 src={withThumbWidth(workMediaPath(work.assetId, false), 480)}
-                alt=""
+                alt={workPreviewAlt(
+                  locale,
+                  work.kind,
+                  index + 1,
+                  profile.display_name,
+                )}
                 fill
                 unoptimized
                 className="object-cover"
@@ -135,7 +141,7 @@ export async function ProfileShowcase({
                   publicImagePath(profile.avatar_asset_id),
                   192,
                 )}
-                alt=""
+                alt={avatarAlt(locale, profile.display_name)}
                 fill
                 unoptimized
                 className="object-cover"

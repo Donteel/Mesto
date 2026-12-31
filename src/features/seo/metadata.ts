@@ -12,6 +12,19 @@ export function localizedAlternates(origin: string, locale: Locale, path = "") {
   };
 }
 
+/**
+ * Search results and deep pages: for visitors, not for the index. No canonical
+ * or hreflang here: "drop this page" and "this page equals that one" are
+ * opposite signals, and the first could spread to the page it points at.
+ */
+export function hiddenFromSearch(metadata: Metadata): Metadata {
+  return {
+    ...metadata,
+    alternates: undefined,
+    robots: { index: false, follow: true },
+  };
+}
+
 export function publicMetadata(
   origin: string,
   locale: Locale,

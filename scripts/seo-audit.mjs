@@ -49,8 +49,7 @@ for (const url of urls) {
       /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
     ),
   ];
-  if (!jsonLd.length && !url.endsWith("/questions/rules"))
-    issues.push("no JSON-LD");
+  if (!jsonLd.length) issues.push("no JSON-LD");
   for (const [, data] of jsonLd)
     try {
       JSON.parse(data);
@@ -93,6 +92,12 @@ for (const url of urls) {
   ).length;
   if (other > own * 0.25) issues.push("description mixes languages");
   if (!html.includes('og:image" content="')) issues.push("no og:image");
+  if (/\/news\/[^/]+$/.test(url) && /<figure><img[^>]*alt=""/.test(html))
+    issues.push("news picture without a description");
+  const noAlt = (html.match(/<img\b[^>]*>/g) ?? []).filter(
+    (tag) => !/\salt=/.test(tag),
+  ).length;
+  if (noAlt) issues.push(`${noAlt} <img> without alt`);
   report(url, issues);
 }
 for (const url of missing) {

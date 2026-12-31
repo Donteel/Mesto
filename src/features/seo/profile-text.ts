@@ -78,8 +78,11 @@ export function factsSentence(facts: ProfileFacts, locale: Locale) {
   const lowest = prices.length ? Math.min(...prices) : null;
   const area = facts.areas.slice(0, 2).join(", ");
   if (locale === "he") {
+    // The name tells apart masters with the same category and place.
+    const name = neutralFor(facts.name, locale) ? facts.name : "";
+    const about = [facts.category, area].filter(Boolean).join(", ");
     const parts = [
-      [facts.category, area].filter(Boolean).join(", "),
+      [name, about].filter(Boolean).join(": "),
       services.length ? `שירותים: ${services.join(", ")}` : "",
       lowest !== null ? `מחירים החל מ־${priceText(lowest, locale)}` : "",
     ].filter(Boolean);

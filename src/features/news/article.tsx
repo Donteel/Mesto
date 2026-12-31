@@ -1,10 +1,14 @@
 import { Fragment, type ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
+import { newsImageAlt } from "@/features/seo/image-alt";
 import { parseNewsDocument, safeNewsHref, type NewsNode } from "./document";
 export function newsImageUrl(id: string) {
   return `/api/news/images/${encodeURIComponent(id)}`;
 }
-function renderNode(node: NewsNode, key: number): ReactNode {
-  const children = node.content?.map(renderNode);
+function renderNode(node: NewsNode, key: number, imageAlt = ""): ReactNode {
+  const children = node.content?.map((child, index) =>
+    renderNode(child, index, imageAlt),
+  );
   switch (node.type) {
     case "text": {
       let text: ReactNode = node.text;
@@ -49,7 +53,7 @@ function renderNode(node: NewsNode, key: number): ReactNode {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={newsImageUrl(node.attrs!.assetId!)}
-            alt={node.attrs!.alt ?? ""}
+            alt={node.attrs!.alt?.trim() || imageAlt}
             width={node.attrs!.width}
             height={node.attrs!.height}
             loading="lazy"
@@ -62,9 +66,14 @@ function renderNode(node: NewsNode, key: number): ReactNode {
 export function NewsArticle({
   document,
   body = "",
+  title,
+  locale,
 }: {
   document?: unknown;
   body?: string;
+  /** Describes pictures whose own description is empty. */
+  title?: string;
+  locale: Locale;
 }) {
   let parsed;
   if (document) {
@@ -75,6 +84,12 @@ export function NewsArticle({
     }
   }
   if (parsed)
-    return <div className="news-prose">{parsed.content.map(renderNode)}</div>;
+    return (
+      <div className="news-prose">
+        {parsed.content.map((node, index) =>
+          renderNode(node, index, title ? newsImageAlt(locale, title) : ""),
+        )}
+      </div>
+    );
   return <div className="news-prose whitespace-pre-wrap">{body}</div>;
 }

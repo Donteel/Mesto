@@ -6,6 +6,7 @@ import { pageUpdated, staticPaths } from "@/features/seo/sitemap-pages";
 import { localPagePaths } from "@/features/local-pages/data";
 import { articleList, articlePath } from "@/features/articles/content";
 import { groupOfCategory, OTHER_GROUP } from "@/features/services/groups";
+import { SECTIONS } from "@/features/questions/schema";
 import { feedEnabled, readFeed } from "@/features/feed/data";
 import {
   decodeFeedCursor,
@@ -95,13 +96,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     slug: string;
     locale: string;
     topic: string | null;
+    section: string;
     updated_at: string;
     answered: boolean;
   }[] = [];
   for (let offset = 0; ; offset += 100) {
     const { data, error } = await client
       .from("qa_questions")
-      .select("slug,locale,topic,updated_at,answer_count")
+      .select("slug,locale,topic,section,updated_at,answer_count")
       .order("slug")
       .range(offset, offset + 99);
     if (error) throw new Error("Unable to generate question sitemap");
@@ -109,6 +111,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       questions.push({ ...row, answered: row.answer_count > 0 });
     if (!data || data.length < 100) break;
   }
+  // Sections of the questions list, once a question there has an answer in
+  // both languages (the two pages name each other in hreflang).
+  for (const section of SECTIONS)
+    if (
+      locales.every((locale) =>
+        questions.some(
+          (row) =>
+            row.section === section && row.locale === locale && row.answered,
+        ),
+      )
+    )
+      addPage(`/questions?section=${section}`);
   for (const question of questions) {
     // Only answered questions are indexable (the page is noindex until then).
     if (!question.answered) continue;

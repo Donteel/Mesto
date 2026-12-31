@@ -15,6 +15,8 @@ export async function readNewsPage(page: number, locale: Locale) {
     .order("published_at", { ascending: false })
     .order("id")
     .range((page - 1) * NEWS_PAGE_SIZE, page * NEWS_PAGE_SIZE - 1);
+  // A page past the last one: nothing to show, not a failure.
+  if (result.error?.code === "PGRST103") return { rows: [], count: 0 };
   if (result.error) throw new Error("Unable to read news");
   return {
     rows: (result.data ?? []).map((post) => localizeNews(post, locale)),
