@@ -70,19 +70,6 @@ appId: il.co.mesto.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "city"
-# A short quick move is enough too: its speed counts.
-- tapOn: "Все услуги"
-- extendedWaitUntil:
-    visible: "Поиск"
-    timeout: 20000
-- waitForAnimationToEnd
-- swipe:
-    start: 45%, 60%
-    end: 85%, 60%
-    duration: 120
-- waitForAnimationToEnd
-- assertVisible:
-    id: "city"
 - scrollUntilVisible:
     timeout: 90000
     element:

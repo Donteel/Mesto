@@ -1,0 +1,15 @@
+# The page for the quick swipe back that run.sh makes next.
+appId: il.co.mesto.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*демо.*"
+    timeout: 120000
+- tapOn: "Все услуги"
+- extendedWaitUntil:
+    visible: "Поиск"
+    timeout: 20000
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "city"

@@ -1,0 +1,6 @@
+# After the quick swipe back of run.sh.
+appId: il.co.mesto.app
+---
+- waitForAnimationToEnd
+- assertVisible:
+    id: "city"
