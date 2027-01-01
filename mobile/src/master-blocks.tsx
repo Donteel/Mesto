@@ -45,7 +45,14 @@ export function Contacts({
   const { colors } = useTheme();
   const { locale } = useApp();
   const t = strings[locale];
+  // The first one is the main button.
   const ways = [
+    {
+      id: "write",
+      icon: "chat" as const,
+      title: chatMessages[locale].write,
+      run: onWrite,
+    },
     master.whatsapp && {
       id: "whatsapp",
       icon: "whatsapp" as const,
@@ -57,12 +64,6 @@ export function Contacts({
       icon: "phone" as const,
       title: t.call,
       run: () => openLink(`tel:${master.phone}`),
-    },
-    {
-      id: "write",
-      icon: "chat" as const,
-      title: chatMessages[locale].write,
-      run: onWrite,
     },
     share && {
       id: "share",
