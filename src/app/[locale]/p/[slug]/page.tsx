@@ -433,9 +433,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         <h2 className="sr-only">{labels.contacts}</h2>
         <ProfileActions>
           {(() => {
-            // The quickest channel is the big button: WhatsApp, then a call;
-            // the in-site chat (needs an account) is the big one only when
-            // the master left neither.
+            // The in-site chat is always the big button (owner's decision);
+            // a call and WhatsApp stay next to it as icons.
             const chatIcon = (
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
@@ -455,31 +454,16 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 />
               </svg>
             );
-            const primary = profile.whatsapp
-              ? "whatsapp"
-              : profile.phone
-                ? "phone"
-                : "chat";
             const phoneText = profile.phone ? formatPhone(profile.phone) : "";
             const chat = (
               <Link
                 key="chat"
                 href={`/${locale}/messages/new?profile=${encodeURIComponent(profile.slug)}`}
                 data-profile-contact=""
-                className={
-                  primary === "chat"
-                    ? "profile-primary-action"
-                    : "profile-icon-action"
-                }
-                aria-label={
-                  primary === "chat" ? undefined : chatMessages[locale].write
-                }
-                title={
-                  primary === "chat" ? undefined : chatMessages[locale].write
-                }
+                className="profile-primary-action"
               >
                 {chatIcon}
-                {primary === "chat" && chatMessages[locale].write}
+                {chatMessages[locale].write}
               </Link>
             );
             const phone = profile.phone && (
@@ -488,16 +472,11 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 href={`tel:${profile.phone}`}
                 data-analytics-event="phone_clicked"
                 data-profile-contact=""
-                className={
-                  primary === "phone"
-                    ? "profile-primary-action"
-                    : "profile-icon-action"
-                }
+                className="profile-icon-action"
                 aria-label={`${labels.call} ${phoneText}`}
                 title={phoneText}
               >
                 {phoneIcon}
-                {primary === "phone" && <bdi dir="ltr">{phoneText}</bdi>}
               </a>
             );
             const whatsapp = profile.whatsapp && (
@@ -508,24 +487,15 @@ export default async function PublicProfile({ params, searchParams }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-profile-contact=""
-                className={
-                  primary === "whatsapp"
-                    ? "profile-primary-action"
-                    : "profile-icon-action"
-                }
-                data-whatsapp={primary === "whatsapp" ? undefined : ""}
+                className="profile-icon-action"
+                data-whatsapp=""
                 aria-label={labels.whatsapp}
                 title={labels.whatsapp}
               >
                 {whatsappIcon}
-                {primary === "whatsapp" && "WhatsApp"}
               </a>
             );
-            return primary === "whatsapp"
-              ? [whatsapp, phone, chat]
-              : primary === "phone"
-                ? [phone, chat]
-                : [chat];
+            return [chat, phone, whatsapp];
           })()}
           <ShareProfileButton
             locale={locale}
