@@ -64,9 +64,22 @@ appId: il.co.mesto.app
     id: "city"
 - takeScreenshot: 03-services-scrolled
 - swipe:
-    start: 45%, 60%
+    start: 32%, 60%
     end: 97%, 60%
     duration: 400
+- waitForAnimationToEnd
+- assertVisible:
+    id: "city"
+# A short quick move is enough too: its speed counts.
+- tapOn: "Все услуги"
+- extendedWaitUntil:
+    visible: "Поиск"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: 45%, 60%
+    end: 85%, 60%
+    duration: 120
 - waitForAnimationToEnd
 - assertVisible:
     id: "city"
