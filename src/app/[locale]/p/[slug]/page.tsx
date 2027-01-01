@@ -1,6 +1,7 @@
 import { formatPhone } from "@/lib/utils";
 import { descriptionFor } from "@/features/profiles/description-language";
 import { paletteForColor } from "@/features/appearance/palettes";
+import { CoverPattern } from "@/features/profiles/cover-pattern";
 import { whatsappContactUrl } from "@/features/profiles/whatsapp-contact";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -348,7 +349,7 @@ export default async function PublicProfile({ params, searchParams }: Props) {
         })}
       />
       <div className="profile-cover profile-hero">
-        {profile.cover_asset_id && (
+        {profile.cover_asset_id ? (
           <Image
             src={publicImagePath(profile.cover_asset_id)}
             alt={`${labels.cover}: ${profile.display_name}`}
@@ -359,6 +360,8 @@ export default async function PublicProfile({ params, searchParams }: Props) {
             sizes="100vw"
             className="object-cover"
           />
+        ) : (
+          <CoverPattern category={profile.category_code} />
         )}
         <div className="profile-hero-bar">
           <Link

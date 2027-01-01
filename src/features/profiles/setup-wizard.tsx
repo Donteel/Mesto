@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverPattern } from "./cover-pattern";
 import {
   useActionState,
   useEffect,
@@ -610,7 +611,7 @@ export function ProfileSetupWizard({
             className="profile-skin profile-panel overflow-hidden rounded-3xl border border-border bg-surface"
           >
             <div className="profile-cover relative h-32 sm:h-40">
-              {cover && (
+              {cover ? (
                 <Image
                   src={cover}
                   alt={p.cover}
@@ -618,6 +619,8 @@ export function ProfileSetupWizard({
                   unoptimized
                   className="object-cover"
                 />
+              ) : (
+                <CoverPattern category={fields.categoryCode} />
               )}
             </div>
             <div className="px-5 pb-6">
