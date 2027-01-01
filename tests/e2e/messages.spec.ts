@@ -96,6 +96,8 @@ test("profile contact returns after login, keeps phone/WhatsApp and starts one p
   await expect(
     page.getByRole("link", { name: "Написать в WhatsApp", exact: true }),
   ).toBeVisible();
+  // The chat is the big button; the call and WhatsApp are icons beside it.
+  await expect(page.locator(".profile-primary-action")).toHaveText("Написать");
   await page.getByRole("link", { name: "Написать", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/login\?next=/);
   await switchSiteLanguage(page, "עברית");

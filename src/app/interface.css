@@ -492,6 +492,19 @@ body:has(.profile-page) {
   height: 210px;
   overflow: hidden;
 }
+.cover-pattern {
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  opacity: 0.3;
+  pointer-events: none;
+  mask: var(--cover-icons) center top / 336px 256px;
+}
+/* The icons replace the palette's own lines and dots. */
+.profile-page .profile-cover:has(.cover-pattern),
+.profile-panel .profile-cover:has(.cover-pattern) {
+  background: linear-gradient(125deg, var(--hero-start), var(--hero-end));
+}
 [data-palette="cream"] .profile-hero {
   background-size:
     10px 10px,
@@ -915,6 +928,9 @@ html[data-standalone] .profile-back[data-catalog-back] {
 @media (min-width: 1024px) {
   .profile-hero {
     height: 340px;
+  }
+  .profile-hero .cover-pattern {
+    mask-size: 437px 333px;
   }
   .profile-identity {
     display: flex;

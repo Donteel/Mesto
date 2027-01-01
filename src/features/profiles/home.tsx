@@ -2,6 +2,7 @@ import { paletteForColor } from "@/features/appearance/palettes";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
+import { CoverPattern } from "./cover-pattern";
 import { profileMessages } from "./messages";
 import { descriptionFor } from "./description-language";
 import type { Draft } from "./schema";
@@ -201,7 +202,7 @@ export async function ProfileHome({
         </div>
       ) : null}
       <div className="profile-cover profile-hero">
-        {profile.coverUrl && (
+        {profile.coverUrl ? (
           <Image
             src={profile.coverUrl}
             alt={t.cover}
@@ -211,6 +212,8 @@ export async function ProfileHome({
             sizes="100vw"
             className="object-cover"
           />
+        ) : (
+          <CoverPattern category={profile.categoryCode} />
         )}
         <OwnerImageButton
           kind="cover"
