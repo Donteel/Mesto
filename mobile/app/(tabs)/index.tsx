@@ -3,24 +3,28 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { catalogMessages } from "@/features/catalog/messages";
-import { groupOfCategory, serviceGroups } from "@/features/services/groups";
+import { landingMessages } from "@/features/landing/messages";
+import { reviewMessages } from "@/features/reviews/messages";
 import { useApp } from "~/app-state";
 import {
   nameOf,
   useCatalog,
   usePlaceName,
+  usePopularCategories,
   useReferences,
   useReviewsShown,
+  type Sort,
 } from "~/data";
 import { MasterCard } from "~/master-card";
+import { SectionTitle } from "~/parts";
 import { strings } from "~/strings";
 import { alpha, useTheme } from "~/theme";
 import {
@@ -51,7 +55,12 @@ export default function Search() {
   const placeName = usePlaceName();
   const categories = useReferences("categories").data;
   const selected = categories?.find((row) => row.code === category);
-  const rated = useReviewsShown();
+  const reviews = useReviewsShown();
+  const popular = usePopularCategories().data;
+  const client = landingMessages[locale].client;
+  const [sort, setSort] = useState<Sort>("");
+  const [heroEnd, setHeroEnd] = useState(0);
+  const choose = (code: string) => router.setParams({ category: code });
 
   useEffect(() => {
     const timer = setTimeout(
@@ -62,13 +71,64 @@ export default function Search() {
   }, [text]);
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [q, city, category]);
+  }, [q, city, category, sort]);
 
-  const catalog = useCatalog({ q, city, category });
+  const catalog = useCatalog({ q, city, category, sort });
   const masters = catalog.data?.pages.flatMap((page) => page.entries) ?? [];
   const first = catalog.data?.pages[0];
   const searching = q !== "" || category !== "";
 
+  const start = !searching;
+  const search = (
+    <View
+      style={[
+        styles.search,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        onSubmitEditing={() => setQ(text.trim())}
+        placeholder={client.searchPlaceholder}
+        accessibilityLabel={client.searchLabel}
+        placeholderTextColor={alpha(colors.foreground, 0.6)}
+        cursorColor={colors.primary}
+        returnKeyType="search"
+        maxLength={120}
+        autoCorrect={false}
+        testID="search"
+        style={[
+          styles.input,
+          { color: colors.foreground, textAlign: isRTL() ? "right" : "left" },
+        ]}
+      />
+      {text !== "" && (
+        <Tap
+          onPress={() => setText("")}
+          accessibilityLabel={words.reset}
+          style={styles.clear}
+        >
+          <Icon name="close" size={20} />
+        </Tap>
+      )}
+      <Button
+        title={client.search}
+        onPress={() => {
+          Keyboard.dismiss();
+          setQ(text.trim().replace(/\s+/g, " "));
+          // Without words the button simply leads to everybody.
+          if (!text.trim())
+            list.current?.scrollToOffset({ offset: heroEnd, animated: true });
+        }}
+        style={styles.find}
+      />
+    </View>
+  );
+  const chosen = (popular ?? [])
+    .map((code) => categories?.find((row) => row.code === code))
+    .filter((row) => row !== undefined)
+    .slice(0, 6);
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <View style={styles.top}>
@@ -79,132 +139,148 @@ export default function Search() {
           style={styles.city}
           testID="city"
         >
-          <Icon name="pin" size={18} color={colors.primary} />
-          <Text weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <Text
+            size={14}
+            weight="medium"
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
             {placeName(city)}
           </Text>
+          <Icon name="down" size={16} />
         </Tap>
       </View>
-      <View
-        style={[
-          styles.search,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <Icon name="search" color={alpha(colors.foreground, 0.6)} />
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={() => setQ(text.trim())}
-          placeholder={t.searchPlaceholder}
-          accessibilityLabel={t.searchPlaceholder}
-          placeholderTextColor={alpha(colors.foreground, 0.6)}
-          cursorColor={colors.primary}
-          returnKeyType="search"
-          maxLength={120}
-          autoCorrect={false}
-          testID="search"
-          style={[
-            styles.input,
-            { color: colors.foreground, textAlign: isRTL() ? "right" : "left" },
-          ]}
-        />
-        {text !== "" && (
-          <Tap
-            onPress={() => setText("")}
-            accessibilityLabel={words.reset}
-            hitSlop={12}
-          >
-            <Icon name="close" size={20} />
-          </Tap>
+      <FlatList
+        ref={list}
+        data={masters}
+        keyExtractor={(item) => item.slug}
+        renderItem={({ item }) => (
+          <MasterCard master={item} rated={reviews.enabled} />
         )}
-      </View>
-      <View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.chips}
-        >
-          {selected ? (
-            <Chip
-              title={nameOf(selected, locale)}
-              icon="close"
-              selected
-              onPress={() => router.setParams({ category: "" })}
-            />
-          ) : (
-            <>
-              <Chip
-                title={t.allServices}
-                onPress={() => router.push("/services")}
-              />
-              {serviceGroups
-                .filter((group) =>
-                  categories?.some(
-                    (row) => groupOfCategory(row.code) === group.slug,
-                  ),
-                )
-                .map((group) => (
-                  <Chip
-                    key={group.slug}
-                    title={group[locale]}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/services",
-                        params: { group: group.slug },
-                      })
-                    }
-                  />
-                ))}
-            </>
-          )}
-        </ScrollView>
-      </View>
-      {catalog.isPending ? (
-        <Loading />
-      ) : catalog.isError && !masters.length ? (
-        <Offline onRetry={() => void catalog.refetch()} />
-      ) : (
-        <FlatList
-          ref={list}
-          data={masters}
-          keyExtractor={(item) => item.slug}
-          renderItem={({ item }) => <MasterCard master={item} rated={rated} />}
-          contentContainerStyle={styles.list}
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          onEndReachedThreshold={0.6}
-          onEndReached={() => {
-            if (catalog.hasNextPage && !catalog.isFetchingNextPage)
-              void catalog.fetchNextPage();
-          }}
-          refreshControl={
-            <RefreshControl
-              refreshing={catalog.isRefetching && !catalog.isFetchingNextPage}
-              onRefresh={() => void catalog.refetch()}
-              colors={[colors.primary]}
-              progressBackgroundColor={colors.surface}
-              tintColor={colors.primary}
-            />
-          }
-          ListHeaderComponent={
-            searching && first && first.count > 0 ? (
-              <View>
-                <Text size={14} tone="soft">
-                  {`${words.count}: ${first.count}`}
+        contentContainerStyle={styles.list}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        onEndReachedThreshold={0.6}
+        onEndReached={() => {
+          if (catalog.hasNextPage && !catalog.isFetchingNextPage)
+            void catalog.fetchNextPage();
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={catalog.isRefetching && !catalog.isFetchingNextPage}
+            onRefresh={() => void catalog.refetch()}
+            colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
+            tintColor={colors.primary}
+          />
+        }
+        ListHeaderComponent={
+          <View style={{ gap: 16 }}>
+            {/* One field in one place: it keeps the text and the keyboard. */}
+            <View
+              onLayout={({ nativeEvent }) =>
+                setHeroEnd(nativeEvent.layout.y + nativeEvent.layout.height)
+              }
+              style={
+                start && [styles.hero, { backgroundColor: colors.heroStart }]
+              }
+            >
+              {start && (
+                <Text
+                  size={34}
+                  weight="semibold"
+                  accessibilityRole="header"
+                  style={styles.title}
+                >
+                  {client.title}
                 </Text>
-                {first.corrected && (
-                  <Text size={14} tone="soft">
-                    {words.corrected.replace("{q}", first.corrected)}
-                  </Text>
-                )}
+              )}
+              {search}
+              {start && (
+                <View style={styles.chips}>
+                  {chosen.map((row) => (
+                    <Choice
+                      key={row.code}
+                      title={nameOf(row, locale)}
+                      onPress={() => choose(row.code)}
+                    />
+                  ))}
+                  <Choice
+                    title={t.allServices}
+                    icon="arrow"
+                    onPress={() => router.push("/services")}
+                  />
+                </View>
+              )}
+            </View>
+            {selected && (
+              <View style={styles.chips}>
+                <Chip
+                  title={nameOf(selected, locale)}
+                  icon="close"
+                  selected
+                  onPress={() => choose("")}
+                />
               </View>
-            ) : undefined
-          }
-          ListEmptyComponent={
+            )}
+            {start ? (
+              <SectionTitle title={t.specialists} />
+            ) : (
+              first &&
+              first.count > 0 && (
+                <View>
+                  <Text size={14} weight="medium">
+                    {`${words.count}: ${first.count}`}
+                  </Text>
+                  {first.corrected && (
+                    <Text size={14} tone="soft">
+                      {words.corrected.replace("{q}", first.corrected)}
+                    </Text>
+                  )}
+                </View>
+              )
+            )}
+            {reviews.rated && masters.length > 1 && (
+              <View style={[styles.sort, { borderBottomColor: colors.border }]}>
+                {(
+                  [
+                    ["", reviewMessages[locale].sortDefault],
+                    ["rating", reviewMessages[locale].sortRating],
+                  ] as const
+                ).map(([id, title]) => (
+                  <Tap
+                    key={id}
+                    accessibilityState={{ selected: id === sort }}
+                    onPress={() => setSort(id)}
+                    style={styles.sortItem}
+                  >
+                    <Text
+                      size={14}
+                      weight={id === sort ? "semibold" : "regular"}
+                      tone={id === sort ? "primary" : "soft"}
+                    >
+                      {title}
+                    </Text>
+                  </Tap>
+                ))}
+              </View>
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          catalog.isPending ? (
+            <Loading />
+          ) : catalog.isError ? (
+            <Offline onRetry={() => void catalog.refetch()} />
+          ) : (
             <View>
-              <Notice title={words.empty} />
+              <Notice
+                title={
+                  city
+                    ? words.cityEmpty.replace("{city}", placeName(city))
+                    : words.empty
+                }
+              />
               {city !== "" && (
                 <Button
                   kind="outline"
@@ -213,20 +289,61 @@ export default function Search() {
                 />
               )}
             </View>
-          }
-          ListFooterComponent={
-            catalog.isFetchingNextPage ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : undefined
-          }
-        />
-      )}
+          )
+        }
+        ListFooterComponent={
+          catalog.isFetchingNextPage ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : undefined
+        }
+      />
     </View>
   );
 }
 
+/** A white pill on the colored panel. */
+function Choice({
+  title,
+  icon,
+  onPress,
+}: {
+  title: string;
+  icon?: "arrow";
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Tap
+      onPress={onPress}
+      hitSlop={3}
+      style={[
+        styles.choice,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
+      <Text
+        size={14}
+        weight={icon ? "semibold" : "regular"}
+        tone={icon ? "primary" : "foreground"}
+      >
+        {title}
+      </Text>
+      {icon && <Icon name={icon} size={16} color={colors.primary} />}
+    </Tap>
+  );
+}
+
 const styles = StyleSheet.create({
-  chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  choice: {
+    alignItems: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    minHeight: 38,
+    paddingHorizontal: 14,
+  },
   city: {
     alignItems: "center",
     borderRadius: 12,
@@ -236,29 +353,40 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 8,
   },
+  clear: {
+    alignItems: "center",
+    borderRadius: 22,
+    height: 44,
+    justifyContent: "center",
+    width: 40,
+  },
+  find: { borderRadius: 11, minHeight: 46 },
+  hero: { borderRadius: 24, gap: 16, padding: 20, paddingVertical: 24 },
   input: {
     flex: 1,
     fontFamily: fonts.regular,
     fontSize: 16,
-    height: 50,
-    padding: 0,
+    height: 46,
+    minWidth: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 0,
   },
-  list: { flexGrow: 1, gap: 12, padding: 16, paddingTop: 4 },
+  list: { flexGrow: 1, gap: 16, padding: 16, paddingTop: 4 },
   search: {
     alignItems: "center",
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
-    gap: 10,
-    marginHorizontal: 16,
-    paddingHorizontal: 14,
+    padding: 6,
   },
+  sort: { borderBottomWidth: 1, flexDirection: "row", gap: 24 },
+  sortItem: { justifyContent: "center", minHeight: 44 },
+  title: { letterSpacing: -1.1, lineHeight: 39 },
   top: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 16,
-    justifyContent: "space-between",
+    gap: 10,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
 });

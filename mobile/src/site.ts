@@ -1,6 +1,10 @@
 import { z } from "zod";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  createClient,
+  type Session,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 
 export const SITE = (
@@ -66,3 +70,46 @@ export function makeClient(config: SiteConfig): Client {
 
 export const siteUrl = (path: string) =>
   path.startsWith("http") ? path : `${SITE}${path}`;
+
+const alphabet =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+/** UTF-8 text as base64url; the phone's engine has no Buffer. */
+function base64url(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const part =
+      (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
+    const letters = Math.min(4, bytes.length - i + 1);
+    for (let n = 0; n < letters; n += 1)
+      out += alphabet[(part >> (18 - 6 * n)) & 63];
+  }
+  return out;
+}
+
+const COOKIE_PART = 3180; // as @supabase/ssr cuts it
+/**
+ * The site knows people by its sign-in cookie. The app shows it the same
+ * short-lived pass; the key that renews it never leaves the phone.
+ */
+export function siteCookie(config: SiteConfig, session: Session) {
+  const project = new URL(config.supabaseUrl).hostname.split(".")[0];
+  const name = `sb-${project}-auth-token`;
+  const value = `base64-${base64url(
+    JSON.stringify({
+      access_token: session.access_token,
+      token_type: "bearer",
+      expires_in: session.expires_in,
+      expires_at: session.expires_at,
+      refresh_token: "app",
+      user: { id: session.user.id },
+    }),
+  )}`;
+  if (value.length <= COOKIE_PART) return `${name}=${value}`;
+  const parts: string[] = [];
+  for (let from = 0; from < value.length; from += COOKIE_PART)
+    parts.push(
+      `${name}.${parts.length}=${value.slice(from, from + COOKIE_PART)}`,
+    );
+  return parts.join("; ");
+}

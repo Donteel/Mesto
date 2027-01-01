@@ -9,7 +9,6 @@ import {
   type TeamCard,
 } from "@/features/messages/team";
 import { useApp } from "./app-state";
-import { openSite } from "./links";
 import { Button, Text } from "./ui";
 
 export function TeamCardView({ card }: { card: TeamCard }) {
@@ -62,10 +61,7 @@ export function TeamCardView({ card }: { card: TeamCard }) {
         <Text weight="semibold">{t.tipLabel}</Text>
         <Text>{weeklyTip(card, locale)}</Text>
       </View>
-      <Button
-        title={t.improve}
-        onPress={() => openSite(`/${locale}/dashboard`)}
-      />
+      <Button title={t.improve} onPress={() => router.push("/page")} />
       <Text size={13} tone="soft">
         {t.honest}
       </Text>

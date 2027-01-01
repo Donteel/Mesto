@@ -8,7 +8,8 @@
       "primary": "#376b94",
       "primaryForeground": "#ffffff",
       "border": "#d4e2ed",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#eaf4fa"
     },
     "dark": {
       "background": "#161f29",
@@ -18,7 +19,8 @@
       "primary": "#a6cbe5",
       "primaryForeground": "#172d40",
       "border": "#42576b",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#2c465d"
     }
   },
   "tea": {
@@ -30,7 +32,8 @@
       "primary": "#4e6d55",
       "primaryForeground": "#ffffff",
       "border": "#d8e2d3",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#edf3e8"
     },
     "dark": {
       "background": "#18211c",
@@ -40,7 +43,8 @@
       "primary": "#b6cfad",
       "primaryForeground": "#213324",
       "border": "#465d4b",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#314b39"
     }
   },
   "lavender": {
@@ -52,7 +56,8 @@
       "primary": "#79618e",
       "primaryForeground": "#ffffff",
       "border": "#e2d9e9",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#f2ecf7"
     },
     "dark": {
       "background": "#231e2b",
@@ -62,7 +67,8 @@
       "primary": "#cebbdf",
       "primaryForeground": "#30243e",
       "border": "#594c66",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#493a58"
     }
   },
   "autumn": {
@@ -74,7 +80,8 @@
       "primary": "#a35f45",
       "primaryForeground": "#ffffff",
       "border": "#ead8cb",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#f8ebdd"
     },
     "dark": {
       "background": "#2b211c",
@@ -84,7 +91,8 @@
       "primary": "#e5b69b",
       "primaryForeground": "#3b261b",
       "border": "#68503f",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#553c2d"
     }
   },
   "graphite": {
@@ -96,7 +104,8 @@
       "primary": "#535353",
       "primaryForeground": "#ffffff",
       "border": "#dcdcdc",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#efefef"
     },
     "dark": {
       "background": "#1c1c1c",
@@ -106,7 +115,8 @@
       "primary": "#cccccc",
       "primaryForeground": "#292929",
       "border": "#515151",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#414141"
     }
   },
   "cream": {
@@ -118,7 +128,8 @@
       "primary": "#896641",
       "primaryForeground": "#ffffff",
       "border": "#e6dbca",
-      "danger": "#b91c1c"
+      "danger": "#b91c1c",
+      "heroStart": "#f7efdf"
     },
     "dark": {
       "background": "#29241d",
@@ -128,7 +139,8 @@
       "primary": "#dcc6a2",
       "primaryForeground": "#342a1b",
       "border": "#60533f",
-      "danger": "#ffb4ab"
+      "danger": "#ffb4ab",
+      "heroStart": "#4d412e"
     }
   }
 }

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -26,6 +26,7 @@ import { chatError } from "~/chat";
 import { Composer } from "~/composer";
 import { chatKeys, readMessages, readThread } from "~/data";
 import { ProductLine } from "~/product-line";
+import { Stack } from "~/stack";
 import { strings } from "~/strings";
 import { TeamCardView } from "~/team-card";
 import { alpha, useTheme } from "~/theme";

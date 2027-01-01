@@ -1,0 +1,446 @@
+# A master's way: every part of the page is changed in the app and is still
+# there after a restart. Runs right after client.yaml.
+appId: il.co.mesto.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Найдите мастера рядом"
+    timeout: 120000
+# A tap is lost while the first list is still being drawn.
+- extendedWaitUntil:
+    visible: ".*демо.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn: "Кабинет.*"
+- tapOn: "Войти"
+- extendedWaitUntil:
+    visible:
+      id: "email"
+    timeout: 20000
+- tapOn:
+    id: "email"
+- inputText: "demo-anna-beauty@mesto.test"
+- tapOn:
+    id: "password"
+- inputText: "phone-master-password"
+- hideKeyboard
+- tapOn:
+    id: "submit"
+- runFlow:
+    when:
+      visible: "Ещё один шаг"
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          text: "Я принимаю.*"
+          point: "4%,30%"
+      - tapOn: "Продолжить"
+- extendedWaitUntil:
+    notVisible: "Ещё один шаг"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "edit-page"
+    timeout: 40000
+- takeScreenshot: 20-own-page
+- tapOn:
+    id: "edit-page"
+- extendedWaitUntil:
+    visible:
+      id: "page-main"
+    timeout: 20000
+- takeScreenshot: 21-page
+- tapOn:
+    id: "page-main"
+- extendedWaitUntil:
+    visible:
+      id: "page-avatar"
+    timeout: 20000
+# The phone's own photo window, then the photo goes through the site.
+- tapOn:
+    id: "page-cover"
+- waitForAnimationToEnd
+- takeScreenshot: 22-photo-window
+- tapOn:
+    id: ".*icon_thumbnail"
+    index: 0
+- extendedWaitUntil:
+    visible: "CROP|Crop|Обрезать|ОБРЕЗАТЬ"
+    timeout: 20000
+- takeScreenshot: 23-crop
+- tapOn: "CROP|Crop|Обрезать|ОБРЕЗАТЬ"
+- extendedWaitUntil:
+    visible: "Сохранено"
+    timeout: 60000
+- takeScreenshot: 24-cover
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-name"
+    centerElement: true
+- tapOn:
+    id: "page-name"
+- eraseText: 60
+- inputText: "Anna Phone"
+- hideKeyboard
+# Leaving with unsaved text asks first, after a swipe too. The swipe starts on
+# the header: inside a field the same move belongs to the text.
+- swipe:
+    start: 20%, 9%
+    end: 90%, 9%
+    duration: 400
+- extendedWaitUntil:
+    visible: "Выйти без сохранения.*"
+    timeout: 10000
+- takeScreenshot: 25-leave
+- tapOn: "(?i)отмена"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-save"
+- tapOn:
+    id: "page-save"
+- extendedWaitUntil:
+    visible: "Anna Phone"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: "page-hours"
+- extendedWaitUntil:
+    visible:
+      id: "hours-appointment"
+    timeout: 20000
+# A window from the bottom closes by its cross, by the phone's back, by a tap
+# outside and by a pull down.
+- tapOn:
+    id: "hours-enable"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 26-hours-window
+- tapOn:
+    id: "sheet-close"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,15%"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    from:
+      id: "sheet-head"
+    direction: DOWN
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-enable"
+- tapOn:
+    id: "hours-appointment"
+- takeScreenshot: 26-hours
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-save"
+- tapOn:
+    id: "page-save"
+- extendedWaitUntil:
+    visible:
+      id: "page-area"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: "page-area"
+- extendedWaitUntil:
+    visible:
+      id: "area-country"
+    timeout: 20000
+- tapOn: "Юг"
+# Leaving without saving really leaves, and nothing is kept.
+- swipe:
+    start: 20%, 9%
+    end: 90%, 9%
+    duration: 400
+- tapOn: "(?i)не сохранять"
+- waitForAnimationToEnd
+- tapOn:
+    id: "page-area"
+- extendedWaitUntil:
+    visible:
+      id: "area-country"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn: "Юг"
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-save"
+- takeScreenshot: 27-area
+- tapOn:
+    id: "page-save"
+- extendedWaitUntil:
+    visible:
+      id: "page-contacts"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: "page-contacts"
+- extendedWaitUntil:
+    visible:
+      id: "page-phone"
+    timeout: 20000
+- tapOn:
+    id: "page-phone"
+- eraseText: 30
+- inputText: "0521234567"
+- hideKeyboard
+- tapOn:
+    id: "page-save"
+- extendedWaitUntil:
+    visible: ".*972521234567.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-products"
+- tapOn:
+    id: "page-products"
+- tapOn:
+    id: "product-add"
+- tapOn:
+    id: "product-photo"
+- waitForAnimationToEnd
+- tapOn:
+    id: ".*icon_thumbnail"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "product-name"
+    timeout: 20000
+- tapOn:
+    id: "product-name"
+- inputText: "Phone service"
+- hideKeyboard
+- tapOn:
+    id: "product-price"
+- inputText: "120.50"
+- hideKeyboard
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "product-save"
+- tapOn:
+    id: "product-save"
+- extendedWaitUntil:
+    visible: "Phone service"
+    timeout: 60000
+- takeScreenshot: 28-products
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-works"
+- tapOn:
+    id: "page-works"
+- extendedWaitUntil:
+    visible:
+      id: "works-add"
+    timeout: 20000
+- tapOn:
+    id: "works-add"
+- waitForAnimationToEnd
+- tapOn:
+    id: ".*icon_thumbnail"
+    index: 0
+- tapOn:
+    id: ".*button_add"
+- extendedWaitUntil:
+    visible: "Фото добавлены"
+    timeout: 60000
+- takeScreenshot: 29-works
+- tapOn: "Фото 1"
+- extendedWaitUntil:
+    visible:
+      id: "photo-caption"
+    timeout: 20000
+- tapOn:
+    id: "photo-caption"
+- eraseText: 40
+- inputText: "Phone caption"
+- hideKeyboard
+- tapOn:
+    id: "photo-save"
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+# Off and on again: what is shown is what the database keeps.
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "page-visible"
+    direction: UP
+- tapOn:
+    id: "page-visible"
+- extendedWaitUntil:
+    visible: "Страница скрыта"
+    timeout: 20000
+- takeScreenshot: 30-hidden
+- tapOn:
+    id: "page-visible"
+- extendedWaitUntil:
+    visible: "Посмотреть страницу"
+    timeout: 20000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Найдите мастера рядом"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: ".*демо.*|.*Anna Phone.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn: "Кабинет.*"
+- extendedWaitUntil:
+    visible: "Anna Phone"
+    timeout: 30000
+- takeScreenshot: 31-after-restart
+# A service takes the whole screen and closes by the swipe and by the back.
+- scrollUntilVisible:
+    timeout: 90000
+    element: "Phone service"
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn: "Phone service"
+- extendedWaitUntil:
+    visible:
+      id: "service-photo"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 34-service
+- assertNotVisible:
+    id: "settings"
+- swipe:
+    start: 32%, 75%
+    end: 97%, 75%
+    duration: 400
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings"
+- tapOn: "Phone service"
+- extendedWaitUntil:
+    visible:
+      id: "service-photo"
+    timeout: 20000
+- waitForAnimationToEnd
+# An open photo goes away up and down; a small move leaves it.
+- tapOn:
+    id: "service-photo"
+- extendedWaitUntil:
+    visible:
+      id: "photos-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 35-photo
+- swipe:
+    start: 50%, 50%
+    end: 50%, 56%
+    duration: 900
+- waitForAnimationToEnd
+- assertVisible:
+    id: "photos-close"
+- swipe:
+    start: 50%, 65%
+    end: 50%, 25%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "photos-close"
+- assertVisible:
+    id: "service-photo"
+- tapOn:
+    id: "service-photo"
+- extendedWaitUntil:
+    visible:
+      id: "photos-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 35%
+    end: 50%, 75%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "photos-close"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings"
+# Turning the photos sideways is not a way back, but the page itself goes back.
+- openLink: "mesto://ru/p/demo-anna-beauty"
+- extendedWaitUntil:
+    visible:
+      id: "works-strip"
+    timeout: 30000
+- scrollUntilVisible:
+    timeout: 90000
+    element:
+      id: "works-strip"
+    centerElement: true
+- swipe:
+    from:
+      id: "works-strip"
+    direction: LEFT
+- swipe:
+    from:
+      id: "works-strip"
+    direction: RIGHT
+- waitForAnimationToEnd
+- assertVisible:
+    id: "works-strip"
+- takeScreenshot: 32-works-strip
+- swipe:
+    start: 14%, 90%
+    end: 90%, 90%
+    duration: 400
+- waitForAnimationToEnd
+# The gear is only on the person's own tab, where the way back leads.
+- assertVisible:
+    id: "settings"
+- takeScreenshot: 33-back

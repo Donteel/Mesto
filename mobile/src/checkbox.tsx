@@ -1,8 +1,8 @@
+import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { consentMessages } from "@/features/consent/messages";
 import { useApp } from "./app-state";
-import { openSite } from "./links";
 import { useTheme } from "./theme";
 import { Icon, Text } from "./ui";
 
@@ -60,6 +60,7 @@ export function ConsentBoxes({
   onMarketing: (value: boolean) => void;
 }) {
   const { locale } = useApp();
+  const router = useRouter();
   const t = consentMessages[locale];
   return (
     <View style={{ gap: 6 }}>
@@ -72,7 +73,7 @@ export function ConsentBoxes({
         <Text
           tone="primary"
           accessibilityRole="link"
-          onPress={() => openSite(`/${locale}/terms`)}
+          onPress={() => router.push("/legal/terms")}
         >
           {t.termsLink}
         </Text>
@@ -80,7 +81,7 @@ export function ConsentBoxes({
         <Text
           tone="primary"
           accessibilityRole="link"
-          onPress={() => openSite(`/${locale}/privacy`)}
+          onPress={() => router.push("/legal/privacy")}
         >
           {t.privacyLink}
         </Text>

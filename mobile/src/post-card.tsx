@@ -17,7 +17,7 @@ import { useApp, useSite } from "./app-state";
 import { age } from "./dates";
 import { LongText } from "./long-text";
 import { publicImagePath } from "./master-card";
-import { useTheme } from "./theme";
+import { mix, useTheme } from "./theme";
 import { Avatar, Card, Chip, Icon, SiteImage, Tap, Text, ltr } from "./ui";
 import { openShots } from "./viewer";
 
@@ -26,7 +26,7 @@ const SHOWN = 3;
 export const PostCard = memo(function PostCard({ post }: { post: FeedPost }) {
   const router = useRouter();
   const { locale } = useApp();
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const t = feedMessages[locale];
   const ended = offerEnded(post.offerUntil);
   const shown = post.media.slice(0, SHOWN);
@@ -60,7 +60,7 @@ export const PostCard = memo(function PostCard({ post }: { post: FeedPost }) {
     );
   };
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, ended && { opacity: 0.68 }]}>
       <Tap
         onPress={() => router.push(`/p/${post.profileSlug}`)}
         accessibilityLabel={post.displayName}
@@ -84,7 +84,20 @@ export const PostCard = memo(function PostCard({ post }: { post: FeedPost }) {
           </Text>
         </View>
         {post.kind === "offer" && (
-          <Chip title={ended ? t.ended : t.kinds.offer} />
+          <View
+            style={[
+              styles.offer,
+              { backgroundColor: mix("#c8693f", colors.surface, 0.16) },
+            ]}
+          >
+            <Text
+              size={12}
+              weight="semibold"
+              style={{ color: dark ? "#f0a77f" : "#a9512b" }}
+            >
+              {ended ? t.ended : t.kinds.offer}
+            </Text>
+          </View>
         )}
       </Tap>
       {post.body !== "" && (
@@ -94,31 +107,42 @@ export const PostCard = memo(function PostCard({ post }: { post: FeedPost }) {
       )}
       {post.kind === "offer" && post.offerUntil && !ended && (
         <View style={styles.chips}>
-          <Chip title={t.until(formatDay(post.offerUntil, locale))} />
+          <Chip
+            framed
+            icon="clock"
+            title={t.until(formatDay(post.offerUntil, locale))}
+          />
           {post.offerPrice !== null && (
-            <Chip title={t.priceFrom(formatShekels(post.offerPrice, locale))} />
+            <Chip
+              framed
+              title={t.priceFrom(formatShekels(post.offerPrice, locale))}
+            />
           )}
         </View>
       )}
       {shown.length > 0 && (
-        <View style={styles.photos}>
-          {photo(0, {
-            aspectRatio:
-              shown.length === 1
-                ? Math.min(
+        <View
+          style={[
+            styles.photos,
+            shown.length === 2 && { aspectRatio: 2 / 1.1 },
+            shown.length === 3 && { aspectRatio: 3 / 2 },
+          ]}
+        >
+          {photo(
+            0,
+            shown.length === 1
+              ? {
+                  aspectRatio: Math.min(
                     1.9,
-                    Math.max(0.8, shown[0].width / shown[0].height || 1),
-                  )
-                : 1.5,
-          })}
-          {shown.length > 1 && (
-            <View style={styles.row}>
-              {shown.slice(1).map((_, index) =>
-                photo(index + 1, {
-                  aspectRatio: shown.length === 2 ? 1.9 : 1.2,
+                    Math.max(0.72, shown[0].width / shown[0].height || 1),
+                  ),
                   flex: 1,
-                }),
-              )}
+                }
+              : { flex: shown.length === 2 ? 1 : 2 },
+          )}
+          {shown.length > 1 && (
+            <View style={styles.column}>
+              {shown.slice(1).map((_, index) => photo(index + 1, { flex: 1 }))}
             </View>
           )}
         </View>
@@ -179,8 +203,8 @@ function LikeButton({ post }: { post: FeedPost }) {
     >
       <Icon
         name="heart"
-        color={post.liked ? colors.danger : undefined}
-        fill={post.liked ? colors.danger : "none"}
+        color={post.liked ? "#d64566" : undefined}
+        fill={post.liked ? "#d64566" : "none"}
       />
       {Boolean(post.likeCount) && (
         <Text weight="medium">{String(post.likeCount)}</Text>
@@ -205,9 +229,15 @@ const styles = StyleSheet.create({
   more: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(0,0,0,0.38)",
     justifyContent: "center",
   },
-  photos: { borderRadius: 14, gap: 4, overflow: "hidden" },
-  row: { flexDirection: "row", gap: 4 },
+  offer: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  photos: {
+    borderRadius: 14,
+    flexDirection: "row",
+    gap: 4,
+    overflow: "hidden",
+  },
+  column: { flex: 1, gap: 4 },
 });
