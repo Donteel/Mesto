@@ -52,6 +52,17 @@ appId: il.co.mesto.app
     visible: "Поиск"
     timeout: 20000
 - waitForAnimationToEnd
+# A move down by the same edge only scrolls.
+- swipe:
+    start: 14%, 80%
+    end: 16%, 35%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "service-search"
+- assertNotVisible:
+    id: "city"
+- takeScreenshot: 03-services-scrolled
 - swipe:
     start: 45%, 60%
     end: 97%, 60%

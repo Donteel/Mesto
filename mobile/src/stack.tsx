@@ -20,10 +20,9 @@ export const screenOptions = (colors: Colors): StackNavigationOptions => ({
   cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
   gestureDirection: "horizontal",
   gestureEnabled: true,
-  // From anywhere on the page: with gesture navigation the edge itself belongs
-  // to Android, whose own way back does not move the page. The number only has
-  // to be wider than any screen.
-  gestureResponseDistance: 2000,
+  // The swipe starts anywhere on the page (swipe-start.ts), so a quick move
+  // from the middle has to be enough to finish it.
+  gestureVelocityImpact: 0.6,
   headerShadowVisible: false,
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.foreground,
