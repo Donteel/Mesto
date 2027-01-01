@@ -97,6 +97,7 @@ function Form({ own }: { own: OwnPage }) {
                       return (
                         <Tap
                           key={end}
+                          testID={`hours-${index}-${end}`}
                           accessibilityLabel={`${t.days[index]}: ${end === "open" ? t.from : t.to} ${day[end]}`}
                           onPress={() => setAsking({ day: index, end })}
                           style={[

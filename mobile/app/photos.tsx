@@ -31,44 +31,86 @@ export default function Photos() {
   );
   const [zoomed, setZoomed] = useState(false);
   const caption = shots[index]?.caption;
+  // Up or down puts the photo away: it follows the finger, the page shows.
+  const lift = useSharedValue(0);
+  const close = () => router.back();
+  const putAway = Gesture.Pan()
+    .enabled(!zoomed)
+    .maxPointers(1)
+    .activeOffsetY([-14, 14])
+    .failOffsetX([-14, 14])
+    .onUpdate((event) => lift.set(event.translationY))
+    .onEnd((event) => {
+      const way = Math.sign(event.translationY);
+      if (
+        Math.abs(event.translationY) < height * 0.14 &&
+        event.velocityY * way < 700
+      ) {
+        lift.set(withTiming(0));
+        return;
+      }
+      lift.set(
+        withTiming(way * height, { duration: 180 }, () => scheduleOnRN(close)),
+      );
+    })
+    .onFinalize((_, done) => {
+      if (!done) lift.set(withTiming(0));
+    });
+  const moved = useAnimatedStyle(() => ({
+    transform: [{ translateY: lift.get() }],
+  }));
+  const shade = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, Math.abs(lift.get()) / (height * 0.6)),
+  }));
+  const extras = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, Math.abs(lift.get()) / 80),
+  }));
   return (
-    <View style={{ backgroundColor: "#000000", flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <StatusBar style="light" />
-      <FlatList
-        data={shots}
-        horizontal
-        pagingEnabled
-        scrollEnabled={!zoomed}
-        initialScrollIndex={Math.max(index, 0)}
-        getItemLayout={(_, item) => ({
-          index: item,
-          length: width,
-          offset: width * item,
-        })}
-        keyExtractor={(shot, item) => `${item}:${shot.path}`}
-        showsHorizontalScrollIndicator={false}
-        windowSize={3}
-        onMomentumScrollEnd={(event) =>
-          setIndex(Math.round(event.nativeEvent.contentOffset.x / width))
-        }
-        renderItem={({ item, index: position }) => (
-          <View style={{ height, width }}>
-            {item.video ? (
-              <Video path={item.video} active={position === index} />
-            ) : (
-              <Zoomable
-                path={item.path}
-                width={width}
-                height={height}
-                onZoom={setZoomed}
-              />
-            )}
-          </View>
-        )}
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, shade]}
       />
-      <View style={[styles.top, { top: insets.top + 8 }]}>
+      <GestureDetector gesture={putAway}>
+        <Animated.View testID="photos" style={[{ flex: 1 }, moved]}>
+          <FlatList
+            data={shots}
+            horizontal
+            pagingEnabled
+            scrollEnabled={!zoomed}
+            initialScrollIndex={Math.max(index, 0)}
+            getItemLayout={(_, item) => ({
+              index: item,
+              length: width,
+              offset: width * item,
+            })}
+            keyExtractor={(shot, item) => `${item}:${shot.path}`}
+            showsHorizontalScrollIndicator={false}
+            windowSize={3}
+            onMomentumScrollEnd={(event) =>
+              setIndex(Math.round(event.nativeEvent.contentOffset.x / width))
+            }
+            renderItem={({ item, index: position }) => (
+              <View style={{ height, width }}>
+                {item.video ? (
+                  <Video path={item.video} active={position === index} />
+                ) : (
+                  <Zoomable
+                    path={item.path}
+                    width={width}
+                    height={height}
+                    onZoom={setZoomed}
+                  />
+                )}
+              </View>
+            )}
+          />
+        </Animated.View>
+      </GestureDetector>
+      <Animated.View style={[styles.top, { top: insets.top + 8 }, extras]}>
         <Tap
-          onPress={() => router.back()}
+          onPress={close}
+          testID="photos-close"
           accessibilityLabel={strings[locale].close}
           style={styles.close}
         >
@@ -80,16 +122,20 @@ export default function Photos() {
           </Text>
         )}
         <View style={{ width: 44 }} />
-      </View>
+      </Animated.View>
       {Boolean(caption) && !shots[index].video && (
-        <View
+        <Animated.View
           pointerEvents="none"
-          style={[styles.caption, { paddingBottom: insets.bottom + 16 }]}
+          style={[
+            styles.caption,
+            { paddingBottom: insets.bottom + 16 },
+            extras,
+          ]}
         >
           <Text style={{ color: "#ffffff", textAlign: "center" }}>
             {caption}
           </Text>
-        </View>
+        </Animated.View>
       )}
     </View>
   );

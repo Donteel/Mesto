@@ -23,8 +23,9 @@ export const screenOptions = (colors: Colors): Options => ({
 
 export const photosOptions: Options = {
   animation: "fade",
+  contentStyle: { backgroundColor: "transparent" },
   headerShown: false,
-  presentation: "fullScreenModal",
+  presentation: "transparentModal",
 };
 
 export const lockedOptions: Options = {

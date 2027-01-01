@@ -25,7 +25,6 @@ import {
   PhotosTab,
   Posts,
   ProductList,
-  ProductSheet,
   WorksStrip,
 } from "./master-blocks";
 import { CardRating, publicImagePath } from "./master-card";
@@ -55,7 +54,6 @@ export function MasterPage({
   const insets = useSafeAreaInsets();
   const t = strings[locale];
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [product, setProduct] = useState<ProductItem | null>(null);
   const [tab, setTab] = useState<ProfileTab>("main");
   // Where the name and the contact row end, and where the tabs start.
   const place = useRef({ name: 0, actions: 0, tabs: 0, now: 0 });
@@ -106,13 +104,13 @@ export function MasterPage({
     if (place.current.now > place.current.tabs)
       scroll.current?.scrollTo({ y: place.current.tabs, animated: false });
   };
-  const write = (item?: ProductItem) => {
-    setProduct(null);
+  const write = () =>
     router.push({
       pathname: session ? "/messages/new" : "/login",
-      params: { to: master.slug, ...(item ? { product: item.id } : {}) },
+      params: { to: master.slug },
     });
-  };
+  const openService = ({ id }: ProductItem) =>
+    router.push({ pathname: "/service", params: { slug: master.slug, id } });
   const reviews = master.reviews && (
     <ReviewsBlock master={master} page={master.reviews} />
   );
@@ -313,7 +311,7 @@ export function MasterPage({
                   <SectionTitle title={t.services} />
                   <ProductList
                     products={master.products.slice(0, SERVICES)}
-                    onOpen={setProduct}
+                    onOpen={openService}
                     footer={
                       master.products.length > SERVICES
                         ? {
@@ -353,7 +351,7 @@ export function MasterPage({
             <PhotosTab slug={master.slug} works={master.works} />
           )}
           {shownTab === "catalog" && (
-            <ProductList products={master.products} onOpen={setProduct} />
+            <ProductList products={master.products} onOpen={openService} />
           )}
           {shownTab === "reviews" && reviews}
         </View>
@@ -372,12 +370,6 @@ export function MasterPage({
           <Contacts master={master} onWrite={() => write()} />
         </View>
       )}
-      <ProductSheet
-        product={product}
-        own={own}
-        onClose={() => setProduct(null)}
-        onWrite={write}
-      />
     </View>
   );
 }

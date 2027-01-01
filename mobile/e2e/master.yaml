@@ -112,6 +112,63 @@ appId: il.co.mesto.app
     visible:
       id: "hours-appointment"
     timeout: 20000
+# A window from the bottom closes by its cross, by the phone's back, by a tap
+# outside and by a pull down.
+- tapOn:
+    id: "hours-enable"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 26-hours-window
+- tapOn:
+    id: "sheet-close"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,15%"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-1-open"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    from:
+      id: "sheet-head"
+    direction: DOWN
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "sheet-close"
+- tapOn:
+    id: "hours-enable"
 - tapOn:
     id: "hours-appointment"
 - takeScreenshot: 26-hours
@@ -284,6 +341,77 @@ appId: il.co.mesto.app
     visible: "Anna Phone"
     timeout: 30000
 - takeScreenshot: 31-after-restart
+# A service takes the whole screen and closes by the swipe and by the back.
+- scrollUntilVisible:
+    timeout: 90000
+    element: "Phone service"
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn: "Phone service"
+- extendedWaitUntil:
+    visible:
+      id: "service-photo"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 34-service
+- assertNotVisible:
+    id: "settings"
+- swipe:
+    start: 32%, 75%
+    end: 97%, 75%
+    duration: 400
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings"
+- tapOn: "Phone service"
+- extendedWaitUntil:
+    visible:
+      id: "service-photo"
+    timeout: 20000
+- waitForAnimationToEnd
+# An open photo goes away up and down; a small move leaves it.
+- tapOn:
+    id: "service-photo"
+- extendedWaitUntil:
+    visible:
+      id: "photos-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 35-photo
+- swipe:
+    start: 50%, 50%
+    end: 50%, 56%
+    duration: 900
+- waitForAnimationToEnd
+- assertVisible:
+    id: "photos-close"
+- swipe:
+    start: 50%, 65%
+    end: 50%, 25%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "photos-close"
+- assertVisible:
+    id: "service-photo"
+- tapOn:
+    id: "service-photo"
+- extendedWaitUntil:
+    visible:
+      id: "photos-close"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 35%
+    end: 50%, 75%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "photos-close"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings"
 # Turning the photos sideways is not a way back, but the page itself goes back.
 - openLink: "mesto://ru/p/demo-anna-beauty"
 - extendedWaitUntil:

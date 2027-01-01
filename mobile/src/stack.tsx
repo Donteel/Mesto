@@ -34,11 +34,18 @@ export const screenOptions = (colors: Colors): StackNavigationOptions => ({
   },
 });
 
-/** Photos on the whole screen: sideways moves turn the photos there. */
+/**
+ * Photos on the whole screen: sideways moves turn the photos there, a move up
+ * or down puts them away, with the page in sight behind them.
+ */
 export const photosOptions: StackNavigationOptions = {
+  cardOverlayEnabled: false,
+  cardShadowEnabled: false,
+  cardStyle: { backgroundColor: "transparent", flex: 1 },
   cardStyleInterpolator: CardStyleInterpolators.forFadeFromCenter,
   gestureEnabled: false,
   headerShown: false,
+  presentation: "transparentModal",
 };
 
 /** A step that has to be finished first. */

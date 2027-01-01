@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { israelClock } from "@/features/catalog/presentation";
 import { formatPrice } from "@/features/catalog/price";
 import { feedMessages } from "@/features/feed/messages";
@@ -32,7 +25,6 @@ import { openLink, shareMaster } from "./links";
 import { ListCard, SectionTitle, shade, TextLink } from "./parts";
 import { PostCard } from "./post-card";
 import { SideScroll } from "./side-scroll";
-import { Sheet } from "./sheet";
 import { strings } from "./strings";
 import { EDGE, mix, useTheme } from "./theme";
 import { Button, Icon, SiteImage, Tap, Text } from "./ui";
@@ -381,56 +373,6 @@ export function ProductList({
   );
 }
 
-export function ProductSheet({
-  product,
-  own,
-  onClose,
-  onWrite,
-}: {
-  product: ProductItem | null;
-  own: boolean;
-  onClose: () => void;
-  onWrite: (product: ProductItem) => void;
-}) {
-  const { colors } = useTheme();
-  const { locale } = useApp();
-  return (
-    <Sheet
-      open={product !== null}
-      onClose={onClose}
-      bar={
-        product &&
-        !own && (
-          <Button
-            title={productMessages[locale].contact}
-            onPress={() => onWrite(product)}
-            testID="ask-product"
-          />
-        )
-      }
-    >
-      {product && (
-        <>
-          <SiteImage
-            path={withThumbWidth(productImagePath(product.asset_id), 960)}
-            contentFit="contain"
-            style={[styles.photo, { backgroundColor: colors.muted }]}
-          />
-          <Text size={20} weight="semibold">
-            {product.name}
-          </Text>
-          <Text size={19} weight="semibold" tone="primary">
-            {formatPrice(product.price_agorot / 100, locale)}
-          </Text>
-          {product.description.trim() !== "" && (
-            <Text>{product.description.trim()}</Text>
-          )}
-        </>
-      )}
-    </Sheet>
-  );
-}
-
 /* When and where */
 
 export function Hours({ hours }: { hours: unknown }) {
@@ -597,7 +539,6 @@ const styles = StyleSheet.create({
     margin: "auto",
     width: 36,
   },
-  photo: { aspectRatio: 4 / 3, borderRadius: 16 },
   product: { alignItems: "center", flexDirection: "row", gap: 14, padding: 12 },
   stripTile: { aspectRatio: 3 / 4, borderRadius: 16, width: 148 },
   thumb: { borderRadius: 12, height: 64, width: 64 },
