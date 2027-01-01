@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: "Mesto",
   slug: "mesto",
   scheme: "mesto",
-  version: "1.1.0",
+  version: "1.1.1",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   android: {
     // The address of the app in Google Play; it can never change.
     package: "il.co.mesto.app",
-    versionCode: 3,
+    versionCode: 4,
     adaptiveIcon: {
       backgroundColor: "#f4f4f1",
       foregroundImage: "./assets/icon-foreground.png",

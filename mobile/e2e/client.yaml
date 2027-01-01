@@ -46,6 +46,19 @@ appId: il.co.mesto.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "city"
+# The way back starts anywhere on the page, not only by the edge.
+- tapOn: "Все услуги"
+- extendedWaitUntil:
+    visible: "Поиск"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: 45%, 60%
+    end: 97%, 60%
+    duration: 400
+- waitForAnimationToEnd
+- assertVisible:
+    id: "city"
 - scrollUntilVisible:
     timeout: 90000
     element:
