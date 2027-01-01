@@ -1,10 +1,11 @@
 # The page for the quick swipe back that run.sh makes next.
+# The master may already be renamed by master.yaml.
 appId: il.co.mesto.app
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: ".*демо.*"
+    visible: ".*демо.*|.*Anna Phone.*"
     timeout: 120000
 - tapOn: "Все услуги"
 - extendedWaitUntil:
